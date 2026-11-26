@@ -134,15 +134,17 @@ body {
 
 /* --- top of the page: logo first, headings under it ---
    The shared logo/search block lives on every page (home, links, music, game,
-   wiki). One rule for all of them: it is a normal in-flow element and scrolls
-   away with the document. It is never pinned to the viewport (no fixed/sticky,
-   no top/left offsets, no transform) and it deliberately has no background.
-   z-index only lifts it above the catalog overlay while the menu is open. */
+   wiki). One rule for all of them: it stays docked at the same top inset for
+   the whole scroll. Sticky keeps it in normal flow (no layout shift and no
+   fixed-position containing-block surprises) while pinning it to the viewport
+   at --page-top-padding. The opaque shelf hides text scrolling underneath;
+   the catalog reserves the same bar in .site-menu-content so the row never
+   jumps when the overlay opens. z-index lifts it above that overlay. */
 .menu-button-container,
 #menuButtonContainer,
 body.menu-is-open #menuButtonContainer {
-  position: relative;
-  top: auto;
+  position: sticky;
+  top: var(--page-top-padding);
   right: auto;
   bottom: auto;
   left: auto;
@@ -156,7 +158,7 @@ body.menu-is-open #menuButtonContainer {
   min-height: var(--menu-bar-height);
   margin: 0;
   padding: 12px var(--menu-side-padding);
-  background: transparent;
+  background: var(--menu-background);
   visibility: visible;
   opacity: 1;
 }
@@ -269,9 +271,9 @@ body.menu-is-open #menuButtonContainer .menu-trigger-row {
     var(--menu-side-padding)
     clamp(24px, 3vw, 48px);
 }
-/* Solid shelf behind the permanent logo row. The row itself is transparent,
-   so without this catalog items scrolling underneath would show through the
-   gap between the logo and the search field. */
+/* The docked row already has an opaque shelf; keep this one as a belt-and-
+   braces layer while the catalog is open (older cached menu.css variants had
+   a transparent row here). */
 body.menu-is-open #menuButtonContainer::before {
   content: "";
   position: absolute;

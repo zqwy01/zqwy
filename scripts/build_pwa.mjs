@@ -155,6 +155,20 @@ async function networkFirst(event) {
   }
 }
 
+// Стили должны обновляться в первый же заход после публикации: layout-правки
+// (например, закрепление #menuButtonContainer) иначе остаются в старом кэше
+// до второй перезагрузки. Офлайн всё равно работает из precache/runtime.
+async function cssNetworkFirst(event) {
+  const request = event.request;
+  try {
+    const response = await fetch(request);
+    if (response && response.ok) event.waitUntil(putInRuntime(request, response.clone()));
+    return response;
+  } catch (error) {
+    return await caches.match(cleanRequest(request), { ignoreSearch: true }) || Response.error();
+  }
+}
+
 async function staleWhileRevalidate(event) {
   const request = event.request;
   const cached = await caches.match(cleanRequest(request));
@@ -194,6 +208,8 @@ self.addEventListener("fetch", (event) => {
 
   if (isDocumentRequest(request, url)) {
     event.respondWith(networkFirst(event));
+  } else if (url.pathname.endsWith(".css")) {
+    event.respondWith(cssNetworkFirst(event));
   } else if (url.pathname.endsWith(".json")) {
     event.respondWith(staleWhileRevalidate(event));
   } else {

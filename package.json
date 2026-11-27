@@ -17,11 +17,15 @@
     "wiki:tiddlywiki": "node scripts/build_tiddlywiki.mjs",
     "test": "node --test scripts/lib/*.test.mjs",
     "verify:graph": "node scripts/verify_graph.mjs",
+    "payload": "node scripts/prepare_release_payload.mjs",
+    "package:deb": "node scripts/package.mjs --target deb",
     "serve:dev": "python3 -m http.server 8080",
     "serve:dist": "python3 -m http.server 8080 --directory dist"
   },
   "devDependencies": {
     "clean-css-cli": "^5.6.3",
+    "electron": "45.5.0",
+    "electron-builder": "^26.18.0",
     "html-minifier-terser": "^7.2.0",
     "terser": "^5.51.2"
   }

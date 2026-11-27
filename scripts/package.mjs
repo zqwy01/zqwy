@@ -1,0 +1,290 @@
+#!/usr/bin/env node
+
+// Точка входа упаковки: берёт dist/, готовит payload и собирает артефакт.
+// Сейчас реализован Linux .deb; каркас сразу готов к deb/exe/dmg/apk.
+
+import { createHash } from "node:crypto";
+import { execFileSync, spawn } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import {
+    buildId,
+    formatBytes,
+    preparePayload,
+    readBuildInfo,
+} from "./prepare_release_payload.mjs";
+
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const PROJECT_DIR = path.resolve(SCRIPT_DIR, "..");
+const ARTIFACTS_DIR = path.join(PROJECT_DIR, "artifacts");
+const PACKAGING_DIR = path.join(PROJECT_DIR, "packaging");
+const BUILDER_CLI = path.join(PROJECT_DIR, "node_modules", "electron-builder", "cli.js");
+
+function parseArgs(argv) {
+    const args = { target: null, profile: "full", arch: "x64" };
+    for (let i = 0; i < argv.length; i += 1) {
+        const arg = argv[i];
+        if (arg === "--target") args.target = argv[++i];
+        else if (arg === "--profile") args.profile = argv[++i];
+        else if (arg === "--arch") args.arch = argv[++i];
+        else if (arg === "--help" || arg === "-h") args.help = true;
+        else throw new Error(`Неизвестный аргумент: ${arg}`);
+    }
+    if (!args.help && !args.target) {
+        throw new Error("Укажите --target. Сейчас доступно: deb");
+    }
+    return args;
+}
+
+function sha256(file) {
+    return new Promise((resolve, reject) => {
+        const hash = createHash("sha256");
+        const stream = fs.createReadStream(file);
+        stream.on("data", (chunk) => hash.update(chunk));
+        stream.on("end", () => resolve(hash.digest("hex")));
+        stream.on("error", reject);
+    });
+}
+
+function run(command, args, options, logStream) {
+    return new Promise((resolve, reject) => {
+        const child = spawn(command, args, {
+            stdio: ["ignore", "pipe", "pipe"],
+            ...options,
+        });
+
+        const tee = (chunk, stream) => {
+            stream.write(chunk);
+            logStream.write(chunk);
+        };
+        child.stdout.on("data", (chunk) => tee(chunk, process.stdout));
+        child.stderr.on("data", (chunk) => tee(chunk, process.stderr));
+        child.on("error", reject);
+        child.on("close", (code) => {
+            if (code === 0) resolve();
+            else reject(new Error(`${command} завершился с кодом ${code}`));
+        });
+    });
+}
+
+function writeStage(stageDir, version, iconFile) {
+    fs.mkdirSync(path.join(stageDir, "assets"), { recursive: true });
+    fs.copyFileSync(path.join(PACKAGING_DIR, "electron", "main.js"), path.join(stageDir, "main.js"));
+    fs.copyFileSync(iconFile, path.join(stageDir, "assets", "icon.png"));
+
+    fs.writeFileSync(
+        path.join(stageDir, "package.json"),
+        `${JSON.stringify(
+            {
+                name: "zqwy-desktop",
+                productName: "ZQWY",
+                version,
+                private: true,
+                description: "Личный поисковый портал: каталог, музыка, заметки и игры.",
+                author: "zqwy",
+                license: "MIT",
+                homepage: "https://zqwy01.github.io/zqwy/",
+                desktopName: "ZQWY",
+                main: "main.js",
+            },
+            null,
+            2,
+        )}\n`,
+    );
+
+    return path.join(stageDir, "assets", "icon.png");
+}
+
+function writeBuilderConfig(configFile, { stageDir, payloadDir, outputDir, version, build, arch, iconFile }) {
+    const config = {
+        appId: "com.zqwy.desktop",
+        productName: "ZQWY",
+        directories: {
+            buildResources: path.join(stageDir, "assets"),
+            output: outputDir,
+        },
+        files: ["main.js", "package.json"],
+        extraResources: [{ from: payloadDir, to: "dist" }],
+        electronVersion: JSON.parse(
+            fs.readFileSync(path.join(PROJECT_DIR, "node_modules", "electron", "package.json"), "utf8"),
+        ).version,
+        artifactName: `zqwy_${version}-b${build}_\${arch}.\${ext}`,
+        asar: true,
+        publish: null,
+        linux: {
+            category: "Utility",
+            icon: iconFile,
+            syncDesktopName: true,
+            target: [{ target: "deb", arch: [arch] }],
+        },
+        deb: {
+            maintainer: "zqwy",
+            description: "Личный поисковый портал: каталог, музыка, заметки и игры.",
+        },
+    };
+
+    fs.writeFileSync(configFile, `${JSON.stringify(config, null, 2)}\n`);
+}
+
+function inspectDeb(debFile) {
+    if (process.platform !== "linux") return null;
+    try {
+        const control = execFileSync("dpkg-deb", ["-I", debFile], {
+            encoding: "utf8",
+            maxBuffer: 4 * 1024 * 1024,
+        });
+        const contents = execFileSync("dpkg-deb", ["-c", debFile], {
+            encoding: "utf8",
+            maxBuffer: 64 * 1024 * 1024,
+        });
+
+        const field = (name) => control.match(new RegExp(`^\\s*${name}:\\s*(.+)$`, "m"))?.[1] || null;
+        return {
+            package: field("Package"),
+            version: field("Version"),
+            architecture: field("Architecture"),
+            installedSize: field("Installed-Size"),
+            files: contents.trim().split("\n").length,
+        };
+    } catch (error) {
+        // dpkg-deb может отсутствовать в минимальном образе; сам .deb при этом
+        // валиден — упаковщик уже проверил его создание.
+        return { available: false, error: error.message };
+    }
+}
+
+async function buildDeb({ info, profile, arch }) {
+    if (process.platform !== "linux") {
+        throw new Error("Сборка .deb поддерживается только на Linux");
+    }
+    if (!fs.existsSync(BUILDER_CLI)) {
+        throw new Error(`Не найден electron-builder: ${BUILDER_CLI}. Выполните npm install.`);
+    }
+
+    const id = buildId(info);
+    const artifactDir = path.join(ARTIFACTS_DIR, id);
+    const linuxDir = path.join(artifactDir, "linux");
+    const logsDir = path.join(artifactDir, "logs");
+    const stageDir = path.join(artifactDir, "electron", `linux-${arch}`);
+    const resourcesDir = path.join(stageDir, "resources");
+    const configFile = path.join(stageDir, "builder.config.json");
+    const iconFile = path.join(PROJECT_DIR, "dist", "assets", "icons", "icon-512.png");
+
+    // electron-builder переиспользует linux-unpacked и может оставить в нём
+    // файлы прошлой сборки (например, дубль треков). Чистим весь выход.
+    fs.rmSync(linuxDir, { recursive: true, force: true });
+    fs.mkdirSync(linuxDir, { recursive: true });
+    fs.mkdirSync(logsDir, { recursive: true });
+
+    // Дубль треков для вложенных игр в пакет не кладём: main.js перенаправляет
+    // /game/src/tracks/ → /src/tracks/. Оригинальный dist/ при этом не меняется.
+    const payloadDir = path.join(resourcesDir, "dist");
+    const payload = preparePayload({
+        profile,
+        outDir: payloadDir,
+        extraExcludes: ["game/src/tracks"],
+    });
+
+    const stagedIcon = writeStage(stageDir, info.version, iconFile);
+    writeBuilderConfig(configFile, {
+        stageDir,
+        payloadDir,
+        outputDir: linuxDir,
+        version: info.version,
+        build: info.build,
+        arch,
+        iconFile: stagedIcon,
+    });
+
+    const logFile = path.join(logsDir, `package-deb-${arch}.log`);
+    const logStream = fs.createWriteStream(logFile, { flags: "a" });
+
+    const env = {
+        ...process.env,
+        ELECTRON_CACHE: path.join(PROJECT_DIR, ".cache", "electron"),
+        ELECTRON_BUILDER_CACHE: path.join(PROJECT_DIR, ".cache", "electron-builder"),
+    };
+
+    console.log(`Сборка .deb: ${id} (${profile}, ${arch})`);
+    console.log(`Лог: ${logFile}`);
+
+    try {
+        await run(
+            process.execPath,
+            [BUILDER_CLI, "--linux", "deb", `--${arch}`, "--publish", "never", "--config", configFile],
+            { cwd: stageDir, env },
+            logStream,
+        );
+    } finally {
+        await new Promise((resolve) => logStream.end(resolve));
+    }
+
+    const expected = `zqwy_${info.version}-b${info.build}_${arch}.deb`;
+    const debFile = fs.existsSync(path.join(linuxDir, expected))
+        ? path.join(linuxDir, expected)
+        : fs.readdirSync(linuxDir).find((name) => name.endsWith(".deb"))
+            ? path.join(linuxDir, fs.readdirSync(linuxDir).find((name) => name.endsWith(".deb")))
+            : null;
+
+    if (!debFile) {
+        throw new Error(`.deb не найден в ${linuxDir}. Смотрите лог: ${logFile}`);
+    }
+
+    const stat = fs.statSync(debFile);
+    const manifest = {
+        id,
+        target: "deb",
+        profile,
+        arch,
+        createdAt: new Date().toISOString(),
+        buildInfo: info,
+        payload: {
+            files: payload.stats.files,
+            bytes: payload.stats.bytes,
+            humanSize: formatBytes(payload.stats.bytes),
+            hardlinked: payload.stats.linked,
+            copied: payload.stats.copied,
+            excludes: payload.excludes,
+        },
+        artifact: {
+            path: path.relative(ARTIFACTS_DIR, debFile),
+            size: stat.size,
+            humanSize: formatBytes(stat.size),
+            sha256: await sha256(debFile),
+            dpkg: inspectDeb(debFile),
+        },
+        log: path.relative(ARTIFACTS_DIR, logFile),
+        notes: [
+            "Подпись .deb (GPG) и загрузка в apt-репозиторий пока не настроены.",
+            "macOS .dmg собирается только на macOS; Windows .exe и Android .apk — следующий шаг.",
+        ],
+    };
+
+    const manifestFile = path.join(artifactDir, "manifest.json");
+    fs.writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
+
+    console.log("");
+    console.log(`Артефакт:   ${debFile}`);
+    console.log(`Размер:     ${formatBytes(stat.size)}`);
+    console.log(`SHA256:     ${manifest.artifact.sha256}`);
+    console.log(`Манифест:   ${manifestFile}`);
+}
+
+async function main() {
+    const args = parseArgs(process.argv.slice(2));
+    if (args.help) {
+        console.log("Использование: node scripts/package.mjs --target deb [--profile full|lite] [--arch x64]");
+        return;
+    }
+    if (args.target !== "deb") {
+        throw new Error(`Таргет ${args.target} пока не реализован. Доступно: deb`);
+    }
+    await buildDeb({ info: readBuildInfo(), profile: args.profile, arch: args.arch });
+}
+
+main().catch((error) => {
+    console.error(`Ошибка упаковки: ${error.message}`);
+    process.exitCode = 1;
+});

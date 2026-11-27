@@ -1,4 +1,17 @@
 node_modules/
+# Пакеты под платформы — результат упаковки, пересоздаются из dist/.
+# README оставляем в репозитории, остальное — нет.
+artifacts/*
+!artifacts/README.md
+# Временные каталоги, которые build_dist.sh выносит из dist/ на SMB.
+.dist-stale-*
+# Ключи подписи не должны попадать ни в git, ни в artifacts/.
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.p8
+*.mobileprovision
 # Движок TiddlyWiki скачивается при сборке и в репозиторий не попадает.
 .cache/
 # dev/ пересоздаётся сборкой (npm run build). Исключения ниже — источники

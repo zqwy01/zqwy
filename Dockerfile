@@ -1,16 +1,23 @@
 # syntax=docker/dockerfile:1
 
-# Пайплайн: зависимости -> тесты -> полная сборка dist (включая граф заметок)
-# -> проверка артефактов -> runtime. dist, собранный в образе, отдаётся по
-# умолчанию; bind-mount ./dist в docker-compose.yaml можно включить, если
-# нужна хостовая сборка.
+# Пайплайн: зависимости -> тесты -> сборка dist (включая граф заметок)
+# -> проверка графа -> упаковка .deb -> runtime.
+# dist, собранный в образе, отдаётся по умолчанию; bind-mount ./dist в
+# docker-compose.yaml можно включить, если нужна хостовая сборка.
+# Готовый .deb и его manifest лежат в /app/artifacts образа.
 
 FROM node:24-bookworm-slim AS deps
 
 WORKDIR /src
 
-# .dockerignore исключает node_modules, dist и .git, поэтому в контекст попадают
-# только исходники. npm ci даёт воспроизводимый набор инструментов минификации.
+# electron-builder скачивает платформенные бинарники в эти кэши. Кэши не
+# попадают в контекст (.dockerignore), но переиспользуются между слоями образа.
+ENV ELECTRON_CACHE=/src/.cache/electron \
+    ELECTRON_BUILDER_CACHE=/src/.cache/electron-builder
+
+# .dockerignore исключает node_modules, dist, .git, .cache и artifacts, поэтому
+# в контекст попадают только исходники. npm ci даёт воспроизводимый набор
+# инструментов минификации и упаковки.
 COPY package.json package-lock.json ./
 RUN npm ci
 
@@ -32,6 +39,8 @@ FROM test AS build
 # src/tracks — каталог музыки. Новые файлы графа не игнорируются .gitignore.
 COPY dev ./dev
 COPY src ./src
+# Обёртка Electron нужна стадии package (scripts/package.mjs копирует main.js).
+COPY packaging ./packaging
 
 # BUILD_NUMBER можно передать снаружи, чтобы не менять счётчик в образе:
 #   docker compose build --build-arg BUILD_NUMBER=42
@@ -46,6 +55,28 @@ RUN npm run build \
  && node scripts/verify_graph.mjs dist
 
 
+FROM build AS package
+
+# fpm собирает deb через системные `ar` и `xz`, которых нет в slim-образе.
+# Ставим их только сюда — в runtime образ они не попадут.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends binutils xz-utils \
+ && rm -rf /var/lib/apt/lists/*
+
+# Упаковка .deb — часть пайплана: падение на этом шаге ломает сборку образа.
+# scripts/package.mjs пишет результат в /src/artifacts/<id>/ и проверяет его
+# через dpkg-deb, поэтому дополнительно требуем наличия самого файла.
+RUN npm run package:deb \
+ && test -n "$(find /src/artifacts -name '*.deb' -print -quit)"
+
+# Нормализуем выход в фиксированный /out: в runtime не попадают временные
+# payload-/electron-каталоги, и имя файла не зависит от номера сборки.
+RUN mkdir -p /out \
+ && cp "$(find /src/artifacts -name '*.deb' -print -quit)" /out/ \
+ && cp "$(find /src/artifacts -name 'manifest.json' -print -quit)" /out/ \
+ && cd /out && sha256sum *.deb > SHA256SUMS
+
+
 FROM node:24-bookworm-slim AS runtime
 
 WORKDIR /app
@@ -53,6 +84,7 @@ WORKDIR /app
 RUN npm install -g serve@14
 
 COPY --from=build /src/dist ./dist
+COPY --from=package /out/ ./artifacts/
 
 ENV PORT=3000
 EXPOSE 3000

@@ -66,11 +66,21 @@ npm run build                # или: bash scripts/build_dist.sh
 
 Docker-образ собирается по пайплайну из `Dockerfile`: `deps` (`npm ci`) →
 `test` (`npm test`) → `build` (копируются `dev/`, `scripts/`, весь `src/`,
-затем `npm run build` и `npm run verify:graph`) → `runtime` (`serve dist`).
+затем `npm run build` и `npm run verify:graph`) → `package` (`npm run package:deb`)
+→ `runtime` (`serve dist`). Упаковка `.deb` — часть того же пайплайна: если она
+падает, сборка образа не завершается. Готовый пакет, `manifest.json` и
+`SHA256SUMS` лежат в `/app/artifacts/` образа; достать их на хост можно так:
+
+```bash
+docker cp zqwy_web:/app/artifacts/ ./artifacts-from-image/
+```
+
 Генерация каталога музыки (`src/tracks/`), заметок (`src/notes/`) вместе с
 `note-graph.json`, версии и поискового индекса выполняется на каждой сборке
 образа. Номер сборки можно передать снаружи: `docker compose build --build-arg BUILD_NUMBER=42`.
-Файл `.dockerignore` держит вне контекста `node_modules/`, `dist/` и `.git`.
+Файл `.dockerignore` держит вне контекста `node_modules/`, `dist/`, `.cache/`,
+`artifacts/` и `.git`. Имейте в виду: `.deb` со всеми треками добавляет к образу
+примерно 680 МБ.
 По умолчанию `docker-compose.yaml` отдаёт именно собранный в образе `dist`,
 поэтому после пересборки контейнер получает актуальные треки, заметки и граф.
 
@@ -1174,6 +1184,32 @@ docker compose up -d --build    # только если менялся Dockerfil
 Важно: `./dist` в `volumes` — это путь на машине, где запущен Docker-демон.
 Если демон удалённый, сборка должна находиться именно там. Для обычного
 локального Docker достаточно `npm run build` в этом каталоге.
+
+## Упаковка под платформы (`artifacts/`)
+
+Сайт не компилируется, а упаковывается: десктопная обёртка поднимает локальный
+HTTP-сервер на `127.0.0.1` и открывает `dist/` в WebView. Так работают `fetch()`
+JSON-данных, ES-модули и аудио с `Range`-запросами — всё то, что ломается при
+открытии через `file://`. Service worker в обёртке отключён: обновление приходит
+вместе с новой версией приложения.
+
+```bash
+npm run build         # обновить dist/ (и build-info.json)
+npm run package:deb   # собрать artifacts/<id>/linux/*.deb
+npm run payload       # только подготовить копию dist/, без сборки пакета
+```
+
+Имя каталога артефакта берётся из `dev/data/build-info.json`:
+`v1.1.0-b75-8ea60ec`. Внутри — `payload-full/`, временный проект
+`electron/`, готовый `linux/*.deb`, `logs/` и `manifest.json` с размером и
+SHA256. Каталог `artifacts/` игнорируется git; подробности — в
+[`artifacts/README.md`](./artifacts/README.md).
+
+Сейчас реализован только **Linux `.deb`** (electron-builder, профиль `full` со
+всеми ~545 МБ треков). Дубль треков `game/src/tracks/` в пакет не кладётся —
+локальный сервер перенаправляет путь на `src/tracks/`. Следующий шаг — Windows
+`.exe`, macOS `.dmg` (собирается только на macOS), Android `.apk` (TWA или
+Capacitor) и подписи: GPG/PFX/keystore/Apple ID.
 
 ## Аудит генераторов wiki-страниц
 

@@ -24,6 +24,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeFileSafe } from "./lib/write-file-smb-safe.mjs";
 import { buildNoteGraph } from "./lib/note-graph.mjs";
+import { expandLiveTables } from "./lib/live-tables.mjs";
 import {
   NOTES_DIR,
   normalizeNotes,
@@ -220,6 +221,13 @@ for (const note of notes) {
   // stripped here so HTML, search text and graph excerpts agree.
   note.text = note.variants.ru.text;
 }
+
+// Live Tables are resolved before the HTML/i18n dictionaries are built so
+// generated tables are identical in every language variant and in the graph.
+const graph = buildNoteGraph(notes);
+const liveTables = expandLiveTables(notes, graph);
+if (liveTables) console.log(`Live Tables: развёрнуто таблиц: ${liveTables}`);
+
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
 // Drop pages from notes that have since been removed or renamed.
@@ -354,9 +362,6 @@ writeFileSafe(META_FILE, `${JSON.stringify({
   })),
 }, null, 2)}\n`);
 
-// Graph data is derived from the same parse, so links always point at pages
-// that actually exist in this build (no stale slugs after renames).
-const graph = buildNoteGraph(notes);
 fs.mkdirSync(path.dirname(GRAPH_FILE), { recursive: true });
 writeFileSafe(GRAPH_FILE, `${JSON.stringify(graph, null, 2)}\n`);
 

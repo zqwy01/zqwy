@@ -2,10 +2,10 @@
 /*
  * Optional RU/EN/DE variants for notes.
  *
- * Russian notes stay in src/notes/ and remain the canonical source (slugs,
- * dates, graph links). Translations live in src/notes-i18n/<lang>/ with the
- * same relative paths, plus src/notes-i18n/index.json for short titles and
- * folder labels. Missing or empty variants simply fall back to Russian.
+ * Canonical Russian notes live in src/notes/ru/ and define slugs, dates and
+ * graph links. Translations live alongside them in src/notes/en/ and
+ * src/notes/de/ with the same relative paths. src/notes/i18n.json provides
+ * short titles and folder labels. Missing or empty variants fall back to RU.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -13,20 +13,26 @@ import { fileURLToPath } from "node:url";
 import { markdownToHtml, sectionLabel, slugify } from "./notes-source.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const NOTES_I18N_ROOT = path.resolve(HERE, "../..", "src", "notes-i18n");
+export const NOTES_ROOT = path.resolve(HERE, "../..", "src", "notes");
+export const NOTES_I18N_ROOT = NOTES_ROOT; // compatibility export
 export const NOTE_LANGUAGES = ["ru", "en", "de"];
-const INDEX_FILE = path.join(NOTES_I18N_ROOT, "index.json");
+const INDEX_FILE = path.join(NOTES_ROOT, "i18n.json");
+const LEGACY_INDEX_FILE = path.join(NOTES_ROOT, "..", "notes-i18n", "index.json");
+
+function readJson(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    return null;
+  }
+}
 
 export function loadNoteTranslationIndex() {
-  try {
-    const data = JSON.parse(fs.readFileSync(INDEX_FILE, "utf8"));
-    return {
-      titles: data && typeof data.titles === "object" && data.titles ? data.titles : {},
-      sections: data && typeof data.sections === "object" && data.sections ? data.sections : {},
-    };
-  } catch {
-    return { titles: {}, sections: {} };
-  }
+  const data = readJson(INDEX_FILE) || readJson(LEGACY_INDEX_FILE) || {};
+  return {
+    titles: data && typeof data.titles === "object" && data.titles ? data.titles : {},
+    sections: data && typeof data.sections === "object" && data.sections ? data.sections : {},
+  };
 }
 
 export function sectionTranslationKey(section) {
@@ -77,9 +83,8 @@ export function parseNoteVariant(raw, { fallbackTitle = "", indexTitle = "" } = 
   const title = (fields.title || indexTitle || heading?.[1] || fallbackTitle || "").trim();
   const body = heading ? withoutFrontmatter.replace(heading[0], "") : withoutFrontmatter;
   const text = cleanText(body);
-  // Front matter is metadata for search/titles, but the note pages have always
-  // rendered it as text (story-tree notes keep their whole payload there), so
-  // keep the original rendering in every language.
+  // Front matter is metadata for search/titles, but note pages render it as
+  // text; keep the original rendering in every language.
   const displaySource = heading ? raw.replace(heading[0], "") : raw;
   return {
     title,
@@ -90,20 +95,25 @@ export function parseNoteVariant(raw, { fallbackTitle = "", indexTitle = "" } = 
   };
 }
 
+function noteLangFile(lang, note) {
+  const relative = note.relative || "";
+  return path.join(NOTES_ROOT, lang, relative);
+}
+
 /**
  * Build a `{ ru, en, de }` map for one note. EN/DE entries are null when no
  * translation file exists; callers fall back to the RU variant.
  */
 export function loadNoteVariants(note, index = loadNoteTranslationIndex()) {
-  const sourceFile = note.file || path.join(path.resolve(HERE, "../..", "src", "notes"), note.relative);
-  const rawRu = fs.readFileSync(sourceFile, "utf8");
+  const ruFile = note.file || noteLangFile("ru", note);
+  const rawRu = fs.readFileSync(ruFile, "utf8");
   const variants = {
     ru: parseNoteVariant(rawRu, { fallbackTitle: note.title || "" }),
     en: null,
     de: null,
   };
   for (const lang of ["en", "de"]) {
-    const file = path.join(NOTES_I18N_ROOT, lang, note.relative);
+    const file = noteLangFile(lang, note);
     if (!fs.existsSync(file)) continue;
     let raw;
     try { raw = fs.readFileSync(file, "utf8"); } catch { continue; }

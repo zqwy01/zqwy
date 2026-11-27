@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { parseNote, NOTES_DIR } from "./notes-source.mjs";
+import { parseNote, NOTES_RU_DIR } from "./notes-source.mjs";
 import {
   loadNoteTranslationIndex,
   loadNoteVariants,
@@ -24,14 +24,12 @@ test("parseNoteVariant separates front matter from searchable text and prefers t
   assert.equal(parsed.description, "Aesthetics: Indie Folk;");
   assert.ok(!parsed.text.includes("---"));
   assert.ok(!parsed.text.includes("tags:"));
-  // Pages keep rendering front matter as before; story-tree notes store their
-  // whole payload there, so hiding it would leave an empty article.
   assert.ok(parsed.html.includes("tags:"));
 });
 
 test("real EN/DE variants exist for translated notes", () => {
   const relative = "music/effects.md";
-  const note = parseNote(path.join(NOTES_DIR, relative), NOTES_DIR);
+  const note = parseNote(path.join(NOTES_RU_DIR, relative), NOTES_RU_DIR);
   const variants = loadNoteVariants(note, loadNoteTranslationIndex());
   assert.ok(variants.en, "English note variant should exist");
   assert.ok(variants.de, "German note variant should exist");
@@ -44,8 +42,8 @@ test("real EN/DE variants exist for translated notes", () => {
 
 test("missing translations fall back to the Russian variant", () => {
   const relative = "tiddly/notes/algiz.md";
-  const source = path.join(NOTES_DIR, relative);
-  const note = parseNote(source, NOTES_DIR);
+  const source = path.join(NOTES_RU_DIR, relative);
+  const note = parseNote(source, NOTES_RU_DIR);
   const variants = loadNoteVariants(note, loadNoteTranslationIndex());
   assert.equal(variants.en, null);
   assert.equal(variantFor(variants, "en"), variants.ru);

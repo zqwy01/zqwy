@@ -134,17 +134,19 @@ body {
 
 /* --- top of the page: logo first, headings under it ---
    The shared logo/search block lives on every page (home, links, music, game,
-   wiki). One rule for all of them: it stays docked at the same top inset for
-   the whole scroll. Sticky keeps it in normal flow (no layout shift and no
-   fixed-position containing-block surprises) while pinning it to the viewport
-   at --page-top-padding. The opaque shelf hides text scrolling underneath;
-   the catalog reserves the same bar in .site-menu-content so the row never
-   jumps when the overlay opens. z-index lifts it above that overlay. */
+   wiki). One shared rule for all of them: the row is a normal in-flow block at
+   the top of the document. On touch screens it must stay there and scroll with
+   the page — pinning it to the viewport makes it feel detached, with content
+   passing underneath and gestures scrolling "the row" instead of the page.
+   Wide screens opt into sticky below; the opaque shelf there hides text
+   scrolling underneath and the catalog reserves the same bar in
+   .site-menu-content so the row never jumps when the overlay opens. In both
+   cases z-index only lifts it above the overlay while the menu is open. */
 .menu-button-container,
 #menuButtonContainer,
 body.menu-is-open #menuButtonContainer {
-  position: sticky;
-  top: var(--page-top-padding);
+  position: relative;
+  top: auto;
   right: auto;
   bottom: auto;
   left: auto;
@@ -158,9 +160,20 @@ body.menu-is-open #menuButtonContainer {
   min-height: var(--menu-bar-height);
   margin: 0;
   padding: 12px var(--menu-side-padding);
-  background: var(--menu-background);
+  background: transparent;
   visibility: visible;
   opacity: 1;
+}
+/* Wide screens only: keep the row visible without taking it out of the flow.
+   Everything below the breakpoint uses the in-flow rule above. */
+@media (min-width: 560px) {
+  .menu-button-container,
+  #menuButtonContainer,
+  body.menu-is-open #menuButtonContainer {
+    position: sticky;
+    top: var(--page-top-padding);
+    background: var(--menu-background);
+  }
 }
 /* The open menu only needs to restore hit-testing on the row. Geometry stays
    exactly the same as in the shared rule above. */
@@ -271,15 +284,21 @@ body.menu-is-open #menuButtonContainer .menu-trigger-row {
     var(--menu-side-padding)
     clamp(24px, 3vw, 48px);
 }
-/* The docked row already has an opaque shelf; keep this one as a belt-and-
-   braces layer while the catalog is open (older cached menu.css variants had
-   a transparent row here). */
+/* While the catalog is open, the docked wide-screen row needs an opaque shelf
+   so overlay content cannot show through the gap between logo and search. */
 body.menu-is-open #menuButtonContainer::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   background: var(--menu-background);
+}
+/* On small screens the row belongs to the page: it has no opaque shelf to
+   float over the catalog backdrop. */
+@media (max-width: 559.98px) {
+  body.menu-is-open #menuButtonContainer::before {
+    background: transparent;
+  }
 }
 /* The copied stylesheet fades the overlay and translates/scales the whole
    panel. The fade was already neutralised, and the transform used to drag the
@@ -590,6 +609,20 @@ body.menu-is-open {
 .settings-group label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .settings-group input[type="radio"],
 .settings-group input[type="checkbox"] { accent-color: var(--text); }
+.hue-palette-controls[hidden] { display: none; }
+.hue-palette-controls { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.hue-wheel-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.hue-wheel { width: 180px; height: 180px; border-radius: 50%; border: 1px solid var(--border); cursor: crosshair; touch-action: none; background: var(--bg-elevated); }
+.hue-range { width: 180px; accent-color: var(--text); }
+/* Smooth palette rotation */
+:root[data-palette="hue"] body,
+:root[data-palette="hue"] .site-menu,
+:root[data-palette="hue"] .menu-open-button,
+:root[data-palette="hue"] .menu-search-input,
+:root[data-palette="hue"] .settings-group,
+:root[data-palette="hue"] .page-content {
+  transition: background-color 180ms linear, color 180ms linear, border-color 180ms linear, box-shadow 180ms linear;
+}
 .graph-engine-settings .catalog-hint { grid-column: 1 / -1; margin: 0; }
 .graph-engine-settings label { font-size: var(--fs-sm); min-width: 0; }
 .graph-engine-settings label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -633,7 +666,9 @@ body.menu-is-open {
 .settings-build-link { color: inherit; text-decoration: underline; text-decoration-color: var(--border); }
 .settings-build-link:hover, .settings-build-link:focus-visible { color: var(--text); }
 
-/* --- light theme: pure white / black --- */
+/* --- theme/palette overrides ---
+   `data-theme` controls the base light/dark appearance. `data-palette`
+   provides optional comfortable color presets on top of that base theme. */
 :root[data-theme="light"] {
   --bg: #ffffff;
   --bg-elevated: #f5f5f5;
@@ -659,6 +694,208 @@ body.menu-is-open {
 }
 :root[data-theme="light"] .site-menu-backdrop {
   background: rgba(0, 0, 0, 0.35);
+}
+
+/* Comfortable palettes. "default" keeps the classic black/white themes. */
+:root[data-palette="sepia"][data-theme="light"] {
+  --bg: #f4efe4;
+  --bg-elevated: #efe6d6;
+  --bg-elevated-2: #e6dac5;
+  --text: #2f261d;
+  --muted: #746553;
+  --accent: #2f261d;
+  --border: #d2c2a8;
+  --menu-text-color: #2f261d;
+  --menu-background: #f4efe4;
+  --menu-button-background: #efe6d6;
+  --menu-button-background-hover: #e6dac5;
+  --menu-logo-glow: rgba(47, 38, 29, 0.3);
+  --menu-search-bg: #fbf7f0;
+  --menu-search-text: #2f261d;
+  --menu-search-border: #d2c2a8;
+  --menu-search-placeholder: #746553;
+  --focus-border: rgba(47, 38, 29, 0.28);
+  color-scheme: light;
+}
+:root[data-palette="sepia"][data-theme="dark"] {
+  --bg: #211b17;
+  --bg-elevated: #2b241f;
+  --bg-elevated-2: #362d26;
+  --text: #efe4d4;
+  --muted: #b9a892;
+  --accent: #efe4d4;
+  --border: #4b4036;
+  --menu-text-color: #efe4d4;
+  --menu-background: #211b17;
+  --menu-button-background: #2b241f;
+  --menu-button-background-hover: #362d26;
+  --menu-logo-glow: rgba(239, 228, 212, 0.35);
+  --menu-search-bg: #2b241f;
+  --menu-search-text: #efe4d4;
+  --menu-search-border: #4b4036;
+  --menu-search-placeholder: #b9a892;
+  --focus-border: rgba(239, 228, 212, 0.28);
+  color-scheme: dark;
+}
+:root[data-palette="nord"][data-theme="light"] {
+  --bg: #eceff4;
+  --bg-elevated: #e5e9f0;
+  --bg-elevated-2: #d8dee9;
+  --text: #2e3440;
+  --muted: #5e6779;
+  --accent: #2e3440;
+  --border: #c7cedb;
+  --menu-text-color: #2e3440;
+  --menu-background: #eceff4;
+  --menu-button-background: #e5e9f0;
+  --menu-button-background-hover: #d8dee9;
+  --menu-logo-glow: rgba(46, 52, 64, 0.28);
+  --menu-search-bg: #f7f9fc;
+  --menu-search-text: #2e3440;
+  --menu-search-border: #c7cedb;
+  --menu-search-placeholder: #5e6779;
+  --focus-border: rgba(46, 52, 64, 0.26);
+  color-scheme: light;
+}
+:root[data-palette="nord"][data-theme="dark"] {
+  --bg: #2e3440;
+  --bg-elevated: #3b4252;
+  --bg-elevated-2: #434c5e;
+  --text: #eceff4;
+  --muted: #c2cad8;
+  --accent: #eceff4;
+  --border: #596279;
+  --menu-text-color: #eceff4;
+  --menu-background: #2e3440;
+  --menu-button-background: #3b4252;
+  --menu-button-background-hover: #434c5e;
+  --menu-logo-glow: rgba(236, 239, 244, 0.32);
+  --menu-search-bg: #3b4252;
+  --menu-search-text: #eceff4;
+  --menu-search-border: #596279;
+  --menu-search-placeholder: #c2cad8;
+  --focus-border: rgba(236, 239, 244, 0.28);
+  color-scheme: dark;
+}
+:root[data-palette="forest"][data-theme="light"] {
+  --bg: #eef4ee;
+  --bg-elevated: #e3ece3;
+  --bg-elevated-2: #d6e2d6;
+  --text: #243228;
+  --muted: #5d7263;
+  --accent: #243228;
+  --border: #c2d0c2;
+  --menu-text-color: #243228;
+  --menu-background: #eef4ee;
+  --menu-button-background: #e3ece3;
+  --menu-button-background-hover: #d6e2d6;
+  --menu-logo-glow: rgba(36, 50, 40, 0.28);
+  --menu-search-bg: #f7fbf7;
+  --menu-search-text: #243228;
+  --menu-search-border: #c2d0c2;
+  --menu-search-placeholder: #5d7263;
+  --focus-border: rgba(36, 50, 40, 0.26);
+  color-scheme: light;
+}
+:root[data-palette="forest"][data-theme="dark"] {
+  --bg: #18211b;
+  --bg-elevated: #202c24;
+  --bg-elevated-2: #29372e;
+  --text: #e6efe8;
+  --muted: #a9b9ad;
+  --accent: #e6efe8;
+  --border: #415246;
+  --menu-text-color: #e6efe8;
+  --menu-background: #18211b;
+  --menu-button-background: #202c24;
+  --menu-button-background-hover: #29372e;
+  --menu-logo-glow: rgba(230, 239, 232, 0.32);
+  --menu-search-bg: #202c24;
+  --menu-search-text: #e6efe8;
+  --menu-search-border: #415246;
+  --menu-search-placeholder: #a9b9ad;
+  --focus-border: rgba(230, 239, 232, 0.26);
+  color-scheme: dark;
+}
+:root[data-palette="ocean"][data-theme="light"] {
+  --bg: #edf4f8;
+  --bg-elevated: #e1edf4;
+  --bg-elevated-2: #d3e3ee;
+  --text: #1f2f3a;
+  --muted: #597181;
+  --accent: #1f2f3a;
+  --border: #bfd2de;
+  --menu-text-color: #1f2f3a;
+  --menu-background: #edf4f8;
+  --menu-button-background: #e1edf4;
+  --menu-button-background-hover: #d3e3ee;
+  --menu-logo-glow: rgba(31, 47, 58, 0.28);
+  --menu-search-bg: #f8fcff;
+  --menu-search-text: #1f2f3a;
+  --menu-search-border: #bfd2de;
+  --menu-search-placeholder: #597181;
+  --focus-border: rgba(31, 47, 58, 0.26);
+  color-scheme: light;
+}
+:root[data-palette="ocean"][data-theme="dark"] {
+  --bg: #162029;
+  --bg-elevated: #1d2b36;
+  --bg-elevated-2: #253746;
+  --text: #e5eef4;
+  --muted: #aabccd;
+  --accent: #e5eef4;
+  --border: #3d5467;
+  --menu-text-color: #e5eef4;
+  --menu-background: #162029;
+  --menu-button-background: #1d2b36;
+  --menu-button-background-hover: #253746;
+  --menu-logo-glow: rgba(229, 238, 244, 0.32);
+  --menu-search-bg: #1d2b36;
+  --menu-search-text: #e5eef4;
+  --menu-search-border: #3d5467;
+  --menu-search-placeholder: #aabccd;
+  --focus-border: rgba(229, 238, 244, 0.26);
+  color-scheme: dark;
+}
+:root[data-palette="rose"][data-theme="light"] {
+  --bg: #f8f1f3;
+  --bg-elevated: #f1e6e9;
+  --bg-elevated-2: #e8d9dd;
+  --text: #352629;
+  --muted: #786367;
+  --accent: #352629;
+  --border: #d8c4ca;
+  --menu-text-color: #352629;
+  --menu-background: #f8f1f3;
+  --menu-button-background: #f1e6e9;
+  --menu-button-background-hover: #e8d9dd;
+  --menu-logo-glow: rgba(53, 38, 41, 0.26);
+  --menu-search-bg: #fffafb;
+  --menu-search-text: #352629;
+  --menu-search-border: #d8c4ca;
+  --menu-search-placeholder: #786367;
+  --focus-border: rgba(53, 38, 41, 0.24);
+  color-scheme: light;
+}
+:root[data-palette="rose"][data-theme="dark"] {
+  --bg: #24191d;
+  --bg-elevated: #2f2227;
+  --bg-elevated-2: #3b2b32;
+  --text: #f2e7ea;
+  --muted: #c7b2b8;
+  --accent: #f2e7ea;
+  --border: #564148;
+  --menu-text-color: #f2e7ea;
+  --menu-background: #24191d;
+  --menu-button-background: #2f2227;
+  --menu-button-background-hover: #3b2b32;
+  --menu-logo-glow: rgba(242, 231, 234, 0.3);
+  --menu-search-bg: #2f2227;
+  --menu-search-text: #f2e7ea;
+  --menu-search-border: #564148;
+  --menu-search-placeholder: #c7b2b8;
+  --focus-border: rgba(242, 231, 234, 0.24);
+  color-scheme: dark;
 }
 
 /* --- animated theme switch ---

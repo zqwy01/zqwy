@@ -18,6 +18,7 @@ export function initContext(P) {
   P.BUILD_INFO_URL = new URL("data/build-info.json", P.SITE_ROOT).href;
   P.baseRelativeUrl = (path) => new URL(path, P.SITE_ROOT).href;
   P.systemQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+  P.PALETTES = ["default", "sepia", "nord", "forest", "ocean", "rose", "hue"];
 
   /* Site chrome and note content are translated into RU/EN/DE. The search
      index always covers all three languages, regardless of the UI setting. */
@@ -83,6 +84,16 @@ export function initContext(P) {
       graphEngineSpringy: "Springy",
       graphEngineForce3D: "3d-force-graph",
       theme: "Тема", themeDark: "Тёмная", themeLight: "Светлая", themeSystem: "Системная",
+      palette: "Палитра",
+      paletteDefault: "Классическая",
+      paletteSepia: "Сепия",
+      paletteNord: "Nord",
+      paletteForest: "Лес",
+      paletteOcean: "Океан",
+      paletteRose: "Роза",
+      paletteHue: "Цветовой круг",
+      paletteHint: "Палитра меняет оттенки поверх светлой или тёмной темы.",
+      paletteHueHint: "Поверните круг — палитра плавно поменяется.",
       search: "Поиск", rememberQuery: "Запоминать последний запрос",
       language: "Язык", languageRu: "Русский", languageEn: "English", languageDe: "Deutsch",
       reset: "Сбросить", save: "Сохранить",
@@ -240,6 +251,16 @@ export function initContext(P) {
       graphEngineSpringy: "Springy",
       graphEngineForce3D: "3d-force-graph",
       theme: "Theme", themeDark: "Dark", themeLight: "Light", themeSystem: "System",
+      palette: "Palette",
+      paletteDefault: "Classic",
+      paletteSepia: "Sepia",
+      paletteNord: "Nord",
+      paletteForest: "Forest",
+      paletteOcean: "Ocean",
+      paletteRose: "Rose",
+      paletteHue: "Color wheel",
+      paletteHint: "The palette changes colors on top of the light or dark theme.",
+      paletteHueHint: "Rotate the wheel — the palette changes smoothly.",
       search: "Search", rememberQuery: "Remember last query",
       language: "Language", languageRu: "Russian", languageEn: "English", languageDe: "German",
       reset: "Reset", save: "Save",
@@ -385,6 +406,16 @@ export function initContext(P) {
       graphEngineVis: "vis.js · Network", graphEngineJoint: "JointJS", graphEngineForceGraph: "force-graph",
       graphEngineSpringy: "Springy", graphEngineForce3D: "3d-force-graph",
       theme: "Design", themeDark: "Dunkel", themeLight: "Hell", themeSystem: "System",
+      palette: "Palette",
+      paletteDefault: "Klassisch",
+      paletteSepia: "Sepia",
+      paletteNord: "Nord",
+      paletteForest: "Wald",
+      paletteOcean: "Ozean",
+      paletteRose: "Rose",
+      paletteHue: "Farbkreis",
+      paletteHint: "Die Palette ändert die Farben über dem hellen oder dunklen Design.",
+      paletteHueHint: "Drehen Sie den Kreis — die Palette ändert sich sanft.",
       search: "Suche", rememberQuery: "Letzte Anfrage merken",
       language: "Sprache", languageRu: "Russisch", languageEn: "Englisch", languageDe: "Deutsch",
       reset: "Zurücksetzen", save: "Speichern",
@@ -479,9 +510,10 @@ export function initContext(P) {
     },
   };
   P.language = "ru";
-  // A theme chosen in the settings form is only a preview until Save is pressed.
+  // A theme/palette chosen in the settings form is only a preview until Save.
   // It lives in memory so a reload falls back to the last saved choice.
   P.previewTheme = null;
+  P.previewPalette = null;
   P.previewLanguage = null;
   P.themeAnimTimer = 0;
   P.langAnimTimer = 0;

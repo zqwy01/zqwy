@@ -1,0 +1,98 @@
+{
+  "titles": {
+    "aesthics/folk.md": {
+      "en": "Aesthetics: Indie Folk",
+      "de": "Ästhetik: Indie-Folk"
+    },
+    "bio/whoami.md": {
+      "en": "Source: [removed]",
+      "de": "Quelle: [entfernt]"
+    },
+    "linux/ubuntu_studio.md": {
+      "en": "Ubuntu Studio",
+      "de": "Ubuntu Studio"
+    },
+    "messangers/deltachat.md": {
+      "en": "Delta Chat",
+      "de": "Delta Chat"
+    },
+    "music_albums/death_to_capital.md": {
+      "en": "Crises, Sudden Spikes, Emotional Outbursts",
+      "de": "Krisen, plötzliche Ausschläge, emotionale Ausbrüche"
+    },
+    "music_albums/Why Not.md": {
+      "en": "Why Not",
+      "de": "Warum nicht"
+    },
+    "music/effects.md": {
+      "en": "List of Music Effects",
+      "de": "Liste der Musikeffekte"
+    },
+    "phi/author.md": {
+      "en": "Authorship",
+      "de": "Urheberschaft"
+    },
+    "phi/factory.md": {
+      "en": "AI Production",
+      "de": "KI-Produktion"
+    },
+    "phi/oncology_in_russia.md": {
+      "en": "Oncology in Russia",
+      "de": "Onkologie in Russland"
+    },
+    "phi/soc.md": {
+      "en": "Socialization",
+      "de": "Sozialisation"
+    },
+    "phi/sound_but_text.md": {
+      "en": "Sound as Text",
+      "de": "Klang als Text"
+    },
+    "rhymes/bedolapa.md": {
+      "en": "The Poor Fellow",
+      "de": "Der arme Kerl"
+    },
+    "rhymes/whisper.md": {
+      "en": "Whisper for an Ear",
+      "de": "Flüstern für ein Ohr"
+    },
+    "sound_design/Панорамирование.md": {
+      "en": "Panning",
+      "de": "Panoramierung"
+    },
+    "updates/1.1.md": {
+      "en": "Update 1.1",
+      "de": "Update 1.1"
+    },
+    "zemic/00. Ветвь Лабиринта.md": {
+      "en": "Branch of the Labyrinth",
+      "de": "Zweig des Labyrinths"
+    },
+    "zemic/01.1 Пробуждение у Скрижали.md": {
+      "en": "At the Tablet",
+      "de": "An der Tafel"
+    },
+    "zemic/01.2 Скрижаль.md": {
+      "en": "The Tablet",
+      "de": "Die Tafel"
+    }
+  },
+  "sections": {
+    "": { "en": "General", "de": "Allgemein" },
+    "aesthics": { "en": "Aesthetics", "de": "Ästhetik" },
+    "bio": { "en": "Bio", "de": "Bio" },
+    "dev": { "en": "Dev", "de": "Entwicklung" },
+    "genres": { "en": "Genres", "de": "Genres" },
+    "linux": { "en": "Linux", "de": "Linux" },
+    "messangers": { "en": "Messengers", "de": "Messenger" },
+    "music": { "en": "Music", "de": "Musik" },
+    "music_albums": { "en": "Music Albums", "de": "Musikalben" },
+    "notes": { "en": "Notes", "de": "Notizen" },
+    "phi": { "en": "Philosophy", "de": "Philosophie" },
+    "rhymes": { "en": "Rhymes", "de": "Reime" },
+    "sound_design": { "en": "Sound Design", "de": "Sounddesign" },
+    "tiddly": { "en": "TiddlyWiki", "de": "TiddlyWiki" },
+    "updates": { "en": "Updates", "de": "Aktualisierungen" },
+    "zemic": { "en": "Zemic", "de": "Zemic" }
+  }
+}

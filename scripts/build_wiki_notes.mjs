@@ -1,23 +1,18 @@
 #!/usr/bin/env node
 /*
- * Generate the "zqwy" notes mode from markdown files in src/notes/.
+ * Generate the "zqwy" notes mode from markdown files in src/notes/ru/.
  *
- * Source:  src/notes/**\/*.md            (hand-written markdown)
- *          src/notes/**\/*.txt and text files without an extension are
- *          normalized to .md in place on every build, so newly added folders
- *          and nested notes are picked up without manual conversion.
- * Output:  dev/wiki/zqwy/index.html      (notes landing, SPA-compatible)
- *          dev/wiki/zqwy/<slug>.html     (one page per note)
- *          dev/data/wiki-notes.json      (metadata for build_search_index.mjs)
- *          dev/data/note-graph.json      (nodes/links for the graph page)
+ * Source:  src/notes/ru/**\/*.md           (canonical Russian markdown)
+ *          src/notes/en/**\/*.md           (optional English variants)
+ *          src/notes/de/**\/*.md           (optional German variants)
+ *          src/notes/i18n.json            (short title/section labels)
+ * Output:  dev/wiki/zqwy/index.html        (notes landing, SPA-compatible)
+ *          dev/wiki/zqwy/<slug>.html       (one page per note)
+ *          dev/data/wiki-notes.json        (metadata for build_search_index.mjs)
+ *          dev/data/note-graph.json        (nodes/links for the graph page)
  *
- * Notes are grouped by directory path inside src/notes/ and shown as a
+ * Notes are grouped by directory path inside src/notes/ru/ and shown as a
  * collapsible tree on the landing page so folders/categories can be expanded.
- *
- * No markdown dependency is used: the small converter in lib/notes-source.mjs
- * handles the subset needed for notes — headings, lists, code fences,
- * paragraphs and inline emphasis/code/links. Run automatically from
- * scripts/build_dist.sh.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -26,14 +21,13 @@ import { writeFileSafe } from "./lib/write-file-smb-safe.mjs";
 import { buildNoteGraph } from "./lib/note-graph.mjs";
 import { expandLiveTables } from "./lib/live-tables.mjs";
 import {
-  NOTES_DIR,
+  NOTES_RU_DIR,
   normalizeNotes,
   walkNotes as walk,
   escapeHtml,
   parseNote,
   sectionLabel,
   noteCategory,
-  slugify,
 } from "./lib/notes-source.mjs";
 import {
   NOTE_LANGUAGES,
@@ -83,9 +77,28 @@ function shell({ title, description, body, depth, isIndex = false, titleKey = ""
           theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
         }
         document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
+        var palettes = ["default", "sepia", "nord", "forest", "ocean", "rose", "hue"];
+        var palette = s && palettes.indexOf(s.palette) >= 0 ? s.palette : "default";
+        document.documentElement.dataset.palette = palette;
+        if (palette === "hue") {
+          var hv = Number(s && s.paletteHue);
+          if (!isFinite(hv)) hv = 210;
+          hv = ((hv % 360) + 360) % 360;
+          var light = theme === "light";
+          var hsl = function(h,sat,l){ return "hsl("+Math.round(h)+" "+Math.round(sat)+"% "+Math.round(l)+"%)"; };
+          var bg=hsl(hv,light?28:22,light?96:8), e1=hsl(hv,light?24:18,light?92:12), e2=hsl(hv,light?22:16,light?88:16);
+          var tx=hsl(hv,light?24:20,light?12:94), mu=hsl(hv,light?14:12,light?38:72), bd=hsl(hv,light?18:14,light?78:28), ac=hsl(hv,light?45:35,light?32:72);
+          var r=document.documentElement.style;
+          r.setProperty("--bg",bg); r.setProperty("--bg-elevated",e1); r.setProperty("--bg-elevated-2",e2);
+          r.setProperty("--text",tx); r.setProperty("--muted",mu); r.setProperty("--accent",ac); r.setProperty("--border",bd);
+          r.setProperty("--menu-text-color",tx); r.setProperty("--menu-background",bg); r.setProperty("--menu-button-background",e1); r.setProperty("--menu-button-background-hover",e2);
+          r.setProperty("--menu-search-bg",light?hsl(hv,30,98):e1); r.setProperty("--menu-search-text",tx); r.setProperty("--menu-search-border",bd); r.setProperty("--menu-search-placeholder",mu);
+          r.setProperty("--focus-border",light?"hsla("+hv+",30%,20%,0.28)":"hsla("+hv+",25%,92%,0.28)");
+          r.setProperty("color-scheme", light ? "light" : "dark");
+        }
         var language = s && s.language ? s.language : "ru";
         document.documentElement.lang = ["ru", "en", "de"].indexOf(language) >= 0 ? language : "ru";
-      } catch (e) { document.documentElement.dataset.theme = "dark"; }
+      } catch (e) { document.documentElement.dataset.theme = "dark"; document.documentElement.dataset.palette = "default"; }
     })();
   </script>
   <script type="application/json" id="zqwy-note-i18n">${i18nJson}</script>
@@ -106,7 +119,7 @@ function shell({ title, description, body, depth, isIndex = false, titleKey = ""
       </div>
       <header class="home-head notes-head">
         <h1 class="home-title">zqwy notes</h1>
-        <p class="home-heading" data-i18n="notesHeading">Заметки в формате markdown, собранные из src/notes/.</p>
+        <p class="home-heading" data-i18n="notesHeading">Заметки в формате markdown, собранные из src/notes/ru/.</p>
 ${isIndex ? "" : `        <a class="notes-back" href="${base}wiki/zqwy/"><span aria-hidden="true">←</span> <span data-i18n="notesBack">Назад к заметкам</span></a>\n`}        <a class="notes-graph-link" href="${base}wiki/graph/"><span aria-hidden="true">✦</span> <span data-i18n="notesGraphLink">Граф заметок</span></a>
       </header>
       <article class="notes-article">
@@ -142,15 +155,12 @@ function sortedFolders(node) {
   return [...node.folders.values()].sort((a, b) => a.name.localeCompare(b.name, "ru"));
 }
 function sortedNotes(node) {
-  // Blog format: newest dated entries first; title keeps ties deterministic.
   return [...node.notes].sort((a, b) =>
     b.date.localeCompare(a.date) ||
     a.title.localeCompare(b.title, "ru") ||
     a.relative.localeCompare(b.relative, "ru"));
 }
 
-// Small, meaning-based badges for the note directories. Unknown folders get
-// a plain folder icon instead of an empty glyph.
 const FOLDER_ICONS = {
   aesthics: "🎨",
   bio: "🧬",
@@ -207,30 +217,25 @@ function countFolders(node) {
   return n;
 }
 
-const normalized = normalizeNotes(NOTES_DIR);
+const normalized = normalizeNotes(NOTES_RU_DIR);
 if (normalized) console.log(`Нормализовано заметок: ${normalized} → .md`);
 const translationIndex = loadNoteTranslationIndex();
-const notes = walk(NOTES_DIR).map((file) => ({ file, ...parseNote(file, NOTES_DIR) }));
+const notes = walk(NOTES_RU_DIR).map((file) => ({ file, ...parseNote(file, NOTES_RU_DIR) }));
 for (const note of notes) {
   note.variants = loadNoteVariants(note, translationIndex);
   note.sectionI18n = Object.fromEntries(NOTE_LANGUAGES.map((lang) => [
     lang,
     translatedSectionLabel(note.section, lang, translationIndex),
   ]));
-  // Front matter is metadata, not article text. The canonical RU variant is
-  // stripped here so HTML, search text and graph excerpts agree.
   note.text = note.variants.ru.text;
 }
 
-// Live Tables are resolved before the HTML/i18n dictionaries are built so
-// generated tables are identical in every language variant and in the graph.
 const graph = buildNoteGraph(notes);
 const liveTables = expandLiveTables(notes, graph);
 if (liveTables) console.log(`Live Tables: развёрнуто таблиц: ${liveTables}`);
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
-// Drop pages from notes that have since been removed or renamed.
 for (const file of fs.readdirSync(OUT_DIR)) {
   if (file.endsWith(".html") && file !== "index.html") {
     fs.rmSync(path.join(OUT_DIR, file), { force: true });
@@ -241,8 +246,6 @@ const tree = buildTree(notes);
 const orderedNotes = flattenTree(tree);
 const folderCount = countFolders(tree);
 
-/* One dictionary per language, merged into the site's P.I18N at runtime.
-   Only keys needed by the current page are embedded in its <head>. */
 const allI18n = {
   ru: { notesPageTitle: "zqwy — notes", notesPageDesc: "Заметки zqwy в формате markdown" },
   en: { notesPageTitle: "zqwy — notes", notesPageDesc: "ZQWY notes in markdown" },
@@ -284,7 +287,7 @@ const indentLines = (html, spaces) => html.split("\n").map((line) => `${" ".repe
 
 const treeHtml = notes.length
   ? `        <nav class="notes-tree" aria-label="Заметки">\n${renderTree(tree, 5)}        </nav>`
-  : `        <p class="notes-empty" data-i18n="notesEmpty">Заметки пока не добавлены. Положите .md-файлы в src/notes/.</p>`;
+  : `        <p class="notes-empty" data-i18n="notesEmpty">Заметки пока не добавлены. Положите .md-файлы в src/notes/ru/.</p>`;
 
 const previewsHtml = orderedNotes.map((note) => `        <section class="note-preview" id="note-${escapeHtml(note.slug)}">
           <p class="note-preview-section" data-i18n="noteSection.${escapeHtml(sectionKey(note.section))}">${escapeHtml(sectionLabel(note.section))}</p>
@@ -295,9 +298,6 @@ ${indentLines(note.variants.ru.html, 10)}
           </div>
         </section>`).join("\n");
 
-// The blog title belongs where the chronological feed actually starts —
-// after the category tree, not in the shared page header (and not on every
-// individual note page).
 const blogHeadingHtml = notes.length
   ? `        <header class="blog-head">
           <p class="home-heading blog-hint" data-i18n="blogHeading">Блог · хронология</p>
@@ -345,8 +345,6 @@ writeFileSafe(META_FILE, `${JSON.stringify({
     section: note.section,
     sectionI18n: Object.fromEntries(NOTE_LANGUAGES.map((lang) => [lang, translatedSectionLabel(note.section, lang, translationIndex)])),
     relative: note.relative,
-    // Keep the full note text searchable: important phrases can easily sit
-    // past the first 240 characters, and the index is still tiny.
     text: note.text,
     textI18n: Object.fromEntries(NOTE_LANGUAGES.map((lang) => [lang, variantFor(note.variants, lang).text])),
     category: noteCategory(note.section),

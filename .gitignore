@@ -31,9 +31,10 @@ dev/vendor/*
 !dev/game/
 dev/game/*
 !dev/game/forgotten_peacemaker/
-# Локальные заметки bio/job и их копия в сборке
+# Локальные заметки bio/job и их копии в сборке — во всех языках
 src/notes/bio/job/
-dist/src/notes/bio/job/
+src/notes/*/bio/job/
+dist/src/notes/*/bio/job/
 
 # Источники PWA: манифест, registration-модуль и иконки.
 !dev/manifest.webmanifest

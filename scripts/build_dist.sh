@@ -204,6 +204,15 @@ if [[ -d "$PROJECT_DIR/src" ]]; then
     fi
 fi
 
+# Локальные заметки bio/job (RU и все переводы) не должны попадать в сборку:
+# cp -al создаёт жёсткие ссылки, удаление здесь не трогает исходники в src/.
+for private_dir in "$DIST_DIR"/src/notes/*/bio/job; do
+    if [[ -d "$private_dir" ]]; then
+        echo "Исключаем локальные заметки: ${private_dir#"$DIST_DIR"/}"
+        rm -rf -- "$private_dir"
+    fi
+done
+
 # Некоторые игры лежат во вложенных папках (the_remaining_one/beat) и ищут
 # музыку по ../../src/tracks. Для них дублируем архив треков жёсткими
 # ссылками внутри game/ — дополнительного места на диске это не занимает.

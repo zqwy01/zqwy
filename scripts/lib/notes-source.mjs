@@ -15,16 +15,40 @@ import { writeFileSafe } from "./write-file-smb-safe.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 export const NOTES_DIR = path.resolve(HERE, "../..", "src", "notes");
+export const NOTES_RU_DIR = path.join(NOTES_DIR, "ru");
+export const NOTES_I18N_DIR = NOTES_DIR; // compatibility export
+
+// Локальные заметки bio/job не публикуются ни на одном языке. Фильтр живёт
+// здесь, чтобы все генераторы (страницы wiki, граф, поиск и TiddlyWiki)
+// работали с одним и тем же набором заметок. Переводы подхватываются только
+// для заметок, которые прошли этот фильтр.
+export const PRIVATE_NOTE_DIR = "bio/job";
+export const NOTE_LANG_DIRS = new Set(["ru", "en", "de"]);
+
+function relativeFromNotes(file) {
+  return path.relative(NOTES_DIR, file).replace(/\\/g, "/");
+}
+
+export function isPrivateNote(file) {
+  const relative = relativeFromNotes(file).replace(/^(ru|en|de)\//, "");
+  return relative === PRIVATE_NOTE_DIR || relative.startsWith(`${PRIVATE_NOTE_DIR}/`);
+}
+
+export function noteRelative(file, root = NOTES_DIR) {
+  const relative = path.relative(root, file).replace(/\\/g, "/");
+  return relative.replace(/^(ru|en|de)\//, "");
+}
 
 // Plain-text notes sometimes arrive as .txt or with no extension at all
 // (e.g. "Панорамирование"). Convert them to .md in place so the walk below —
 // and every subsequent build — sees them. Other formats (.tid, .meta, ...)
 // are left untouched, and an existing .md note is never overwritten.
-export function normalizeNotes(dir = NOTES_DIR) {
+export function normalizeNotes(dir = NOTES_RU_DIR) {
   if (!fs.existsSync(dir)) return 0;
   let converted = 0;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
+    if (isPrivateNote(full)) continue;
     if (entry.isDirectory()) {
       converted += normalizeNotes(full);
       continue;
@@ -44,11 +68,12 @@ export function normalizeNotes(dir = NOTES_DIR) {
   return converted;
 }
 
-export function walkNotes(dir = NOTES_DIR) {
+export function walkNotes(dir = NOTES_RU_DIR) {
   if (!fs.existsSync(dir)) return [];
   const files = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
+    if (isPrivateNote(full)) continue;
     if (entry.isDirectory()) files.push(...walkNotes(full));
     else if (entry.isFile() && entry.name.toLowerCase().endsWith(".md")) files.push(full);
   }
@@ -87,10 +112,6 @@ export function markdownToHtml(value) {
   let inCode = false;
 
   const flushParagraph = () => {
-    // Markdown treats a single newline as a soft break inside the same
-    // paragraph. Keep those line breaks explicitly: joining lines with a
-    // space loses hand-written formatting (and the minifier collapses a bare
-    // newline during the site build).
     if (paragraph.length) out.push(`<p>${paragraph.map(inlineMarkdown).join("<br>\n")}</p>`);
     paragraph = [];
   };
@@ -154,8 +175,8 @@ export function noteCategory(section) {
   return section ? `Заметки / ${section.split("/").join(" / ")}` : "Заметки";
 }
 
-export function parseNote(file, notesRoot = NOTES_DIR) {
-  notesRoot = typeof notesRoot === "string" ? notesRoot : NOTES_DIR;
+export function parseNote(file, notesRoot = NOTES_RU_DIR) {
+  notesRoot = typeof notesRoot === "string" ? notesRoot : NOTES_RU_DIR;
   const raw = fs.readFileSync(file, "utf8");
   // A date in the YAML front matter wins; otherwise use the file's mtime so
   // the blog timeline still has a stable newest-first order.
@@ -164,7 +185,7 @@ export function parseNote(file, notesRoot = NOTES_DIR) {
   const firstHeading = /^#\s+(.+)$/m.exec(raw);
   const title = (firstHeading?.[1] || path.basename(file, ".md")).trim();
   const body = firstHeading ? raw.replace(/^#\s+.+\n?/m, "") : raw;
-  const relative = path.relative(notesRoot, file).replace(/\\/g, "/");
+  const relative = noteRelative(file, notesRoot);
   const section = sectionOf(relative);
   const baseSlug = slugify(path.basename(file, ".md"));
   const slug = section ? `${slugify(section.replace(/\//g, "-"))}-${baseSlug}` : baseSlug;

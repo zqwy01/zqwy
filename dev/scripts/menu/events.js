@@ -33,15 +33,20 @@ export function bindEvents(P) {
     if (target.closest("#settings-reset")) {
       localStorage.removeItem(P.SETTINGS_KEY);
       P.previewTheme = null;
+      P.previewPalette = null;
+      P.previewPaletteHueValue = null;
       P.previewLanguage = null;
       P.els.settingsForm?.reset();
       if (P.els.input) P.els.input.value = "";
-      P.applyTheme("dark", true);
+      P.applyTheme("dark", true, "default");
       P.applyLanguage("ru", true);
       P.loadBuildInfo();
       if (P.els.settingsForm) {
         const langRadio = P.els.settingsForm.querySelector('input[name="language"][value="ru"]');
         if (langRadio) langRadio.checked = true;
+        const paletteRadio = P.els.settingsForm.querySelector('input[name="palette"][value="default"]');
+        if (paletteRadio) paletteRadio.checked = true;
+        P.els.settingsForm.querySelectorAll("[data-hue-palette-controls]").forEach((el) => { el.hidden = true; });
       }
       P.updateSearchLayout();
       P.setSavedMessage(P.t("resetDone"));
@@ -80,12 +85,28 @@ export function bindEvents(P) {
     }
   });
 
-  // Theme radios preview immediately; only the Save button writes them to
-  // localStorage. Other settings keep their existing save-time behaviour.
+  // Theme/palette/hue preview immediately; only Save writes to localStorage.
+  document.addEventListener("input", (ev) => {
+    const target = ev.target instanceof Element ? ev.target : null;
+    if (!target || !P.els.settingsForm?.contains(target)) return;
+    if (target.matches('input[name="paletteHue"]')) {
+      P.previewPaletteHue?.(target.value, false);
+      P.els.settingsForm.querySelectorAll("[data-hue-palette-controls]").forEach((el) => { el.hidden = false; });
+      const hueRadio = P.els.settingsForm.querySelector('input[name="palette"][value="hue"]');
+      if (hueRadio) hueRadio.checked = true;
+    }
+  });
+
   document.addEventListener("change", (ev) => {
     const target = ev.target instanceof Element ? ev.target : null;
     if (!target || !P.els.settingsForm?.contains(target)) return;
     if (target.matches('input[name="theme"]')) P.previewThemeChoice(target.value);
+    if (target.matches('input[name="palette"]')) {
+      P.previewPaletteChoice(target.value);
+      P.els.settingsForm.querySelectorAll("[data-hue-palette-controls]").forEach((el) => {
+        el.hidden = target.value !== "hue";
+      });
+    }
     if (target.matches('input[name="language"]')) P.previewLanguageChoice(target.value);
   });
 
@@ -234,8 +255,9 @@ export function bindEvents(P) {
   });
 
   P.systemQuery?.addEventListener?.("change", () => {
-    const theme = P.previewTheme || (P.readSettings() || {}).theme;
-    if (theme === "system") P.applyTheme("system", true);
+    const settings = P.readSettings() || {};
+    const theme = P.previewTheme || settings.theme;
+    if (theme === "system") P.applyTheme("system", true, P.previewPalette || settings.palette || "default");
   });
 
   P.initPage();

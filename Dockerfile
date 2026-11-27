@@ -23,7 +23,6 @@ FROM deps AS test
 # весь остальной src/ (прежде всего tracks/) копируется уже на этапе build.
 COPY scripts ./scripts
 COPY src/notes ./src/notes
-COPY src/notes-i18n ./src/notes-i18n
 RUN npm test
 
 

@@ -11,6 +11,9 @@ export function install(P) {
     // document; re-apply the data-i18n keys copied onto them before pagechange.
     P.translateStatic();
     P.loadSettings();
+    P.bindPaletteHueWheel?.();
+    P.drawPaletteHueWheel?.(P.previewPaletteHueValue ?? P.readSettings?.()?.paletteHue ?? 210);
+    P.syncThemeColorMeta?.();
     P.loadBuildInfo();
 
     document.querySelectorAll(".menu-catalog > .site-menu-item").forEach((el, i) => {

@@ -1202,8 +1202,8 @@ npm run payload       # только подготовить копию dist/, б
 Имя каталога артефакта берётся из `dev/data/build-info.json`:
 `v1.1.0-b75-8ea60ec`. Внутри — `payload-full/`, временный проект
 `electron/`, готовый `linux/*.deb`, `logs/` и `manifest.json` с размером и
-SHA256. Каталог `artifacts/` игнорируется git; подробности — в
-[`artifacts/README.md`](./artifacts/README.md).
+SHA256. Каталог `artifacts/` полностью игнорируется git — это временный результат
+сборки.
 
 Сейчас реализован только **Linux `.deb`** (electron-builder, профиль `full` со
 всеми ~545 МБ треков). Дубль треков `game/src/tracks/` в пакет не кладётся —

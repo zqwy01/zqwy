@@ -115,7 +115,8 @@ export function install(P) {
     document.body.classList.remove("menu-is-open");
     document.body.style.overflow = P.prevOverflow;
     P.els.logo.focus();
-    P.closeTimer = window.setTimeout(P.finishClose, 450);
+    // Keep the overlay mounted until the slower close animation has finished.
+    P.closeTimer = window.setTimeout(P.finishClose, 700);
   }
 
   /* ---------- compact search that grows with its text ---------- */

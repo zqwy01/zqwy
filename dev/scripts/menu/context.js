@@ -7,6 +7,9 @@ export function initContext(P) {
   "use strict";
 
   P.SETTINGS_KEY = "zqwy.site.settings.v1";
+  // Same three layouts as the release picker in the music player, but applied
+  // to the catalog buttons of the open menu.
+  P.MENU_VIEWS = ["list", "cards", "large"];
   P.INDEX_FILE = "./data/search-index.json";
   // Modules have no document.currentScript, and SPA navigation rewrites
   // document.baseURI. Anchor every site-wide URL to this module's own URL so
@@ -140,6 +143,10 @@ export function initContext(P) {
       musicViewList: "Релизы списком", musicViewListShort: "Список",
       musicViewCards: "Релизы карточками", musicViewCardsShort: "Карточки",
       musicViewLarge: "Релизы крупными контейнерами", musicViewLargeShort: "Крупно",
+      menuViewMode: "Вид кнопок меню",
+      menuViewList: "Кнопки списком", menuViewListShort: "Список",
+      menuViewCards: "Кнопки карточками", menuViewCardsShort: "Карточки",
+      menuViewLarge: "Крупные кнопки", menuViewLargeShort: "Крупно",
       musicTrackSection: "Треки релиза", musicOpenCover: "Открыть обложку на весь экран",
       musicLoading: "Загрузка…", musicCatalogUnavailable: "Каталог не загрузился.",
       musicTrackOne: "трек", musicTrackFew: "трека", musicTrackMany: "треков",
@@ -315,6 +322,10 @@ export function initContext(P) {
       musicViewList: "Releases as a list", musicViewListShort: "List",
       musicViewCards: "Releases as cards", musicViewCardsShort: "Cards",
       musicViewLarge: "Releases as large tiles", musicViewLargeShort: "Large",
+      menuViewMode: "Menu button layout",
+      menuViewList: "Buttons as a list", menuViewListShort: "List",
+      menuViewCards: "Buttons as cards", menuViewCardsShort: "Cards",
+      menuViewLarge: "Large buttons", menuViewLargeShort: "Large",
       musicTrackSection: "Album tracks", musicOpenCover: "Open cover full screen",
       musicLoading: "Loading…", musicCatalogUnavailable: "The catalog did not load.",
       musicTrackOne: "track", musicTrackFew: "tracks", musicTrackMany: "tracks",
@@ -474,6 +485,10 @@ export function initContext(P) {
       musicViewMode: "Release-Ansicht", musicViewList: "Releases als Liste", musicViewListShort: "Liste",
       musicViewCards: "Releases als Karten", musicViewCardsShort: "Karten",
       musicViewLarge: "Releases als große Kacheln", musicViewLargeShort: "Groß",
+      menuViewMode: "Menü-Button-Anordnung",
+      menuViewList: "Buttons als Liste", menuViewListShort: "Liste",
+      menuViewCards: "Buttons als Karten", menuViewCardsShort: "Karten",
+      menuViewLarge: "Große Buttons", menuViewLargeShort: "Groß",
       musicTrackSection: "Titel des Albums", musicOpenCover: "Cover im Vollbild öffnen",
       musicLoading: "Lädt…", musicCatalogUnavailable: "Der Katalog wurde nicht geladen.",
       musicTrackOne: "Titel", musicTrackFew: "Titel", musicTrackMany: "Titel",

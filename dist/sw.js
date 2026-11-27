@@ -1,5 +1,5 @@
 /* Сгенерировано scripts/build_pwa.mjs — не редактировать вручную. */
-const VERSION = "1.1.0.73.94b412d.colorpicker";
+const VERSION = "1.1.0.75.8ea60ec";
 const CACHE_PREFIX = "zqwy-";
 const SHELL_CACHE = CACHE_PREFIX + "shell-" + VERSION;
 const RUNTIME_CACHE = CACHE_PREFIX + "runtime-" + VERSION;
@@ -474,6 +474,7 @@ const PRECACHE = [
   "./scripts/hover-glow/index.js",
   "./scripts/menu.js",
   "./scripts/menu/build-info.js",
+  "./scripts/menu/color.js",
   "./scripts/menu/context.js",
   "./scripts/menu/events.js",
   "./scripts/menu/i18n.js",
@@ -481,10 +482,10 @@ const PRECACHE = [
   "./scripts/menu/init.js",
   "./scripts/menu/note-i18n.js",
   "./scripts/menu/search.js",
-  "./scripts/menu/color.js",
   "./scripts/menu/settings.js",
   "./scripts/menu/theme.js",
   "./scripts/menu/ui.js",
+  "./scripts/menu/view.js",
   "./scripts/music.js",
   "./scripts/music/page/catalog.js",
   "./scripts/music/page/context.js",

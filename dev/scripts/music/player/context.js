@@ -26,6 +26,15 @@ export function initContext(P) {
     "mediaelement", "amplitude", "aplayer", "jplayer",
   ];
   P.FORMATS = ["opus", "mp3", "wav", "flac"];
+  // The form is mounted both in the full-screen panel and in the music sidebar;
+  // a counter keeps aria-describedby ids unique across both copies.
+  P.settingsFormUid = 0;
+  // One short explanation per audio format, shown right under the picker.
+  P.FORMAT_DESC_KEYS = {
+    opus: "formatDescOpus", mp3: "formatDescMp3",
+    wav: "formatDescWav", flac: "formatDescFlac",
+  };
+  P.formatDescriptionKey = (format) => P.FORMAT_DESC_KEYS[format] || "formatDescOpus";
   P.REMIX_FORMATS = ["wav", "flac", "mp3", "opus", "ogg"];
   P.LIMITER_MODES = ["dbfs", "truepeak", "softclip", "hardclip"];
   // When JavaScript and the APIs WaveSurfer needs are available, the waveform
@@ -93,6 +102,11 @@ export function initContext(P) {
       engineDefaultHint: "По умолчанию используется WaveSurfer.js: JavaScript и нужные браузерные API определяются автоматически, при ошибке загрузки включается HTML5. Выбранный здесь движок сохраняется как явный выбор.",
       engineUiHint: "Интерфейс выбранной библиотеки отображается прямо в строке плеера — отдельного окна больше нет.",
       format: "Формат аудиофайла", behavior: "Поведение",
+      formatDescOpus: "Самый компактный файл при том же качестве. Хорош для музыки и экономии трафика, но не все старые плееры его понимают.",
+      formatDescMp3: "Самый совместимый вариант: работает почти везде. Чуть тяжелее Opus при том же качестве — выбор, если нужен максимум устройств.",
+      formatDescWav: "Без сжатия и потерь: эталонное качество, но самый большой файл. Подходит для точного прослушивания и монтажа.",
+      formatDescFlac: "Сжатие без потерь: качество как у WAV, файл заметно меньше. Лучший баланс, если плеер поддерживает FLAC.",
+      formatFallbackHint: "Если файл в выбранном формате отсутствует, плеер возьмёт доступный.",
       autoNext: "Играть следующий трек автоматически",
       rememberPosition: "Запоминать позицию трека",
       crossfade: "Плавный переход между треками",
@@ -207,6 +221,11 @@ export function initContext(P) {
       engineDefaultHint: "WaveSurfer.js is the default when JavaScript and the required browser APIs are available; if loading fails, HTML5 takes over. An explicit choice here is remembered.",
       engineUiHint: "The selected library's controls are shown right in the player row — there is no separate window.",
       format: "Audio format", behavior: "Behaviour",
+      formatDescOpus: "Smallest file at the same quality. Great for music and saving bandwidth, but some older players cannot read it.",
+      formatDescMp3: "The most compatible option: works almost everywhere. Slightly larger than Opus at the same quality — pick it for maximum device support.",
+      formatDescWav: "Uncompressed and lossless: reference sound, but the largest file. Best for critical listening and editing.",
+      formatDescFlac: "Lossless compression: WAV quality in a much smaller file. The best balance when your player supports FLAC.",
+      formatFallbackHint: "If a file in the selected format is missing, the player falls back to an available one.",
       autoNext: "Play the next track automatically",
       rememberPosition: "Remember track position",
       crossfade: "Smooth transition between tracks",
@@ -321,6 +340,11 @@ export function initContext(P) {
       engineDefaultHint: "Standardmäßig wird WaveSurfer.js verwendet, wenn JavaScript und die nötigen Browser-APIs verfügbar sind; bei einem Ladefehler übernimmt HTML5. Eine hier getroffene Wahl wird gespeichert.",
       engineUiHint: "Die Bedienelemente der gewählten Bibliothek erscheinen direkt in der Playerleiste — ein eigenes Fenster gibt es nicht mehr.",
       format: "Audioformat", behavior: "Verhalten",
+      formatDescOpus: "Die kleinste Datei bei gleicher Qualität. Gut für Musik und sparsamen Datentransfer, aber nicht alle alten Player können es lesen.",
+      formatDescMp3: "Das kompatibelste Format: läuft fast überall. Bei gleicher Qualität etwas größer als Opus — sinnvoll für möglichst viele Geräte.",
+      formatDescWav: "Unkomprimiert und verlustfrei: Referenzqualität, aber die größte Datei. Gut für genaues Hören und Bearbeitung.",
+      formatDescFlac: "Verlustfreie Kompression: WAV-Qualität in deutlich kleinerer Datei. Der beste Kompromiss, wenn der Player FLAC unterstützt.",
+      formatFallbackHint: "Fehlt eine Datei im gewählten Format, greift der Player auf eine verfügbare Version zurück.",
       autoNext: "Nächsten Titel automatisch abspielen",
       rememberPosition: "Titelposition merken",
       crossfade: "Sanfter Übergang zwischen Titeln",

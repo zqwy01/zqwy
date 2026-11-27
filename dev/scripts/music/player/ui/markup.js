@@ -8,6 +8,7 @@ export function install(P) {
   /* ---------- settings ---------- */
 
   function settingsFormHtml() {
+    const uid = `player-format-${++P.settingsFormUid}`;
     return `
 <div class="player-settings-body">
   <p class="player-settings-hint" data-player-i18n="settingsHint">${P.pt("settingsHint")}</p>
@@ -38,12 +39,14 @@ export function install(P) {
   </div>
   <div class="settings-field">
     <label class="settings-label" for="playerFormatSelect" data-player-i18n="format">${P.pt("format")}</label>
-    <select class="settings-select" id="playerFormatSelect" data-player-setting="format">
+    <select class="settings-select" id="playerFormatSelect" data-player-setting="format" aria-describedby="${uid}-desc ${uid}-hint">
       <option value="opus">.opus</option>
       <option value="mp3">.mp3</option>
       <option value="wav">.wav</option>
       <option value="flac">.flac</option>
     </select>
+    <p class="player-format-description" id="${uid}-desc" data-format-description="${P.state.format}" data-player-i18n="${P.formatDescriptionKey(P.state.format)}" aria-live="polite">${P.pt(P.formatDescriptionKey(P.state.format))}</p>
+    <p class="player-settings-hint" id="${uid}-hint" data-player-i18n="formatFallbackHint">${P.pt("formatFallbackHint")}</p>
   </div>
   <fieldset class="settings-group">
     <legend data-player-i18n="behavior">${P.pt("behavior")}</legend>

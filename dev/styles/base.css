@@ -52,6 +52,11 @@
   --catalog-open-ease: cubic-bezier(0.4, 0, 0.2, 1);
   --catalog-open-offset: 24px;
   --catalog-open-scale: 0.985;
+  /* The catalog itself unfolds noticeably slower than a page transition.
+     Opening is the slow, ceremonial part; closing is quicker but still soft. */
+  --menu-open-duration: 0.95s;
+  --menu-close-duration: 0.62s;
+  --menu-reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
   /* Transparent by default so the theme switch can interpolate a soft halo
      around the text. Zero blur/alpha means no visual change at rest. */
   text-shadow: 0 0 0 rgba(0, 0, 0, 0);
@@ -322,16 +327,21 @@ body.menu-is-open #menuButtonContainer::before {
 .site-menu-overlay .site-menu {
   transform: none !important;
   clip-path: circle(0px at var(--menu-origin-x, 50%) var(--menu-origin-y, 88px));
-  transition: clip-path var(--catalog-open-duration) var(--catalog-open-ease);
+  transition: clip-path var(--menu-close-duration) var(--menu-reveal-ease);
   will-change: clip-path;
 }
 .site-menu-overlay.is-open .site-menu {
   clip-path: circle(200% at var(--menu-origin-x, 50%) var(--menu-origin-y, 88px));
+  transition: clip-path var(--menu-open-duration) var(--menu-reveal-ease);
 }
 .site-menu-overlay.is-closing .site-menu {
   clip-path: circle(0px at var(--menu-origin-x, 50%) var(--menu-origin-y, 88px));
-  transition: clip-path var(--catalog-open-duration) var(--catalog-open-ease);
+  transition: clip-path var(--menu-close-duration) var(--menu-reveal-ease);
 }
+/* The backdrop follows the same slower rhythm (menu.css still has 0.42s). */
+.site-menu-backdrop,
+.site-menu-overlay.is-closing .site-menu-backdrop { transition: opacity var(--menu-close-duration) var(--menu-reveal-ease); }
+.site-menu-overlay.is-open .site-menu-backdrop { transition: opacity var(--menu-open-duration) var(--menu-reveal-ease); }
 
 /* The copied menu.css locks the page with `touch-action: none` while the
    catalog is open. On touch devices that also blocks panning INSIDE the
@@ -526,6 +536,114 @@ body.menu-is-open {
   align-items: stretch;
 }
 .catalog-hint { margin: 0 0 8px; color: var(--muted); font-size: var(--fs-sm); }
+
+/* --- menu button layout switch (list / cards / large), like the player --- */
+.menu-view-toggle {
+  position: relative;
+  display: flex;
+  align-self: flex-end;
+  gap: 4px;
+  margin: -2px 0 0;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.4s ease, transform 0.55s var(--menu-reveal-ease);
+}
+/* One highlight slides between the three modes, exactly like the release
+   picker in the music sidebar. --view-index is set by menu/view.js. */
+.menu-view-toggle::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: 34px;
+  border-radius: 7px;
+  background: var(--text);
+  transform: translateX(calc(var(--view-index, 0) * 38px));
+  transition: transform 0.28s var(--menu-reveal-ease);
+  pointer-events: none;
+}
+.site-menu-overlay.is-open .menu-view-toggle {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.12s;
+}
+.menu-view-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+.menu-view-btn svg { display: block; width: 18px; height: 18px; fill: currentColor; }
+.menu-view-btn:hover { color: var(--text); }
+.menu-view-btn:active { transform: scale(0.92); }
+.menu-view-btn[aria-pressed="true"] { color: var(--bg); }
+.menu-view-btn.is-switching { animation: menu-view-btn-pop 0.28s var(--menu-reveal-ease); }
+@keyframes menu-view-btn-pop {
+  0% { transform: scale(0.82); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.menu-view-btn:focus-visible { outline: 2px solid var(--focus-border); outline-offset: 2px; }
+
+/* The layout itself: rows by default, a compact grid for cards, and roomier
+   buttons for the large mode. Only the top-level catalog tiles become cards;
+   nested links stay a readable vertical list. */
+.site-menu-content .site-menu-button {
+  transition:
+    min-height 0.3s var(--menu-reveal-ease),
+    padding 0.3s var(--menu-reveal-ease),
+    font-size 0.3s var(--menu-reveal-ease),
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.site-menu-content[data-menu-layout="cards"] .menu-catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: clamp(8px, 1vw, 14px);
+}
+.site-menu-content[data-menu-layout="cards"] .menu-catalog > .site-menu-item { min-width: 0; }
+.site-menu-content[data-menu-layout="cards"] .menu-catalog > .site-menu-item > .site-menu-button {
+  min-height: 74px;
+  align-items: flex-start;
+}
+.site-menu-content[data-menu-layout="large"] .site-menu-button {
+  min-height: clamp(62px, 6vw, 96px);
+  padding: clamp(14px, 1.6vw, 24px) clamp(16px, 2vw, 28px);
+  font-size: var(--fs-lg);
+}
+.site-menu-content[data-menu-layout="large"] .site-menu-item.nested .site-menu-button {
+  min-height: clamp(48px, 4vw, 72px);
+  padding: clamp(10px, 1vw, 16px) clamp(12px, 1.4vw, 20px);
+  font-size: var(--fs-base);
+}
+.site-menu-content[data-menu-layout="large"] .site-menu-button-icon { flex-basis: clamp(28px, 2.6vw, 40px); width: clamp(28px, 2.6vw, 40px); min-width: clamp(28px, 2.6vw, 40px); }
+.site-menu-content[data-menu-layout="large"] .site-menu-button-icon svg { width: clamp(24px, 2.2vw, 34px); height: clamp(24px, 2.2vw, 34px); }
+.site-menu-content.is-switching .menu-catalog > .site-menu-item {
+  animation: menu-view-switch-in 0.34s var(--menu-reveal-ease) both;
+}
+@keyframes menu-view-switch-in {
+  from { opacity: 0.25; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
 .site-menu-item.nested .site-menu-button {
   padding: clamp(8px, 0.8vw, 12px) clamp(10px, 1vw, 14px);
   font-size: var(--fs-base);
@@ -537,7 +655,7 @@ body.menu-is-open {
    downward slide — so the catalog collapses back into the button it came from. */
 .site-menu-overlay .site-menu-item {
   transform: translateY(12px);
-  transition: opacity 0.28s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.42s ease, transform 0.62s var(--menu-reveal-ease);
 }
 .site-menu-overlay.is-open .site-menu-item {
   opacity: 1;
@@ -550,7 +668,12 @@ body.menu-is-open {
   transition-delay: 0s !important;
 }
 .site-menu-overlay.is-open .menu-catalog > .site-menu-item {
-  transition-delay: calc(0.06s + var(--i, 0) * 0.06s);
+  transition-delay: calc(0.16s + var(--i, 0) * 0.085s);
+}
+/* menu.css hardcodes delays for the first three items; keep the slower,
+   index-based stagger authoritative here. */
+.site-menu-overlay.is-open .menu-catalog > .site-menu-item:nth-child(-n+3) {
+  transition-delay: calc(0.16s + var(--i, 0) * 0.085s);
 }
 
 /* chevron on collapsible catalog buttons */
@@ -1225,9 +1348,19 @@ html.zqwy-motion .page-content.page-entering .music-track {
   html.zqwy-motion .page-content.page-entering > :not(#menuButtonContainer),
   html.zqwy-motion.page-leaving .page-content > :not(#menuButtonContainer) { animation-duration: 0.2s; }
   /* keep the reveal, but make it short instead of removing it entirely */
-  .site-menu-overlay .site-menu {
+  .site-menu-overlay .site-menu,
+  .site-menu-overlay.is-open .site-menu,
+  .site-menu-overlay.is-closing .site-menu {
     transition: clip-path 0.2s linear;
   }
+  .site-menu-overlay.is-open .site-menu-backdrop,
+  .site-menu-overlay.is-closing .site-menu-backdrop { transition: opacity 0.2s linear; }
+  .menu-view-toggle,
+  .menu-view-toggle::before,
+  .menu-view-btn,
+  .site-menu-content .site-menu-button { transition: none; }
+  .menu-view-btn.is-switching,
+  .site-menu-content.is-switching .menu-catalog > .site-menu-item { animation: none; }
   .site-menu-overlay .site-menu-item,
   .site-menu-overlay.is-closing .site-menu-item {
     transition: opacity 0.12s linear, transform 0.12s linear;

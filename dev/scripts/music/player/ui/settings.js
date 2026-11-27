@@ -13,6 +13,29 @@ export function install(P) {
     P.syncSettingsUI();
   }
 
+  /* The explanation under the format picker follows the selected value. Only
+     a real change restarts the animation, so unrelated settings syncs (and
+     language rebuilds) leave the text calm. */
+  function syncFormatDescription() {
+    const select = document.querySelector('[data-player-setting="format"]');
+    if (!select) return;
+    const format = P.FORMATS.includes(select.value) ? select.value : "opus";
+    const key = P.formatDescriptionKey(format);
+    const description = P.pt(key);
+    document.querySelectorAll("[data-format-description]").forEach((el) => {
+      if (el.dataset.formatDescription === format && el.textContent === description) return;
+      el.dataset.formatDescription = format;
+      el.dataset.playerI18n = key;
+      el.textContent = description;
+      el.classList.remove("is-changing");
+      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+      // Force a style flush so the keyframes replay on every format switch.
+      void el.offsetWidth;
+      el.classList.add("is-changing");
+      el.addEventListener("animationend", () => el.classList.remove("is-changing"), { once: true });
+    });
+  }
+
   function syncSettingsUI() {
     document.querySelectorAll("[data-player-setting]").forEach((input) => {
       const key = input.dataset.playerSetting;
@@ -34,6 +57,7 @@ export function install(P) {
         input.checked = !!P.state[key];
       }
     });
+    P.syncFormatDescription();
     P.syncFadeVisual();
     P.syncIntroVisual();
     P.syncPlaybackVisual();
@@ -71,5 +95,5 @@ export function install(P) {
       P.settingsTimer = 0;
     }, 260);
   }
-  Object.assign(P, { mountSettings, syncSettingsUI, openSettings, closeSettings });
+  Object.assign(P, { mountSettings, syncFormatDescription, syncSettingsUI, openSettings, closeSettings });
 }

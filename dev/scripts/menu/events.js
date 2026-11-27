@@ -30,8 +30,19 @@ export function bindEvents(P) {
     }
     if (target.closest("[data-menu-close]")) { P.closeMenu(); return; }
 
+    // Restrict to actual buttons: the content container carries the layout in
+    // `data-menu-layout`, so a broad `[data-menu-view]` match would swallow
+    // clicks on catalog sections and their toggles.
+    const viewButton = target.closest("button[data-menu-view]");
+    if (viewButton && P.els.menu?.contains(viewButton)) {
+      P.setMenuView(viewButton.dataset.menuView);
+      return;
+    }
+
     if (target.closest("#settings-reset")) {
       localStorage.removeItem(P.SETTINGS_KEY);
+      P.menuView = "list";
+      P.applyMenuView();
       P.previewTheme = null;
       P.previewPalette = null;
       P.previewPaletteHueValue = null;

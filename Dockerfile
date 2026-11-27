@@ -1,10 +1,11 @@
 # syntax=docker/dockerfile:1
 
 # Пайплайн: зависимости -> тесты -> сборка dist (включая граф заметок)
-# -> проверка графа -> упаковка .deb -> runtime.
+# -> проверка графа -> runtime.
+# Стадия упаковки .deb временно закомментирована (ПАУЗА ниже): чтобы вернуть
+# сборку пакета, снимите комментарии со стадии package и связанных строк.
 # dist, собранный в образе, отдаётся по умолчанию; bind-mount ./dist в
 # docker-compose.yaml можно включить, если нужна хостовая сборка.
-# Готовый .deb и его manifest лежат в /app/artifacts образа.
 
 FROM node:24-bookworm-slim AS deps
 
@@ -55,26 +56,31 @@ RUN npm run build \
  && node scripts/verify_graph.mjs dist
 
 
-FROM build AS package
-
-# fpm собирает deb через системные `ar` и `xz`, которых нет в slim-образе.
-# Ставим их только сюда — в runtime образ они не попадут.
-RUN apt-get update \
- && apt-get install -y --no-install-recommends binutils xz-utils \
- && rm -rf /var/lib/apt/lists/*
-
-# Упаковка .deb — часть пайплана: падение на этом шаге ломает сборку образа.
-# scripts/package.mjs пишет результат в /src/artifacts/<id>/ и проверяет его
-# через dpkg-deb, поэтому дополнительно требуем наличия самого файла.
-RUN npm run package:deb \
- && test -n "$(find /src/artifacts -name '*.deb' -print -quit)"
-
-# Нормализуем выход в фиксированный /out: в runtime не попадают временные
-# payload-/electron-каталоги, и имя файла не зависит от номера сборки.
-RUN mkdir -p /out \
- && cp "$(find /src/artifacts -name '*.deb' -print -quit)" /out/ \
- && cp "$(find /src/artifacts -name 'manifest.json' -print -quit)" /out/ \
- && cd /out && sha256sum *.deb > SHA256SUMS
+# ---------------------------------------------------------------------------
+# ПАУЗА: сборка .deb временно отключена. Ниже всё сохранено закомментированным —
+# снимите '#' со стадии package, COPY --from=package и CMD с копированием, чтобы
+# вернуть пакет в пайплайн.
+# ---------------------------------------------------------------------------
+# FROM build AS package
+#
+# # fpm собирает deb через системные `ar` и `xz`, которых нет в slim-образе.
+# # Ставим их только сюда — в runtime образ они не попадут.
+# RUN apt-get update \
+#  && apt-get install -y --no-install-recommends binutils xz-utils \
+#  && rm -rf /var/lib/apt/lists/*
+#
+# # Упаковка .deb — часть пайплана: падение на этом шаге ломает сборку образа.
+# # scripts/package.mjs пишет результат в /src/artifacts/<id>/ и проверяет его
+# # через dpkg-deb, поэтому дополнительно требуем наличия самого файла.
+# RUN npm run package:deb \
+#  && test -n "$(find /src/artifacts -name '*.deb' -print -quit)"
+#
+# # Нормализуем выход в фиксированный /out: в runtime не попадают временные
+# # payload-/electron-каталоги, и имя файла не зависит от номера сборки.
+# RUN mkdir -p /out \
+#  && cp "$(find /src/artifacts -name '*.deb' -print -quit)" /out/ \
+#  && cp "$(find /src/artifacts -name 'manifest.json' -print -quit)" /out/ \
+#  && cd /out && sha256sum *.deb > SHA256SUMS
 
 
 FROM node:24-bookworm-slim AS runtime
@@ -85,13 +91,15 @@ RUN npm install -g serve@14
 
 COPY --from=build /src/dist ./dist
 
-# Эталонная копия лежит вне /app/artifacts: docker-compose монтирует туда
-# host-каталог ./artifacts, а при старте контейнера мы складываем пакет в монт.
-# Без монтирования /app/artifacts остаётся просто каталогом в образе.
-COPY --from=package /out/ /opt/zqwy-artifacts/
-RUN mkdir -p /app/artifacts
+# ПАУЗА: перенос готового пакета на хост тоже отключён.
+# COPY --from=package /out/ /opt/zqwy-artifacts/
+# RUN mkdir -p /app/artifacts
 
 ENV PORT=3000
 EXPOSE 3000
 
-CMD ["sh", "-c", "cp -f /opt/zqwy-artifacts/* /app/artifacts/ 2>/dev/null || true; exec serve dist -l ${PORT} -n"]
+# Обычный запуск без .deb.
+CMD ["sh", "-c", "serve dist -l ${PORT} -n"]
+# ПАУЗА: чтобы вернуть копирование артефакта в смонтированный ./artifacts,
+# замените CMD выше на строку ниже и раскомментируйте COPY/RUN над ней:
+# CMD ["sh", "-c", "cp -f /opt/zqwy-artifacts/* /app/artifacts/ 2>/dev/null || true; exec serve dist -l ${PORT} -n"]

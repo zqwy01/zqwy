@@ -66,23 +66,21 @@ npm run build                # или: bash scripts/build_dist.sh
 
 Docker-образ собирается по пайплайну из `Dockerfile`: `deps` (`npm ci`) →
 `test` (`npm test`) → `build` (копируются `dev/`, `scripts/`, весь `src/`,
-затем `npm run build` и `npm run verify:graph`) → `package` (`npm run package:deb`)
-→ `runtime` (`serve dist`). Упаковка `.deb` — часть того же пайплайна: если она
-падает, сборка образа не завершается. `docker-compose.yaml` монтирует хостовой
-`./artifacts` в `/app/artifacts`, и при старте контейнера `CMD` копирует туда
-готовый `.deb`, `manifest.json` и `SHA256SUMS` из образа. Поэтому после
-`docker compose up -d --build` пакет появляется в `~/zqwy/artifacts/` на хосте.
+затем `npm run build` и `npm run verify:graph`) → `runtime` (`serve dist`).
 
-Если запускаете образ без compose, эталонная копия лежит в
-`/opt/zqwy-artifacts/` внутри контейнера — её можно забрать через
-`docker cp zqwy_web:/opt/zqwy-artifacts/ ./artifacts-from-image/`.
+**Пауза:** стадия `package` (`npm run package:deb`) и перенос пакета на хост
+временно закомментированы в `Dockerfile` и `docker-compose.yaml` (метки `ПАУЗА`).
+Поэтому `docker compose up -d --build` сейчас собирает только сайт и не создаёт
+`.deb` на хосте. Локально пакет по-прежнему можно собрать командой
+`npm run package:deb`. Чтобы вернуть сборку в Docker, снимите комментарии с
+помеченных строк.
 
 Генерация каталога музыки (`src/tracks/`), заметок (`src/notes/`) вместе с
 `note-graph.json`, версии и поискового индекса выполняется на каждой сборке
 образа. Номер сборки можно передать снаружи: `docker compose build --build-arg BUILD_NUMBER=42`.
 Файл `.dockerignore` держит вне контекста `node_modules/`, `dist/`, `.cache/`,
-`artifacts/` и `.git`. Имейте в виду: `.deb` со всеми треками добавляет к образу
-примерно 680 МБ.
+`artifacts/` и `.git`. Если снять паузу и включить `.deb` со всеми треками, образ
+увеличится примерно на 680 МБ.
 По умолчанию `docker-compose.yaml` отдаёт именно собранный в образе `dist`,
 поэтому после пересборки контейнер получает актуальные треки, заметки и граф.
 

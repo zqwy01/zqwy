@@ -1,5 +1,5 @@
 /* Сгенерировано scripts/build_pwa.mjs — не редактировать вручную. */
-const VERSION = "1.1.0.73.94b412d";
+const VERSION = "1.1.0.73.94b412d.colorpicker";
 const CACHE_PREFIX = "zqwy-";
 const SHELL_CACHE = CACHE_PREFIX + "shell-" + VERSION;
 const RUNTIME_CACHE = CACHE_PREFIX + "runtime-" + VERSION;
@@ -481,6 +481,7 @@ const PRECACHE = [
   "./scripts/menu/init.js",
   "./scripts/menu/note-i18n.js",
   "./scripts/menu/search.js",
+  "./scripts/menu/color.js",
   "./scripts/menu/settings.js",
   "./scripts/menu/theme.js",
   "./scripts/menu/ui.js",

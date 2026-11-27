@@ -18,7 +18,7 @@ export function initContext(P) {
   P.BUILD_INFO_URL = new URL("data/build-info.json", P.SITE_ROOT).href;
   P.baseRelativeUrl = (path) => new URL(path, P.SITE_ROOT).href;
   P.systemQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
-  P.PALETTES = ["default", "sepia", "nord", "forest", "ocean", "rose", "hue"];
+  P.PALETTES = ["default", "sepia", "nord", "forest", "ocean", "rose", "hue", "custom"];
 
   /* Site chrome and note content are translated into RU/EN/DE. The search
      index always covers all three languages, regardless of the UI setting. */
@@ -92,8 +92,16 @@ export function initContext(P) {
       paletteOcean: "Океан",
       paletteRose: "Роза",
       paletteHue: "Цветовой круг",
+      paletteCustom: "Свой цвет",
       paletteHint: "Палитра меняет оттенки поверх светлой или тёмной темы.",
       paletteHueHint: "Поверните круг — палитра плавно поменяется.",
+      paletteCustomHint: "Выберите цвет в палитре, введите HEX или возьмите цвет с экрана пипеткой.",
+      colorHueLabel: "Оттенок",
+      colorHexLabel: "Цвет в формате HEX",
+      colorStageLabel: "Насыщенность и яркость цвета",
+      colorEyedropper: "Взять цвет с экрана",
+      eyedropperUnsupported: "Пипетка недоступна в этом браузере — используйте Chrome или Edge.",
+      eyedropperFailed: "Не удалось взять цвет. Попробуйте ещё раз.",
       search: "Поиск", rememberQuery: "Запоминать последний запрос",
       language: "Язык", languageRu: "Русский", languageEn: "English", languageDe: "Deutsch",
       reset: "Сбросить", save: "Сохранить",
@@ -259,8 +267,16 @@ export function initContext(P) {
       paletteOcean: "Ocean",
       paletteRose: "Rose",
       paletteHue: "Color wheel",
+      paletteCustom: "Custom color",
       paletteHint: "The palette changes colors on top of the light or dark theme.",
       paletteHueHint: "Rotate the wheel — the palette changes smoothly.",
+      paletteCustomHint: "Pick a colour, type a HEX value or sample the screen with the eyedropper.",
+      colorHueLabel: "Hue",
+      colorHexLabel: "Colour in HEX format",
+      colorStageLabel: "Colour saturation and brightness",
+      colorEyedropper: "Pick a colour from the screen",
+      eyedropperUnsupported: "The eyedropper is unavailable here — try Chrome or Edge.",
+      eyedropperFailed: "Could not sample the colour. Please try again.",
       search: "Search", rememberQuery: "Remember last query",
       language: "Language", languageRu: "Russian", languageEn: "English", languageDe: "German",
       reset: "Reset", save: "Save",
@@ -414,8 +430,16 @@ export function initContext(P) {
       paletteOcean: "Ozean",
       paletteRose: "Rose",
       paletteHue: "Farbkreis",
+      paletteCustom: "Eigene Farbe",
       paletteHint: "Die Palette ändert die Farben über dem hellen oder dunklen Design.",
       paletteHueHint: "Drehen Sie den Kreis — die Palette ändert sich sanft.",
+      paletteCustomHint: "Wählen Sie eine Farbe, geben Sie HEX ein oder entnehmen Sie sie mit der Pipette vom Bildschirm.",
+      colorHueLabel: "Farbton",
+      colorHexLabel: "Farbe im HEX-Format",
+      colorStageLabel: "Sättigung und Helligkeit",
+      colorEyedropper: "Farbe vom Bildschirm entnehmen",
+      eyedropperUnsupported: "Die Pipette ist hier nicht verfügbar — nutzen Sie Chrome oder Edge.",
+      eyedropperFailed: "Die Farbe konnte nicht entnommen werden. Bitte erneut versuchen.",
       search: "Suche", rememberQuery: "Letzte Anfrage merken",
       language: "Sprache", languageRu: "Russisch", languageEn: "Englisch", languageDe: "Deutsch",
       reset: "Zurücksetzen", save: "Speichern",
@@ -514,8 +538,10 @@ export function initContext(P) {
   // It lives in memory so a reload falls back to the last saved choice.
   P.previewTheme = null;
   P.previewPalette = null;
+  P.previewCustomColorValue = null;
   P.previewLanguage = null;
   P.themeAnimTimer = 0;
+  P.paletteAnimTimer = 0;
   P.langAnimTimer = 0;
   P.savedTimer = 0;
   P.buildInfoCache = null;

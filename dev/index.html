@@ -23,7 +23,7 @@
           theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
         }
         document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
-        var palettes = ["default", "sepia", "nord", "forest", "ocean", "rose", "hue"];
+        var palettes = ["default", "sepia", "nord", "forest", "ocean", "rose", "hue", "custom"];
         var palette = s && palettes.indexOf(s.palette) >= 0 ? s.palette : "default";
         document.documentElement.dataset.palette = palette;
         if (palette === "hue") {
@@ -41,6 +41,15 @@
           r.setProperty("--menu-search-bg",light?hsl(hv,30,98):e1); r.setProperty("--menu-search-text",tx); r.setProperty("--menu-search-border",bd); r.setProperty("--menu-search-placeholder",mu);
           r.setProperty("--focus-border",light?"hsla("+hv+",30%,20%,0.28)":"hsla("+hv+",25%,92%,0.28)");
           r.setProperty("color-scheme", light ? "light" : "dark");
+        }
+        if (palette === "custom") {
+          var cv = s && s.customColorVars && s.customColorVars[theme];
+          if (cv) {
+            var cr = document.documentElement.style;
+            for (var ck in cv) {
+              if (Object.prototype.hasOwnProperty.call(cv, ck)) cr.setProperty(ck, cv[ck]);
+            }
+          }
         }
         var language = s && s.language ? s.language : "ru";
         document.documentElement.lang = ["ru", "en", "de"].indexOf(language) >= 0 ? language : "ru";
@@ -157,6 +166,24 @@
                             <div class="hue-wheel-wrap">
                               <canvas class="hue-wheel" id="paletteHueWheel" width="180" height="180" aria-label="Palette hue"></canvas>
                               <input type="range" name="paletteHue" id="paletteHueRange" min="0" max="359" value="210" class="hue-range" aria-label="Palette hue">
+                            </div>
+                          </div>
+                          <label><input type="radio" name="palette" value="custom"> <span data-i18n="paletteCustom">Свой цвет</span></label>
+                          <div class="color-palette-controls" data-custom-palette-controls hidden>
+                            <p class="catalog-hint" data-i18n="paletteCustomHint">Выберите цвет в палитре, введите HEX или возьмите цвет с экрана пипеткой.</p>
+                            <div class="color-picker" data-color-picker>
+                              <div class="color-picker-stage" data-color-stage tabindex="0" role="group" data-i18n-aria-label="colorStageLabel" aria-label="Насыщенность и яркость цвета">
+                                <span class="color-stage-cursor" data-color-cursor aria-hidden="true"></span>
+                              </div>
+                              <input type="range" name="colorHue" min="0" max="359" value="210" class="color-hue-range" data-i18n-aria-label="colorHueLabel" aria-label="Оттенок">
+                              <div class="color-picker-row">
+                                <span class="color-swatch" data-color-swatch aria-hidden="true"></span>
+                                <input type="text" name="colorHex" maxlength="7" spellcheck="false" autocomplete="off" class="color-hex" value="#7C6CFF" data-i18n-aria-label="colorHexLabel" aria-label="Цвет в формате HEX">
+                                <button type="button" class="menu-action-btn color-eyedropper" data-eyedropper data-i18n-aria-label="colorEyedropper" aria-label="Взять цвет с экрана">
+                                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5 4 4M4 20l4.4-1.1L19 8.3a2 2 0 0 0 0-2.8l-.5-.5a2 2 0 0 0-2.8 0L5.1 15.6 4 20z"/><path d="m13 7 4 4"/></svg>
+                                </button>
+                              </div>
+                              <p class="catalog-hint color-eyedropper-hint" data-eyedropper-hint data-i18n="eyedropperUnsupported" hidden>Пипетка недоступна в этом браузере — используйте Chrome или Edge.</p>
                             </div>
                           </div>
                         </fieldset>

@@ -35,6 +35,7 @@ export function bindEvents(P) {
       P.previewTheme = null;
       P.previewPalette = null;
       P.previewPaletteHueValue = null;
+      P.previewCustomColorValue = null;
       P.previewLanguage = null;
       P.els.settingsForm?.reset();
       if (P.els.input) P.els.input.value = "";
@@ -47,6 +48,8 @@ export function bindEvents(P) {
         const paletteRadio = P.els.settingsForm.querySelector('input[name="palette"][value="default"]');
         if (paletteRadio) paletteRadio.checked = true;
         P.els.settingsForm.querySelectorAll("[data-hue-palette-controls]").forEach((el) => { el.hidden = true; });
+        P.els.settingsForm.querySelectorAll("[data-custom-palette-controls]").forEach((el) => { el.hidden = true; });
+        P.drawColorPicker?.(P.DEFAULT_CUSTOM_COLOR);
       }
       P.updateSearchLayout();
       P.setSavedMessage(P.t("resetDone"));
@@ -106,6 +109,10 @@ export function bindEvents(P) {
       P.els.settingsForm.querySelectorAll("[data-hue-palette-controls]").forEach((el) => {
         el.hidden = target.value !== "hue";
       });
+      P.els.settingsForm.querySelectorAll("[data-custom-palette-controls]").forEach((el) => {
+        el.hidden = target.value !== "custom";
+      });
+      if (target.value === "custom") P.drawColorPicker?.();
     }
     if (target.matches('input[name="language"]')) P.previewLanguageChoice(target.value);
   });

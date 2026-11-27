@@ -11,6 +11,9 @@ dev/wiki/*
 dev/scripts/*
 !dev/scripts/graph.js
 !dev/scripts/graph/
+!dev/scripts/menu/
+dev/scripts/menu/*
+!dev/scripts/menu/color.js
 !dev/styles/
 dev/styles/*
 !dev/styles/graph.css

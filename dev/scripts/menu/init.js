@@ -13,6 +13,10 @@ export function install(P) {
     P.loadSettings();
     P.bindPaletteHueWheel?.();
     P.drawPaletteHueWheel?.(P.previewPaletteHueValue ?? P.readSettings?.()?.paletteHue ?? 210);
+    P.bindColorPicker?.();
+    // Only after the stored palette is painted: colour changes from here on
+    // interpolate, while the first paint stays instant and flash-free.
+    document.documentElement.classList.add("zqwy-palette-ready");
     P.syncThemeColorMeta?.();
     P.loadBuildInfo();
 

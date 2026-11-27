@@ -1,7 +1,7 @@
 /* menu/theme.js — модуль скрипта menu.js. */
 export function install(P) {
   Object.assign(P, {
-    PALETTES: Array.isArray(P.PALETTES) ? P.PALETTES : ["default", "sepia", "nord", "forest", "ocean", "rose", "hue"],
+    PALETTES: Array.isArray(P.PALETTES) ? P.PALETTES : ["default", "sepia", "nord", "forest", "ocean", "rose", "hue", "custom"],
     applyTheme,
     previewThemeChoice,
     previewPaletteChoice,
@@ -75,11 +75,28 @@ export function install(P) {
     for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
   }
 
-  function clearHueVars(root) {
-    ["--bg","--bg-elevated","--bg-elevated-2","--text","--muted","--accent","--border",
-     "--menu-text-color","--menu-background","--menu-button-background","--menu-button-background-hover",
-     "--menu-logo-glow","--menu-search-bg","--menu-search-text","--menu-search-border",
-     "--menu-search-placeholder","--focus-border","color-scheme"].forEach((k) => root.style.removeProperty(k));
+  function clearGeneratedVars(root) {
+    Object.keys(hueVars(210, "dark")).forEach((k) => root.style.removeProperty(k));
+  }
+
+  /* A colour-only change should glide, not replay the full light/dark wash.
+     The class stays on for one transition and CSS retargets it on every drag
+     step, so rapid picker updates never snap to the newest colour. */
+  function startPaletteTransition() {
+    const root = document.documentElement;
+    root.classList.add("zqwy-palette-changing");
+    if (P.paletteAnimTimer) window.clearTimeout(P.paletteAnimTimer);
+    P.paletteAnimTimer = window.setTimeout(() => {
+      root.classList.remove("zqwy-palette-changing");
+      P.paletteAnimTimer = 0;
+    }, 380);
+  }
+
+  function getPaletteColor() {
+    const settings = P.readSettings?.() || {};
+    return P.normalizeColor
+      ? P.normalizeColor(P.previewCustomColorValue ?? settings.customColor ?? P.DEFAULT_CUSTOM_COLOR, P.DEFAULT_CUSTOM_COLOR)
+      : (P.previewCustomColorValue ?? settings.customColor ?? P.DEFAULT_CUSTOM_COLOR);
   }
 
   function syncThemeColorMeta() {
@@ -98,13 +115,19 @@ export function install(P) {
     return normalizePaletteHue(P.previewPaletteHueValue ?? settings.paletteHue ?? 210);
   }
 
-  function applyTheme(theme, animate = false, paletteOverride, hueOverride) {
+  function applyTheme(theme, animate = false, paletteOverride, hueOverride, smooth = false) {
     const resolved = resolveTheme(theme);
     const root = document.documentElement;
     const palette = normalizePalette(
       paletteOverride ?? P.previewPalette ?? P.readSettings?.()?.palette ?? root.dataset.palette ?? "default"
     );
+    const previous = root.dataset.palette;
+    const generated = palette === "hue" || palette === "custom";
     const hue = palette === "hue" ? normalizePaletteHue(hueOverride ?? getPaletteHue(resolved)) : null;
+    const color = palette === "custom" ? getPaletteColor() : null;
+    if (smooth || (generated && previous !== palette) || (!generated && (previous === "hue" || previous === "custom"))) {
+      startPaletteTransition();
+    }
 
     if (animate) {
       root.classList.add("zqwy-theme-changing");
@@ -125,10 +148,13 @@ export function install(P) {
     root.dataset.theme = resolved === "light" ? "light" : "dark";
     root.dataset.palette = palette;
     if (palette === "hue" && hue !== null) applyHueVars(root, hue, resolved);
-    else clearHueVars(root);
+    else if (palette === "custom" && color && P.customColorVars) {
+      const vars = P.customColorVars(color, resolved);
+      for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
+    } else clearGeneratedVars(root);
     syncThemeColorMeta();
     P.drawPaletteHueWheel?.(hue ?? getPaletteHue(resolved));
-    window.dispatchEvent(new CustomEvent("zqwy:themechange", { detail: { theme: resolved, palette, hue } }));
+    window.dispatchEvent(new CustomEvent("zqwy:themechange", { detail: { theme: resolved, palette, hue, color } }));
   }
 
   function previewThemeChoice(theme) {
@@ -142,7 +168,10 @@ export function install(P) {
     if (!P.PALETTES.includes(palette)) return;
     P.previewPalette = palette;
     const theme = P.previewTheme || P.readSettings?.()?.theme || document.documentElement.dataset.theme || "dark";
-    P.applyTheme(theme, true, palette);
+    // Generated palettes morph in place; the light/dark wash is reserved for
+    // an actual theme flip so a colour drag never flashes the whole page.
+    const generated = palette === "hue" || palette === "custom";
+    P.applyTheme(theme, !generated, palette, undefined, generated);
     P.setSavedMessage(P.t("themePreview"), 0);
   }
 
@@ -152,7 +181,7 @@ export function install(P) {
     const hue = normalizePaletteHue(value);
     P.previewPaletteHueValue = hue;
     P.previewPalette = "hue";
-    P.applyTheme(theme, animate, "hue", hue);
+    P.applyTheme(theme, animate, "hue", hue, true);
     P.setSavedMessage(P.t("themePreview"), 0);
   }
 
@@ -162,7 +191,6 @@ export function install(P) {
     P.applyLanguage(next, true);
     P.setSavedMessage(P.t("languagePreview"), 0);
   }
-}
 
   function drawPaletteHueWheel(hueValue) {
     const canvas = document.getElementById("paletteHueWheel");
@@ -226,3 +254,4 @@ export function install(P) {
     canvas.addEventListener("pointerup", stop);
     canvas.addEventListener("pointercancel", stop);
   }
+}

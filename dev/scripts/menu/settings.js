@@ -39,11 +39,24 @@ export function install(P) {
     const paletteHue = P.normalizePaletteHue
       ? P.normalizePaletteHue(form?.querySelector('input[name="paletteHue"]')?.value ?? base.paletteHue ?? 210)
       : Number(form?.querySelector('input[name="paletteHue"]')?.value ?? base.paletteHue ?? 210);
+    const customColor = P.normalizeColor
+      ? P.normalizeColor(
+          form?.querySelector('input[name="colorHex"]')?.value ??
+          P.previewCustomColorValue ?? base.customColor ?? P.DEFAULT_CUSTOM_COLOR,
+          P.DEFAULT_CUSTOM_COLOR
+        )
+      : (base.customColor || P.DEFAULT_CUSTOM_COLOR);
     const settings = {
       ...base,
       theme: form?.querySelector('input[name="theme"]:checked')?.value || base.theme || "dark",
       palette: P.PALETTES.includes(paletteValue) ? paletteValue : "default",
       paletteHue,
+      customColor,
+      // Bootstrap runs before the modules, so keep ready-to-apply variables in
+      // storage for both themes: no flash of the default palette on reload.
+      customColorVars: P.customColorVars
+        ? { light: P.customColorVars(customColor, "light"), dark: P.customColorVars(customColor, "dark") }
+        : base.customColorVars,
       rememberQuery: form
         ? !!form.querySelector('input[name="rememberQuery"]')?.checked
         : !!base.rememberQuery,
@@ -53,6 +66,7 @@ export function install(P) {
     };
     try { localStorage.setItem(P.SETTINGS_KEY, JSON.stringify(settings)); } catch {}
     P.previewPaletteHueValue = settings.paletteHue;
+    P.previewCustomColorValue = settings.customColor;
     P.applyTheme(settings.theme, false, settings.palette, settings.paletteHue);
     P.applyLanguage(settings.language);
     P.loadBuildInfo();
@@ -65,8 +79,13 @@ export function install(P) {
     const effectivePalette = P.previewPalette || settings.palette || "default";
     const effectiveLanguage = P.previewLanguage || settings.language || "ru";
     const effectiveHue = P.normalizePaletteHue ? P.normalizePaletteHue(P.previewPaletteHueValue ?? settings.paletteHue ?? 210) : (P.previewPaletteHueValue ?? settings.paletteHue ?? 210);
+    const effectiveColor = P.normalizeColor
+      ? P.normalizeColor(P.previewCustomColorValue ?? settings.customColor ?? P.DEFAULT_CUSTOM_COLOR, P.DEFAULT_CUSTOM_COLOR)
+      : (P.previewCustomColorValue ?? settings.customColor ?? P.DEFAULT_CUSTOM_COLOR);
     P.previewPaletteHueValue = effectiveHue;
+    P.previewCustomColorValue = effectiveColor;
     P.applyTheme(effectiveTheme, false, effectivePalette, effectiveHue);
+    P.drawColorPicker?.(effectiveColor);
     P.applyLanguage(effectiveLanguage);
     if (P.els.settingsForm) {
       const radio = P.els.settingsForm.querySelector(`input[name="theme"][value="${effectiveTheme}"]`);
@@ -77,6 +96,9 @@ export function install(P) {
       if (hueInput) hueInput.value = String(effectiveHue);
       P.els.settingsForm.querySelectorAll("[data-hue-palette-controls]").forEach((el) => {
         el.hidden = effectivePalette !== "hue";
+      });
+      P.els.settingsForm.querySelectorAll("[data-custom-palette-controls]").forEach((el) => {
+        el.hidden = effectivePalette !== "custom";
       });
       const remember = P.els.settingsForm.querySelector('input[name="rememberQuery"]');
       if (remember) remember.checked = !!settings.rememberQuery;

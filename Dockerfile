@@ -84,9 +84,14 @@ WORKDIR /app
 RUN npm install -g serve@14
 
 COPY --from=build /src/dist ./dist
-COPY --from=package /out/ ./artifacts/
+
+# Эталонная копия лежит вне /app/artifacts: docker-compose монтирует туда
+# host-каталог ./artifacts, а при старте контейнера мы складываем пакет в монт.
+# Без монтирования /app/artifacts остаётся просто каталогом в образе.
+COPY --from=package /out/ /opt/zqwy-artifacts/
+RUN mkdir -p /app/artifacts
 
 ENV PORT=3000
 EXPOSE 3000
 
-CMD ["sh", "-c", "serve dist -l ${PORT} -n"]
+CMD ["sh", "-c", "cp -f /opt/zqwy-artifacts/* /app/artifacts/ 2>/dev/null || true; exec serve dist -l ${PORT} -n"]

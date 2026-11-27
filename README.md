@@ -68,12 +68,14 @@ Docker-образ собирается по пайплайну из `Dockerfile`
 `test` (`npm test`) → `build` (копируются `dev/`, `scripts/`, весь `src/`,
 затем `npm run build` и `npm run verify:graph`) → `package` (`npm run package:deb`)
 → `runtime` (`serve dist`). Упаковка `.deb` — часть того же пайплайна: если она
-падает, сборка образа не завершается. Готовый пакет, `manifest.json` и
-`SHA256SUMS` лежат в `/app/artifacts/` образа; достать их на хост можно так:
+падает, сборка образа не завершается. `docker-compose.yaml` монтирует хостовой
+`./artifacts` в `/app/artifacts`, и при старте контейнера `CMD` копирует туда
+готовый `.deb`, `manifest.json` и `SHA256SUMS` из образа. Поэтому после
+`docker compose up -d --build` пакет появляется в `~/zqwy/artifacts/` на хосте.
 
-```bash
-docker cp zqwy_web:/app/artifacts/ ./artifacts-from-image/
-```
+Если запускаете образ без compose, эталонная копия лежит в
+`/opt/zqwy-artifacts/` внутри контейнера — её можно забрать через
+`docker cp zqwy_web:/opt/zqwy-artifacts/ ./artifacts-from-image/`.
 
 Генерация каталога музыки (`src/tracks/`), заметок (`src/notes/`) вместе с
 `note-graph.json`, версии и поискового индекса выполняется на каждой сборке

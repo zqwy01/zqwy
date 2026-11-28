@@ -515,6 +515,10 @@ export function install(P) {
     if (!P.els.actions || P.els.actions.dataset.bound === "1") return;
     P.els.actions.dataset.bound = "1";
 
+    P.els.stage?.addEventListener("click", (event) => {
+      const detailBtn = event.target.closest(".graph-stage-details-toggle[data-action]");
+      if (detailBtn) { toggleDetails(); return; }
+    });
     P.els.actions.addEventListener("click", (event) => {
       const button = event.target.closest("[data-action]");
       if (!button) return;
@@ -611,8 +615,12 @@ export function install(P) {
 
     document.addEventListener("fullscreenchange", () => {
       if (!P.state.owner) return;
+      const fs = Boolean(P.els.stage) && document.fullscreenElement === P.els.stage;
+      P.els.stage?.classList.toggle("is-fullscreen", fs);
+      P.els.stage?.classList.remove("is-fullscreen-anim");
+      if (fs) { void P.els.stage?.offsetWidth; P.els.stage?.classList.add("is-fullscreen-anim"); }
       P.updateActions();
-      if (document.fullscreenElement === P.els.stage) P.state.engine?.fit?.();
+      if (fs) P.state.engine?.fit?.();
     });
 
     P.themeObserver = new MutationObserver(() => {

@@ -174,18 +174,20 @@ requireText("wiki/graph/index.html", "data-graph-bootstrap", "раннего с�
 requireText("wiki/graph/index.html", "__zqwyGraphDataPromise", "раннего запроса данных графа");
 requireText("wiki/graph/index.html", 'type="module" async', "неблокирующего входа графа");
 requireText("wiki/graph/index.html", 'id="graphSectionFilter"', "фильтра разделов");
-requireText("wiki/graph/index.html", 'id="graphControlTip"', "подсказок кнопок управления");
-requireOrder("wiki/graph/index.html", "graph-workspace", "graph-toolbar", "панели управления после графа");
 requireText("scripts/graph/ui.js", "graph-engine-option", "опций с иконками движков");
 requireText("scripts/graph/ui.js", "graph-section-option", "списка разделов с фильтром");
-requireText("scripts/graph/ui.js", "dataset.tip", "описаний кнопок при наведении");
 requireText("scripts/graph/ui.js", "is-upward", "ограничения списка разделов");
 requireText("scripts/graph/ui.js", "is-closing", "анимации закрытия карточки");
 requireText("scripts/graph/ui.js", "is-switching", "плавной смены карточки при прогулке");
+requireText("scripts/graph/ui.js", "graphEnginePopover", "управления поповерами на сцене");
+requireText("scripts/graph/ui.js", "graph-legend-dot", "легенды цветов графа");
+requireText("wiki/graph/index.html", 'id="graphLegend"', "легенды графа");
+requireText("wiki/graph/index.html", 'id="graphSearchToggle"', "кнопки поиска на сцене");
 requireText("scripts/graph/shared.js", "tweenView", "плавного движения камеры между заметками");
 requireText("scripts/graph/shared.js", "withTimeout", "таймаутов сетевых операций графа");
 requireText("scripts/menu/search.js", "indexPromise", "одного запроса индекса поиска");
 requireText("scripts/menu/context.js", "catalogNotesGroup", "переводов группы заметок");
+requireText("scripts/menu/context.js", "catalogDictionaryList", "переводов списка слов");
 requireText("scripts/transition/navigation.js", "AbortController", "отмены зависшего перехода");
 requireText("scripts/graph/core.js", "switching", "анимации автоматических переходов");
 requireText("scripts/graph/core.js", "engineDisabled", "автоотключения движков");
@@ -226,9 +228,14 @@ if (fs.existsSync(homePage)) {
   if (!firstGroup.includes('name="language"')) problems.push("язык не является первой настройкой сайта");
 
   const notesGroup = menuText.indexOf('data-toggle="cat-wiki-notes"');
+  const dictionaryGroup = menuText.indexOf('data-toggle="cat-wiki-dictionary"');
   const dictionaryLink = menuText.indexOf('href="./wiki/dictionary/"');
-  if (notesGroup < 0 || dictionaryLink < 0 || notesGroup > dictionaryLink) {
-    problems.push("группа заметок должна быть перед словарём в каталоге");
+  const wordGraphLink = menuText.indexOf('href="./wiki/dictionary/graph/"');
+  if (
+    notesGroup < 0 || dictionaryGroup < 0 || dictionaryLink < 0 || wordGraphLink < 0 ||
+    notesGroup > dictionaryGroup || dictionaryGroup > dictionaryLink || dictionaryLink > wordGraphLink
+  ) {
+    problems.push("каталог должен содержать заметки, словарь и вложенный в него граф слов");
   }
   for (const href of ["./wiki/zqwy/", "./wiki/tiddlywiki/", "./wiki/obsidian/", "./wiki/graph/"]) {
     if (!menuText.includes(`href="${href}"`)) problems.push(`пункт ${href} отсутствует в каталоге`);

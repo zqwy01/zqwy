@@ -93,7 +93,7 @@ export function install(P) {
         document.body.classList.remove("player-settings-open");
       }
       P.settingsTimer = 0;
-    }, 260);
+    }, 320);
   }
   Object.assign(P, { mountSettings, syncFormatDescription, syncSettingsUI, openSettings, closeSettings });
 }

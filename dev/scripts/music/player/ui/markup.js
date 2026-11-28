@@ -296,7 +296,6 @@ export function install(P) {
     <p class="remix-message" data-remix-message role="status" aria-live="polite"></p>
     <input class="visually-hidden" type="file" data-remix-file accept=".wav,.flac,.mp3,.opus,.ogg,audio/*" aria-label="${P.pt("loadRemix")}">
   </div>
-  <h3 class="settings-section-title eq-intro eq-section-title" data-player-i18n="equalizer">${P.pt("equalizer")}</h3>
   <div class="settings-field eq-setting" data-eq-setting>
     <div class="eq-setting-head">
       <label class="eq-toggle"><input type="checkbox" data-player-setting="eqEnabled"><span data-player-i18n="eqEnable">${P.pt("eqEnable")}</span></label>

@@ -322,8 +322,6 @@
 .graph-field select:focus-visible { outline: 2px solid var(--focus-border); outline-offset: 1px; }
 
 .graph-workspace { margin-top: 14px; }
-/* Controls live below the scene so the graph is the first thing you see. */
-.graph-workspace + .graph-toolbar { margin-top: 14px; }
 .graph-stage {
   position: relative;
   height: clamp(420px, 68vh, 860px);
@@ -423,6 +421,63 @@
   outline: 2px solid var(--focus-border);
   outline-offset: 1px;
 }
+
+.graph-stage-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.graph-stage-control-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated-2);
+  color: var(--muted);
+  cursor: pointer;
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1), border-color .18s ease,
+    background-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.graph-stage-control-toggle:hover,
+.graph-stage-control-toggle:focus-visible {
+  border-color: var(--focus-border);
+  color: var(--text);
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .3);
+}
+.graph-stage-control.is-open .graph-stage-control-toggle {
+  border-color: var(--focus-border);
+  color: var(--text);
+}
+.graph-stage-popover {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 20;
+  min-width: min(320px, calc(100vw - 24px));
+  max-width: min(420px, calc(100vw - 24px));
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .4);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.graph-stage-popover[hidden] { display: none !important; }
+.graph-stage-popover-filters { min-width: min(360px, calc(100vw - 24px)); }
+.graph-stage-popover .graph-toolbar-row-filters { padding-top: 0; border-top: 0; display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.graph-stage-popover .graph-engines-group,
+.graph-stage-popover .graph-section-field { max-width: none; flex: 1 1 auto; }
+.graph-stage-popover .graph-group legend,
+.graph-stage-popover .graph-field > label { margin-bottom: 6px; }
+.graph-stage-popover .graph-engine-select { width: 100%; }
 .graph-stage-actions button {
   position: relative;
   display: inline-flex;

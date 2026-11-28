@@ -18,6 +18,8 @@ export function install(P) {
     const ids = {
       engines: "graphEngines", kinds: "graphKinds", search: "graphSearch",
       searchWrap: "graphStageSearch", searchToggle: "graphSearchToggle",
+      engineWrap: "graphStageEngine", engineToggle: "graphEngineToggle", enginePopover: "graphEnginePopover",
+      filterWrap: "graphStageFilter", filterToggle: "graphFilterToggle", filterPopover: "graphFilterPopover",
       section: "graphSection", actions: "graphActions", host: "graphHost",
       stage: "graphStage", stageExit: "graphStageExit", tooltip: "graphTooltip", empty: "graphEmpty",
       details: "graphDetails", detailsBody: "graphDetailsBody",
@@ -38,7 +40,50 @@ export function install(P) {
     bindEngineSelect();
     bindSectionSelect();
     bindSearch();
+    bindStageControls();
     return true;
+  }
+
+  function closeStagePopovers(except = null) {
+    for (const [wrap, popover, toggle] of [
+      [P.els.engineWrap, P.els.enginePopover, P.els.engineToggle],
+      [P.els.filterWrap, P.els.filterPopover, P.els.filterToggle],
+    ]) {
+      if (!wrap || !popover || !toggle || wrap === except) continue;
+      popover.hidden = true;
+      wrap.classList.remove("is-open");
+      toggle.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  function bindStageControls() {
+    const pairs = [
+      [P.els.engineWrap, P.els.engineToggle, P.els.enginePopover],
+      [P.els.filterWrap, P.els.filterToggle, P.els.filterPopover],
+    ];
+    for (const [wrap, toggle, popover] of pairs) {
+      if (!wrap || !toggle || !popover || wrap.dataset.bound === "1") continue;
+      wrap.dataset.bound = "1";
+      toggle.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const open = !popover.hidden;
+        closeStagePopovers(open ? null : wrap);
+        popover.hidden = open;
+        wrap.classList.toggle("is-open", !open);
+        toggle.setAttribute("aria-expanded", String(!open));
+      });
+      popover.addEventListener("click", (event) => event.stopPropagation());
+    }
+    if (!P.stageControlsDocBound) {
+      P.stageControlsDocBound = true;
+      document.addEventListener("click", (event) => {
+        if (P.els.engineWrap?.contains(event.target) || P.els.filterWrap?.contains(event.target)) return;
+        closeStagePopovers();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeStagePopovers();
+      });
+    }
   }
 
   function syncSearch() {

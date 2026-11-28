@@ -142,6 +142,10 @@
         <div class="graph-stage" id="graphStage">
           <div class="graph-host" id="graphHost" role="application" aria-label="Граф слов" data-i18n-aria-label="wordGraphAria"></div>
           <div class="graph-stage-actions" id="graphActions" role="group" aria-label="Действия" data-i18n-aria-label="graphActions">
+            <label class="graph-stage-search">
+              <span class="visually-hidden" data-i18n="graphSearch">Поиск по графу</span>
+              <input id="graphSearch" type="search" placeholder="слово, заметка, раздел" autocomplete="off" enterkeyhint="search" data-i18n-placeholder="graphSearchPlaceholder">
+            </label>
             <button type="button" data-action="fit" title="Вписать" aria-label="Вписать" data-i18n-title="graphFit" data-i18n-aria-label="graphFit"></button>
             <button type="button" data-action="motion" title="Пауза" aria-label="Пауза" data-i18n-title="graphPause" data-i18n-aria-label="graphPause"></button>
             <button type="button" data-action="walk" title="Прогулка" aria-label="Прогулка" data-i18n-title="graphWalk" data-i18n-aria-label="graphWalk"></button>
@@ -315,12 +319,7 @@
             </script>
           </fieldset>
         </div>
-        <div class="graph-toolbar-row graph-toolbar-row-search">
-          <label class="graph-field graph-search-field">
-            <span data-i18n="graphSearch">Поиск по графу</span>
-            <input id="graphSearch" type="search" placeholder="слово, заметка, раздел" autocomplete="off" enterkeyhint="search" data-i18n-placeholder="graphSearchPlaceholder">
-          </label>
-        </div>
+
         <div class="graph-toolbar-row graph-toolbar-row-filters">
           <div class="graph-field graph-section-field">
             <label for="graphSection" data-i18n="graphFilter">Раздел</label>

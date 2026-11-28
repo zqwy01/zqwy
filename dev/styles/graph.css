@@ -30,8 +30,7 @@
  * Row 2: search. Row 3: filters. */
 .graph-toolbar-row-buttons { align-items: flex-end; }
 .graph-toolbar-row-buttons .graph-engines-group { flex: 1 1 260px; max-width: 420px; }
-.graph-toolbar-row-search { padding-top: 10px; border-top: 1px solid var(--border); }
-.graph-toolbar-row-search .graph-search-field { flex: 1 1 100%; max-width: none; }
+
 .graph-toolbar-row-filters {
   align-items: flex-end;
   padding-top: 10px;
@@ -339,8 +338,8 @@
 .graph-host canvas,
 .graph-host svg { display: block; width: 100%; height: 100%; }
 
-/* Icon-only controls sit in the bottom-right corner of the scene, so they are
- * reachable with one hand and stay visible in fullscreen. */
+/* Icon-only controls and graph search sit in the bottom-right corner of the
+ * scene, so they are reachable with one hand and stay visible in fullscreen. */
 .graph-stage-actions {
   position: absolute;
   z-index: 5;
@@ -349,8 +348,31 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
+  align-items: center;
   gap: 6px;
   max-width: calc(100% - 24px);
+}
+.graph-stage-search {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+.graph-stage-search input {
+  width: clamp(140px, 22vw, 280px);
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg-elevated-2) 92%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.graph-stage-search input:focus-visible {
+  outline: 2px solid var(--focus-border);
+  outline-offset: 1px;
 }
 .graph-stage-actions button {
   position: relative;

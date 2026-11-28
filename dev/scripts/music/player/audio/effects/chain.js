@@ -26,6 +26,20 @@ export function install(P) {
   function connectOfflineFxChain(context, source, destination, settings, oscillators) {
     let node = source;
     const fx = settings.fx;
+    const isOffline = typeof OfflineAudioContext !== "undefined" && context instanceof OfflineAudioContext;
+    if (isOffline && fx.eqEnabled && Array.isArray(fx.eqFilters)) {
+      fx.eqFilters.forEach((cfg) => {
+        const normalized = P.normalizeEqFilter(cfg, 0);
+        if (!normalized.enabled) return;
+        const filter = context.createBiquadFilter();
+        filter.type = normalized.type;
+        filter.frequency.value = normalized.freq;
+        filter.Q.value = normalized.q;
+        filter.gain.value = normalized.type === "lowpass" || normalized.type === "highpass" || normalized.type === "notch" ? 0 : normalized.gain;
+        node.connect(filter);
+        node = filter;
+      });
+    }
     if (fx.distortionEnabled) {
       const shaper = context.createWaveShaper();
       shaper.curve = P.makeDistortionCurve(fx.distortionDrive);
@@ -192,6 +206,32 @@ export function install(P) {
       const stage = P.makeFxStage(context, convolver, convolver, fx.reverbMix);
       node.connect(stage.input);
       node = stage.output;
+    }
+    if (isOffline && fx.limiterEnabled) {
+      const mode = P.LIMITER_MODES.includes(fx.limiterMode) ? fx.limiterMode : "dbfs";
+      if (mode === "dbfs" || mode === "truepeak") {
+        const comp = context.createDynamicsCompressor();
+        comp.threshold.value = mode === "truepeak" ? -2.5 : -1;
+        comp.knee.value = 0;
+        comp.ratio.value = 20;
+        comp.attack.value = mode === "truepeak" ? 0.001 : 0.003;
+        comp.release.value = mode === "truepeak" ? 0.18 : 0.25;
+        node.connect(comp);
+        node = comp;
+        if (mode === "truepeak") {
+          const shaper = context.createWaveShaper();
+          shaper.curve = P.makeLimiterCurve("truepeak");
+          try { shaper.oversample = "4x"; } catch {}
+          node.connect(shaper);
+          node = shaper;
+        }
+      } else {
+        const shaper = context.createWaveShaper();
+        shaper.curve = P.makeLimiterCurve(mode);
+        try { shaper.oversample = mode === "softclip" ? "4x" : "none"; } catch {}
+        node.connect(shaper);
+        node = shaper;
+      }
     }
     node.connect(destination);
   }

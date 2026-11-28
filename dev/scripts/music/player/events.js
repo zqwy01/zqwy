@@ -177,6 +177,7 @@ export function bindEvents(P) {
       P.ensureMasterOutput();
       P.wireMasterOutput();
       P.connectMainOutput();
+      P.applyFxState();
       P.syncSettingsUI();
       P.saveState();
       P.notify("settings");

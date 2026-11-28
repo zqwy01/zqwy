@@ -86,6 +86,7 @@ export function install(P) {
     P.state.limiterMode = mode;
     P.rebuildLimiter();
     P.connectMainOutput();
+    P.applyFxState();
     P.syncSettingsUI();
     P.saveState();
     P.notify("settings");

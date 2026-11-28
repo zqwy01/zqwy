@@ -15,7 +15,8 @@ export function install(P) {
    */
 
   function anyFxEnabled() {
-    return P.FX_KINDS.some((kind) => !!P.state[`${kind}Enabled`]);
+    return P.state.eqEnabled || P.state.limiterEnabled
+      || P.FX_KINDS.some((kind) => !!P.state[`${kind}Enabled`]);
   }
 
   function fxSnapshot() {
@@ -24,6 +25,10 @@ export function install(P) {
       settings.fx[`${kind}Enabled`] = !!P.state[`${kind}Enabled`];
     });
     Object.keys(P.FX_RANGES).forEach((key) => { settings.fx[key] = P.state[key]; });
+    settings.fx.eqEnabled = !!P.state.eqEnabled;
+    settings.fx.eqFilters = (P.state.eqFilters || []).map((f) => ({ ...f }));
+    settings.fx.limiterEnabled = !!P.state.limiterEnabled;
+    settings.fx.limiterMode = P.state.limiterMode;
     return settings;
   }
 

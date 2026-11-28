@@ -73,6 +73,7 @@ export function install(P) {
     P.state.eqEnabled = !!enabled;
     if (P.state.eqEnabled) P.ensureEqChain();
     P.applyEqState();
+    P.applyFxState();
     P.syncSettingsUI();
     P.saveState();
     P.notify("settings");
@@ -89,6 +90,7 @@ export function install(P) {
     P.state.eqFilters[index] = P.normalizeEqFilter(cfg, index);
     if (P.state.eqEnabled) P.ensureEqChain();
     P.applyEqState();
+    P.applyFxState();
     P.syncSettingsUI();
     P.saveState();
     P.notify("settings");
@@ -105,6 +107,7 @@ export function install(P) {
     }
     if (P.state.eqEnabled) P.ensureEqChain();
     P.applyEqState();
+    P.applyFxState();
     P.syncSettingsUI();
     P.saveState();
     P.notify("settings");
@@ -118,6 +121,7 @@ export function install(P) {
     P.eqInputNode = null;
     if (P.state.eqEnabled) P.ensureEqChain();
     P.applyEqState();
+    P.applyFxState();
     P.syncSettingsUI();
     P.saveState();
     P.notify("settings");
@@ -130,6 +134,7 @@ export function install(P) {
     P.eqInputNode = null;
     if (P.state.eqEnabled) P.ensureEqChain();
     P.applyEqState();
+    P.applyFxState();
     P.syncSettingsUI();
     P.saveState();
     P.notify("settings");

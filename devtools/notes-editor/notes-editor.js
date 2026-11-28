@@ -17,6 +17,17 @@ const I18N = {
     fallbackHint: "Перевод отсутствует — редактируется канонический RU-файл.",
     loadError: "Не удалось загрузить заметку", saveError: "Не удалось сохранить",
     previewError: "Предпросмотр недоступен",
+    copy: "Копировать MD", copyTitle: "Копировать markdown в буфер", copied: "Markdown скопирован",
+    copyError: "Не удалось скопировать", download: "Скачать .md", downloadTitle: "Скачать исходный .md",
+    delete: "Удалить", deleteTitle: "Удалить заметку со всеми переводами",
+    deleteConfirm: "Удалить заметку «{title}»?\nИсходники ({path}) и все переводы будут удалены безвозвратно.",
+    deleted: "Заметка удалена", deleteError: "Не удалось удалить заметку",
+    create: "Новая заметка", createTitle: "Создать новую заметку", newNote: "Создание заметки",
+    createHint: "Заголовок становится именем файла; его не нужно дублировать в тексте.",
+    section: "Раздел (папка)", title: "Заголовок", titleRequired: "Введите заголовок заметки",
+    sectionPlaceholder: "например, animals/birds", titlePlaceholder: "Название заметки",
+    textPlaceholder: "Текст в markdown…", createError: "Не удалось создать заметку",
+    created: "Заметка создана", titleField: "Заголовок", sectionField: "Раздел",
     boldTitle: "Жирный (Ctrl+B)", italicTitle: "Курсив (Ctrl+I)", strikeTitle: "Зачёркнутый",
     codeTitle: "Код в строке", h1Title: "Заголовок 1", h2Title: "Заголовок 2", h3Title: "Заголовок 3",
     quoteTitle: "Цитата", ulTitle: "Маркированный список", olTitle: "Нумерованный список",
@@ -34,6 +45,17 @@ const I18N = {
     fallbackHint: "No translation yet — editing the canonical RU file.",
     loadError: "Could not load the note", saveError: "Could not save the note",
     previewError: "Preview unavailable",
+    copy: "Copy MD", copyTitle: "Copy markdown to clipboard", copied: "Markdown copied",
+    copyError: "Could not copy", download: "Download .md", downloadTitle: "Download the source .md",
+    delete: "Delete", deleteTitle: "Delete the note with all translations",
+    deleteConfirm: "Delete note “{title}”?\nThe sources ({path}) and all translations will be removed permanently.",
+    deleted: "Note deleted", deleteError: "Could not delete the note",
+    create: "New note", createTitle: "Create a new note", newNote: "Create note",
+    createHint: "The title becomes the file name; do not repeat it in the text.",
+    section: "Section (folder)", title: "Title", titleRequired: "Enter a note title",
+    sectionPlaceholder: "e.g. animals/birds", titlePlaceholder: "Note title",
+    textPlaceholder: "Markdown text…", createError: "Could not create the note",
+    created: "Note created", titleField: "Title", sectionField: "Section",
     boldTitle: "Bold (Ctrl+B)", italicTitle: "Italic (Ctrl+I)", strikeTitle: "Strikethrough",
     codeTitle: "Inline code", h1Title: "Heading 1", h2Title: "Heading 2", h3Title: "Heading 3",
     quoteTitle: "Quote", ulTitle: "Bullet list", olTitle: "Numbered list",
@@ -51,6 +73,17 @@ const I18N = {
     fallbackHint: "Keine Übersetzung vorhanden — die kanonische RU-Datei wird bearbeitet.",
     loadError: "Notiz konnte nicht geladen werden", saveError: "Notiz konnte nicht gespeichert werden",
     previewError: "Vorschau nicht verfügbar",
+    copy: "MD kopieren", copyTitle: "Markdown in die Zwischenablage kopieren", copied: "Markdown kopiert",
+    copyError: "Kopieren fehlgeschlagen", download: ".md herunterladen", downloadTitle: "Quell-.md herunterladen",
+    delete: "Löschen", deleteTitle: "Notiz mit allen Übersetzungen löschen",
+    deleteConfirm: "Notiz „{title}“ löschen?\nDie Quellen ({path}) und alle Übersetzungen werden dauerhaft entfernt.",
+    deleted: "Notiz gelöscht", deleteError: "Notiz konnte nicht gelöscht werden",
+    create: "Neue Notiz", createTitle: "Neue Notiz erstellen", newNote: "Notiz erstellen",
+    createHint: "Der Titel wird zum Dateinamen; im Text muss er nicht wiederholt werden.",
+    section: "Abschnitt (Ordner)", title: "Titel", titleRequired: "Bitte einen Titel eingeben",
+    sectionPlaceholder: "z. B. animals/birds", titlePlaceholder: "Titel der Notiz",
+    textPlaceholder: "Text in Markdown…", createError: "Notiz konnte nicht erstellt werden",
+    created: "Notiz erstellt", titleField: "Titel", sectionField: "Abschnitt",
     boldTitle: "Fett (Strg+B)", italicTitle: "Kursiv (Strg+I)", strikeTitle: "Durchgestrichen",
     codeTitle: "Inline-Code", h1Title: "Überschrift 1", h2Title: "Überschrift 2", h3Title: "Überschrift 3",
     quoteTitle: "Zitat", ulTitle: "Aufzählung", olTitle: "Nummerierte Liste",
@@ -111,25 +144,53 @@ const TOOLBAR = [
   { name: "redo", html: "↷", title: "redoTitle" },
 ];
 
+const NOTE_ACTIONS = [
+  { name: "edit", glyph: "✎", title: "editTitle", label: "edit" },
+  { name: "copy", glyph: "⧉", title: "copyTitle", label: "copy" },
+  { name: "download", glyph: "↓", title: "downloadTitle", label: "download" },
+  { name: "delete", glyph: "🗑", title: "deleteTitle", label: "delete" },
+];
+
 const state = {
   dialog: null, textarea: null, preview: null, status: null, saveButton: null,
-  undoButton: null, redoButton: null,
+  undoButton: null, redoButton: null, titleInput: null, sectionInput: null,
+  mode: "edit",
   slug: "", relative: "", lang: "ru", original: "", saving: false,
   history: [], hIndex: -1, previewTimer: 0, previewSeq: 0,
 };
 
 /* ----------Finding notes on the page ---------- */
 
-function makeEditButton(slug, labeled) {
+function makeNoteButton(action, slug, labeled) {
+  const meta = NOTE_ACTIONS.find((item) => item.name === action);
   const button = document.createElement("button");
   button.type = "button";
-  button.className = `note-edit-button${labeled ? "" : " mini"}`;
-  button.dataset.zqwySlug = slug;
-  button.title = tr("editTitle");
-  button.setAttribute("aria-label", `${tr("edit")}: ${slug}`);
+  button.className = `note-action-button note-${action}-button${labeled ? "" : " mini"}`;
+  button.dataset.zqwyAction = action;
+  if (slug) button.dataset.zqwySlug = slug;
+  button.title = tr(meta.title);
+  button.setAttribute("aria-label", `${tr(meta.label)}: ${slug}`);
   button.innerHTML = labeled
-    ? `<span aria-hidden="true">✎</span> <span>${esc(tr("edit"))}</span>`
-    : `<span aria-hidden="true">✎</span>`;
+    ? `<span aria-hidden="true">${meta.glyph}</span> <span>${esc(tr(meta.label))}</span>`
+    : `<span aria-hidden="true">${meta.glyph}</span>`;
+  return button;
+}
+
+function actionGroup(slug, labeled) {
+  const group = document.createElement("span");
+  group.className = `note-dev-actions${labeled ? "" : " mini"}`;
+  group.dataset.zqwySlug = slug;
+  for (const item of NOTE_ACTIONS) group.appendChild(makeNoteButton(item.name, slug, labeled));
+  return group;
+}
+
+function makeCreateButton() {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "note-action-button note-create-button";
+  button.dataset.zqwyAction = "create";
+  button.title = tr("createTitle");
+  button.innerHTML = `<span aria-hidden="true">＋</span> <span>${esc(tr("create"))}</span>`;
   return button;
 }
 
@@ -137,47 +198,55 @@ function scanPage() {
   if (state.dialog) return;
   const content = document.querySelector(".page-content") || document;
 
-  // Single note page: put the button next to the note header.
+  // общая кнопка создания — и на главной, и на странице заметки.
+  const head = content.querySelector(".home-head");
+  if (head && !head.querySelector(".note-create-button")) head.appendChild(makeCreateButton());
+
+  // Single note page: actions next to the note header.
   const header = content.querySelector(".note-header");
-  if (header && !header.querySelector(".note-edit-button")) {
+  if (header && !header.querySelector(".note-dev-actions")) {
     const slug = slugFromLocation() || slugFromHref(window.location.href);
-    if (slug) header.appendChild(makeEditButton(slug, true));
+    if (slug) header.appendChild(actionGroup(slug, true));
   }
 
-  // Index page: a compact button next to every tree link.
+  // Index page: compact actions next to every tree link.
   for (const link of content.querySelectorAll(".note-tree-link")) {
     const slug = slugFromHref(link.getAttribute("href"));
     if (!slug) continue;
     const next = link.nextElementSibling;
-    if (next?.classList?.contains("note-edit-button") && next.dataset.zqwySlug === slug) continue;
-    link.insertAdjacentElement("afterend", makeEditButton(slug, false));
+    if (next?.classList?.contains("note-dev-actions") && next.dataset.zqwySlug === slug) continue;
+    link.insertAdjacentElement("afterend", actionGroup(slug, false));
   }
 
-  // Index page: a labelled button in every chronological preview.
+  // Index page: labelled actions in every chronological preview.
   for (const section of content.querySelectorAll(".note-preview[id^='note-']")) {
-    if (section.querySelector(".note-edit-button")) continue;
+    if (section.querySelector(".note-dev-actions")) continue;
     const slug = safeDecode(section.id.slice("note-".length));
     if (!slug) continue;
     const anchor = section.querySelector("h2") || section.firstElementChild;
-    if (anchor) section.insertBefore(makeEditButton(slug, true), anchor);
-    else section.appendChild(makeEditButton(slug, true));
+    const group = actionGroup(slug, true);
+    if (anchor) section.insertBefore(group, anchor);
+    else section.appendChild(group);
   }
 }
 
-/* ----------Editor lifecycle ---------- */
+/* ----------Dialog lifecycle ---------- */
+
+function fetchNote(slug) {
+  const lang = LANG || "ru";
+  return fetch(`${API}/note?slug=${encodeURIComponent(slug)}&lang=${encodeURIComponent(lang)}`, { cache: "no-store" })
+    .then(async (response) => {
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+      return data;
+    });
+}
 
 async function openEditor(slug) {
   if (state.dialog || !slug) return;
   let data;
-  try {
-    const lang = LANG || "ru";
-    const response = await fetch(`${API}/note?slug=${encodeURIComponent(slug)}&lang=${encodeURIComponent(lang)}`, { cache: "no-store" });
-    data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
-  } catch (error) {
-    window.alert(`${tr("loadError")}: ${error?.message || error}`);
-    return;
-  }
+  try { data = await fetchNote(slug); }
+  catch (error) { window.alert(`${tr("loadError")}: ${error?.message || error}`); return; }
   buildDialog(data);
 }
 
@@ -188,74 +257,142 @@ function toolbarHtml() {
   }).join("");
 }
 
-function buildDialog(data) {
-  const backdrop = document.createElement("div");
-  backdrop.className = "ze-backdrop";
-  backdrop.innerHTML = `
-    <section class="ze-dialog" role="dialog" aria-modal="true" aria-label="${esc(tr("editor"))}">
-      <header class="ze-header">
-        <div class="ze-title">
-          <span class="ze-badge">DEV</span>
-          <strong>${esc(tr("editor"))}</strong>
-          <span class="ze-path">${esc(data.path || data.relative || data.slug)}</span>
-        </div>
-        <span class="ze-spacer"></span>
-        <button type="button" class="ze-tool" data-ze-action="close" title="${esc(tr("close"))}">✕</button>
-      </header>
-      <div class="ze-toolbar" role="toolbar" aria-label="Markdown">${toolbarHtml()}</div>
-      <div class="ze-panes">
-        <div class="ze-pane">
-          <div class="ze-pane-label">Markdown</div>
-          <textarea class="ze-textarea" spellcheck="false" aria-label="Markdown"></textarea>
-        </div>
-        <div class="ze-pane">
-          <div class="ze-pane-label">${esc(tr("preview"))}</div>
-          <div class="ze-preview note-i18n-body"></div>
-        </div>
-      </div>
-      <footer class="ze-footer">
-        <span class="ze-status">${esc(tr("devHint"))}</span>
-        <span class="ze-spacer"></span>
-        <button type="button" class="ze-button" data-ze-action="cancel">${esc(tr("cancel"))}</button>
-        <button type="button" class="ze-button primary" data-ze-action="save">${esc(tr("save"))}</button>
-      </footer>
-    </section>`;
+function dialogHeader(title, path) {
+  return `
+       <header class="ze-header">
+         <div class="ze-title">
+           <span class="ze-badge">DEV</span>
+           <strong>${esc(title)}</strong>
+           <span class="ze-path">${esc(path)}</span>
+         </div>
+         <span class="ze-spacer"></span>
+         <button type="button" class="ze-tool" data-ze-action="close" title="${esc(tr("close"))}">✕</button>
+       </header>`;
+}
 
+function dialogPanes() {
+  return `
+       <div class="ze-toolbar" role="toolbar" aria-label="Markdown">${toolbarHtml()}</div>
+       <div class="ze-panes">
+         <div class="ze-pane">
+           <div class="ze-pane-label">Markdown</div>
+           <textarea class="ze-textarea" spellcheck="false" aria-label="Markdown" placeholder="${esc(tr("textPlaceholder"))}"></textarea>
+         </div>
+         <div class="ze-pane">
+           <div class="ze-pane-label">${esc(tr("preview"))}</div>
+           <div class="ze-preview note-i18n-body"></div>
+         </div>
+       </div>`;
+}
+
+function attachDialog(backdrop) {
   document.body.appendChild(backdrop);
   state.dialog = backdrop;
   state.textarea = backdrop.querySelector(".ze-textarea");
   state.preview = backdrop.querySelector(".ze-preview");
   state.status = backdrop.querySelector(".ze-status");
-  state.saveButton = backdrop.querySelector('[data-ze-action="save"]');
+  state.saveButton = backdrop.querySelector(".ze-submit");
   state.undoButton = backdrop.querySelector('[data-ze-action="undo"]');
   state.redoButton = backdrop.querySelector('[data-ze-action="redo"]');
+  state.titleInput = backdrop.querySelector(".ze-title-input");
+  state.sectionInput = backdrop.querySelector(".ze-section-input");
+  state.saving = false;
+  state.history = [{ value: state.textarea.value, start: 0, end: 0 }];
+  state.hIndex = 0;
+  state.previewSeq += 1;
+  state.textarea.addEventListener("input", () => { pushHistory(); schedulePreview(); });
+  backdrop.addEventListener("mousedown", (event) => {
+    if (event.target === backdrop) closeEditor();
+  });
+  updateHistoryButtons();
+  renderPreview();
+}
+
+function buildDialog(data) {
+  const footerButtons = `
+        <button type="button" class="ze-button" data-ze-action="copy">${esc(tr("copy"))}</button>
+        <button type="button" class="ze-button" data-ze-action="download">${esc(tr("download"))}</button>
+        ${data.slug ? `<button type="button" class="ze-button danger" data-ze-action="delete">${esc(tr("delete"))}</button>` : ""}
+        <button type="button" class="ze-button" data-ze-action="cancel">${esc(tr("cancel"))}</button>
+        <button type="button" class="ze-button primary ze-submit" data-ze-action="save">${esc(tr("save"))}</button>`;
+  const backdrop = document.createElement("div");
+  backdrop.className = "ze-backdrop";
+  backdrop.innerHTML = `
+    <section class="ze-dialog" role="dialog" aria-modal="true" aria-label="${esc(tr("editor"))}">
+      ${dialogHeader(tr("editor"), data.path || data.relative || data.slug)}
+      ${dialogPanes()}
+      <footer class="ze-footer">
+        <span class="ze-status"></span>
+        <span class="ze-spacer"></span>${footerButtons}
+      </footer>
+    </section>`;
+  attachDialog(backdrop);
+  state.mode = "edit";
   state.slug = data.slug || "";
   state.relative = data.relative || "";
   state.lang = data.lang || "ru";
   state.original = String(data.text || "");
-  state.saving = false;
   state.textarea.value = state.original;
   state.history = [{ value: state.original, start: 0, end: 0 }];
   state.hIndex = 0;
-  state.previewSeq += 1;
-
-  state.textarea.addEventListener("input", () => {
-    pushHistory();
-    schedulePreview();
-  });
-  backdrop.addEventListener("mousedown", (event) => {
-    if (event.target === backdrop) closeEditor();
-  });
-
-  updateHistoryButtons();
   setStatus(data.fallback ? `${tr("fallbackHint")} ${tr("devHint")}` : tr("devHint"));
   state.textarea.focus();
-  renderPreview();
+}
+
+async function openCreateDialog() {
+  if (state.dialog) return;
+  let sections = [];
+  try {
+    const response = await fetch(`${API}/sections`, { cache: "no-store" });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok) sections = data.sections || [];
+  } catch { /* без списка разделов создавать всё равно можно */ }
+  const options = sections.map((section) => `<option value="${esc(section)}"></option>`).join("");
+  const backdrop = document.createElement("div");
+  backdrop.className = "ze-backdrop";
+  backdrop.innerHTML = `
+    <section class="ze-dialog" role="dialog" aria-modal="true" aria-label="${esc(tr("newNote"))}">
+      ${dialogHeader(tr("newNote"), "src/notes/ru/…")}
+      <div class="ze-create-fields">
+        <label class="ze-field"><span>${esc(tr("titleField"))}</span>
+          <input class="ze-input ze-title-input" type="text" placeholder="${esc(tr("titlePlaceholder"))}" autocomplete="off">
+        </label>
+        <label class="ze-field"><span>${esc(tr("sectionField"))}</span>
+          <input class="ze-input ze-section-input" type="text" list="ze-section-list" placeholder="${esc(tr("sectionPlaceholder"))}" autocomplete="off">
+          <datalist id="ze-section-list">${options}</datalist>
+        </label>
+      </div>
+      ${dialogPanes()}
+      <footer class="ze-footer">
+        <span class="ze-status"></span>
+        <span class="ze-spacer"></span>
+        <button type="button" class="ze-button" data-ze-action="cancel">${esc(tr("cancel"))}</button>
+        <button type="button" class="ze-button primary ze-submit" data-ze-action="create">${esc(tr("create"))}</button>
+      </footer>
+    </section>`;
+  attachDialog(backdrop);
+  state.mode = "create";
+  state.slug = "";
+  state.relative = "";
+  state.lang = "ru";
+  state.original = "";
+  state.titleInput.value = "";
+  state.sectionInput.value = "";
+  setStatus(tr("createHint"));
+  state.titleInput.focus();
+}
+
+function isDirty() {
+  if (!state.dialog) return false;
+  if (state.mode === "create") {
+    return Boolean(state.textarea.value || state.titleInput?.value || state.sectionInput?.value);
+  }
+  return state.textarea.value !== state.original;
 }
 
 function closeEditor(force = false) {
   if (!state.dialog) return;
-  if (!force && state.textarea.value !== state.original && !window.confirm(tr("discard"))) return;
+  if (!force && isDirty() && !window.confirm(tr("discard"))) return;
   window.clearTimeout(state.previewTimer);
   state.dialog.remove();
   state.dialog = null;
@@ -265,9 +402,13 @@ function closeEditor(force = false) {
   state.saveButton = null;
   state.undoButton = null;
   state.redoButton = null;
+  state.titleInput = null;
+  state.sectionInput = null;
   state.slug = "";
   state.relative = "";
   state.lang = "ru";
+  state.original = "";
+  state.mode = "edit";
   state.saving = false;
   scanPage();
 }
@@ -276,6 +417,14 @@ function setStatus(message, error = false) {
   if (!state.status) return;
   state.status.textContent = message;
   state.status.classList.toggle("error", Boolean(error));
+}
+
+function flash(message, error = false) {
+  const el = document.createElement("div");
+  el.className = `ze-toast${error ? " error" : ""}`;
+  el.textContent = message;
+  document.body.appendChild(el);
+  window.setTimeout(() => el.remove(), 2800);
 }
 
 /* ----------Markdown editing ---------- */
@@ -403,6 +552,83 @@ function schedulePreview() {
   state.previewTimer = window.setTimeout(renderPreview, 180);
 }
 
+/* ----------Copy / download / create / delete ---------- */
+
+async function copyText(text) {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const helper = document.createElement("textarea");
+  helper.value = text;
+  helper.style.position = "fixed";
+  helper.style.opacity = "0";
+  document.body.appendChild(helper);
+  helper.select();
+  const ok = document.execCommand("copy");
+  helper.remove();
+  if (!ok) throw new Error("copy failed");
+}
+
+async function copyNote(slug) {
+  try {
+    const data = await fetchNote(slug);
+    await copyText(String(data.text || ""));
+    flash(`${tr("copied")}: ${data.path || data.relative}`);
+  } catch (error) {
+    flash(`${tr("copyError")}: ${error?.message || error}`, true);
+  }
+}
+
+function fileName(relative, slug) {
+  const base = String(relative || slug || "note.md").split("/").pop();
+  return base.endsWith(".md") ? base : `${base}.md`;
+}
+
+function downloadText(text, filename) {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/markdown;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename || "note.md";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function downloadNote(slug) {
+  try {
+    const data = await fetchNote(slug);
+    downloadText(String(data.text || ""), fileName(data.relative, slug));
+  } catch (error) {
+    flash(`${tr("downloadTitle")}: ${error?.message || error}`, true);
+  }
+}
+
+async function deleteNote(slug) {
+  if (!slug) return;
+  let data;
+  try { data = await fetchNote(slug); }
+  catch (error) { window.alert(`${tr("loadError")}: ${error?.message || error}`); return; }
+  const message = tr("deleteConfirm")
+    .replace("{title}", data.title || slug)
+    .replace("{path}", data.path || data.relative || slug);
+  if (!window.confirm(message)) return;
+  try {
+    const response = await fetch(`${API}/note/delete`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug: data.slug || slug, relative: data.relative }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
+    flash(tr("deleted"));
+    window.location.assign(new URL("./", window.location.href).href);
+  } catch (error) {
+    window.alert(`${tr("deleteError")}: ${error?.message || error}`);
+  }
+}
+
 async function save() {
   if (!state.dialog || state.saving) return;
   state.saving = true;
@@ -434,6 +660,37 @@ async function save() {
   }
 }
 
+async function createNote() {
+  if (!state.dialog || state.saving) return;
+  const title = state.titleInput.value.trim();
+  if (!title) { setStatus(tr("titleRequired"), true); state.titleInput.focus(); return; }
+  state.saving = true;
+  if (state.saveButton) state.saveButton.disabled = true;
+  setStatus(tr("saving"));
+  try {
+    const response = await fetch(`${API}/note/create`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title,
+        section: state.sectionInput.value,
+        text: state.textarea.value,
+      }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+    setStatus(`${tr("created")}: ${data.path || data.relative}`);
+    window.setTimeout(() => {
+      closeEditor(true);
+      window.location.reload();
+    }, 350);
+  } catch (error) {
+    state.saving = false;
+    if (state.saveButton) state.saveButton.disabled = false;
+    setStatus(`${tr("createError")}: ${error?.message || error}`, true);
+  }
+}
+
 /* ----------Global bindings ---------- */
 
 let bound = false;
@@ -444,11 +701,17 @@ function bindOnce() {
   document.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
-    const editButton = target.closest("[data-zqwy-slug]");
-    if (editButton) {
+    const noteButton = target.closest("[data-zqwy-action]");
+    if (noteButton && !noteButton.closest(".ze-dialog")) {
       event.preventDefault();
       event.stopPropagation();
-      void openEditor(editButton.dataset.zqwySlug);
+      const action = noteButton.dataset.zqwyAction;
+      const slug = noteButton.dataset.zqwySlug;
+      if (action === "create") void openCreateDialog();
+      else if (action === "edit") void openEditor(slug);
+      else if (action === "copy") void copyNote(slug);
+      else if (action === "download") void downloadNote(slug);
+      else if (action === "delete") void deleteNote(slug);
       return;
     }
     const actionButton = target.closest("[data-ze-action]");
@@ -458,7 +721,17 @@ function bindOnce() {
       const action = actionButton.dataset.zeAction;
       if (action === "close" || action === "cancel") closeEditor();
       else if (action === "save") void save();
-      else ACTIONS[action]?.();
+      else if (action === "create") void createNote();
+      else if (action === "copy") {
+        void copyText(state.textarea.value)
+          .then(() => flash(tr("copied")))
+          .catch((error) => flash(`${tr("copyError")}: ${error?.message || error}`, true));
+      } else if (action === "download") downloadText(state.textarea.value, fileName(state.relative, state.slug));
+      else if (action === "delete") {
+        const slug = state.slug;
+        closeEditor(true);
+        void deleteNote(slug);
+      } else ACTIONS[action]?.();
     }
   }, true);
 
@@ -472,7 +745,11 @@ function bindOnce() {
     const mod = event.ctrlKey || event.metaKey;
     const key = String(event.key || "").toLowerCase();
     if (event.key === "Escape") { event.preventDefault(); closeEditor(); return; }
-    if (mod && key === "s") { event.preventDefault(); void save(); return; }
+    if (mod && key === "s") {
+      event.preventDefault();
+      if (state.mode === "create") void createNote(); else void save();
+      return;
+    }
     if (mod && key === "b") { event.preventDefault(); ACTIONS.bold(); return; }
     if (mod && key === "i") { event.preventDefault(); ACTIONS.italic(); return; }
     if (mod && key === "k") { event.preventDefault(); ACTIONS.link(); return; }

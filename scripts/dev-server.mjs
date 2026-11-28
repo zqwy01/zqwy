@@ -6,8 +6,8 @@
  *   - отдаёт те же статические файлы от корня проекта (адреса /dev/... и
  *     /src/... остаются прежними);
  *   - на страницы /dev/wiki/zqwy/ *на лету* добавляет CSS/JS редактора;
- *   - даёт API для чтения markdown, предпросмотра и записи в исходный .md
- *     с последующей перегенерацией заметок и поискового индекса.
+ *   - даёт API для чтения markdown, предпросмотра, создания, записи и удаления
+ *     исходных .md с последующей перегенерацией страниц, графа и индекса.
  *
  * Редактор живёт в devtools/notes-editor и НЕ попадает в dist/: build_dist.sh
  * копирует только dev/, а HTML для сборки генерируется обычным generators без
@@ -27,6 +27,7 @@ import {
   isPrivateNote,
   markdownToHtml,
   parseNote,
+  slugify,
   walkNotes,
 } from "./lib/notes-source.mjs";
 import { writeFileSafe } from "./lib/write-file-smb-safe.mjs";
@@ -104,6 +105,47 @@ export function noteSourceFor(entry, requestedLang) {
     return { lang: "ru", file: entry.file, fallback: true };
   }
   return { lang, file, fallback: false };
+}
+
+/** Раздел новой заметки: только безопасные сегменты, без «..» и абсолютных путей. */
+export function normalizeSection(value) {
+  return String(value || "")
+    .replace(/\\/g, "/")
+    .split("/")
+    .map((part) => part.replace(/[^\p{L}\p{N}_-]+/gu, "-").replace(/^-+|-+$/g, ""))
+    .filter(Boolean)
+    .join("/");
+}
+
+/** Параметры нового .md-файла; slug считается как в build_wiki_notes.mjs. */
+export function newNoteSpec({ section = "", title = "", text = "" } = {}) {
+  const cleanTitle = String(title || "").replace(/[\r\n]+/g, " ").trim();
+  if (!cleanTitle) return null;
+  const base = slugify(cleanTitle);
+  const cleanSection = normalizeSection(section);
+  const relative = cleanSection ? `${cleanSection}/${base}.md` : `${base}.md`;
+  const slug = cleanSection ? `${slugify(cleanSection.replace(/\//g, "-"))}-${base}` : base;
+  const body = String(text || "").replace(/\r\n?/g, "\n").replace(/\s*$/, "");
+  return {
+    title: cleanTitle,
+    section: cleanSection,
+    relative,
+    slug,
+    target: path.join(NOTES_DIR, "ru", relative),
+    content: `# ${cleanTitle}\n\n${body}\n`,
+  };
+}
+
+/** Все исходники заметки (RU + переводы) и её сгенерированная страница. */
+export function noteFilesForDeletion(entry) {
+  if (!entry) return { files: [], page: "" };
+  const files = [];
+  for (const lang of NOTE_LANG_DIRS) {
+    const file = path.join(NOTES_DIR, lang, entry.relative);
+    if (!isPrivateNote(file)) files.push(file);
+  }
+  const page = path.join(PROJECT_ROOT, "dev", "wiki", "zqwy", `${entry.slug}.html`);
+  return { files, page };
 }
 
 /** Предпросмотр использует тот же рендерер, что и сборка заметок. */
@@ -200,6 +242,14 @@ async function handleApi(req, res, url) {
     return sendJson(res, 200, { html: renderNotePreview(body.text) });
   }
 
+  if (pathname === "/__dev/api/sections" && req.method === "GET") {
+    const sections = new Set();
+    for (const entry of buildNoteIndex().values()) {
+      if (entry.section) sections.add(entry.section);
+    }
+    return sendJson(res, 200, { sections: [...sections].sort((a, b) => a.localeCompare(b, "ru")) });
+  }
+
   if (pathname === "/__dev/api/note" && req.method === "GET") {
     const slug = url.searchParams.get("slug");
     const entry = resolveNoteSlug(slug);
@@ -238,6 +288,59 @@ async function handleApi(req, res, url) {
     writeFileSafe(target, body.text);
     await queueRebuild();
     return sendJson(res, 200, { ok: true, relative, lang: source.lang, regenerated: true });
+  }
+
+  if (pathname === "/__dev/api/note/create" && req.method === "POST") {
+    const body = await readJsonBody(req);
+    const spec = newNoteSpec(body);
+    if (!spec) return sendJson(res, 400, { error: "Укажите заголовок заметки" });
+    const target = path.resolve(spec.target);
+    if (!target.startsWith(`${NOTES_RU_DIR}${path.sep}`)) {
+      return sendJson(res, 400, { error: "Путь новой заметки вне src/notes/ru запрещён" });
+    }
+    if (fs.existsSync(target) || resolveNoteSlug(spec.slug)) {
+      return sendJson(res, 409, { error: `Заметка уже существует: ${spec.relative}` });
+    }
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    writeFileSafe(target, spec.content);
+    await queueRebuild();
+    return sendJson(res, 200, {
+      ok: true,
+      slug: spec.slug,
+      relative: spec.relative,
+      path: path.relative(PROJECT_ROOT, target).split(path.sep).join("/"),
+      regenerated: true,
+    });
+  }
+
+  if (pathname === "/__dev/api/note/delete" && req.method === "POST") {
+    const body = await readJsonBody(req);
+    const slug = String(body.slug || "");
+    const relative = String(body.relative || "");
+    const entry = resolveNoteSlug(slug);
+    if (!entry || entry.relative !== relative) {
+      return sendJson(res, 400, { error: "slug и relative не соответствуют исходной заметке" });
+    }
+    const { files, page } = noteFilesForDeletion(entry);
+    if (!files.length || isPrivateNote(entry.file)) {
+      return sendJson(res, 400, { error: "Локальные приватные заметки удалять запрещено" });
+    }
+    for (const file of files) {
+      const resolved = path.resolve(file);
+      if (!resolved.startsWith(`${NOTES_DIR}${path.sep}`) || isPrivateNote(resolved)) {
+        return sendJson(res, 400, { error: "Путь исходника вне src/notes запрещён" });
+      }
+    }
+    const removed = [];
+    for (const file of files) {
+      if (fs.existsSync(file)) {
+        fs.rmSync(file);
+        removed.push(path.relative(PROJECT_ROOT, file).split(path.sep).join("/"));
+      }
+    }
+    if (page && fs.existsSync(page)) fs.rmSync(page);
+    await queueRebuild();
+    return sendJson(res, 200, { ok: true, removed, regenerated: true });
   }
 
   return sendJson(res, 404, { error: "Неизвестный dev API" });

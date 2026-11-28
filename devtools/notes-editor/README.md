@@ -5,13 +5,48 @@
 `.deb` или packed Electron-приложение.
 
 - `notes-editor.js` — панель markdown-инструментов, textarea, предпросмотр,
-  сохранение через dev API.
-- `notes-editor.css` — стили кнопки и модального окна.
+  сохранение через dev API, а также кнопки создания/копирования/скачивания/
+  удаления заметок.
+- `notes-editor.css` — стили кнопок и модального окна.
 
 Сервер `scripts/dev-server.mjs` подставляет теги с атрибутом
 `data-zqwy-dev-editor` только в HTML-ответы `/dev/wiki/zqwy/...` и раздаёт эти
 файлы по `/__dev/notes-editor.js` и `/__dev/notes-editor.css`.
 
-Проверка после сборки: в `dist/` не должно быть ни одного из маркеров
-`data-zqwy-dev-editor`, `/__dev/notes-editor`, `notes-editor.js`,
-`notes-editor.css`. `build_dist.sh` делает такую проверку fail-closed.
+## Кнопки
+
+На странице заметки, в дереве и в превью на главной странице (`wiki/zqwy`)
+появляются четыре действия:
+
+| Кнопка | Действие |
+|---|---|
+| ✎ Редактировать | открывает markdown с панелью инструментов и живым предпросмотром, сохраняет в исходный `.md` |
+| ⧉ Копировать MD | копирует исходный markdown в буфер |
+| ↓ Скачать .md | скачивает исходный `.md` как файл |
+| 🗑 Удалить | с подтверждением удаляет RU-исходник и все существующие переводы, затем пересобирает страницы/граф/индекс |
+
+Кнопка ＋ «Новая заметка» есть в шапке `wiki/zqwy`: она запрашивает заголовок и
+раздел (с datalist по существующим разделам) и создаёт `src/notes/ru/<раздел>/<slug>.md`.
+
+Внутри модального окна также есть «Копировать MD», «Скачать .md» и «Удалить»;
+горячие клавиши: `Ctrl+B/I/K`, `Ctrl+S` (сохранить/создать), `Ctrl+Z/Y`, `Esc`.
+
+## API (только dev-сервер)
+
+- `GET /__dev/api/note?slug=…&lang=…` → `{slug, relative, lang, fallback, path, title, text}`
+- `POST /__dev/api/note` → `{slug, relative, lang, text}` — запись в исходник
+- `POST /__dev/api/preview` → `{text}` → `{html}` (общий `markdownToHtml`)
+- `GET /__dev/api/sections` → `{sections: [...]}`
+- `POST /__dev/api/note/create` → `{section, title, text}` — новый `.md`
+- `POST /__dev/api/note/delete` → `{slug, relative}` — удаление всех исходников
+- `GET /__dev/api/ping` — проверка, что сервер поднят
+
+Запись и удаление доступны только same-origin; пути проверяются по известным
+slug/relative и не выходят за `src/notes/<ru|en|de>`. Приватные `bio/job`
+заметки не редактируются и не удаляются.
+
+## Проверка после сборки
+
+В `dist/` не должно быть ни одного из маркеров `data-zqwy-dev-editor`,
+`/__dev/notes-editor`, `notes-editor.js`, `notes-editor.css`. `build_dist.sh`
+делает такую проверку fail-closed.

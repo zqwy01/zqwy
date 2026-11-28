@@ -1,11 +1,19 @@
 /* Dev-only markdown editor for zqwy notes (data-zqwy-dev-editor).
    Served exclusively by scripts/dev-server.mjs; never copied into dist/. */
 
-.note-edit-button {
+.note-dev-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0 10px;
+}
+.note-dev-actions.mini { margin: 0 0 0 6px; vertical-align: middle; }
+
+.note-action-button {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin: 4px 0 10px;
   padding: 5px 9px;
   border: 1px dashed var(--accent, #6ea8fe);
   border-radius: 7px;
@@ -17,20 +25,24 @@
   cursor: pointer;
   transition: border-color .15s ease, background-color .15s ease;
 }
-.note-edit-button:hover,
-.note-edit-button:focus-visible {
+.note-action-button:hover,
+.note-action-button:focus-visible {
   border-style: solid;
   background: var(--bg-elevated-2, #20232a);
   outline: none;
 }
-.note-edit-button.mini {
+.note-action-button.mini {
   width: fit-content;
   margin: 0;
-  padding: 3px 7px;
+  padding: 3px 6px;
   font-size: 11px;
   opacity: .8;
 }
-.note-edit-button.mini:hover { opacity: 1; }
+.note-action-button.mini:hover { opacity: 1; }
+.note-delete-button { border-color: #e06c75; color: #e06c75; }
+.note-delete-button:hover,
+.note-delete-button:focus-visible { border-color: #ff8a8a; background: #382026; }
+.note-create-button { border-style: solid; }
 
 .ze-backdrop {
   position: fixed;
@@ -182,6 +194,27 @@
 .ze-preview th,
 .ze-preview td { padding: 5px 8px; border: 1px solid var(--border, #333); }
 
+.ze-create-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border, #333);
+}
+.ze-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.ze-field > span { color: var(--muted, #999); font-size: var(--fs-xs, 12px); }
+.ze-input {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--border, #333);
+  border-radius: 6px;
+  background: var(--bg, #101114);
+  color: var(--text, #e8e8e8);
+  font: inherit;
+  font-size: 13px;
+}
+.ze-input:focus { border-color: var(--focus-border, var(--accent, #6ea8fe)); outline: none; }
+
 .ze-status { color: var(--muted, #999); font-size: var(--fs-xs, 12px); }
 .ze-status.error { color: #ff8a8a; }
 .ze-button {
@@ -202,11 +235,30 @@
   font-weight: 700;
 }
 .ze-button:disabled { opacity: .55; cursor: progress; }
+.ze-button.danger { border-color: #e06c75; color: #e06c75; }
+.ze-button.danger:hover { background: #382026; }
+
+.ze-toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 10001;
+  max-width: min(420px, calc(100% - 36px));
+  padding: 10px 14px;
+  border: 1px solid var(--accent, #6ea8fe);
+  border-radius: 9px;
+  background: var(--bg-elevated, #16181d);
+  color: var(--text, #e8e8e8);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+  font-size: var(--fs-sm, 13px);
+}
+.ze-toast.error { border-color: #e06c75; color: #ff8a8a; }
 
 @media (max-width: 820px) {
   .ze-backdrop { padding: 8px; }
   .ze-dialog { max-height: 98vh; }
   .ze-panes { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr 1fr; }
+  .ze-create-fields { grid-template-columns: minmax(0, 1fr); }
   .ze-textarea,
   .ze-preview { min-height: 120px; }
 }

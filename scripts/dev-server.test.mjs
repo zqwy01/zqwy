@@ -4,6 +4,9 @@ import path from "node:path";
 import {
   PROJECT_ROOT,
   injectEditor,
+  newNoteSpec,
+  normalizeSection,
+  noteFilesForDeletion,
   noteSourceFor,
   renderNotePreview,
   resolveNoteSlug,
@@ -43,4 +46,27 @@ test("теги редактора внедряются один раз", () => {
   assert.ok(injected.includes("/__dev/notes-editor.js"));
   assert.ok(injected.includes("/__dev/notes-editor.css"));
   assert.equal(injectEditor(injected), injected);
+});
+
+test("раздел новой заметки очищается от «..» и абсолютных путей", () => {
+  assert.equal(normalizeSection("../../etc"), "etc");
+  assert.equal(normalizeSection("animals/birds"), "animals/birds");
+  assert.equal(normalizeSection("a\\b"), "a/b");
+});
+
+test("spec новой заметки совпадает со slug генератора", () => {
+  const spec = newNoteSpec({ section: "animals/birds", title: "Тестовая заметка", text: "**тело**" });
+  assert.ok(spec);
+  assert.equal(spec.relative, "animals/birds/тестовая-заметка.md");
+  assert.equal(spec.slug, "animals-birds-тестовая-заметка");
+  assert.equal(spec.content, "# Тестовая заметка\n\n**тело**\n");
+  assert.equal(newNoteSpec({ title: "   " }), null);
+});
+
+test("удаление собирает RU-исходник и существующие переводы", () => {
+  const folk = resolveNoteSlug("aesthics-folk");
+  const { files, page } = noteFilesForDeletion(folk);
+  assert.ok(files.some((file) => file.endsWith("src/notes/ru/aesthics/folk.md")));
+  assert.ok(files.some((file) => file.endsWith("src/notes/en/aesthics/folk.md")));
+  assert.ok(page.endsWith("dev/wiki/zqwy/aesthics-folk.html"));
 });

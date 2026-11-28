@@ -11,12 +11,13 @@ export function install(P) {
   Object.assign(P, {
     bindGraphElements, bindEngineSelect, renderEngines, renderSections, renderDetails,
     hideDetails, showTooltip, updateStatus, updateActions, decorateActions,
-    setLoading, hideLoading, showLoadingError,
+    setLoading, hideLoading, showLoadingError, openSearch, closeSearch, syncSearch,
   });
 
   function bindGraphElements() {
     const ids = {
       engines: "graphEngines", kinds: "graphKinds", search: "graphSearch",
+      searchWrap: "graphStageSearch", searchToggle: "graphSearchToggle",
       section: "graphSection", actions: "graphActions", host: "graphHost",
       stage: "graphStage", stageExit: "graphStageExit", tooltip: "graphTooltip", empty: "graphEmpty",
       details: "graphDetails", detailsBody: "graphDetailsBody",
@@ -36,7 +37,55 @@ export function install(P) {
     P.els = els;
     bindEngineSelect();
     bindSectionSelect();
+    bindSearch();
     return true;
+  }
+
+  function syncSearch() {
+    const wrap = P.els.searchWrap;
+    const input = P.els.search;
+    if (!wrap || !input) return;
+    const open = wrap.classList.contains("is-open") || !!input.value.trim() || document.activeElement === input;
+    wrap.classList.toggle("is-open", open);
+    P.els.searchToggle?.setAttribute("aria-expanded", String(open));
+  }
+
+  function openSearch() {
+    const wrap = P.els.searchWrap;
+    if (!wrap) return;
+    wrap.classList.add("is-open");
+    P.els.searchToggle?.setAttribute("aria-expanded", "true");
+  }
+
+  function closeSearch() {
+    const wrap = P.els.searchWrap;
+    const input = P.els.search;
+    if (!wrap || !input) return;
+    if (input.value.trim() || document.activeElement === input) return;
+    wrap.classList.remove("is-open");
+    P.els.searchToggle?.setAttribute("aria-expanded", "false");
+  }
+
+  function bindSearch() {
+    const wrap = P.els.searchWrap;
+    const input = P.els.search;
+    const toggle = P.els.searchToggle;
+    if (!wrap || !input || !toggle || wrap.dataset.bound === "1") return;
+    wrap.dataset.bound = "1";
+    toggle.addEventListener("click", () => {
+      const open = wrap.classList.contains("is-open");
+      if (open && !input.value.trim()) {
+        wrap.classList.remove("is-open");
+        toggle.setAttribute("aria-expanded", "false");
+        return;
+      }
+      openSearch();
+      input.focus();
+    });
+    input.addEventListener("focus", openSearch);
+    input.addEventListener("blur", () => window.setTimeout(syncSearch, 0));
+    input.addEventListener("input", syncSearch);
+    syncSearch();
   }
 
   function engineIcon(id) {

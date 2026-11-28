@@ -142,6 +142,7 @@ export function install(P) {
     const query = params.get("gq") || "";
     P.state.query = query;
     if (P.els.search) P.els.search.value = query;
+    P.syncSearch?.();
   }
 
   // The inline bootstrap paints the picker before ES modules execute. If the
@@ -454,6 +455,7 @@ export function install(P) {
     P.state.selected = null;
     P.state.hovered = null;
     if (P.els.search) P.els.search.value = "";
+    P.syncSearch?.();
     P.state.engine?.setPaused?.(false);
     P.state.engine?.reheat?.();
     renderSectionsSafe();
@@ -479,6 +481,7 @@ export function install(P) {
     P.state.selected = null;
     P.state.hovered = null;
     if (P.els.search) P.els.search.value = "";
+    P.syncSearch?.();
     if (P.els.empty) P.els.empty.hidden = true;
     P.init();
   }
@@ -543,6 +546,7 @@ export function install(P) {
       syncUrl();
     });
     P.els.search?.addEventListener("input", (event) => {
+      P.syncSearch?.();
       if (P.timers.search) window.clearTimeout(P.timers.search);
       const value = event.target.value;
       P.timers.search = window.setTimeout(() => {
@@ -567,6 +571,7 @@ export function install(P) {
         && (target.matches("input, textarea, select") || target.isContentEditable);
       if (event.key === "/" && !typing) {
         event.preventDefault();
+        P.openSearch?.();
         P.els.search?.focus();
         return;
       }

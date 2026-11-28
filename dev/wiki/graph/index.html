@@ -143,10 +143,15 @@
         <div class="graph-stage" id="graphStage">
           <div class="graph-host" id="graphHost" role="application" aria-label="Граф заметок" data-i18n-aria-label="graphAria"></div>
           <div class="graph-stage-actions" id="graphActions" role="group" aria-label="Действия" data-i18n-aria-label="graphActions">
-            <label class="graph-stage-search">
-              <span class="visually-hidden" data-i18n="graphSearch">Поиск по графу</span>
-              <input id="graphSearch" type="search" placeholder="название, текст, раздел" autocomplete="off" enterkeyhint="search" data-i18n-placeholder="graphSearchPlaceholder">
-            </label>
+            <div class="graph-stage-search" id="graphStageSearch">
+              <button type="button" class="graph-stage-search-toggle" id="graphSearchToggle" aria-expanded="false" aria-controls="graphSearch" data-i18n-aria-label="graphSearch" data-i18n-title="graphSearch" title="Поиск по графу" aria-label="Поиск по графу">
+                <svg class="graph-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.2-4.2"></path></svg>
+              </button>
+              <label class="graph-stage-search-field">
+                <span class="visually-hidden" data-i18n="graphSearch">Поиск по графу</span>
+                <input id="graphSearch" type="search" placeholder="название, текст, раздел" autocomplete="off" enterkeyhint="search" data-i18n-placeholder="graphSearchPlaceholder">
+              </label>
+            </div>
             <button type="button" data-action="fit" title="Вписать" aria-label="Вписать" data-i18n-title="graphFit" data-i18n-aria-label="graphFit"></button>
             <button type="button" data-action="motion" title="Пауза" aria-label="Пауза" data-i18n-title="graphPause" data-i18n-aria-label="graphPause"></button>
             <button type="button" data-action="walk" title="Прогулка" aria-label="Прогулка" data-i18n-title="graphWalk" data-i18n-aria-label="graphWalk"></button>

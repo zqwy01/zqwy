@@ -355,10 +355,58 @@
 .graph-stage-search {
   display: inline-flex;
   align-items: center;
+  gap: 0;
   min-width: 0;
 }
+.graph-stage-search-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated-2);
+  color: var(--muted);
+  cursor: pointer;
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1), border-color .18s ease,
+    background-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.graph-stage-search-toggle:hover,
+.graph-stage-search-toggle:focus-visible {
+  border-color: var(--focus-border);
+  color: var(--text);
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .3);
+}
+.graph-stage-search.is-open .graph-stage-search-toggle {
+  border-color: var(--focus-border);
+  color: var(--text);
+}
+.graph-stage-search-field {
+  display: block;
+  width: 0;
+  max-width: min(320px, calc(100vw - 96px));
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(8px) scale(.98);
+  transform-origin: right center;
+  pointer-events: none;
+  transition: width .28s cubic-bezier(.22, 1, .36, 1), opacity .2s ease, transform .28s cubic-bezier(.22, 1, .36, 1), margin-left .28s cubic-bezier(.22, 1, .36, 1);
+  margin-left: 0;
+}
+.graph-stage-search.is-open .graph-stage-search-field {
+  width: clamp(180px, 26vw, 320px);
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  margin-left: 6px;
+}
 .graph-stage-search input {
-  width: clamp(140px, 22vw, 280px);
+  width: 100%;
   min-height: 40px;
   padding: 8px 12px;
   border: 1px solid var(--border);
@@ -367,6 +415,7 @@
   color: var(--text);
   font: inherit;
   font-size: var(--fs-sm);
+  text-overflow: clip;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }

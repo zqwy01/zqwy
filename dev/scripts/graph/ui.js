@@ -4,7 +4,7 @@ import { svgEl, categoryColors, readPalette } from "./shared.js";
 export function install(P) {
   let engineDocBound = false;
   let sectionDocBound = false;
-  let controlTipBound = false;
+
   let detailsCloseTimer = 0;
   let detailsSwitchTimer = 0;
   let renderedDetailsId = null;
@@ -24,7 +24,6 @@ export function install(P) {
       stage: "graphStage", stageExit: "graphStageExit", tooltip: "graphTooltip", empty: "graphEmpty",
       details: "graphDetails", detailsBody: "graphDetailsBody",
       detailsClose: "graphDetailsClose", status: "graphStatus",
-      controlTip: "graphControlTip",
       sectionSelect: "graphSectionSelect", sectionTrigger: "graphSectionTrigger",
       sectionMenu: "graphSectionMenu", sectionFilter: "graphSectionFilter",
       sectionOptions: "graphSectionOptions", sectionEmpty: "graphSectionEmpty",
@@ -71,6 +70,15 @@ export function install(P) {
         popover.hidden = open;
         wrap.classList.toggle("is-open", !open);
         toggle.setAttribute("aria-expanded", String(!open));
+        if (!open && wrap === P.els.engineWrap) {
+          const menu = P.els.engines?.querySelector(".graph-engine-select-menu");
+          const trigger = P.els.engines?.querySelector(".graph-engine-select-trigger");
+          if (menu) { menu.hidden = false; menu.style.position = "static"; menu.style.maxHeight = "min(42vh, 320px)"; menu.style.width = "100%"; }
+          if (trigger) { trigger.setAttribute("aria-expanded", "true"); trigger.style.display = "none"; }
+        }
+        if (!open && wrap === P.els.filterWrap) {
+          closeSectionMenu();
+        }
       });
       popover.addEventListener("click", (event) => event.stopPropagation());
     }
@@ -153,6 +161,7 @@ export function install(P) {
     const trigger = root?.querySelector(".graph-engine-select-trigger");
     const menu = root?.querySelector(".graph-engine-select-menu");
     if (!trigger || !menu) return;
+    if (root.closest(".graph-stage-popover")) return;
     menu.hidden = true;
     resetPopup(menu);
     trigger.setAttribute("aria-expanded", "false");
@@ -177,12 +186,20 @@ export function install(P) {
     resetPopup(menu);
     if (list) list.style.removeProperty("max-height");
 
+    const inStagePopover = Boolean(menu.closest(".graph-stage-popover"));
+    if (inStagePopover) {
+      // Inside stage popover: let CSS handle positioning (opens upward for section)
+      if (list) list.style.maxHeight = "min(32vh, 220px)";
+      else menu.style.maxHeight = "min(42vh, 320px)";
+      menu.style.position = "static";
+      menu.style.width = "100%";
+      return;
+    }
+
     let rect = trigger.getBoundingClientRect();
     const below = Math.max(0, window.innerHeight - rect.bottom - 12);
     const above = Math.max(0, rect.top - 12);
     const offscreen = rect.top < 12 || rect.bottom > window.innerHeight - 12;
-    // Bring the trigger into view once instead of showing a one-line sliver or
-    // pinning the menu to the wrong side of an off-screen control.
     if ((offscreen || Math.max(below, above) < 160) && !menu.dataset.nudged) {
       menu.dataset.nudged = "1";
       trigger.scrollIntoView({ block: "center", behavior: "auto" });
@@ -224,6 +241,13 @@ export function install(P) {
       const menu = root.querySelector(".graph-engine-select-menu");
       const trigger = root.querySelector(".graph-engine-select-trigger");
       if (!menu || !trigger) return;
+      if (root.closest(".graph-stage-popover")) {
+        menu.hidden = false;
+        menu.style.position = "static";
+        menu.style.width = "100%";
+        trigger.style.display = "none";
+        return;
+      }
       const open = menu.hidden;
       menu.hidden = !open;
       trigger.setAttribute("aria-expanded", String(open));
@@ -487,7 +511,17 @@ export function install(P) {
       });
       menu.append(option);
     }
-    closeEngineMenu();
+    const inPopover = Boolean(root.closest(".graph-stage-popover"));
+    if (inPopover) {
+      menu.hidden = false;
+      trigger.style.display = "none";
+      trigger.setAttribute("aria-expanded", "true");
+      menu.style.position = "static";
+      menu.style.maxHeight = "min(42vh, 320px)";
+      menu.style.width = "100%";
+    } else {
+      closeEngineMenu();
+    }
   }
 
   function actionIcon(button, key) {
@@ -511,63 +545,11 @@ export function install(P) {
     }
   }
 
-  // Icon-only buttons get a short native title plus a richer custom hint that
-  // explains the action. The hint follows the button, including in fullscreen.
-  function hideControlTip() {
-    const tip = P.els.controlTip;
-    if (!tip) return;
-    tip.classList.remove("is-visible");
-    tip.hidden = true;
-  }
 
-  function showControlTip(button) {
-    const tip = P.els.controlTip;
-    const stage = P.els.stage;
-    if (!tip || !stage) return;
-    const text = button.dataset.tip || button.title || button.getAttribute("aria-label") || "";
-    if (!text) return;
-    tip.textContent = text;
-    tip.hidden = false;
-    tip.classList.add("is-visible");
-    const bounds = button.getBoundingClientRect();
-    const scene = stage.getBoundingClientRect();
-    const width = tip.offsetWidth || 200;
-    const center = bounds.left + bounds.width / 2 - scene.left;
-    tip.style.left = `${Math.max(width / 2 + 8, Math.min(scene.width - width / 2 - 8, center))}px`;
-    tip.style.top = `${Math.max(44, bounds.top - scene.top - 10)}px`;
-  }
-
-  function bindControlTips() {
-    const stage = P.els.stage;
-    if (!stage || !P.els.controlTip || stage.dataset.tipBound === "1") return;
-    stage.dataset.tipBound = "1";
-    const owner = (node) => (node instanceof Element ? node.closest("[data-tip]") : null);
-    stage.addEventListener("pointerover", (event) => {
-      const button = owner(event.target);
-      if (button) showControlTip(button);
-    });
-    stage.addEventListener("pointerout", (event) => {
-      const button = owner(event.target);
-      if (button && !button.contains(event.relatedTarget)) hideControlTip();
-    });
-    stage.addEventListener("focusin", (event) => {
-      const button = owner(event.target);
-      if (button) showControlTip(button);
-    });
-    stage.addEventListener("focusout", (event) => {
-      if (owner(event.target)) hideControlTip();
-    });
-    stage.addEventListener("pointerdown", (event) => {
-      if (owner(event.target)) hideControlTip();
-    });
-  }
 
   // Buttons are icon-only; updateActions() supplies icons and translated
   // title/aria-label text after every state or language change.
   function decorateActions() {
-    if (P.els.stageExit) P.els.stageExit.dataset.tip = P.t("tip.exitFullscreen");
-    if (P.els.detailsClose) P.els.detailsClose.dataset.tip = P.t("tip.closeDetails");
-    bindControlTips();
     P.updateActions?.();
   }
 
@@ -823,7 +805,33 @@ export function install(P) {
     tooltip.style.top = `${Math.max(46, Math.min(height - 12, point.y))}px`;
   }
 
+  function renderLegend() {
+    const box = document.getElementById("graphLegend");
+    if (!box) return;
+    box.replaceChildren();
+    const p = readPalette();
+    const items = P.state.mode === "words"
+      ? [{ label: P.t("graphKindWord"), color: p.edge.word }]
+      : [
+          { label: P.t("graphKindReference"), color: p.edge.reference },
+          { label: P.t("graphKindSeries"), color: p.edge.series },
+          { label: P.t("graphKindSimilar"), color: p.edge.similar },
+        ];
+    for (const item of items) {
+      const el = document.createElement("span");
+      el.className = "graph-legend-item";
+      const dot = document.createElement("span");
+      dot.className = "graph-legend-dot";
+      dot.style.setProperty("--legend-color", item.color);
+      const label = document.createElement("span");
+      label.textContent = item.label;
+      el.append(dot, label);
+      box.append(el);
+    }
+  }
+
   function updateStatus() {
+    renderLegend();
     if (!P.els.status) return;
     const meta = P.ENGINES.find((engine) => engine.id === P.settings.engine);
     const pieces = [
@@ -845,9 +853,7 @@ export function install(P) {
     if (P.els.stageExit) {
       P.els.stageExit.title = P.t("exitFullscreen");
       P.els.stageExit.setAttribute("aria-label", P.t("exitFullscreen"));
-      P.els.stageExit.dataset.tip = P.t("tip.exitFullscreen");
     }
-    if (P.els.detailsClose) P.els.detailsClose.dataset.tip = P.t("tip.closeDetails");
     const paused = Boolean(P.settings.paused);
     const walking = Boolean(P.state.walking);
     const detailsOpen = Boolean(P.els.details)
@@ -858,7 +864,7 @@ export function install(P) {
       motion: P.t(paused ? "motion" : "pause"),
       walk: P.t(walking ? "stopWalk" : "walk"),
       reset: P.t("reset"),
-      details: P.t("details"),
+      details: P.t(detailsOpen ? "hideDetails" : "details"),
       fullscreen: P.t(fullscreen ? "exitFullscreen" : "fullscreen"),
     };
     const icons = {
@@ -870,21 +876,12 @@ export function install(P) {
       fullscreen: fullscreen ? "exitFullscreen" : "fullscreen",
     };
     const active = { motion: paused, walk: walking, details: detailsOpen, fullscreen };
-    const tips = {
-      fit: P.t("tip.fit"),
-      motion: P.t(paused ? "tip.motion" : "tip.pause"),
-      walk: P.t(walking ? "tip.stopWalk" : "tip.walk"),
-      reset: P.t("tip.reset"),
-      details: P.t("tip.details"),
-      fullscreen: P.t(fullscreen ? "tip.exitFullscreen" : "tip.fullscreen"),
-    };
     for (const button of P.els.actions.querySelectorAll("[data-action]")) {
       const action = button.dataset.action;
       if (!(action in labels)) continue;
       actionIcon(button, icons[action]);
       button.title = labels[action];
       button.setAttribute("aria-label", labels[action]);
-      button.dataset.tip = tips[action];
       button.dataset.active = String(Boolean(active[action]));
       if (action in active) button.setAttribute("aria-pressed", String(Boolean(active[action])));
     }

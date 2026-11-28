@@ -352,14 +352,13 @@
             </div>
           </div>
           <div class="graph-tooltip" id="graphTooltip" hidden></div>
-          <div class="graph-control-tip" id="graphControlTip" role="tooltip" hidden></div>
           <div class="graph-empty" id="graphEmpty" hidden data-i18n-html="graphNoData">Заметки или данные графа не найдены. Запустите <code>npm run notes</code>.</div>
           <aside class="graph-details" id="graphDetails" aria-label="Заметка" data-i18n-aria-label="graphDetailsAria" hidden>
             <button type="button" class="graph-details-close" id="graphDetailsClose" aria-label="Закрыть" data-i18n-aria-label="graphClose">×</button>
             <div class="graph-details-body" id="graphDetailsBody"></div>
           </aside>
         </div>
-        <p class="graph-status" id="graphStatus" aria-live="polite" data-i18n="graphLoadingTitle">Загрузка графа…</p>
+        <div class="graph-status-row"><p class="graph-status" id="graphStatus" aria-live="polite" data-i18n="graphLoadingTitle">Загрузка графа…</p><div class="graph-legend" id="graphLegend" aria-label="Легенда"></div></div>
         <noscript><p class="graph-status">Для графа нужен JavaScript. / JavaScript is required for the graph. / Für den Graph wird JavaScript benötigt. Обычный список заметок / Plain note list / Einfache Notizliste: <a href="../zqwy/">../zqwy/</a>.</p></noscript>
       </section>
 

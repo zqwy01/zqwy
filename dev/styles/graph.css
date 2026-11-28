@@ -330,6 +330,18 @@
   border-radius: var(--radius);
   background: var(--bg);
   isolation: isolate;
+  transition: border-radius .28s ease, box-shadow .28s ease;
+}
+.graph-stage:fullscreen {
+  height: 100vh;
+  max-height: 100vh;
+  border: 0;
+  border-radius: 0;
+  animation: graph-stage-fullscreen-in .32s cubic-bezier(.22, 1, .36, 1);
+}
+@keyframes graph-stage-fullscreen-in {
+  from { opacity: .72; transform: scale(.985); }
+  to { opacity: 1; transform: scale(1); }
 }
 .graph-host { position: absolute; inset: 0; cursor: grab; touch-action: none; }
 .graph-host.is-dragging { cursor: grabbing; }
@@ -341,6 +353,7 @@
 .graph-stage-actions {
   position: absolute;
   z-index: 5;
+  left: 12px;
   right: 12px;
   bottom: 12px;
   display: flex;
@@ -348,7 +361,6 @@
   justify-content: flex-end;
   align-items: center;
   gap: 6px;
-  max-width: calc(100% - 24px);
 }
 .graph-stage-search {
   display: inline-flex;
@@ -357,7 +369,8 @@
   min-width: 0;
   margin-right: auto;
 }
-.graph-stage-search-toggle {
+.graph-stage-search-toggle,
+.graph-stage-control-toggle {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -371,6 +384,7 @@
   background: var(--bg-elevated-2);
   color: var(--muted);
   cursor: pointer;
+  animation: graph-control-in .34s cubic-bezier(.2, .8, .2, 1) both;
   transition: transform .18s cubic-bezier(.2, .8, .2, 1), border-color .18s ease,
     background-color .18s ease, color .18s ease, box-shadow .18s ease;
 }
@@ -428,23 +442,7 @@
   display: inline-flex;
   align-items: center;
 }
-.graph-stage-control-toggle {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg-elevated-2);
-  color: var(--muted);
-  cursor: pointer;
-  transition: transform .18s cubic-bezier(.2, .8, .2, 1), border-color .18s ease,
-    background-color .18s ease, color .18s ease, box-shadow .18s ease;
-}
+
 .graph-stage-control-toggle:hover,
 .graph-stage-control-toggle:focus-visible {
   border-color: var(--focus-border);
@@ -474,11 +472,18 @@
 .graph-stage-popover[hidden] { display: none !important; }
 .graph-stage-popover-filters { min-width: min(360px, calc(100vw - 24px)); }
 .graph-stage-popover .graph-toolbar-row-filters { padding-top: 0; border-top: 0; display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.graph-stage-popover .graph-kinds { gap: 8px; }
+.graph-stage-popover .graph-kind { font-size: var(--fs-xs); }
+.graph-stage-popover .graph-section-select { width: 100%; }
+.graph-stage-popover .graph-group { margin: 0; padding: 0; border: 0; min-width: 0; }
 .graph-stage-popover .graph-engines-group,
 .graph-stage-popover .graph-section-field { max-width: none; flex: 1 1 auto; }
 .graph-stage-popover .graph-group legend,
 .graph-stage-popover .graph-field > label { margin-bottom: 6px; }
 .graph-stage-popover .graph-engine-select { width: 100%; }
+.graph-stage-popover .graph-engine-select-menu { position: static; max-height: min(42vh, 320px); box-shadow: none; animation: none; }
+.graph-stage-popover .graph-engine-select-trigger { display: none; }
+.graph-stage-popover .graph-engines-group legend { margin-bottom: 8px; }
 .graph-stage-actions button {
   position: relative;
   display: inline-flex;
@@ -508,11 +513,16 @@
   transition: opacity .22s ease, transform .3s cubic-bezier(.2, .8, .2, 1);
   pointer-events: none;
 }
-.graph-stage-actions button:nth-child(2) { animation-delay: .04s; }
-.graph-stage-actions button:nth-child(3) { animation-delay: .08s; }
-.graph-stage-actions button:nth-child(4) { animation-delay: .12s; }
-.graph-stage-actions button:nth-child(5) { animation-delay: .16s; }
-.graph-stage-actions button:nth-child(6) { animation-delay: .2s; }
+.graph-stage-actions > :nth-child(1) { animation-delay: 0s; }
+.graph-stage-actions > :nth-child(2) { animation-delay: .03s; }
+.graph-stage-actions > :nth-child(3) { animation-delay: .06s; }
+.graph-stage-actions > :nth-child(4) { animation-delay: .09s; }
+.graph-stage-actions > :nth-child(5) { animation-delay: .12s; }
+.graph-stage-actions > :nth-child(6) { animation-delay: .15s; }
+.graph-stage-actions > :nth-child(7) { animation-delay: .18s; }
+.graph-stage-actions > :nth-child(8) { animation-delay: .21s; }
+.graph-stage-actions > :nth-child(9) { animation-delay: .24s; }
+.graph-stage-actions > :nth-child(10) { animation-delay: .27s; }
 .graph-stage-actions button:hover,
 .graph-stage-actions button:focus-visible {
   border-color: var(--focus-border);
@@ -569,25 +579,7 @@
   box-shadow: 0 6px 22px rgba(0, 0, 0, .35);
 }
 .graph-tooltip small { display: block; color: var(--muted); }
-/* Hover/focus hint for the icon-only scene controls. */
-.graph-control-tip {
-  position: absolute;
-  z-index: 7;
-  max-width: min(270px, 80vw);
-  padding: 8px 11px;
-  border: 1px solid var(--focus-border);
-  border-radius: 8px;
-  background: var(--bg-elevated-2);
-  color: var(--text);
-  font-size: var(--fs-xs);
-  line-height: 1.4;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, -100%);
-  transition: opacity .14s ease, transform .14s ease;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
-}
-.graph-control-tip.is-visible { opacity: 1; transform: translate(-50%, calc(-100% - 3px)); }
+.graph-control-tip { display: none !important; }
 .graph-empty {
   position: absolute;
   inset: 0;
@@ -927,3 +919,12 @@
   .graph-stage-actions button:hover .graph-action-icon { transform: none; }
   .graph-control-tip.is-visible { transform: translate(-50%, -100%); }
 }
+
+.graph-status-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-top:10px; }
+.graph-status-row .graph-status { margin:0; }
+.graph-legend { display:inline-flex; flex-wrap:wrap; gap:10px 14px; align-items:center; color:var(--muted); font-size:var(--fs-xs); }
+.graph-legend-item { display:inline-flex; align-items:center; gap:6px; }
+.graph-legend-dot { width:10px; height:10px; border-radius:50%; background:var(--legend-color, var(--muted)); box-shadow:0 0 0 1px color-mix(in srgb, var(--legend-color, var(--muted)) 40%, transparent); }
+
+.graph-stage-popover .graph-engine-select { width: 100%; }
+.graph-stage-popover .graph-engine-select-menu[hidden] { display: block !important; }

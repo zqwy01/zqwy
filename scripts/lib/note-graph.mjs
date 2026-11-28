@@ -66,14 +66,19 @@ export function extractReferenceTargets(body) {
   return found;
 }
 
-function tokens(text) {
+/** Every word-like form in the text, before graph-specific filtering. */
+export function wordTokens(text) {
   const out = [];
   for (const word of String(text || "").toLowerCase().matchAll(/[\p{L}\p{N}]+/gu)) {
     const value = word[0];
-    if (value.length < MIN_TOKEN_LENGTH || STOPWORDS.has(value) || /^\d+$/.test(value)) continue;
+    if (/^\d+$/.test(value)) continue;
     out.push(value);
   }
   return out;
+}
+
+function tokens(text) {
+  return wordTokens(text).filter((value) => value.length >= MIN_TOKEN_LENGTH && !STOPWORDS.has(value));
 }
 
 function seriesNumber(note) {
@@ -297,4 +302,4 @@ export function buildNoteGraph(notes, options = {}) {
   };
 }
 
-export { slugify };
+export { slugify, tokens, STOPWORDS, MIN_TOKEN_LENGTH };

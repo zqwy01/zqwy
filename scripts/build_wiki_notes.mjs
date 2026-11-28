@@ -19,6 +19,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeFileSafe } from "./lib/write-file-smb-safe.mjs";
 import { buildNoteGraph } from "./lib/note-graph.mjs";
+import { buildNoteDictionary } from "./lib/note-dictionary.mjs";
 import { expandLiveTables } from "./lib/live-tables.mjs";
 import {
   NOTES_RU_DIR,
@@ -44,6 +45,7 @@ const PROJECT = path.resolve(HERE, "..");
 const OUT_DIR = path.join(PROJECT, "dev", "wiki", "zqwy");
 const META_FILE = path.join(PROJECT, "dev", "data", "wiki-notes.json");
 const GRAPH_FILE = path.join(PROJECT, "dev", "data", "note-graph.json");
+const DICT_FILE = path.join(PROJECT, "dev", "data", "wiki-dictionary.json");
 
 function shell({ title, description, body, depth, isIndex = false, titleKey = "", descKey = "", i18n = {} }) {
   const base = "../".repeat(depth);
@@ -130,6 +132,8 @@ function shell({ title, description, body, depth, isIndex = false, titleKey = ""
         <h1 class="home-title">zqwy notes</h1>
         <p class="home-heading" data-i18n="notesHeading">Заметки в формате markdown, собранные из src/notes/ru/.</p>
 ${isIndex ? "" : `        <a class="notes-back" href="${base}wiki/zqwy/"><span aria-hidden="true">←</span> <span data-i18n="notesBack">Назад к заметкам</span></a>\n`}        <a class="notes-graph-link" href="${base}wiki/graph/"><span aria-hidden="true">✦</span> <span data-i18n="notesGraphLink">Граф заметок</span></a>
+        <a class="notes-graph-link notes-dictionary-link" href="${base}wiki/dictionary/"><span aria-hidden="true">▤</span> <span data-i18n="notesDictionaryLink">Словарь</span></a>
+        <a class="notes-graph-link notes-dictionary-link" href="${base}wiki/dictionary/graph/"><span aria-hidden="true">✧</span> <span data-i18n="notesWordGraphLink">Граф слов</span></a>
       </header>
       <article class="notes-article">
 ${body}
@@ -240,6 +244,9 @@ for (const note of notes) {
 }
 
 const graph = buildNoteGraph(notes);
+// The dictionary must see the same token stream as the TF-IDF graph: build it
+// before Live Tables expand note bodies with generated links/tables.
+const dictionary = buildNoteDictionary(notes);
 const liveTables = expandLiveTables(notes, graph);
 if (liveTables) console.log(`Live Tables: развёрнуто таблиц: ${liveTables}`);
 
@@ -256,9 +263,18 @@ const orderedNotes = flattenTree(tree);
 const folderCount = countFolders(tree);
 
 const allI18n = {
-  ru: { notesPageTitle: "zqwy — notes", notesPageDesc: "Заметки zqwy в формате markdown" },
-  en: { notesPageTitle: "zqwy — notes", notesPageDesc: "ZQWY notes in markdown" },
-  de: { notesPageTitle: "zqwy — Notizen", notesPageDesc: "ZQWY-Notizen im Markdown-Format" },
+  ru: {
+    notesPageTitle: "zqwy — notes", notesPageDesc: "Заметки zqwy в формате markdown",
+    notesDictionaryLink: "Словарь", notesWordGraphLink: "Граф слов",
+  },
+  en: {
+    notesPageTitle: "zqwy — notes", notesPageDesc: "ZQWY notes in markdown",
+    notesDictionaryLink: "Dictionary", notesWordGraphLink: "Word graph",
+  },
+  de: {
+    notesPageTitle: "zqwy — Notizen", notesPageDesc: "ZQWY-Notizen im Markdown-Format",
+    notesDictionaryLink: "Wörterbuch", notesWordGraphLink: "Wortgraph",
+  },
 };
 for (const note of notes) {
   for (const sectionPath of sectionPaths(note.section)) {
@@ -372,5 +388,9 @@ writeFileSafe(META_FILE, `${JSON.stringify({
 fs.mkdirSync(path.dirname(GRAPH_FILE), { recursive: true });
 writeFileSafe(GRAPH_FILE, `${JSON.stringify(graph, null, 2)}\n`);
 
+fs.mkdirSync(path.dirname(DICT_FILE), { recursive: true });
+writeFileSafe(DICT_FILE, `${JSON.stringify(dictionary)}\n`);
+
 console.log(`Wiki notes: ${notes.length} файлов, ${folderCount} папок → ${path.relative(PROJECT, OUT_DIR)}`);
 console.log(`Note graph: ${graph.stats.nodes} узлов, ${graph.stats.links} связей → ${path.relative(PROJECT, GRAPH_FILE)}`);
+console.log(`Dictionary: ${dictionary.stats.words} слов, ${dictionary.stats.occurrences} вхождений; word graph: ${dictionary.graph.stats.nodes} узлов, ${dictionary.graph.stats.links} связей → ${path.relative(PROJECT, DICT_FILE)}`);

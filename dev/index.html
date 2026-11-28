@@ -117,12 +117,21 @@
                   <div class="collapsible-panel" id="cat-wiki">
                     <div class="collapsible-inner">
                       <p class="catalog-hint" data-i18n="wikiHint">Хранение текстовой информации. Формат: markdown (преобразуется в HTML выбранным движком).</p>
-                      <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./wiki/zqwy/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="m8 8 3 4-3 4M12 16h4"/></svg></span><span>zqwy</span></a></div>
-                      <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./wiki/graph/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="8" r="2"/><circle cx="12" cy="19" r="2"/><path d="m6.7 7 10.6.8M6.3 7.7l4.5 9.6M17.5 9.7l-4.4 7.6"/></svg></span><span data-i18n="notesGraphLink">граф заметок</span></a></div>
-                      <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./wiki/tiddlywiki/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4"/><path d="M9 12h7M9 16h7"/></svg></span><span>tiddlywiki</span></a></div>
-                      <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./wiki/obsidian/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M7 4h10l4 6-9 10L3 10z"/><path d="M3 10h18M8 4 6 10l6 10 6-10-2-6"/></svg></span><span>obsidian</span></a></div>
-                      <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./wiki/logseq/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5M3 17l9 5 9-5"/></svg></span><span>logseq</span></a></div>
-                      <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./wiki/quartz/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M12 3 5 19h14z"/><path d="M12 3v16M8.5 11h7"/></svg></span><span>quartz5</span></a></div>
+                      <div class="site-menu-item nested">
+                        <button class="site-menu-button catalog-toggle" type="button" data-toggle="cat-wiki-notes" aria-expanded="false" aria-controls="cat-wiki-notes">
+                          <span class="site-menu-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="m8 8 3 4-3 4M12 16h4"/></svg></span><span data-i18n="catalogNotesGroup">заметки</span><span class="menu-chevron" aria-hidden="true"></span>
+                        </button>
+                        <div class="collapsible-panel" id="cat-wiki-notes">
+                          <div class="collapsible-inner">
+                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./wiki/zqwy/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="m8 8 3 4-3 4M12 16h4"/></svg></span><span>zqwy</span></a></div>
+                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./wiki/tiddlywiki/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4"/><path d="M9 12h7M9 16h7"/></svg></span><span>tiddlywiki</span></a></div>
+                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./wiki/obsidian/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M7 4h10l4 6-9 10L3 10z"/><path d="M3 10h18M8 4 6 10l6 10 6-10-2-6"/></svg></span><span>obsidian</span></a></div>
+                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./wiki/graph/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="8" r="2"/><circle cx="12" cy="19" r="2"/><path d="m6.7 7 10.6.8M6.3 7.7l4.5 9.6M17.5 9.7l-4.4 7.6"/></svg></span><span data-i18n="notesGraphLink">граф заметок</span></a></div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./wiki/dictionary/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg></span><span data-i18n="notesDictionaryLink">словарь</span></a></div>
+                      <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./wiki/dictionary/graph/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="8" r="2"/><circle cx="12" cy="19" r="2"/><path d="m6.7 7 10.6.8M6.3 7.7l4.5 9.6M17.5 9.7l-4.4 7.6"/></svg></span><span data-i18n="notesWordGraphLink">граф слов</span></a></div>
                     </div>
                   </div>
                 </div>

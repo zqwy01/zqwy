@@ -584,18 +584,28 @@ export function install(P) {
     title.textContent = P.nodeText(node, "title");
     const meta = document.createElement("p");
     meta.className = "graph-detail-meta";
-    meta.textContent = `${P.nodeText(node, "categoryLabel", P.t("general"))} · ${node.date || "—"} · ${node.degree} ${P.t("links")}`;
+    const detail = node.kind === "word"
+      ? `${node.noteCount || 0} ${P.t("notesCount")} · ${node.count || 0} ${P.t("occurrencesCount")}`
+      : (node.date || "—");
+    meta.textContent = `${P.nodeText(node, "categoryLabel", P.t("general"))} · ${detail} · ${node.degree} ${P.t("links")}`;
     const excerpt = document.createElement("p");
     excerpt.className = "graph-detail-excerpt";
     excerpt.textContent = P.nodeText(node, "excerpt");
 
     const open = document.createElement("a");
     open.className = "graph-detail-open";
-    open.href = new URL(node.path, P.SITE_ROOT).href;
-    open.textContent = P.t("open");
+    if (node.kind === "word") {
+      const url = new URL("wiki/dictionary/", P.SITE_ROOT);
+      url.searchParams.set("word", node.id.replace(/^w:/, ""));
+      open.href = url.href;
+      open.textContent = P.t("openWord");
+    } else {
+      open.href = new URL(node.path, P.SITE_ROOT).href;
+      open.textContent = P.t("open");
+    }
 
     const heading = document.createElement("h3");
-    heading.textContent = P.t("neighbours");
+    heading.textContent = P.t(P.state.mode === "words" ? "relatedWords" : "neighbours");
     const list = document.createElement("ul");
     list.className = "graph-neighbour-list";
     const neighbours = (P.state.graph?.links || [])
@@ -691,9 +701,8 @@ export function install(P) {
     box.classList.add("is-error");
     if (P.els.loadingTitle) P.els.loadingTitle.textContent = P.t("errorTitle");
     if (P.els.loadingDetail) {
-      P.els.loadingDetail.textContent = message
-        ? `${P.t("errorHint")} · ${message}`
-        : P.t("errorHint");
+      const hint = P.t(P.state.mode === "words" ? "errorHintWords" : "errorHint");
+      P.els.loadingDetail.textContent = message ? `${hint} · ${message}` : hint;
     }
     if (P.els.loadingFill) P.els.loadingFill.style.width = "100%";
     if (P.els.loadingRetry) {

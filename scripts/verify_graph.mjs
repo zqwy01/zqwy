@@ -64,9 +64,47 @@ if (data) {
   console.log(`Граф (${target}): ${nodes.length} узлов, ${links.length} связей, изолированных: ${isolated}`);
 }
 
+const dictionary = readJson("data/wiki-dictionary.json");
+if (dictionary) {
+  const words = Array.isArray(dictionary.words) ? dictionary.words : [];
+  const graph = dictionary.graph || {};
+  const nodes = Array.isArray(graph.nodes) ? graph.nodes : [];
+  const links = Array.isArray(graph.links) ? graph.links : [];
+  if (!words.length) problems.push("пустой словарь слов");
+  const wordIds = new Set(words.map((word) => word.id));
+  if (wordIds.size !== words.length) problems.push("дублирующиеся слова в словаре");
+  words.forEach((word, index) => {
+    if (word.id !== word.word || !word.word) problems.push(`слово ${index} имеет неверный id`);
+    if (!Array.isArray(word.notes) || word.notes.length !== word.noteCount) {
+      problems.push(`у слова «${word.word}» не совпадает список заметок`);
+    }
+    if (!(word.count >= word.noteCount)) problems.push(`у слова «${word.word}» неверная частота`);
+    if (typeof word.stopWord !== "boolean") problems.push(`у слова «${word.word}» нет пометки стоп-слова`);
+  });
+  if (!Array.isArray(dictionary.notes) || !dictionary.notes.length) problems.push("нет метаданных заметок словаря");
+  if (!nodes.length || !links.length) problems.push("пустой граф слов");
+  if (!Array.isArray(graph.categories) || graph.categories.length < 2) problems.push("нет категорий графа слов");
+  const ids = new Set(nodes.map((node) => node.id));
+  if (ids.size !== nodes.length) problems.push("дублирующиеся id узлов графа слов");
+  links.forEach((link, index) => {
+    if (!ids.has(link.source) || !ids.has(link.target) || link.source === link.target) {
+      problems.push(`связь слов ${index} указывает на неизвестный узел`);
+    }
+    if (link.kind !== "word") problems.push(`связь слов ${index} имеет неизвестный тип: ${link.kind}`);
+  });
+  console.log(`Словарь (${target}): ${words.length} слов, ${dictionary.stats?.occurrences || 0} вхождений; граф: ${nodes.length} узлов, ${links.length} связей`);
+}
+
 for (const relative of [
   "wiki/graph/index.html",
+  "wiki/dictionary/index.html",
+  "wiki/dictionary/graph/index.html",
+  "wiki/obsidian/index.html",
   "styles/graph.css",
+  "styles/wiki-dictionary.css",
+  "styles/obsidian.css",
+  "scripts/wiki-dictionary.js",
+  "scripts/obsidian.js",
   "scripts/graph.js",
   "scripts/graph/index.js",
   "scripts/graph/context.js",
@@ -147,6 +185,7 @@ requireText("scripts/graph/ui.js", "is-switching", "плавной смены к
 requireText("scripts/graph/shared.js", "tweenView", "плавного движения камеры между заметками");
 requireText("scripts/graph/shared.js", "withTimeout", "таймаутов сетевых операций графа");
 requireText("scripts/menu/search.js", "indexPromise", "одного запроса индекса поиска");
+requireText("scripts/menu/context.js", "catalogNotesGroup", "переводов группы заметок");
 requireText("scripts/transition/navigation.js", "AbortController", "отмены зависшего перехода");
 requireText("scripts/graph/core.js", "switching", "анимации автоматических переходов");
 requireText("scripts/graph/core.js", "engineDisabled", "автоотключения движков");
@@ -162,12 +201,41 @@ requireText("styles/graph.css", ".graph-section-options", "прокручива�
 requireText("styles/graph.css", "graph-detail-switch-in", "анимации смены карточки при прогулке");
 forbidText("scripts/transition/events.js", "P.initialLoaderTimer = window.setTimeout", "лоадер первой загрузки");
 
+requireText("wiki/dictionary/index.html", 'data-dictionary-page', "страницы словаря");
+requireText("wiki/dictionary/index.html", 'id="dictionarySearch"', "поиска по словарю");
+requireText("wiki/dictionary/index.html", 'id="dictionaryDetailBody"', "панели использований слова");
+requireText("wiki/dictionary/index.html", 'id="dictionaryNoStopWords"', "опции «без стоп-слов»");
+requireText("wiki/dictionary/graph/index.html", 'data-graph-mode="words"', "режима графа слов");
+requireText("wiki/dictionary/graph/index.html", 'wiki-dictionary.json', "данных графа слов");
+requireText("wiki/dictionary/graph/index.html", 'type="module" async', "неблокирующего входа графа слов");
+requireText("wiki/dictionary/graph/index.html", 'value="word"', "фильтра связей через слова");
+requireText("wiki/graph/index.html", 'href="../dictionary/graph/"', "ссылки на граф слов");
+requireText("scripts/wiki-dictionary.js", "zqwy:pagechange", "SPA-перехода словаря");
+requireText("scripts/wiki-dictionary.js", "__zqwyDictionaryDataPromise", "раннего запроса словаря");
+requireText("scripts/graph/core.js", "WORD_DATA_URL", "переключения данных графа слов");
+requireText("scripts/graph/core.js", "wiki/dictionary/", "перехода со слова на словарь");
+requireText("scripts/graph/ui.js", "openWord", "ссылки на все использования слова");
+requireText("scripts/graph/ui.js", "relatedWords", "карточки слова");
+requireText("scripts/obsidian.js", "obsidianBacklinks", "обратных ссылок Obsidian");
+
 const homePage = path.join(base, "index.html");
 if (fs.existsSync(homePage)) {
-  const form = fs.readFileSync(homePage, "utf8")
-    .match(/<form id="site-settings-form"[\s\S]*?<\/form>/)?.[0] || "";
+  const menuText = fs.readFileSync(homePage, "utf8");
+  const form = menuText.match(/<form id="site-settings-form"[\s\S]*?<\/form>/)?.[0] || "";
   const firstGroup = form.match(/<fieldset class="settings-group[^"]*">[\s\S]*?<\/fieldset>/)?.[0] || "";
   if (!firstGroup.includes('name="language"')) problems.push("язык не является первой настройкой сайта");
+
+  const notesGroup = menuText.indexOf('data-toggle="cat-wiki-notes"');
+  const dictionaryLink = menuText.indexOf('href="./wiki/dictionary/"');
+  if (notesGroup < 0 || dictionaryLink < 0 || notesGroup > dictionaryLink) {
+    problems.push("группа заметок должна быть перед словарём в каталоге");
+  }
+  for (const href of ["./wiki/zqwy/", "./wiki/tiddlywiki/", "./wiki/obsidian/", "./wiki/graph/"]) {
+    if (!menuText.includes(`href="${href}"`)) problems.push(`пункт ${href} отсутствует в каталоге`);
+  }
+  for (const href of ["./wiki/logseq/", "./wiki/quartz/"]) {
+    if (menuText.includes(`href="${href}"`)) problems.push(`нерабочий пункт ${href} остался в каталоге`);
+  }
 }
 
 if (target === "dist") {

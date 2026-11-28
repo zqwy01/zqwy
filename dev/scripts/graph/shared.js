@@ -29,6 +29,7 @@ export function readPalette() {
       reference: cssVar("--focus-border", "#ffffff"),
       series: "#f2c14e",
       similar: cssVar("--muted", "#a3a3a3"),
+      word: cssVar("--accent", "#8ab4f8"),
     },
     categories,
   };
@@ -88,6 +89,7 @@ export function nodeRadius(node) {
 export function edgeWidth(kind, weight) {
   if (kind === "reference") return 1.4;
   if (kind === "series") return 1.2;
+  if (kind === "word") return 0.6 + Math.min(1.1, Number(weight) || 0);
   return 0.7 + Math.min(0.8, Number(weight) || 0);
 }
 

@@ -6,6 +6,9 @@ export function initContext(P) {
   P.SETTINGS_KEY = "zqwy.note-graph.settings.v1";
   P.SITE_ROOT = new URL("../../", import.meta.url).href;
   P.DATA_URL = new URL("../../data/note-graph.json", import.meta.url).href;
+  // The word graph reuses every engine but reads the dictionary's graph slice.
+  P.WORD_DATA_URL = new URL("../../data/wiki-dictionary.json", import.meta.url).href;
+  P.WORD_SETTINGS_KEY = "zqwy.word-graph.settings.v1";
   P.VENDOR_BASE = new URL("../../vendor/", import.meta.url).href;
 
   P.ENGINES = [
@@ -146,6 +149,7 @@ export function initContext(P) {
       error: "Граф недоступен: данные не загрузились.",
       errorTitle: "Граф недоступен",
       errorHint: "Проверьте npm run build (или npm run notes) и файл data/note-graph.json",
+      errorHintWords: "Проверьте npm run build (или npm run notes) и файл data/wiki-dictionary.json",
       retry: "Повторить",
       ready: "узлов", links: "связей", selected: "выбрано", engine: "движок",
       reference: "ссылки", series: "серии", similar: "похожие",
@@ -154,6 +158,9 @@ export function initContext(P) {
       pause: "Пауза", motion: "Движение", walk: "Прогулка", stopWalk: "Остановить",
       fit: "Вписать", reset: "Сброс", details: "Карточка",
       graphAria: "Граф заметок", general: "Общие",
+      word: "слова", openWord: "Показать все использования слова →",
+      relatedWords: "Связанные слова", wordGraphAria: "Граф слов",
+      notesCount: "заметок", occurrencesCount: "вхождений",
     },
     en: {
       "engine.canvas": "Canvas · physics",
@@ -191,6 +198,7 @@ export function initContext(P) {
       error: "Graph unavailable: data could not be loaded.",
       errorTitle: "Graph unavailable",
       errorHint: "Check npm run build (or npm run notes) and data/note-graph.json",
+      errorHintWords: "Check npm run build (or npm run notes) and data/wiki-dictionary.json",
       retry: "Retry",
       ready: "nodes", links: "links", selected: "selected", engine: "engine",
       reference: "references", series: "series", similar: "similar",
@@ -199,6 +207,9 @@ export function initContext(P) {
       pause: "Pause", motion: "Motion", walk: "Stroll", stopWalk: "Stop",
       fit: "Fit", reset: "Reset", details: "Note card",
       graphAria: "Notes graph", general: "General",
+      word: "words", openWord: "Show all uses of this word →",
+      relatedWords: "Related words", wordGraphAria: "Word graph",
+      notesCount: "notes", occurrencesCount: "occurrences",
     },
     de: {
       "engine.canvas": "Canvas · Physik",
@@ -236,6 +247,7 @@ export function initContext(P) {
       error: "Graph nicht verfügbar: Daten konnten nicht geladen werden.",
       errorTitle: "Graph nicht verfügbar",
       errorHint: "Prüfe npm run build (oder npm run notes) und data/note-graph.json",
+      errorHintWords: "Prüfe npm run build (oder npm run notes) und data/wiki-dictionary.json",
       retry: "Erneut versuchen",
       ready: "Knoten", links: "Verbindungen", selected: "ausgewählt", engine: "Engine",
       reference: "Verweise", series: "Serien", similar: "ähnliche",
@@ -244,6 +256,9 @@ export function initContext(P) {
       pause: "Pause", motion: "Bewegung", walk: "Spaziergang", stopWalk: "Anhalten",
       fit: "Einpassen", reset: "Zurücksetzen", details: "Notizkarte",
       graphAria: "Notizgraph", general: "Allgemein",
+      word: "Wörter", openWord: "Alle Verwendungen anzeigen →",
+      relatedWords: "Verbundene Wörter", wordGraphAria: "Wortgraph",
+      notesCount: "Notizen", occurrencesCount: "Vorkommen",
     },
   };
   P.t = (key, vars) => {
@@ -274,10 +289,11 @@ export function initContext(P) {
   P.settings = {
     engine: "d3",
     section: "",
-    kinds: { reference: true, series: true, similar: true },
+    kinds: { reference: true, series: true, similar: true, word: true },
     paused: false,
   };
   P.state = {
+    mode: "notes",
     graph: null,
     allNodes: [],
     nodeById: new Map(),

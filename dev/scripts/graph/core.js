@@ -20,9 +20,45 @@ export function install(P) {
   // so init() returns early and would otherwise miss the event that follows.
   bindGlobalEvents();
 
+  function currentPath() {
+    try { return decodeURIComponent(window.location.pathname).replace(/\/index\.html$/, "/"); }
+    catch { return window.location.pathname.replace(/\/index\.html$/, "/"); }
+  }
+
   function isGraphPage() {
-    const path = window.location.pathname.replace(/\/index\.html$/, "/");
-    return /\/wiki\/graph\/?$/.test(path);
+    return /\/wiki\/(graph|dictionary\/graph)\/?$/.test(currentPath());
+  }
+
+  // The same page controller serves both graphs. The word graph reads the
+  // dictionary's bipartite graph and keeps its own filters/settings key.
+  function graphMode() {
+    const marked = document.querySelector(".page-content[data-graph-mode]")?.dataset.graphMode;
+    if (marked === "words" || marked === "notes") return marked;
+    return /\/wiki\/dictionary\/graph\/?$/.test(currentPath()) ? "words" : "notes";
+  }
+
+  function kindIds() {
+    return P.state.mode === "words" ? ["word"] : KIND_IDS;
+  }
+
+  function syncMode() {
+    const mode = graphMode();
+    if (P.state.mode !== mode) {
+      P.destroy();
+      P.state.graph = null;
+      P.state.allNodes = [];
+      P.state.nodeById = new Map();
+      P.state.nodes = [];
+      P.state.links = [];
+      P.state.matched = new Set();
+      P.state.signature = "";
+      P.state.selected = null;
+      P.state.hovered = null;
+      P.state.pendingFocus = null;
+      P.state.mode = mode;
+    }
+    P.SETTINGS_KEY = mode === "words" ? P.WORD_SETTINGS_KEY : "zqwy.note-graph.settings.v1";
+    return mode;
   }
 
   function availableEngines() {
@@ -85,7 +121,7 @@ export function install(P) {
         ? saved.engine : preferredEngine();
       P.settings.section = typeof saved.section === "string" ? saved.section : "";
       P.settings.paused = Boolean(saved.paused);
-      for (const kind of KIND_IDS) {
+      for (const kind of [...KIND_IDS, "word"]) {
         P.settings.kinds[kind] = saved.kinds?.[kind] !== false;
       }
     } catch { /* private mode / broken settings: keep defaults */ }
@@ -99,7 +135,10 @@ export function install(P) {
     const engine = params.get("engine");
     if (engine && availableEngines().some((item) => item.id === engine)) P.settings.engine = engine;
     if (params.has("section")) P.settings.section = params.get("section") || "";
-    P.state.pendingFocus = params.get("note") || null;
+    const focus = params.get(P.state.mode === "words" ? "word" : "note");
+    P.state.pendingFocus = focus
+      ? (P.state.mode === "words" ? `w:${focus.replace(/^w:/, "")}` : focus)
+      : null;
     const query = params.get("gq") || "";
     P.state.query = query;
     if (P.els.search) P.els.search.value = query;
@@ -123,7 +162,11 @@ export function install(P) {
       const url = new URL(window.location.href);
       setParam(url, "engine", P.settings.engine === DEFAULT_ENGINE ? "" : P.settings.engine);
       setParam(url, "section", P.settings.section);
-      setParam(url, "note", P.state.selected);
+      if (P.state.mode === "words") {
+        setParam(url, "word", P.state.selected?.replace(/^w:/, ""));
+      } else {
+        setParam(url, "note", P.state.selected);
+      }
       setParam(url, "gq", P.state.query.trim());
       window.history.replaceState(window.history.state, "", url.href);
     } catch {}
@@ -142,17 +185,20 @@ export function install(P) {
     const timer = window.setTimeout(() => controller.abort(), 15000);
     let response;
     try {
-      response = early ? await early : await fetch(P.DATA_URL, { cache: "no-cache", signal: controller.signal });
+      const url = P.state.mode === "words" ? P.WORD_DATA_URL : P.DATA_URL;
+      response = early ? await early : await fetch(url, { cache: "no-cache", signal: controller.signal });
     } finally {
       window.clearTimeout(timer);
     }
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
-    if (!Array.isArray(data.nodes) || !Array.isArray(data.links)) throw new Error("bad graph data");
-    P.state.graph = data;
-    P.state.allNodes = data.nodes;
-    P.state.nodeById = new Map(data.nodes.map((node) => [node.id, node]));
-    P.els.empty.hidden = data.nodes.length > 0;
+    // The dictionary JSON wraps its graph so both pages share one data file.
+    const payload = P.state.mode === "words" ? data?.graph : data;
+    if (!Array.isArray(payload?.nodes) || !Array.isArray(payload?.links)) throw new Error("bad graph data");
+    P.state.graph = payload;
+    P.state.allNodes = payload.nodes;
+    P.state.nodeById = new Map(payload.nodes.map((node) => [node.id, node]));
+    P.els.empty.hidden = payload.nodes.length > 0;
   }
 
   function syncKindInputs() {
@@ -337,7 +383,13 @@ export function install(P) {
     const node = P.state.nodeById.get(id);
     if (!node) return;
     const link = document.createElement("a");
-    link.href = new URL(node.path, P.SITE_ROOT).href;
+    if (node.kind === "word" || node.id.startsWith("w:")) {
+      const url = new URL("wiki/dictionary/", P.SITE_ROOT);
+      url.searchParams.set("word", node.id.replace(/^w:/, ""));
+      link.href = url.href;
+    } else if (node.path) {
+      link.href = new URL(node.path, P.SITE_ROOT).href;
+    } else return;
     document.body.append(link);
     link.click();
     link.remove();
@@ -397,7 +449,7 @@ export function install(P) {
     stopWalk();
     P.settings.section = "";
     P.settings.paused = false;
-    for (const kind of KIND_IDS) P.settings.kinds[kind] = true;
+    for (const kind of kindIds()) P.settings.kinds[kind] = true;
     P.state.query = "";
     P.state.selected = null;
     P.state.hovered = null;
@@ -534,8 +586,8 @@ export function install(P) {
     });
 
     window.addEventListener("zqwy:pagechange", (event) => {
-      const path = String(event.detail?.path || window.location.pathname);
-      if (/\/wiki\/graph\/?$/.test(path.replace(/\/index\.html$/, "/"))) P.init();
+      const path = String(event.detail?.path || window.location.pathname).replace(/\/index\.html$/, "/");
+      if (/\/wiki\/(graph|dictionary\/graph)\/?$/.test(path)) P.init();
       else P.destroy();
     });
 
@@ -567,6 +619,7 @@ export function install(P) {
 
   async function init() {
     if (!isGraphPage() || !P.bindGraphElements()) return;
+    syncMode();
     P.decorateActions?.();
     if (P.state.owner || P.state.starting) return;
     P.state.starting = true;

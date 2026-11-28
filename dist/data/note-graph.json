@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-27T18:06:16.263Z",
+  "generatedAt": "2026-11-28T16:22:50.432Z",
   "nodes": [
     {
       "id": "aesthics-folk",
@@ -31,7 +31,7 @@
         "en": "Aesthetics: Indie Folk; Listen to: Leonard Cohen; Read: Gone with the Wind; Debate: Is the culture on which the beautiful, yet in some ways terrible modernity was built lost forever? For those for whom small occurrences are more acceptable than gigantic ones I",
         "de": "Ästhetik: Indie-Folk; Hören: Leonard Cohen; Lesen: Vom Winde verweht; Streiten: Ist die Kultur, auf der die schöne, aber in mancher Hinsicht schreckliche Moderne errichtet wurde, für immer verloren? Für jene, denen kleine Vorkommnisse akzeptabler sind als giga"
       },
-      "degree": 6
+      "degree": 5
     },
     {
       "id": "animals-birds-индийский-бегунок",
@@ -55,13 +55,13 @@
         "en": "animals / birds",
         "de": "animals / birds"
       },
-      "date": "2026-11-27",
-      "chars": 0,
-      "excerpt": "",
+      "date": "2026-11-28",
+      "chars": 46,
+      "excerpt": "Птица такая, весёлая озарная, крайнее пугливая",
       "excerptI18n": {
-        "ru": "",
-        "en": "",
-        "de": ""
+        "ru": "Птица такая, весёлая озарная, крайнее пугливая",
+        "en": "Птица такая, весёлая озарная, крайнее пугливая",
+        "de": "Птица такая, весёлая озарная, крайнее пугливая"
       },
       "degree": 2
     },
@@ -895,7 +895,7 @@
         "en": "Лофи lo-fi — эстетика «низкокачественного» звука: шипение плёнки, приглушённые частоты, джазовые семплы и неспешный бит. Такая музыка часто служит спокойным фоном для учёбы и работы. По духу рядом с ней стоят бумбэп, джаз и эмбиент.",
         "de": "Лофи lo-fi — эстетика «низкокачественного» звука: шипение плёнки, приглушённые частоты, джазовые семплы и неспешный бит. Такая музыка часто служит спокойным фоном для учёбы и работы. По духу рядом с ней стоят бумбэп, джаз и эмбиент."
       },
-      "degree": 6
+      "degree": 7
     },
     {
       "id": "music-genres-метал",
@@ -2047,7 +2047,7 @@
         "en": "Delta Chat — это мессенджер, который работает поверх обычной электронной почты, превращая письма в чаты. Его главное преимущество в том, что для регистрации не нужен номер телефона, а переписка защищена сквозным шифрованием. Вот пошаговая инструкция, как устан",
         "de": "Delta Chat — это мессенджер, который работает поверх обычной электронной почты, превращая письма в чаты. Его главное преимущество в том, что для регистрации не нужен номер телефона, а переписка защищена сквозным шифрованием. Вот пошаговая инструкция, как устан"
       },
-      "degree": 11
+      "degree": 12
     },
     {
       "id": "software-messangers-discord",
@@ -3071,7 +3071,7 @@
         "en": "Фонк даёт скорость, эмоциональный надрыв, ковбелл это инструмент который интересно подчёркивает интригу, нарастрающий момент, сочетается скрипка и тромбон... ! Void Face.png| 350 Так и какие же жанры? - Фонк - Метал - Фолк - Есть всё. Или почти всё, в любом сл",
         "de": "Фонк даёт скорость, эмоциональный надрыв, ковбелл это инструмент который интересно подчёркивает интригу, нарастрающий момент, сочетается скрипка и тромбон... ! Void Face.png| 350 Так и какие же жанры? - Фонк - Метал - Фолк - Есть всё. Или почти всё, в любом сл"
       },
-      "degree": 4
+      "degree": 5
     },
     {
       "id": "tiddly-notes-pochemu-net",
@@ -3596,6 +3596,12 @@
       "target": "tiddly-notes-kakie-suschestvuyut-os",
       "kind": "similar",
       "weight": 0.164
+    },
+    {
+      "source": "animals-birds-индийский-бегунок",
+      "target": "music-genres-лофи",
+      "kind": "similar",
+      "weight": 0.161
     },
     {
       "source": "linux-ubuntu-studio",
@@ -5183,19 +5189,19 @@
     },
     {
       "source": "animals-birds-индийский-бегунок",
-      "target": "aesthics-folk",
+      "target": "tiddly-notes-pishu-muziku",
       "kind": "similar",
-      "weight": 0.127
-    },
-    {
-      "source": "animals-birds-индийский-бегунок",
-      "target": "bio-whoami",
-      "kind": "similar",
-      "weight": 0.127
+      "weight": 0.143
     },
     {
       "source": "bio-whoami",
       "target": "rhymes-whisper",
+      "kind": "similar",
+      "weight": 0.133
+    },
+    {
+      "source": "bio-whoami",
+      "target": "software-messangers-deltachat",
       "kind": "similar",
       "weight": 0.133
     },
@@ -5540,9 +5546,9 @@
   ],
   "stats": {
     "nodes": 111,
-    "links": 309,
+    "links": 310,
     "reference": 1,
     "series": 2,
-    "similar": 306
+    "similar": 307
   }
 }

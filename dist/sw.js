@@ -1,5 +1,5 @@
 /* Сгенерировано scripts/build_pwa.mjs — не редактировать вручную. */
-const VERSION = "1.1.0.75.8ea60ec";
+const VERSION = "1.1.0.78.718a011";
 const CACHE_PREFIX = "zqwy-";
 const SHELL_CACHE = CACHE_PREFIX + "shell-" + VERSION;
 const RUNTIME_CACHE = CACHE_PREFIX + "runtime-" + VERSION;
@@ -18,6 +18,7 @@ const PRECACHE = [
   "./data/note-graph.json",
   "./data/search-index.json",
   "./data/search-synonyms.json",
+  "./data/wiki-dictionary.json",
   "./data/wiki-notes.json",
   "./game/adventure/assets/east/tablet.png",
   "./game/adventure/assets/east/zemic-walk.png",
@@ -540,6 +541,7 @@ const PRECACHE = [
   "./scripts/music/player/ui/player-bar.js",
   "./scripts/music/player/ui/queue.js",
   "./scripts/music/player/ui/settings.js",
+  "./scripts/obsidian.js",
   "./scripts/player.js",
   "./scripts/pwa.js",
   "./scripts/radio.js",
@@ -560,6 +562,7 @@ const PRECACHE = [
   "./scripts/transition/motion.js",
   "./scripts/transition/navigation.js",
   "./scripts/transition/preload.js",
+  "./scripts/wiki-dictionary.js",
   "./src/covers/008008008/008008008.webp",
   "./src/covers/algiz/algiz.webp",
   "./src/covers/alone/alone.webp",
@@ -616,8 +619,10 @@ const PRECACHE = [
   "./styles/menu/menu_logo.css",
   "./styles/music.css",
   "./styles/notes.css",
+  "./styles/obsidian.css",
   "./styles/player.css",
   "./styles/radio.css",
+  "./styles/wiki-dictionary.css",
   "./vendor/3d-force-graph.min.js",
   "./vendor/amplitude.min.js",
   "./vendor/aplayer.min.css",
@@ -644,7 +649,10 @@ const PRECACHE = [
   "./vendor/vis-network.min.js",
   "./vendor/wavesurfer.min.js",
   "./vendor/waviz.min.js",
+  "./wiki/dictionary/graph/index.html",
+  "./wiki/dictionary/index.html",
   "./wiki/graph/index.html",
+  "./wiki/obsidian/index.html",
   "./wiki/tiddlywiki/index.html",
   "./wiki/zqwy/aesthics-folk.html",
   "./wiki/zqwy/animals-birds-индийский-бегунок.html",

@@ -355,6 +355,7 @@
   align-items: center;
   gap: 0;
   min-width: 0;
+  margin-right: auto;
 }
 .graph-stage-search-toggle {
   position: relative;
@@ -390,8 +391,8 @@
   max-width: min(320px, calc(100vw - 96px));
   overflow: hidden;
   opacity: 0;
-  transform: translateX(8px) scale(.98);
-  transform-origin: right center;
+  transform: translateX(-8px) scale(.98);
+  transform-origin: left center;
   pointer-events: none;
   transition: width .28s cubic-bezier(.22, 1, .36, 1), opacity .2s ease, transform .28s cubic-bezier(.22, 1, .36, 1), margin-left .28s cubic-bezier(.22, 1, .36, 1);
   margin-left: 0;

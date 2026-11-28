@@ -1,9 +1,33 @@
 services:
+  # Локальный режим с редактором заметок — создаётся по умолчанию.
+  # dev-сервер не требует npm ci: он использует только Node и scripts/lib.
+  # Корень проекта монтируется в контейнер, поэтому правки .md попадают
+  # прямо в хост-файлы src/notes/<lang>/..., а пересборка обновляет host dev/.
+  zqwy_dev:
+    image: node:24-bookworm-slim
+    container_name: zqwy_dev
+    working_dir: /workspace
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      - TZ=Europe/Moscow
+      - PORT=3001
+      - HOST=0.0.0.0
+    volumes:
+      - .:/workspace
+    ports:
+      - "3001:3001"
+    command: ["node", "scripts/dev-server.mjs"]
+    restart: always
+
+  # Статическая собранная версия (та же, что уходит на GitHub Pages).
+  # По умолчанию не стартует: включите профиль static, когда нужен именно
+  # собранный dist без редактора.
   zqwy_web:
+    profiles: ["static"]
     build:
       context: .
       dockerfile: Dockerfile
-    # Rebuild the image on every `docker compose up` (no stale cached image).
+    # Пересобирать образ на каждом `docker compose up` (без stale-кэша).
     pull_policy: build
     container_name: zqwy_web
     restart: always
@@ -14,16 +38,8 @@ services:
     # (включая генерацию заметок из src/notes). Bind-mount ./dist ниже
     # переопределяет содержимое образа хостовым dist и нужен только если сборка
     # делается локально (`npm run build`).
-    #
-    # ПАУЗА: сборка .deb в Dockerfile временно закомментирована, поэтому монт
-    # ./artifacts тоже отключён. Чтобы вернуть, снимите '#' с двух строк ниже
-    # и раскомментируйте стадию package/CMD в Dockerfile.
     # volumes:
-    #   - ./artifacts:/app/artifacts
-    # - ./dist:/app/dist:ro
-    # Локальный тест: публикуем порт 3000 на хост.
-    # Для продакшена с reverse proxy закомментируй `ports` и раскомментируй
-    # блок `networks` ниже.
+    #   - ./dist:/app/dist:ro
     ports:
       - "3000:3000"
     # networks:

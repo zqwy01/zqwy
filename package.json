@@ -15,11 +15,12 @@
     "notes": "node scripts/build_wiki_notes.mjs",
     "fetch:tiddlywiki": "node scripts/fetch_tiddlywiki.mjs",
     "wiki:tiddlywiki": "node scripts/build_tiddlywiki.mjs",
-    "test": "node --test scripts/lib/*.test.mjs",
+    "test": "node --test scripts/lib/*.test.mjs scripts/dev-server.test.mjs",
     "verify:graph": "node scripts/verify_graph.mjs",
     "payload": "node scripts/prepare_release_payload.mjs",
     "package:deb": "node scripts/package.mjs --target deb",
-    "serve:dev": "python3 -m http.server 8080",
+    "serve:dev": "node scripts/dev-server.mjs",
+    "serve:dev:static": "python3 -m http.server 8080",
     "serve:dist": "python3 -m http.server 8080 --directory dist"
   },
   "devDependencies": {

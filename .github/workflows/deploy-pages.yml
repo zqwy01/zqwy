@@ -1,0 +1,74 @@
+name: Deploy zqwy to GitHub Pages
+
+# Локально редактирование включается только Node-сервером `npm run serve:dev`.
+# GitHub Pages получает готовый dist/ после обычной сборки: в нём нет ни
+# devtools/notes-editor, ни тегов редактора, ни dev API.
+
+on:
+  push:
+    branches: [main, master, work]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test data layer
+        run: npm test
+
+      - name: Build static site
+        run: npm run build
+
+      # Дублирует fail-closed проверку из build_dist.sh: редактор не должен
+      # оказаться в артефакте Pages даже при случайном изменении сборки.
+      - name: Verify dist has no dev editor
+        run: |
+          if grep -R -I -q \
+            -e 'data-zqwy-dev-editor' \
+            -e '/__dev/notes-editor' \
+            -e 'notes-editor\.js' \
+            -e 'notes-editor\.css' \
+            dist; then
+            echo 'Dev editor leaked into dist' >&2
+            exit 1
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload dist artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

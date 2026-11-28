@@ -279,23 +279,6 @@ export function install(P) {
     </div>
     <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasDelayHint">${P.pt("fxCanvasDelayHint")}</p>
   </div>
-  <h3 class="settings-section-title remix-intro" data-player-i18n="remixSection">${P.pt("remixSection")}</h3>
-  <div class="settings-field remix-setting remix-intro" data-remix-setting>
-    <p class="player-settings-hint" data-player-i18n="remixHint">${P.pt("remixHint")}</p>
-    <div class="remix-actions">
-      <button type="button" class="player-queue-text-btn" data-remix-action="create" data-player-i18n="createRemix">${P.pt("createRemix")}</button>
-      <button type="button" class="player-queue-text-btn" data-remix-action="save" data-player-i18n="saveRemix">${P.pt("saveRemix")}</button>
-      <button type="button" class="player-queue-text-btn" data-remix-action="load" data-player-i18n="loadRemix">${P.pt("loadRemix")}</button>
-    </div>
-    <label class="settings-label remix-format-label">
-      <span data-player-i18n="remixFormat">${P.pt("remixFormat")}</span>
-      <select class="settings-select" data-player-setting="remixFormat">
-        ${P.REMIX_FORMATS.map((fmt) => `<option value="${fmt}">${fmt.toUpperCase()}</option>`).join("")}
-      </select>
-    </label>
-    <p class="remix-message" data-remix-message role="status" aria-live="polite"></p>
-    <input class="visually-hidden" type="file" data-remix-file accept=".wav,.flac,.mp3,.opus,.ogg,audio/*" aria-label="${P.pt("loadRemix")}">
-  </div>
   <div class="settings-field eq-setting" data-eq-setting>
     <div class="eq-setting-head">
       <label class="eq-toggle"><input type="checkbox" data-player-setting="eqEnabled"><span data-player-i18n="eqEnable">${P.pt("eqEnable")}</span></label>
@@ -335,6 +318,23 @@ export function install(P) {
         <div class="limiter-meter-mark"></div>
       </div>
     </div>
+  </div>
+  <div class="settings-field remix-setting remix-intro" data-remix-setting>
+    <h3 class="settings-section-title" data-player-i18n="remixSection">${P.pt("remixSection")}</h3>
+    <p class="player-settings-hint" data-player-i18n="remixHint">${P.pt("remixHint")}</p>
+    <div class="remix-actions">
+      <button type="button" class="player-queue-text-btn" data-remix-action="create" data-player-i18n="createRemix">${P.pt("createRemix")}</button>
+      <button type="button" class="player-queue-text-btn" data-remix-action="save" data-player-i18n="saveRemix">${P.pt("saveRemix")}</button>
+      <button type="button" class="player-queue-text-btn" data-remix-action="load" data-player-i18n="loadRemix">${P.pt("loadRemix")}</button>
+    </div>
+    <label class="settings-label remix-format-label">
+      <span data-player-i18n="remixFormat">${P.pt("remixFormat")}</span>
+      <select class="settings-select" data-player-setting="remixFormat">
+        ${P.REMIX_FORMATS.map((fmt) => `<option value="${fmt}">${fmt.toUpperCase()}</option>`).join("")}
+      </select>
+    </label>
+    <p class="remix-message" data-remix-message role="status" aria-live="polite"></p>
+    <input class="visually-hidden" type="file" data-remix-file accept=".wav,.flac,.mp3,.opus,.ogg,audio/*" aria-label="${P.pt("loadRemix")}">
   </div>
 </div>`;
   }

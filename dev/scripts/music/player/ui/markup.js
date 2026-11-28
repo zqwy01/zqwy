@@ -279,7 +279,7 @@ export function install(P) {
     </div>
     <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasDelayHint">${P.pt("fxCanvasDelayHint")}</p>
   </div>
-  <div class="settings-field eq-setting" data-eq-setting>
+  <div class="settings-field fx-setting eq-setting" data-eq-setting>
     <div class="eq-setting-head">
       <label class="eq-toggle"><input type="checkbox" data-player-setting="eqEnabled"><span data-player-i18n="eqEnable">${P.pt("eqEnable")}</span></label>
       <div class="eq-head-actions">
@@ -294,7 +294,7 @@ export function install(P) {
     </div>
     <div class="eq-filters" id="playerEqFilters"></div>
   </div>
-  <div class="settings-field limiter-setting" data-limiter-setting>
+  <div class="settings-field fx-setting limiter-setting" data-limiter-setting>
     <label class="eq-toggle limiter-toggle"><input type="checkbox" data-player-setting="limiterEnabled"><span data-player-i18n="limiter">${P.pt("limiter")}</span></label>
     <label class="settings-label limiter-mode-label">
       <span data-player-i18n="limiterMode">${P.pt("limiterMode")}</span>

@@ -193,14 +193,15 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 48px;
-  padding: 11px 14px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 13px 16px;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--bg-elevated-2);
   color: var(--text);
   font: inherit;
-  font-size: var(--fs-base, 15px);
+  font-size: 1rem;
   font-weight: 500;
   text-align: left;
   cursor: pointer;
@@ -499,13 +500,15 @@
 .graph-stage-popover .graph-section-select,
 .graph-stage-popover .graph-display-select,
 .graph-stage-popover-filters .graph-section-select,
-.graph-stage-popover-filters .graph-display-select { width: 100%; max-width: none; }
+.graph-stage-popover-filters .graph-display-select { display: flex; width: 100%; max-width: none; min-width: 0; }
+.graph-stage-popover .graph-section-select-trigger,
+.graph-stage-popover .graph-display-trigger { width: 100%; }
 .graph-display-select { position: relative; width: 100%; }
 .graph-display-trigger {
   display: inline-flex; align-items: center; justify-content: space-between; gap: 12px;
-  width: 100%; min-height: 48px; padding: 11px 14px; border: 1px solid var(--border);
+  width: 100%; min-width: 0; min-height: 52px; padding: 13px 16px; border: 1px solid var(--border);
   border-radius: 10px; background: var(--bg-elevated-2); color: var(--text);
-  font: inherit; font-size: var(--fs-base, 15px); font-weight: 500; text-align: left; cursor: pointer;
+  font: inherit; font-size: 1rem; font-weight: 500; text-align: left; cursor: pointer;
 }
 .graph-display-trigger:hover, .graph-display-trigger:focus-visible { border-color: var(--focus-border); }
 .graph-display-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; }

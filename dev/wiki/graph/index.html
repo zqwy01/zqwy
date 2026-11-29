@@ -355,7 +355,10 @@
           <div class="graph-tooltip" id="graphTooltip" hidden></div>
           <div class="graph-empty" id="graphEmpty" hidden data-i18n-html="graphNoData">Заметки или данные графа не найдены. Запустите <code>npm run notes</code>.</div>
           <aside class="graph-details" id="graphDetails" aria-label="Заметка" data-i18n-aria-label="graphDetailsAria" hidden>
-            <button type="button" class="graph-details-close" id="graphDetailsClose" aria-label="Закрыть" data-i18n-aria-label="graphClose">×</button>
+            <div class="graph-details-peek" id="graphDetailsPeek">
+              <a class="graph-details-open" id="graphDetailsOpen" href="#">Открыть</a>
+              <button type="button" class="graph-details-close" id="graphDetailsClose" aria-label="Закрыть" data-i18n-aria-label="graphClose">×</button>
+            </div>
             <div class="graph-details-body" id="graphDetailsBody"></div>
           </aside>
         </div>

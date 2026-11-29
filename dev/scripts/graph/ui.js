@@ -23,7 +23,7 @@ export function install(P) {
       section: "graphSection", actions: "graphActions", host: "graphHost",
       stage: "graphStage", stageExit: "graphStageExit", tooltip: "graphTooltip", empty: "graphEmpty",
       details: "graphDetails", detailsBody: "graphDetailsBody",
-      detailsClose: "graphDetailsClose", status: "graphStatus",
+      detailsClose: "graphDetailsClose", detailsOpen: "graphDetailsOpen", status: "graphStatus",
       sectionSelect: "graphSectionSelect", sectionTrigger: "graphSectionTrigger",
       sectionMenu: "graphSectionMenu", sectionFilter: "graphSectionFilter",
       sectionOptions: "graphSectionOptions", sectionEmpty: "graphSectionEmpty",
@@ -668,16 +668,17 @@ export function install(P) {
     excerpt.className = "graph-detail-excerpt";
     excerpt.textContent = P.nodeText(node, "excerpt");
 
-    const open = document.createElement("a");
-    open.className = "graph-detail-open";
-    if (node.kind === "word") {
-      const url = new URL("wiki/dictionary/", P.SITE_ROOT);
-      url.searchParams.set("word", node.id.replace(/^w:/, ""));
-      open.href = url.href;
-      open.textContent = P.t("openWord");
-    } else {
-      open.href = new URL(node.path, P.SITE_ROOT).href;
-      open.textContent = P.t("open");
+    const openLink = P.els.detailsOpen;
+    if (openLink) {
+      if (node.kind === "word") {
+        const url = new URL("wiki/dictionary/", P.SITE_ROOT);
+        url.searchParams.set("word", node.id.replace(/^w:/, ""));
+        openLink.href = url.href;
+        openLink.textContent = P.t("openWord");
+      } else {
+        openLink.href = new URL(node.path, P.SITE_ROOT).href;
+        openLink.textContent = P.t("open");
+      }
     }
 
     const heading = document.createElement("h3");
@@ -708,7 +709,7 @@ export function install(P) {
       item.append(button);
       list.append(item);
     }
-    body.append(title, meta, excerpt, open, heading, list);
+    body.append(title, meta, excerpt, heading, list);
     renderedDetailsId = node.id;
   }
 

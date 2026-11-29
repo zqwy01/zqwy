@@ -11,7 +11,7 @@ export function install(P) {
   Object.assign(P, {
     bindGraphElements, bindEngineSelect, renderEngines, renderSections, renderDetails,
     hideDetails, showTooltip, updateStatus, updateActions, decorateActions,
-    setLoading, hideLoading, showLoadingError, openSearch, closeSearch, syncSearch,
+    setLoading, hideLoading, showLoadingError, openSearch, closeSearch, syncSearch, syncDisplaySelect,
   });
 
   function bindGraphElements() {
@@ -40,6 +40,8 @@ export function install(P) {
     bindSectionSelect();
     bindSearch();
     bindStageControls();
+    bindDisplaySelect();
+    syncDisplaySelect();
     return true;
   }
 
@@ -561,8 +563,46 @@ export function install(P) {
     P.updateActions?.();
   }
 
+
+  function syncDisplaySelect() {
+    const group = document.getElementById("graphDisplayGroup");
+    if (group) group.hidden = P.state?.mode !== "words";
+    const value = document.getElementById("graphDisplayValue");
+    const menu = document.getElementById("graphDisplayMenu");
+    if (!menu) return;
+    const labels = [];
+    menu.querySelectorAll("input[type=checkbox]").forEach((input) => {
+      const checked = P.settings?.nodeKinds?.[input.value] !== false;
+      input.checked = checked;
+      if (checked) labels.push(input.parentElement?.textContent?.trim() || input.value);
+    });
+    if (value) value.textContent = labels.join(", ") || "—";
+    const trigger = document.getElementById("graphDisplayTrigger");
+    trigger?.setAttribute("aria-label", `${P.t("graphDisplay")}: ${labels.join(", ") || "—"}`);
+  }
+
+  function bindDisplaySelect() {
+    const trigger = document.getElementById("graphDisplayTrigger");
+    const menu = document.getElementById("graphDisplayMenu");
+    const wrap = document.getElementById("graphDisplaySelect");
+    if (!trigger || !menu || !wrap || trigger.dataset.bound === "1") return;
+    trigger.dataset.bound = "1";
+    const close = () => { menu.hidden = true; trigger.setAttribute("aria-expanded", "false"); wrap.classList.remove("is-open"); };
+    trigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = menu.hidden;
+      document.querySelectorAll(".graph-display-menu:not([hidden])").forEach((m) => { if (m !== menu) { m.hidden = true; m.closest(".graph-display-select")?.classList.remove("is-open"); m.closest(".graph-display-select")?.querySelector(".graph-display-trigger")?.setAttribute("aria-expanded","false"); } });
+      menu.hidden = !open;
+      trigger.setAttribute("aria-expanded", String(open));
+      wrap.classList.toggle("is-open", open);
+    });
+    menu.addEventListener("change", () => syncDisplaySelect());
+    document.addEventListener("click", (e) => { if (!wrap.contains(e.target)) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  }
   function renderSections() {
     const select = P.els.section;
+    syncDisplaySelect();
     if (!select) return;
     const current = P.settings.section;
     select.replaceChildren();

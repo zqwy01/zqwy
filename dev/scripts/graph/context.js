@@ -135,6 +135,7 @@ export function initContext(P) {
       "engineDesc.springy": "Springy.js: простой force-directed алгоритм. Лёгкая библиотека с базовой физикой пружин.",
       "engineDesc.force3d": "3d-force-graph: трёхмерный force-граф на WebGL/Three.js. Позволяет исследовать граф в 3D.",
       graphEngines: "Движок", graphFilter: "Раздел", noEngines: "нет доступных движков",
+      graphDisplay: "Отображать", graphShowNotes: "Заметки", graphShowWords: "Слова",
       engineDisabled: "Движок {engine} отключён после ошибки загрузки",
       allSections: "— все разделы —",
       sectionFilterPlaceholder: "Найти раздел…",
@@ -194,6 +195,7 @@ export function initContext(P) {
       "engineDesc.springy": "Springy.js: simple force-directed algorithm. Lightweight library with basic spring physics.",
       "engineDesc.force3d": "3d-force-graph: 3D force graph on WebGL/Three.js. Lets you explore the graph in 3D.",
       graphEngines: "Engine", graphFilter: "Section", noEngines: "no engines available",
+      graphDisplay: "Display", graphShowNotes: "Notes", graphShowWords: "Words",
       engineDisabled: "Engine {engine} disabled after a load error",
       allSections: "— all sections —",
       sectionFilterPlaceholder: "Find a section…",
@@ -253,6 +255,7 @@ export function initContext(P) {
       "engineDesc.springy": "Springy.js: einfacher Force-Directed-Algorithmus. Leichte Bibliothek mit einfacher Federphysik.",
       "engineDesc.force3d": "3d-force-graph: 3D-Force-Graph auf WebGL/Three.js. Ermöglicht das Erkunden des Graphen in 3D.",
       graphEngines: "Engine", graphFilter: "Bereich", noEngines: "keine Engines verfügbar",
+      graphDisplay: "Anzeige", graphShowNotes: "Notizen", graphShowWords: "Wörter",
       engineDisabled: "Engine {engine} nach einem Ladefehler deaktiviert",
       allSections: "— alle Bereiche —",
       sectionFilterPlaceholder: "Bereich suchen…",
@@ -320,6 +323,7 @@ export function initContext(P) {
     engine: "d3",
     section: "",
     kinds: { reference: true, series: true, similar: true, word: true },
+    nodeKinds: { note: true, word: true },
     paused: false,
   };
   P.state = {

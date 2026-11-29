@@ -323,10 +323,24 @@
               <select id="graphSection" hidden><option value="" data-i18n="graphAllSectionsShort">— все —</option></select>
             </div>
           </div>
+          <div class="graph-field graph-display-group" id="graphDisplayGroup">
+            <label data-i18n="graphDisplay">Отображать</label>
+            <div class="graph-display-select" id="graphDisplaySelect">
+              <button type="button" class="graph-display-trigger" id="graphDisplayTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="graphDisplayMenu">
+                <span class="graph-display-value" id="graphDisplayValue">Заметки, Слова</span>
+                <span class="graph-section-select-chevron" aria-hidden="true">⌄</span>
+              </button>
+              <div class="graph-display-menu" id="graphDisplayMenu" hidden>
+                <label class="graph-kind"><input type="checkbox" data-group="nodeKind" value="note" checked><span data-i18n="graphShowNotes">Заметки</span></label>
+                <label class="graph-kind"><input type="checkbox" data-group="nodeKind" value="word" checked><span data-i18n="graphShowWords">Слова</span></label>
+              </div>
+            </div>
+            <div id="graphNodeKinds" hidden></div>
+          </div>
           <fieldset class="graph-group">
             <legend data-i18n="graphRelations">Связи</legend>
             <div class="graph-kind-list" id="graphKinds">
-              <label class="graph-kind graph-kind-word"><input type="checkbox" value="word" checked><span data-i18n="graphKindWord">слова</span></label>
+              <label class="graph-kind graph-kind-word"><input type="checkbox" data-group="kind" value="word" checked><span data-i18n="graphKindWord">слова</span></label>
             </div>
           </fieldset>
         </div>

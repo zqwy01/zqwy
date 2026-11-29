@@ -495,6 +495,23 @@
 .graph-stage-popover .graph-kinds { gap: 8px; }
 .graph-stage-popover .graph-kind { font-size: var(--fs-xs); }
 .graph-stage-popover .graph-section-select { width: 100%; }
+.graph-display-select { position: relative; width: 100%; }
+.graph-display-trigger {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid var(--border);
+  border-radius: 10px; background: var(--bg-elevated-2); color: var(--text);
+  font: inherit; font-size: var(--fs-sm); text-align: left; cursor: pointer;
+}
+.graph-display-trigger:hover, .graph-display-trigger:focus-visible { border-color: var(--focus-border); }
+.graph-display-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.graph-display-menu {
+  position: absolute; z-index: 12; top: calc(100% + 6px); left: 0; right: 0;
+  padding: 8px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--bg-elevated-2); box-shadow: 0 14px 34px rgba(0,0,0,.4);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.graph-display-menu[hidden] { display: none !important; }
+.graph-display-menu .graph-kind { width: 100%; justify-content: flex-start; }
 .graph-stage-popover .graph-group { margin: 0; padding: 0; border: 0; min-width: 0; }
 .graph-stage-popover .graph-engines-group,
 .graph-stage-popover .graph-section-field { max-width: none; flex: 1 1 auto; }

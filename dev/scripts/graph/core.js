@@ -124,6 +124,9 @@ export function install(P) {
       for (const kind of [...KIND_IDS, "word"]) {
         P.settings.kinds[kind] = saved.kinds?.[kind] !== false;
       }
+      for (const kind of ["note", "word"]) {
+        P.settings.nodeKinds[kind] = saved.nodeKinds?.[kind] !== false;
+      }
     } catch { /* private mode / broken settings: keep defaults */ }
   }
   function saveSettings() {
@@ -203,10 +206,15 @@ export function install(P) {
   }
 
   function syncKindInputs() {
-    if (!P.els.kinds) return;
-    P.els.kinds.querySelectorAll("input[type=checkbox]").forEach((input) => {
-      input.checked = P.settings.kinds[input.value] !== false;
-    });
+    const boxes = [
+      ...(P.els.kinds?.querySelectorAll("input[type=checkbox]") || []),
+      ...(document.querySelectorAll("#graphDisplayMenu input[type=checkbox], #graphNodeKinds input[type=checkbox]") || []),
+    ];
+    for (const input of boxes) {
+      const group = input.dataset.group || "kind";
+      const src = group === "nodeKind" ? P.settings.nodeKinds : P.settings.kinds;
+      input.checked = src[input.value] !== false;
+    }
   }
 
   function matchQuery(node, query) {
@@ -231,8 +239,11 @@ export function install(P) {
   function applyFilters() {
     const state = P.state;
     if (!state.graph || !state.engine) return;
-    const nodes = state.allNodes.filter((node) =>
-      !P.settings.section || node.category === P.settings.section);
+    const nodes = state.allNodes.filter((node) => {
+      if (P.settings.section && node.category !== P.settings.section) return false;
+      if (node.kind && P.settings.nodeKinds[node.kind] === false) return false;
+      return true;
+    });
     const ids = new Set(nodes.map((node) => node.id));
     const links = state.graph.links.filter((link) =>
       P.settings.kinds[link.kind] !== false && ids.has(link.source) && ids.has(link.target));
@@ -451,6 +462,7 @@ export function install(P) {
     P.settings.section = "";
     P.settings.paused = false;
     for (const kind of kindIds()) P.settings.kinds[kind] = true;
+    for (const kind of ["note", "word"]) P.settings.nodeKinds[kind] = true;
     P.state.query = "";
     P.state.selected = null;
     P.state.hovered = null;
@@ -562,13 +574,24 @@ export function install(P) {
       else if (action === "fullscreen") toggleFullscreen();
     });
 
-    P.els.kinds?.addEventListener("change", (event) => {
+    const onKindChange = (event) => {
       const input = event.target.closest("input[type=checkbox]");
       if (!input) return;
-      P.settings.kinds[input.value] = input.checked;
+      const group = input.dataset.group || "kind";
+      const target = group === "nodeKind" ? P.settings.nodeKinds : P.settings.kinds;
+      target[input.value] = input.checked;
+      // Keep at least one node type visible on the mixed graph.
+      if (group === "nodeKind" && !P.settings.nodeKinds.note && !P.settings.nodeKinds.word) {
+        target[input.value] = true;
+        input.checked = true;
+      }
       applyFilters();
+      P.syncDisplaySelect?.();
       saveSettings();
-    });
+    };
+    P.els.kinds?.addEventListener("change", onKindChange);
+    document.getElementById("graphDisplayMenu")?.addEventListener("change", onKindChange);
+    document.getElementById("graphNodeKinds")?.addEventListener("change", onKindChange);
     P.els.section?.addEventListener("change", (event) => {
       P.settings.section = event.target.value || "";
       applyFilters();

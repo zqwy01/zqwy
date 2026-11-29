@@ -467,21 +467,20 @@
 }
 .graph-stage-popover {
   position: absolute;
-  right: 0;
-  bottom: calc(100% + 8px);
+  inset: 12px 12px 64px 12px;
   z-index: 20;
-  min-width: min(320px, calc(100vw - 24px));
-  max-width: min(420px, calc(100vw - 24px));
-  padding: 12px;
+  min-width: 0;
+  max-width: none;
+  padding: 16px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
   box-shadow: 0 14px 34px rgba(0, 0, 0, .4);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  overflow: auto;
 }
 .graph-stage-popover[hidden] { display: none !important; }
-.graph-stage-popover-filters { min-width: min(360px, calc(100vw - 24px)); }
 .graph-stage-popover .graph-toolbar-row-filters { padding-top: 0; border-top: 0; display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
 .graph-stage-popover .graph-kinds { gap: 8px; }
 .graph-stage-popover .graph-kind { font-size: var(--fs-xs); }
@@ -730,8 +729,9 @@
 }
 .graph-details-close {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 2;
   display: flex;
   align-items: center;
@@ -748,9 +748,9 @@
   transition: transform .2s cubic-bezier(.2, .8, .2, 1), background-color .18s ease, color .18s ease, border-color .18s ease;
 }
 .graph-details-close:hover,
-.graph-details-close:focus-visible { color: var(--text); border-color: var(--focus-border); transform: scale(1.04); }
-.graph-details-close:active { transform: scale(.96); }
-.graph-details-body { padding-bottom: 44px; }
+.graph-details-close:focus-visible { color: var(--text); border-color: var(--focus-border); transform: translateX(-50%) scale(1.04); }
+.graph-details-close:active { transform: translateX(-50%) scale(.96); }
+.graph-details-body { padding-top: 40px; }
 .graph-details h2 { margin: 0 0 6px; font-size: var(--fs-lg); line-height: 1.25; padding-right: 8px; }
 .graph-details .graph-detail-meta { margin: 0 0 12px; color: var(--muted); font-size: var(--fs-xs); }
 .graph-details .graph-detail-excerpt {

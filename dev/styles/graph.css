@@ -544,7 +544,7 @@
 .graph-stage-actions button:hover::before,
 .graph-stage-actions button:focus-visible::before { opacity: 1; transform: scale(1); }
 .graph-stage-actions button:active {
-  animation: graph-control-press .3s cubic-bezier(.2, .8, .2, 1);
+  transform: translateY(0) scale(.96);
   box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
 }
 .graph-stage-actions button[data-active="true"] {
@@ -567,11 +567,6 @@
 @keyframes graph-control-in {
   from { opacity: 0; transform: translateY(10px) scale(.88); }
   to { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes graph-control-press {
-  0% { transform: scale(.92); }
-  55% { transform: scale(1.07); }
-  100% { transform: scale(1); }
 }
 
 .graph-tooltip {
@@ -734,24 +729,28 @@
   to { opacity: 1; transform: translateY(0); }
 }
 .graph-details-close {
-  position: absolute;
-  top: 8px;
-  right: 10px;
-  width: 30px;
-  height: 30px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
+  position: sticky;
+  bottom: 8px;
+  margin-left: auto;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elevated);
   color: var(--muted);
-  font-size: 1.4rem;
+  font-size: 1.2rem;
   line-height: 1;
   cursor: pointer;
-  transition: transform .2s cubic-bezier(.2, .8, .2, 1), background-color .18s ease, color .18s ease;
+  transition: transform .2s cubic-bezier(.2, .8, .2, 1), background-color .18s ease, color .18s ease, border-color .18s ease;
 }
 .graph-details-close:hover,
-.graph-details-close:focus-visible { color: var(--text); background: var(--bg-elevated); transform: rotate(90deg); }
-.graph-details-close:active { transform: rotate(90deg) scale(.9); }
-.graph-details h2 { margin: 0 34px 6px 0; font-size: var(--fs-lg); line-height: 1.25; }
+.graph-details-close:focus-visible { color: var(--text); border-color: var(--focus-border); transform: scale(1.04); }
+.graph-details-close:active { transform: scale(.96); }
+.graph-details h2 { margin: 0 0 6px; font-size: var(--fs-lg); line-height: 1.25; padding-right: 8px; }
 .graph-details .graph-detail-meta { margin: 0 0 12px; color: var(--muted); font-size: var(--fs-xs); }
 .graph-details .graph-detail-excerpt {
   margin: 0 0 16px;

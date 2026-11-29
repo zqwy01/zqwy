@@ -195,7 +195,6 @@ requireText("scripts/graph/core.js", "listenersBound", "однократного
 requireText("scripts/graph/core.js", "__zqwyGraphPendingEngine", "раннего выбора движка");
 requireText("scripts/graph/core.js", "window.__zqwyGraphDataPromise", "переиспользования данных первой загрузки");
 requireText("scripts/graph/core.js", '"details"', "открытия карточки кнопкой управления");
-requireText("styles/graph.css", "graph-control-press", "анимации нажатия кнопок");
 requireText("styles/graph.css", "graph-details-in", "анимации открытия карточки заметки");
 requireText("styles/graph.css", "graph-details-out", "анимации закрытия карточки заметки");
 requireText("styles/graph.css", "graph-section-select-menu.is-upward", "списка разделов внутри панели");

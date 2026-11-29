@@ -876,11 +876,7 @@ export function install(P) {
       fullscreen: fullscreen ? "exitFullscreen" : "fullscreen",
     };
     const active = { motion: paused, walk: walking, details: detailsOpen, fullscreen };
-    const buttons = [
-      ...P.els.actions.querySelectorAll("[data-action]"),
-      ...P.els.stage?.querySelectorAll(".graph-stage-details-toggle[data-action]") || [],
-    ];
-    for (const button of buttons) {
+    for (const button of P.els.actions.querySelectorAll("[data-action]")) {
       const action = button.dataset.action;
       if (!(action in labels)) continue;
       actionIcon(button, icons[action]);

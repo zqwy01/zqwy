@@ -342,6 +342,11 @@
 .graph-stage.is-fullscreen-anim {
   animation: graph-stage-fullscreen-in .32s cubic-bezier(.22, 1, .36, 1);
 }
+.graph-stage.is-fullscreen-exiting {
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 18px 48px rgba(0,0,0,.35);
+}
 @supports not selector(:fullscreen) {
   .graph-stage.is-fullscreen { position: fixed; inset: 0; z-index: 9999; }
 }
@@ -728,41 +733,24 @@
   from { opacity: 0; transform: translateY(-8px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.graph-details-close { display: none !important; }
-.graph-stage-details-toggle {
-  display: none;
+.graph-details-close {
   position: absolute;
-  right: 12px;
-  bottom: 64px;
-  z-index: 6;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg-elevated-2);
+  top: 8px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
   color: var(--muted);
+  font-size: 1.4rem;
+  line-height: 1;
   cursor: pointer;
-  transition: transform .18s cubic-bezier(.2, .8, .2, 1), border-color .18s ease, background-color .18s ease, color .18s ease, box-shadow .18s ease;
+  transition: transform .2s cubic-bezier(.2, .8, .2, 1), background-color .18s ease, color .18s ease;
 }
-.graph-stage-details-toggle:hover,
-.graph-stage-details-toggle:focus-visible {
-  border-color: var(--focus-border);
-  color: var(--text);
-  transform: translateY(-2px) scale(1.05);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, .3);
-}
-.graph-stage:has(.graph-details:not([hidden]):not(.is-closing)) .graph-stage-details-toggle,
-.graph-stage-details-toggle[data-active="true"] {
-  display: inline-flex;
-}
-.graph-stage-details-toggle[data-active="true"] {
-  border-color: var(--focus-border);
-  background: var(--bg);
-  color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--focus-border);
-}
+.graph-details-close:hover,
+.graph-details-close:focus-visible { color: var(--text); background: var(--bg-elevated); transform: rotate(90deg); }
+.graph-details-close:active { transform: rotate(90deg) scale(.9); }
 .graph-details h2 { margin: 0 34px 6px 0; font-size: var(--fs-lg); line-height: 1.25; }
 .graph-details .graph-detail-meta { margin: 0 0 12px; color: var(--muted); font-size: var(--fs-xs); }
 .graph-details .graph-detail-excerpt {

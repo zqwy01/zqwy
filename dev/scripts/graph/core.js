@@ -502,10 +502,41 @@ export function install(P) {
       return;
     }
     if (document.fullscreenElement === stage) {
-      void document.exitFullscreen();
+      const rect = stage.getBoundingClientRect();
+      P.state.fsExitRect = P.state.fsEnterRect || null;
+      stage.classList.add("is-fullscreen-exiting");
+      stage.style.position = "fixed";
+      stage.style.left = rect.left + "px";
+      stage.style.top = rect.top + "px";
+      stage.style.width = rect.width + "px";
+      stage.style.height = rect.height + "px";
+      stage.style.zIndex = "9999";
+      stage.style.margin = "0";
+      void document.exitFullscreen().catch(() => {}).finally(() => {
+        const target = P.state.fsExitRect;
+        if (!target) {
+          stage.classList.remove("is-fullscreen-exiting");
+          stage.removeAttribute("style");
+          return;
+        }
+        stage.getBoundingClientRect();
+        stage.style.transition = "left .32s cubic-bezier(.22,1,.36,1), top .32s cubic-bezier(.22,1,.36,1), width .32s cubic-bezier(.22,1,.36,1), height .32s cubic-bezier(.22,1,.36,1), border-radius .32s ease";
+        stage.style.left = target.left + "px";
+        stage.style.top = target.top + "px";
+        stage.style.width = target.width + "px";
+        stage.style.height = target.height + "px";
+        stage.style.borderRadius = "var(--radius)";
+        const done = () => {
+          stage.classList.remove("is-fullscreen-exiting", "is-fullscreen");
+          stage.removeAttribute("style");
+          P.state.engine?.resize?.();
+        };
+        stage.addEventListener("transitionend", done, { once: true });
+        setTimeout(done, 360);
+      });
       return;
     }
-    // Only the scene goes fullscreen; the rest of the page stays as it was.
+    P.state.fsEnterRect = stage.getBoundingClientRect();
     void stage.requestFullscreen().catch(() => {
       P.els.status.textContent = P.t("fullscreenUnsupported");
     });
@@ -515,10 +546,6 @@ export function install(P) {
     if (!P.els.actions || P.els.actions.dataset.bound === "1") return;
     P.els.actions.dataset.bound = "1";
 
-    P.els.stage?.addEventListener("click", (event) => {
-      const detailBtn = event.target.closest(".graph-stage-details-toggle[data-action]");
-      if (detailBtn) { toggleDetails(); return; }
-    });
     P.els.actions.addEventListener("click", (event) => {
       const button = event.target.closest("[data-action]");
       if (!button) return;
@@ -616,11 +643,17 @@ export function install(P) {
     document.addEventListener("fullscreenchange", () => {
       if (!P.state.owner) return;
       const fs = Boolean(P.els.stage) && document.fullscreenElement === P.els.stage;
-      P.els.stage?.classList.toggle("is-fullscreen", fs);
-      P.els.stage?.classList.remove("is-fullscreen-anim");
-      if (fs) { void P.els.stage?.offsetWidth; P.els.stage?.classList.add("is-fullscreen-anim"); }
+      if (fs) {
+        P.els.stage?.classList.add("is-fullscreen");
+        P.els.stage?.classList.remove("is-fullscreen-anim", "is-fullscreen-exiting");
+        void P.els.stage?.offsetWidth;
+        P.els.stage?.classList.add("is-fullscreen-anim");
+      } else if (!P.els.stage?.classList.contains("is-fullscreen-exiting")) {
+        P.els.stage?.classList.remove("is-fullscreen", "is-fullscreen-anim");
+      }
       P.updateActions();
-      if (fs) P.state.engine?.fit?.();
+      if (fs) setTimeout(() => P.state.engine?.fit?.(), 40);
+      else setTimeout(() => P.state.engine?.resize?.(), 40);
     });
 
     P.themeObserver = new MutationObserver(() => {

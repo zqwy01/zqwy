@@ -496,7 +496,10 @@
 .graph-stage-popover .graph-toolbar-row-filters { padding-top: 0; border-top: 0; display: flex; flex-direction: column; gap: 12px; align-items: stretch; min-height: 100%; }
 .graph-stage-popover .graph-kinds { gap: 8px; }
 .graph-stage-popover .graph-kind { font-size: var(--fs-xs); }
-.graph-stage-popover .graph-section-select { width: 100%; }
+.graph-stage-popover .graph-section-select,
+.graph-stage-popover .graph-display-select,
+.graph-stage-popover-filters .graph-section-select,
+.graph-stage-popover-filters .graph-display-select { width: 100%; max-width: none; }
 .graph-display-select { position: relative; width: 100%; }
 .graph-display-trigger {
   display: inline-flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -517,7 +520,8 @@
 .graph-display-menu .graph-kind { width: 100%; justify-content: flex-start; }
 .graph-stage-popover .graph-group { margin: 0; padding: 0; border: 0; min-width: 0; }
 .graph-stage-popover .graph-engines-group,
-.graph-stage-popover .graph-section-field { max-width: none; flex: 1 1 auto; }
+.graph-stage-popover .graph-section-field,
+.graph-stage-popover .graph-display-field { max-width: none; width: 100%; flex: 1 1 auto; }
 .graph-stage-popover-engines,
 .graph-stage-popover-filters { display: flex; flex-direction: column; overflow: hidden; }
 .graph-stage-popover-engines .graph-toolbar-row-filters,

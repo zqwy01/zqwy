@@ -46,7 +46,7 @@ These effects add nonlinear distortion to the sound, enriching it with additiona
 
 ## 🎚️ Filtering and Equalization
 
-- **EQ / Equalizer**: The main tool for correcting frequency balance. Lets you boost or attenuate specific frequency ranges (low, mid, high).
+- **Parametric EQ / Parametric Equalizer**: The main tool for correcting frequency balance. Lets you boost or attenuate specific frequency ranges (low, mid, high).
 - **Filters**: Devices that cut off frequencies above (Low-Pass Filter) or below (High-Pass Filter) a certain cutoff point. Often used in electronic music to create "opening" and "closing" effects on a sound.
 
 ## 🎼 Pitch and Harmony

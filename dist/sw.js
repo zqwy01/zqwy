@@ -1,5 +1,5 @@
 /* Сгенерировано scripts/build_pwa.mjs — не редактировать вручную. */
-const VERSION = "1.1.0.78.718a011";
+const VERSION = "1.1.0.83.f767cc2";
 const CACHE_PREFIX = "zqwy-";
 const SHELL_CACHE = CACHE_PREFIX + "shell-" + VERSION;
 const RUNTIME_CACHE = CACHE_PREFIX + "runtime-" + VERSION;

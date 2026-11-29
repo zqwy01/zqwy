@@ -46,7 +46,7 @@ Diese Effekte fügen dem Klang nichtlineare Verzerrungen hinzu und reichern ihn 
 
 ## 🎚️ Filterung und Equalizing
 
-- **EQ / Equalizer**: Das wichtigste Werkzeug zur Korrektur der Frequenzbalance. Ermöglicht es, bestimmte Frequenzbereiche (niedrig, mittel, hoch) anzuheben oder abzusenken.
+- **Parametrischer Equalizer (Parametric EQ)**: Das wichtigste Werkzeug zur Korrektur der Frequenzbalance. Ermöglicht es, bestimmte Frequenzbereiche (niedrig, mittel, hoch) anzuheben oder abzusenken.
 - **Filters (Filter)**: Geräte, die Frequenzen oberhalb (Low-Pass Filter) oder unterhalb (High-Pass Filter) eines bestimmten Grenzpunkts abschneiden. In der elektronischen Musik häufig verwendet, um Klänge „zu öffnen“ und „zu schließen“.
 
 ## 🎼 Pitch und Harmonie

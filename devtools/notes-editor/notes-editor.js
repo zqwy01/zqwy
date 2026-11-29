@@ -11,7 +11,8 @@ const LANG = String(document.documentElement.lang || "ru").slice(0, 2);
 const I18N = {
   ru: {
     editor: "Редактор заметки", edit: "Редактировать", editTitle: "Редактировать исходный markdown",
-    preview: "Предпросмотр", save: "Сохранить", saving: "Сохраняю…", saved: "Сохранено, обновляю страницу…",
+    preview: "Предпросмотр", source: "Исходник", split: "Сплит", viewMode: "Режим отображения",
+    save: "Сохранить", saving: "Сохраняю…", saved: "Сохранено, обновляю страницу…",
     cancel: "Отмена", close: "Закрыть", discard: "Отменить несохранённые правки?",
     devHint: "DEV: правка пишется в исходный .md и пересобирает страницы.",
     fallbackHint: "Перевод отсутствует — редактируется канонический RU-файл.",
@@ -39,7 +40,8 @@ const I18N = {
   },
   en: {
     editor: "Note editor", edit: "Edit", editTitle: "Edit the source markdown",
-    preview: "Preview", save: "Save", saving: "Saving…", saved: "Saved, reloading the page…",
+    preview: "Preview", source: "Source", split: "Split", viewMode: "View mode",
+    save: "Save", saving: "Saving…", saved: "Saved, reloading the page…",
     cancel: "Cancel", close: "Close", discard: "Discard unsaved changes?",
     devHint: "DEV: edits are written to the source .md and rebuild the pages.",
     fallbackHint: "No translation yet — editing the canonical RU file.",
@@ -67,7 +69,8 @@ const I18N = {
   },
   de: {
     editor: "Notiz-Editor", edit: "Bearbeiten", editTitle: "Markdown-Quelle bearbeiten",
-    preview: "Vorschau", save: "Speichern", saving: "Speichern…", saved: "Gespeichert, Seite wird neu geladen…",
+    preview: "Vorschau", source: "Quelltext", split: "Geteilt", viewMode: "Ansichtsmodus",
+    save: "Speichern", saving: "Speichern…", saved: "Gespeichert, Seite wird neu geladen…",
     cancel: "Abbrechen", close: "Schließen", discard: "Nicht gespeicherte Änderungen verwerfen?",
     devHint: "DEV: Änderungen werden in die .md-Quelle geschrieben und die Seiten neu gebaut.",
     fallbackHint: "Keine Übersetzung vorhanden — die kanonische RU-Datei wird bearbeitet.",
@@ -154,7 +157,7 @@ const NOTE_ACTIONS = [
 const state = {
   dialog: null, textarea: null, preview: null, status: null, saveButton: null,
   undoButton: null, redoButton: null, titleInput: null, sectionInput: null,
-  mode: "edit",
+  mode: "edit", view: "preview",
   slug: "", relative: "", lang: "ru", original: "", saving: false,
   history: [], hIndex: -1, previewTimer: 0, previewSeq: 0,
 };
@@ -270,19 +273,47 @@ function dialogHeader(title, path) {
        </header>`;
 }
 
+function viewToggleHtml() {
+  const views = [
+    { name: "preview", label: "preview" },
+    { name: "source", label: "source" },
+    { name: "split", label: "split" },
+  ];
+  return `<div class="ze-view-toggle" role="radiogroup" aria-label="${esc(tr("viewMode"))}">${
+    views.map((v) => `<button type="button" class="ze-view-btn" data-ze-view="${v.name}" aria-pressed="${v.name === "preview" ? "true" : "false"}">${esc(tr(v.label))}</button>`).join("")
+  }</div>`;
+}
+
 function dialogPanes() {
   return `
-       <div class="ze-toolbar" role="toolbar" aria-label="Markdown">${toolbarHtml()}</div>
-       <div class="ze-panes">
-         <div class="ze-pane">
+       <div class="ze-toolbar" role="toolbar" aria-label="Markdown">
+         ${toolbarHtml()}
+         <span class="ze-spacer"></span>
+         ${viewToggleHtml()}
+       </div>
+       <div class="ze-panes" data-view="preview">
+         <div class="ze-pane ze-pane-source">
            <div class="ze-pane-label">Markdown</div>
            <textarea class="ze-textarea" spellcheck="false" aria-label="Markdown" placeholder="${esc(tr("textPlaceholder"))}"></textarea>
          </div>
-         <div class="ze-pane">
+         <div class="ze-pane ze-pane-preview">
            <div class="ze-pane-label">${esc(tr("preview"))}</div>
            <div class="ze-preview note-i18n-body"></div>
          </div>
        </div>`;
+}
+
+function applyView(view) {
+  const next = ["preview", "source", "split"].includes(view) ? view : "preview";
+  state.view = next;
+  const panes = state.dialog?.querySelector(".ze-panes");
+  if (panes) panes.dataset.view = next;
+  for (const btn of state.dialog?.querySelectorAll("[data-ze-view]") || []) {
+    const active = btn.dataset.zeView === next;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  }
+  if (next === "source" || next === "split") state.textarea?.focus();
 }
 
 function attachDialog(backdrop) {
@@ -300,12 +331,17 @@ function attachDialog(backdrop) {
   state.history = [{ value: state.textarea.value, start: 0, end: 0 }];
   state.hIndex = 0;
   state.previewSeq += 1;
+  state.view = "preview";
   state.textarea.addEventListener("input", () => { pushHistory(); schedulePreview(); });
+  state.preview.addEventListener("dblclick", () => {
+    if (state.view === "preview") applyView("source");
+  });
   backdrop.addEventListener("mousedown", (event) => {
     if (event.target === backdrop) closeEditor();
   });
   updateHistoryButtons();
   renderPreview();
+  applyView("preview");
 }
 
 function buildDialog(data) {
@@ -714,6 +750,13 @@ function bindOnce() {
       else if (action === "delete") void deleteNote(slug);
       return;
     }
+    const viewButton = target.closest("[data-ze-view]");
+    if (viewButton && state.dialog) {
+      event.preventDefault();
+      event.stopPropagation();
+      applyView(viewButton.dataset.zeView);
+      return;
+    }
     const actionButton = target.closest("[data-ze-action]");
     if (actionButton && state.dialog) {
       event.preventDefault();
@@ -731,7 +774,10 @@ function bindOnce() {
         const slug = state.slug;
         closeEditor(true);
         void deleteNote(slug);
-      } else ACTIONS[action]?.();
+      } else {
+        if (state.view === "preview" && ACTIONS[action]) applyView("source");
+        ACTIONS[action]?.();
+      }
     }
   }, true);
 

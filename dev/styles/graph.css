@@ -729,10 +729,10 @@
   to { opacity: 1; transform: translateY(0); }
 }
 .graph-details-close {
-  position: sticky;
-  bottom: 8px;
-  margin-left: auto;
-  margin-top: 12px;
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -750,6 +750,7 @@
 .graph-details-close:hover,
 .graph-details-close:focus-visible { color: var(--text); border-color: var(--focus-border); transform: scale(1.04); }
 .graph-details-close:active { transform: scale(.96); }
+.graph-details-body { padding-bottom: 44px; }
 .graph-details h2 { margin: 0 0 6px; font-size: var(--fs-lg); line-height: 1.25; padding-right: 8px; }
 .graph-details .graph-detail-meta { margin: 0 0 12px; color: var(--muted); font-size: var(--fs-xs); }
 .graph-details .graph-detail-excerpt {

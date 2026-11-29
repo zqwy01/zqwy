@@ -566,7 +566,7 @@ export function install(P) {
 
   function syncDisplaySelect() {
     const group = document.getElementById("graphDisplayGroup");
-    if (group) group.hidden = P.state?.mode !== "words";
+    if (group) group.hidden = !P.state?.allNodes?.some((n) => n.kind === "word");
     const value = document.getElementById("graphDisplayValue");
     const menu = document.getElementById("graphDisplayMenu");
     if (!menu) return;
@@ -739,7 +739,7 @@ export function install(P) {
     }
 
     const heading = document.createElement("h3");
-    heading.textContent = P.t(P.state.mode === "words" ? "relatedWords" : "neighbours");
+    heading.textContent = P.t(node.kind === "word" ? "relatedWords" : "neighbours");
     const list = document.createElement("ul");
     list.className = "graph-neighbour-list";
     const neighbours = (P.state.graph?.links || [])
@@ -835,7 +835,7 @@ export function install(P) {
     box.classList.add("is-error");
     if (P.els.loadingTitle) P.els.loadingTitle.textContent = P.t("errorTitle");
     if (P.els.loadingDetail) {
-      const hint = P.t(P.state.mode === "words" ? "errorHintWords" : "errorHint");
+      const hint = P.t("errorHint");
       P.els.loadingDetail.textContent = message ? `${hint} · ${message}` : hint;
     }
     if (P.els.loadingFill) P.els.loadingFill.style.width = "100%";
@@ -868,13 +868,15 @@ export function install(P) {
     if (!box) return;
     box.replaceChildren();
     const p = readPalette();
-    const items = P.state.mode === "words"
-      ? [{ label: P.t("graphKindWord"), color: p.edge.word }]
-      : [
-          { label: P.t("graphKindReference"), color: p.edge.reference },
-          { label: P.t("graphKindSeries"), color: p.edge.series },
-          { label: P.t("graphKindSimilar"), color: p.edge.similar },
-        ];
+    const hasWords = P.state.allNodes?.some((n) => n.kind === "word");
+    const hasNoteLinks = P.state.links?.some((l) => l.kind !== "word");
+    const items = [];
+    if (hasNoteLinks || !hasWords) {
+      items.push({ label: P.t("graphKindReference"), color: p.edge.reference });
+      items.push({ label: P.t("graphKindSeries"), color: p.edge.series });
+      items.push({ label: P.t("graphKindSimilar"), color: p.edge.similar });
+    }
+    if (hasWords) items.push({ label: P.t("graphKindWord"), color: p.edge.word });
     for (const item of items) {
       const el = document.createElement("span");
       el.className = "graph-legend-item";

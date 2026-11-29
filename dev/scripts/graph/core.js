@@ -26,39 +26,16 @@ export function install(P) {
   }
 
   function isGraphPage() {
-    return /\/wiki\/(graph|dictionary\/graph)\/?$/.test(currentPath());
-  }
-
-  // The same page controller serves both graphs. The word graph reads the
-  // dictionary's bipartite graph and keeps its own filters/settings key.
-  function graphMode() {
-    const marked = document.querySelector(".page-content[data-graph-mode]")?.dataset.graphMode;
-    if (marked === "words" || marked === "notes") return marked;
-    return /\/wiki\/dictionary\/graph\/?$/.test(currentPath()) ? "words" : "notes";
+    return /\/wiki\/graph\/?$/.test(currentPath());
   }
 
   function kindIds() {
-    return P.state.mode === "words" ? ["word"] : KIND_IDS;
+    return [...KIND_IDS, "word"];
   }
 
   function syncMode() {
-    const mode = graphMode();
-    if (P.state.mode !== mode) {
-      P.destroy();
-      P.state.graph = null;
-      P.state.allNodes = [];
-      P.state.nodeById = new Map();
-      P.state.nodes = [];
-      P.state.links = [];
-      P.state.matched = new Set();
-      P.state.signature = "";
-      P.state.selected = null;
-      P.state.hovered = null;
-      P.state.pendingFocus = null;
-      P.state.mode = mode;
-    }
-    P.SETTINGS_KEY = mode === "words" ? P.WORD_SETTINGS_KEY : "zqwy.note-graph.settings.v1";
-    return mode;
+    P.state.mode = "all";
+    return P.state.mode;
   }
 
   function availableEngines() {
@@ -115,7 +92,14 @@ export function install(P) {
 
   function loadSettings() {
     try {
-      const saved = JSON.parse(localStorage.getItem(P.SETTINGS_KEY) || "null") || {};
+      let saved = JSON.parse(localStorage.getItem(P.SETTINGS_KEY) || "null");
+      if (!saved || typeof saved !== "object") {
+        for (const key of P.LEGACY_SETTINGS_KEYS || []) {
+          const legacy = JSON.parse(localStorage.getItem(key) || "null");
+          if (legacy && typeof legacy === "object") { saved = { ...(saved || {}), ...legacy }; }
+        }
+      }
+      saved = saved || {};
       const available = availableEngines();
       P.settings.engine = available.some((engine) => engine.id === saved.engine)
         ? saved.engine : preferredEngine();
@@ -138,10 +122,14 @@ export function install(P) {
     const engine = params.get("engine");
     if (engine && availableEngines().some((item) => item.id === engine)) P.settings.engine = engine;
     if (params.has("section")) P.settings.section = params.get("section") || "";
-    const focus = params.get(P.state.mode === "words" ? "word" : "note");
-    P.state.pendingFocus = focus
-      ? (P.state.mode === "words" ? `w:${focus.replace(/^w:/, "")}` : focus)
-      : null;
+    const focus = params.get("note") || params.get("word") || params.get("focus");
+    if (focus) {
+      P.state.pendingFocus = focus.startsWith("w:") || params.has("word")
+        ? `w:${focus.replace(/^w:/, "")}`
+        : focus;
+    } else {
+      P.state.pendingFocus = null;
+    }
     const query = params.get("gq") || "";
     P.state.query = query;
     if (P.els.search) P.els.search.value = query;
@@ -166,43 +154,135 @@ export function install(P) {
       const url = new URL(window.location.href);
       setParam(url, "engine", P.settings.engine === DEFAULT_ENGINE ? "" : P.settings.engine);
       setParam(url, "section", P.settings.section);
-      if (P.state.mode === "words") {
-        setParam(url, "word", P.state.selected?.replace(/^w:/, ""));
-      } else {
-        setParam(url, "note", P.state.selected);
-      }
+      const selected = P.state.selected || "";
+      setParam(url, "note", selected && !selected.startsWith("w:") ? selected : "");
+      setParam(url, "word", selected.startsWith("w:") ? selected.replace(/^w:/, "") : "");
       setParam(url, "gq", P.state.query.trim());
       window.history.replaceState(window.history.state, "", url.href);
     } catch {}
   }
 
+  function normalizeNoteGraph(data) {
+    const nodes = Array.isArray(data?.nodes) ? data.nodes : [];
+    const links = Array.isArray(data?.links) ? data.links : [];
+    return {
+      nodes: nodes.map((node) => ({
+        ...node,
+        kind: node.kind || "note",
+        category: node.category || node.section?.split("/")[0] || "notes",
+        categoryLabel: node.categoryLabel || node.section || node.category || "",
+        categoryLabelI18n: node.categoryLabelI18n || node.sectionI18n || null,
+      })),
+      links: links.map((link) => ({ ...link })),
+      categories: Array.isArray(data?.categories) ? data.categories : [],
+    };
+  }
+
+  function normalizeWordGraph(data) {
+    const graph = data?.graph || data;
+    const nodes = Array.isArray(graph?.nodes) ? graph.nodes : [];
+    const links = Array.isArray(graph?.links) ? graph.links : [];
+    return { nodes: nodes.map((n) => ({ ...n })), links: links.map((l) => ({ ...l })), categories: Array.isArray(graph?.categories) ? graph.categories : [] };
+  }
+
+  function mergeGraphs(noteGraph, wordGraph) {
+    const nodes = [];
+    const nodeById = new Map();
+    const addNode = (node) => {
+      if (!node?.id || nodeById.has(node.id)) return;
+      const copy = { ...node };
+      nodeById.set(copy.id, copy);
+      nodes.push(copy);
+    };
+    // Notes from note graph first (canonical ids/paths)
+    for (const node of noteGraph.nodes) addNode({ ...node, kind: "note" });
+    // Word graph contains note stubs (n:id) and word nodes (w:word)
+    for (const node of wordGraph.nodes) {
+      if (node.kind === "word" || String(node.id).startsWith("w:")) {
+        addNode({ ...node, kind: "word", category: "word" });
+      } else {
+        // note stub - merge into existing note if present
+        const id = String(node.id).startsWith("n:") ? node.id.slice(2) : node.id;
+        const existing = nodeById.get(id) || nodeById.get(node.id);
+        if (existing) {
+          existing.degree = Math.max(existing.degree || 0, node.degree || 0);
+        } else {
+          addNode({ ...node, id, kind: "note" });
+        }
+      }
+    }
+
+    const linkKeys = new Set();
+    const links = [];
+    const addLink = (link) => {
+      let source = String(link.source || "");
+      let target = String(link.target || "");
+      // normalize word-graph note ids n:slug -> slug
+      if (source.startsWith("n:") && nodeById.has(source.slice(2))) source = source.slice(2);
+      if (target.startsWith("n:") && nodeById.has(target.slice(2))) target = target.slice(2);
+      if (!nodeById.has(source) || !nodeById.has(target) || source === target) return;
+      const kind = link.kind || "reference";
+      const key = source < target ? `${source}\u0000${target}\u0000${kind}` : `${target}\u0000${source}\u0000${kind}`;
+      if (linkKeys.has(key)) return;
+      linkKeys.add(key);
+      links.push({ ...link, source, target, kind });
+    };
+    for (const link of noteGraph.links) addLink(link);
+    for (const link of wordGraph.links) addLink(link);
+
+    const degree = new Map();
+    for (const n of nodes) degree.set(n.id, 0);
+    for (const l of links) { degree.set(l.source, (degree.get(l.source)||0)+1); degree.set(l.target, (degree.get(l.target)||0)+1); }
+    for (const n of nodes) n.degree = degree.get(n.id) || 0;
+
+    const cats = new Map();
+    for (const c of noteGraph.categories || []) cats.set(c.id, c);
+    if (!cats.has("word")) {
+      cats.set("word", { id: "word", label: P.t("wordCategory"), labelI18n: { ru: "Слова", en: "Words", de: "Wörter" } });
+    }
+    return { nodes, links, categories: [...cats.values()] };
+  }
+
   async function fetchData() {
     P.els.status.textContent = P.t("loading");
     P.setLoading?.(P.t("loading"), "", 12);
-    // The page <head> starts this request before the module graph is parsed;
-    // reusing it removes a second round trip on the first, cold load.
     const early = window.__zqwyGraphDataPromise;
     window.__zqwyGraphDataPromise = null;
-    // On SPA entry the inline <head> bootstrap never runs, so fetch here with
-    // the same deadline. A hung request must reach the retry UI, not hang it.
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 15000);
-    let response;
     try {
-      const url = P.state.mode === "words" ? P.WORD_DATA_URL : P.DATA_URL;
-      response = early ? await early : await fetch(url, { cache: "no-cache", signal: controller.signal });
+      const fetchJson = async (url) => {
+        const r = await fetch(url, { cache: "no-cache", signal: controller.signal });
+        if (!r.ok) throw new Error(`HTTP ${r.status} ${url}`);
+        return r.json();
+      };
+      let noteData, wordData;
+      if (early) {
+        const first = await early;
+        if (first?.__merged) {
+          noteData = first.note;
+          wordData = first.dict;
+        } else if (first?.graph && Array.isArray(first?.words)) {
+          wordData = first;
+          noteData = await fetchJson(P.DATA_URL);
+        } else {
+          noteData = first;
+          wordData = await fetchJson(P.WORD_DATA_URL);
+        }
+      } else {
+        [noteData, wordData] = await Promise.all([fetchJson(P.DATA_URL), fetchJson(P.WORD_DATA_URL)]);
+      }
+      const noteGraph = normalizeNoteGraph(noteData);
+      const wordGraph = normalizeWordGraph(wordData);
+      const payload = mergeGraphs(noteGraph, wordGraph);
+      if (!payload.nodes.length) throw new Error("bad graph data");
+      P.state.graph = payload;
+      P.state.allNodes = payload.nodes;
+      P.state.nodeById = new Map(payload.nodes.map((node) => [node.id, node]));
+      P.els.empty.hidden = payload.nodes.length > 0;
     } finally {
       window.clearTimeout(timer);
     }
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
-    // The dictionary JSON wraps its graph so both pages share one data file.
-    const payload = P.state.mode === "words" ? data?.graph : data;
-    if (!Array.isArray(payload?.nodes) || !Array.isArray(payload?.links)) throw new Error("bad graph data");
-    P.state.graph = payload;
-    P.state.allNodes = payload.nodes;
-    P.state.nodeById = new Map(payload.nodes.map((node) => [node.id, node]));
-    P.els.empty.hidden = payload.nodes.length > 0;
   }
 
   function syncKindInputs() {

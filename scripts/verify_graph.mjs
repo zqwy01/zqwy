@@ -98,7 +98,6 @@ if (dictionary) {
 for (const relative of [
   "wiki/graph/index.html",
   "wiki/dictionary/index.html",
-  "wiki/dictionary/graph/index.html",
   "wiki/obsidian/index.html",
   "styles/graph.css",
   "styles/wiki-dictionary.css",
@@ -206,15 +205,13 @@ requireText("wiki/dictionary/index.html", 'data-dictionary-page', "страни�
 requireText("wiki/dictionary/index.html", 'id="dictionarySearch"', "поиска по словарю");
 requireText("wiki/dictionary/index.html", 'id="dictionaryDetailBody"', "панели использований слова");
 requireText("wiki/dictionary/index.html", 'id="dictionaryNoStopWords"', "опции «без стоп-слов»");
-requireText("wiki/dictionary/graph/index.html", 'data-graph-mode="words"', "режима графа слов");
-requireText("wiki/dictionary/graph/index.html", 'wiki-dictionary.json', "данных графа слов");
-requireText("wiki/dictionary/graph/index.html", 'type="module" async', "неблокирующего входа графа слов");
-requireText("wiki/dictionary/graph/index.html", 'value="word"', "фильтра связей через слова");
-requireText("wiki/graph/index.html", 'href="../dictionary/graph/"', "ссылки на граф слов");
+requireText("wiki/graph/index.html", 'wiki-dictionary.json', "данных графа слов");
+requireText("wiki/graph/index.html", 'value="word"', "фильтра связей через слова");
+requireText("wiki/graph/index.html", 'id="graphDisplayGroup"', "фильтра отображения заметок и слов");
 requireText("scripts/wiki-dictionary.js", "zqwy:pagechange", "SPA-перехода словаря");
 requireText("scripts/wiki-dictionary.js", "__zqwyDictionaryDataPromise", "раннего запроса словаря");
-requireText("scripts/graph/core.js", "WORD_DATA_URL", "переключения данных графа слов");
-requireText("scripts/graph/core.js", "wiki/dictionary/", "перехода со слова на словарь");
+requireText("scripts/graph/core.js", "WORD_DATA_URL", "загрузки данных графа слов");
+requireText("scripts/graph/core.js", "mergeGraphs", "объединения графов заметок и слов");
 requireText("scripts/graph/ui.js", "openWord", "ссылки на все использования слова");
 requireText("scripts/graph/ui.js", "relatedWords", "карточки слова");
 requireText("scripts/obsidian.js", "obsidianBacklinks", "обратных ссылок Obsidian");

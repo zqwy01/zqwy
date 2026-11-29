@@ -3,12 +3,12 @@
 export const P = {};
 
 export function initContext(P) {
-  P.SETTINGS_KEY = "zqwy.note-graph.settings.v1";
   P.SITE_ROOT = new URL("../../", import.meta.url).href;
   P.DATA_URL = new URL("../../data/note-graph.json", import.meta.url).href;
-  // The word graph reuses every engine but reads the dictionary's graph slice.
   P.WORD_DATA_URL = new URL("../../data/wiki-dictionary.json", import.meta.url).href;
-  P.WORD_SETTINGS_KEY = "zqwy.word-graph.settings.v1";
+  // Unified graph settings; legacy per-mode keys are migrated on load.
+  P.SETTINGS_KEY = "zqwy.graph.settings.v1";
+  P.LEGACY_SETTINGS_KEYS = ["zqwy.note-graph.settings.v1", "zqwy.word-graph.settings.v1"];
   P.VENDOR_BASE = new URL("../../vendor/", import.meta.url).href;
 
   P.ENGINES = [
@@ -159,8 +159,7 @@ export function initContext(P) {
       preparing: "Подготовка графа…",
       error: "Граф недоступен: данные не загрузились.",
       errorTitle: "Граф недоступен",
-      errorHint: "Проверьте npm run build (или npm run notes) и файл data/note-graph.json",
-      errorHintWords: "Проверьте npm run build (или npm run notes) и файл data/wiki-dictionary.json",
+      errorHint: "Проверьте npm run build (или npm run notes) и файлы data/note-graph.json, data/wiki-dictionary.json",
       retry: "Повторить",
       ready: "узлов", links: "связей", selected: "выбрано", engine: "движок",
       reference: "ссылки", series: "серии", similar: "похожие",
@@ -219,8 +218,7 @@ export function initContext(P) {
       preparing: "Preparing graph…",
       error: "Graph unavailable: data could not be loaded.",
       errorTitle: "Graph unavailable",
-      errorHint: "Check npm run build (or npm run notes) and data/note-graph.json",
-      errorHintWords: "Check npm run build (or npm run notes) and data/wiki-dictionary.json",
+      errorHint: "Check npm run build (or npm run notes) and data/note-graph.json, data/wiki-dictionary.json",
       retry: "Retry",
       ready: "nodes", links: "links", selected: "selected", engine: "engine",
       reference: "references", series: "series", similar: "similar",
@@ -279,8 +277,7 @@ export function initContext(P) {
       preparing: "Graph wird vorbereitet…",
       error: "Graph nicht verfügbar: Daten konnten nicht geladen werden.",
       errorTitle: "Graph nicht verfügbar",
-      errorHint: "Prüfe npm run build (oder npm run notes) und data/note-graph.json",
-      errorHintWords: "Prüfe npm run build (oder npm run notes) und data/wiki-dictionary.json",
+      errorHint: "Prüfe npm run build (oder npm run notes) und data/note-graph.json, data/wiki-dictionary.json",
       retry: "Erneut versuchen",
       ready: "Knoten", links: "Verbindungen", selected: "ausgewählt", engine: "Engine",
       reference: "Verweise", series: "Serien", similar: "ähnliche",
@@ -327,7 +324,7 @@ export function initContext(P) {
     paused: false,
   };
   P.state = {
-    mode: "notes",
+    mode: "all",
     graph: null,
     allNodes: [],
     nodeById: new Map(),

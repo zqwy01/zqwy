@@ -265,15 +265,15 @@ const folderCount = countFolders(tree);
 const allI18n = {
   ru: {
     notesPageTitle: "zqwy — notes", notesPageDesc: "Заметки zqwy в формате markdown",
-    notesDictionaryLink: "Словарь", notesWordGraphLink: "Граф слов",
+    notesDictionaryLink: "Словарь", notesGraphLink: "Граф",
   },
   en: {
     notesPageTitle: "zqwy — notes", notesPageDesc: "ZQWY notes in markdown",
-    notesDictionaryLink: "Dictionary", notesWordGraphLink: "Word graph",
+    notesDictionaryLink: "Dictionary", notesGraphLink: "Graph",
   },
   de: {
     notesPageTitle: "zqwy — Notizen", notesPageDesc: "ZQWY-Notizen im Markdown-Format",
-    notesDictionaryLink: "Wörterbuch", notesWordGraphLink: "Wortgraph",
+    notesDictionaryLink: "Wörterbuch", notesGraphLink: "Graph",
   },
 };
 for (const note of notes) {

@@ -352,7 +352,7 @@ const PAGES = [
   { title: "TiddlyWiki", path: "./wiki/tiddlywiki/", text: "База знаний TiddlyWiki", tags: ["вики"], keywords: ["tiddlywiki", "тиддливики"] },
   { title: "Obsidian", path: "./wiki/obsidian/", text: "Заметки в стиле Obsidian: дерево разделов, предпросмотр, обратные ссылки и граф", tags: ["вики", "заметки"], keywords: ["obsidian", "обсидиан", "заметки", "backlinks"] },
   { title: "Словарь", path: "./wiki/dictionary/", text: "Все уникальные слова из заметок: частота и все места использования каждого слова", tags: ["вики", "словарь"], keywords: ["dictionary", "словарь", "слова", "частотность", "words"] },
-  { title: "Граф слов", path: "./wiki/dictionary/graph/", text: "Граф связей заметок через общие слова: те же движки и фильтры, что и в графе заметок", tags: ["граф", "слова"], keywords: ["word graph", "граф слов", "слова", "связи", "заметки"] },
+  { title: "Граф", path: "./wiki/graph/", text: "Единый граф заметок и слов: связи, поиск, фильтры, разделы и движки визуализации", tags: ["граф", "заметки", "слова"], keywords: ["graph", "граф", "заметки", "notes", "слова", "words", "связи", "визуализация"] },
   { title: "Logseq", path: "./wiki/logseq/", text: "База знаний Logseq", tags: ["вики"], keywords: ["logseq", "логсек"] },
   { title: "Quartz", path: "./wiki/quartz/", text: "База знаний Quartz", tags: ["вики"], keywords: ["quartz", "кварц"] },
   { title: "Game", path: "./game/", text: "Игры и игровые проекты", tags: ["игры"], keywords: ["game", "игры", "игра"] },

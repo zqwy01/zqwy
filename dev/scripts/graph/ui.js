@@ -491,10 +491,16 @@ export function install(P) {
       option.setAttribute("aria-selected", String(meta.id === P.settings.engine));
       option.tabIndex = -1;
       option.append(engineIcon(meta.id));
+      const body = document.createElement("span");
+      body.className = "graph-engine-option-body";
       const text = document.createElement("span");
       text.className = "graph-engine-option-label";
       text.textContent = P.t(`engine.${meta.id}`);
-      option.append(text);
+      const desc = document.createElement("span");
+      desc.className = "graph-engine-option-desc";
+      desc.textContent = P.t(`engineDesc.${meta.id}`);
+      body.append(text, desc);
+      option.append(body);
       if (meta.id === P.settings.engine) {
         const check = document.createElement("span");
         check.className = "graph-engine-option-check";
@@ -517,8 +523,10 @@ export function install(P) {
       trigger.style.display = "none";
       trigger.setAttribute("aria-expanded", "true");
       menu.style.position = "static";
-      menu.style.maxHeight = "min(42vh, 320px)";
+      menu.style.maxHeight = "none";
       menu.style.width = "100%";
+      menu.style.height = "100%";
+      menu.style.minHeight = "0";
     } else {
       closeEngineMenu();
     }
@@ -670,15 +678,24 @@ export function install(P) {
 
     const openLink = P.els.detailsOpen;
     if (openLink) {
-      if (node.kind === "word") {
+      const isWord = node.kind === "word";
+      if (isWord) {
         const url = new URL("wiki/dictionary/", P.SITE_ROOT);
         url.searchParams.set("word", node.id.replace(/^w:/, ""));
         openLink.href = url.href;
-        openLink.textContent = P.t("openWord");
       } else {
         openLink.href = new URL(node.path, P.SITE_ROOT).href;
-        openLink.textContent = P.t("open");
       }
+      const label = P.t(isWord ? "openWord" : "open");
+      openLink.setAttribute("aria-label", label);
+      openLink.title = label;
+      let text = openLink.querySelector(".graph-details-open-text");
+      if (!text) {
+        text = document.createElement("span");
+        text.className = "graph-details-open-text";
+        openLink.append(text);
+      }
+      text.textContent = label;
     }
 
     const heading = document.createElement("h3");

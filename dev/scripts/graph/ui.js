@@ -75,7 +75,7 @@ export function install(P) {
         if (!open && wrap === P.els.engineWrap) {
           const menu = P.els.engines?.querySelector(".graph-engine-select-menu");
           const trigger = P.els.engines?.querySelector(".graph-engine-select-trigger");
-          if (menu) { menu.hidden = false; menu.style.position = "static"; menu.style.maxHeight = "min(42vh, 320px)"; menu.style.width = "100%"; }
+          if (menu) { menu.hidden = false; menu.style.position = "static"; menu.style.maxHeight = "none"; menu.style.width = "100%"; menu.style.height = "100%"; menu.style.overflow = "auto"; }
           if (trigger) { trigger.setAttribute("aria-expanded", "true"); trigger.style.display = "none"; }
         }
         if (!open && wrap === P.els.filterWrap) {
@@ -190,11 +190,15 @@ export function install(P) {
 
     const inStagePopover = Boolean(menu.closest(".graph-stage-popover"));
     if (inStagePopover) {
-      // Inside stage popover: let CSS handle positioning (opens upward for section)
-      if (list) list.style.maxHeight = "min(32vh, 220px)";
-      else menu.style.maxHeight = "min(42vh, 320px)";
-      menu.style.position = "static";
-      menu.style.width = "100%";
+      // Inside stage popover: let CSS handle positioning and full-height layout.
+      if (list) { list.style.maxHeight = "min(56vh, 420px)"; }
+      else {
+        menu.style.position = "static";
+        menu.style.maxHeight = "none";
+        menu.style.width = "100%";
+        menu.style.height = "100%";
+        menu.style.overflow = "auto";
+      }
       return;
     }
 
@@ -210,9 +214,9 @@ export function install(P) {
     }
 
     const downward = below >= 160 || below >= above;
-    const room = Math.min(320, downward ? below : above);
+    const room = Math.min(list ? 520 : 420, downward ? below : above);
     const chrome = list ? Math.max(0, menu.offsetHeight - list.offsetHeight) : 0;
-    if (list) list.style.maxHeight = `${Math.round(Math.max(64, room - chrome))}px`;
+    if (list) list.style.maxHeight = `${Math.round(Math.max(96, room - chrome))}px`;
     else menu.style.maxHeight = `${Math.round(room)}px`;
 
     rect = trigger.getBoundingClientRect();
@@ -528,6 +532,7 @@ export function install(P) {
       menu.style.maxHeight = "none";
       menu.style.width = "100%";
       menu.style.height = "100%";
+      menu.style.overflow = "auto";
       menu.style.minHeight = "0";
     } else {
       closeEngineMenu();

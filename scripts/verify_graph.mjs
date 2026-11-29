@@ -211,7 +211,8 @@ requireText("wiki/graph/index.html", 'id="graphDisplayGroup"', "фильтра �
 requireText("scripts/wiki-dictionary.js", "zqwy:pagechange", "SPA-перехода словаря");
 requireText("scripts/wiki-dictionary.js", "__zqwyDictionaryDataPromise", "раннего запроса словаря");
 requireText("scripts/graph/core.js", "WORD_DATA_URL", "загрузки данных графа слов");
-requireText("scripts/graph/core.js", "mergeGraphs", "объединения графов заметок и слов");
+requireText("scripts/graph/core.js", "__merged", "объединения графов заметок и слов");
+requireText("scripts/graph/core.js", "nodeKinds", "фильтра отображения типов узлов");
 requireText("scripts/graph/ui.js", "openWord", "ссылки на все использования слова");
 requireText("scripts/graph/ui.js", "relatedWords", "карточки слова");
 requireText("scripts/obsidian.js", "obsidianBacklinks", "обратных ссылок Obsidian");

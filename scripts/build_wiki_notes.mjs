@@ -115,7 +115,7 @@ function shell({ title, description, body, depth, isIndex = false, titleKey = ""
         </div>
       </div>
       <header class="home-head notes-head">
-        <h1 class="home-title">zqwy notes</h1>
+        <h1 class="home-title" data-i18n="notesPageTitle">zqwy — заметки</h1>
         <p class="home-heading" data-i18n="notesHeading">Заметки в формате markdown, собранные из src/notes/ru/.</p>
 ${isIndex ? "" : `        <a class="notes-back" href="${base}wiki/zqwy/"><span aria-hidden="true">←</span> <span data-i18n="notesBack">Назад к заметкам</span></a>\n`}        <a class="notes-graph-link" href="${base}wiki/graph/"><span aria-hidden="true">✦</span> <span data-i18n="notesGraphLink">Граф заметок</span></a>
         <a class="notes-graph-link notes-dictionary-link" href="${base}wiki/dictionary/"><span aria-hidden="true">▤</span> <span data-i18n="notesDictionaryLink">Словарь</span></a>

@@ -9,8 +9,10 @@
   <link rel="shortcut icon" href="./assets/icons/favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="./styles/menu/menu.css">
   <link rel="stylesheet" href="./styles/menu/menu_logo.css">
-  <!-- base.css loads last: it themes/overrides the copied menu styles -->
+  <!-- base.css themes/overrides the copied menu styles; home.css pins the
+       logo/search row on this page only, so links/music keep base.css behaviour -->
   <link rel="stylesheet" href="./styles/base.css">
+  <link rel="stylesheet" href="./styles/home.css">
   <link rel="stylesheet" href="./styles/player.css">
   <script>
     // apply stored theme/palette before first paint (no flash)
@@ -62,7 +64,7 @@
 </head>
 <body>
   <main class="page">
-    <div class="page-content">
+    <div class="page-content home-page">
 
       <!-- Один постоянный блок: логотип и поиск в одной строке.
            При открытии меню поиск остаётся на месте, меняется только каталог. -->

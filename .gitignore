@@ -33,6 +33,7 @@ dev/scripts/menu/*
 !dev/styles/
 dev/styles/*
 !dev/styles/graph.css
+!dev/styles/home.css
 !dev/styles/wiki-dictionary.css
 !dev/styles/obsidian.css
 !dev/vendor/

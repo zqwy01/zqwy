@@ -67,6 +67,7 @@ function shell({ title, description, body, depth, isIndex = false, titleKey = ""
   <link rel="stylesheet" href="${base}styles/menu/menu.css">
   <link rel="stylesheet" href="${base}styles/menu/menu_logo.css">
   <link rel="stylesheet" href="${base}styles/base.css">
+  <link rel="stylesheet" href="${base}styles/home.css">
   <link rel="stylesheet" href="${base}styles/notes.css">
   <link rel="stylesheet" href="${base}styles/player.css">
   <script>

@@ -1,5 +1,5 @@
 /* Сгенерировано scripts/build_pwa.mjs — не редактировать вручную. */
-const VERSION = "1.1.0.78.718a011";
+const VERSION = "1.6.23.79.2f16040";
 const CACHE_PREFIX = "zqwy-";
 const SHELL_CACHE = CACHE_PREFIX + "shell-" + VERSION;
 const RUNTIME_CACHE = CACHE_PREFIX + "runtime-" + VERSION;
@@ -614,6 +614,7 @@ const PRECACHE = [
   "./styles/base.css",
   "./styles/game.css",
   "./styles/graph.css",
+  "./styles/home.css",
   "./styles/links.css",
   "./styles/menu/menu.css",
   "./styles/menu/menu_logo.css",

@@ -1,0 +1,40 @@
+/* The logo/search row is an ordinary in-flow element on every page — like
+   the catalog buttons — exactly where it is declared in the document. It
+   scrolls with the page, never becomes a floating header and never covers
+   content. It only rises above the catalog overlay while that is open.
+   Linked after base.css from every page template, so base.css is untouched. */
+
+#menuButtonContainer,
+body.menu-is-open #menuButtonContainer {
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  max-width: none;
+  margin: 0;
+  background: transparent !important;
+  transform: none !important;
+}
+
+/* No opaque shelf behind the row while the catalog is open. */
+body.menu-is-open #menuButtonContainer::before {
+  background: transparent !important;
+}
+
+/* The catalog scroll box starts below the in-flow row. Its content must not
+   reserve the same space a second time. */
+.site-menu-overlay .site-menu {
+  top: calc(var(--page-top-padding) + var(--menu-bar-height)) !important;
+  height: calc(100% - (var(--page-top-padding) + var(--menu-bar-height))) !important;
+}
+.site-menu-content {
+  padding-top: 0 !important;
+}
+
+/* Search/highlight targets need room for the row. */
+.home-search-area,
+.search-result-item,
+mark {
+  scroll-margin-top: calc(var(--page-top-padding) + var(--menu-bar-height) + 8px);
+}

@@ -28,9 +28,19 @@ body.menu-is-open #menuButtonContainer::before {
 .site-menu-content {
   padding-top: 0 !important;
 }
+/* menu/ui.js stores the row's in-page viewport top here. Reusing that value as
+   the docked padding keeps the logo/search at the same coordinates, so opening
+   the catalog never nudges them. */
 body.menu-is-open #menuButtonContainer {
   /* .site-menu-content already applies the side padding. */
-  padding: var(--page-top-padding) 0 12px !important;
+  padding: var(--menu-row-open-top, calc(var(--page-top-padding) + 12px)) 0 12px !important;
+}
+/* The row leaves the page while docked. An empty slot of the same height keeps
+   the headings below it from jumping up under the logo during the reveal. */
+.menu-row-placeholder {
+  flex: 0 0 auto;
+  width: 100%;
+  pointer-events: none;
 }
 
 /* Search/highlight targets need room for the row. */

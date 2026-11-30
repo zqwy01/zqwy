@@ -610,6 +610,12 @@ export function initContext(P) {
   P.buildInfoCache = null;
 
   P.els = {};
+  // The logo/search row normally lives in .page-content. While the catalog is
+  // open it is docked into the overlay's scroll container, with a placeholder
+  // keeping its original slot (and the page content below it) untouched.
+  P.rowHome = null;
+  P.rowNext = null;
+  P.rowPlaceholder = null;
   P.closing = false;
   P.closeTimer = null;
   P.lastFocus = null;

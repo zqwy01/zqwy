@@ -19,8 +19,12 @@ export function install(P) {
 
     // Remember where the row belongs in the document so it can be put back
     // after the catalog closes (and after SPA page swaps rebuild the DOM).
-    P.rowHome = container?.parentElement || null;
-    P.rowNext = container?.nextSibling || null;
+    // If refresh() arrives while the row is docked, keep the saved slot.
+    if (!P.rowPlaceholder || !P.rowPlaceholder.isConnected) {
+      P.rowHome = container?.parentElement || null;
+      P.rowNext = container?.nextSibling || null;
+    }
+    P.rowPlaceholder = P.rowPlaceholder?.isConnected ? P.rowPlaceholder : null;
 
     P.els = {
       container,
@@ -62,10 +66,16 @@ export function install(P) {
   }
 
   /* The row is an ordinary in-flow element. While the catalog is open the
-     document is scroll-locked, so the row has to live inside the panel's own
-     scroll container — otherwise it stays pinned at the top and looks like a
-     header instead of scrolling with the catalog. Moving it back on close
-     restores exactly the same place in the page.
+     document is scroll-locked, so the row lives inside the panel's own scroll
+     container — otherwise it stays pinned at the top and looks like a header
+     instead of scrolling with the catalog. Two details keep that move invisible:
+
+     1. An empty placeholder holds the row's old slot in the page. Without it
+        the headings jump up under the logo while the clip-path reveal is still
+        growing, which looks like text landing on the logo for one frame.
+     2. --menu-row-open-top stores the row's closed viewport top. home.css uses
+        it as the docked padding, so the logo and search keep the exact same
+        coordinates instead of shifting by the padding difference.
 
      These variables are the centre of the logo button in viewport pixels and
      are used by base.css as the origin of the clip-path reveal. */
@@ -82,14 +92,35 @@ export function install(P) {
     const row = P.els.container;
     const host = P.els.panel?.querySelector(".site-menu-content") || P.els.panel;
     if (!row || !host || row.parentElement === host) return;
+
+    // The logo sits inside the row's padding; the docked container starts at
+    // the top of the panel. Store the logo's closed viewport top so home.css
+    // can reproduce the exact same coordinates inside the overlay.
+    if (P.els.menu && P.els.logo) {
+      P.els.menu.style.setProperty("--menu-row-open-top", `${P.els.logo.getBoundingClientRect().top}px`);
+    }
+
+    if (row.parentElement === P.rowHome && P.rowHome?.isConnected) {
+      const placeholder = document.createElement("div");
+      placeholder.className = "menu-row-placeholder";
+      placeholder.setAttribute("aria-hidden", "true");
+      placeholder.style.height = `${row.offsetHeight}px`;
+      P.rowHome.insertBefore(placeholder, row);
+      P.rowPlaceholder = placeholder;
+    }
     host.insertBefore(row, host.firstChild);
   }
 
   function dockRowToPage() {
     const row = P.els.container;
-    if (!row || !P.rowHome || row.parentElement === P.rowHome || !P.rowHome.isConnected) return;
-    if (P.rowNext && P.rowNext.parentNode === P.rowHome) P.rowHome.insertBefore(row, P.rowNext);
-    else P.rowHome.appendChild(row);
+    if (!row || !P.rowHome || !P.rowHome.isConnected) return;
+    if (row.parentElement !== P.rowHome) {
+      if (P.rowNext && P.rowNext.parentNode === P.rowHome) P.rowHome.insertBefore(row, P.rowNext);
+      else P.rowHome.appendChild(row);
+    }
+    if (P.rowPlaceholder?.parentElement === P.rowHome) P.rowHome.insertBefore(row, P.rowPlaceholder);
+    P.rowPlaceholder?.remove();
+    P.rowPlaceholder = null;
   }
 
   function finishClose() {
@@ -114,6 +145,10 @@ export function install(P) {
     P.lastFocus = document.activeElement;
     P.prevOverflow = document.body.style.overflow;
     dockRowToPanel();
+    // Compute the closed clip-path before the overlay becomes visible. Without
+    // this flush some engines paint one frame with the fully open clip and the
+    // catalog buttons flash over the logo.
+    if (P.els.panel) void P.els.panel.offsetWidth;
     P.els.menu.classList.add("is-open");
     P.els.menu.setAttribute("aria-hidden", "false");
     P.els.logo.setAttribute("aria-expanded", "true");

@@ -4,7 +4,7 @@
 const SITE_ROOT = new URL("../", import.meta.url).href;
 const DATA_URL = new URL("../data/wiki-dictionary.json", import.meta.url).href;
 const PAGE_SIZE = 150;
-const LANGUAGES = ["en", "et", "de", "ru"];
+const LANGUAGES = ["en", "et", "de", "myv", "ru"];
 
 const TEXT = {
   ru: {
@@ -42,6 +42,15 @@ const TEXT = {
     noteCount: "Notizen", wordCount: "Vorkommen", inNotes: "Verwendet in Notizen",
     openGraph: "Verbindungen im Wortgraphen ansehen →", openNote: "Notiz öffnen →",
     more: "Mehr anzeigen", close: "Schließen", retry: "Erneut versuchen", stopWord: "Stoppwort", shortWord: "kurz",
+  },
+  myv: {
+    loading: "Валксось тонгови…", error: "Валксось а саты. Нолдык тевс npm run notes.",
+    words: "валт", notes: "сёрмадовкст", occurrences: "вастневикст",
+    searchHint: "Мезеяк эзть муе", selected: "кочказь",
+    detailEmpty: "Кочкак вал, штоб неемс, косо сон тевс нолдазь.",
+    noteCount: "сёрмадовкст", wordCount: "вастневикст", inNotes: "Тевс нолдазь сёрмадовкстнэсэ",
+    openGraph: "Ваномс сюлмавкстнэнь валтнэнь графсо →", openNote: "Панжомс сёрмадовкс →",
+    more: "Невтемс седе ламо", close: "Пекстамс", retry: "Варштамс одов", stopWord: "стоп-вал", shortWord: "нурькине",
   },
 };
 

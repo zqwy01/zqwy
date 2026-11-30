@@ -4,7 +4,7 @@
 const SITE_ROOT = new URL("../", import.meta.url).href;
 const NOTES_URL = new URL("../data/wiki-notes.json", import.meta.url).href;
 const GRAPH_URL = new URL("../data/note-graph.json", import.meta.url).href;
-const LANGUAGES = ["en", "et", "de", "ru"];
+const LANGUAGES = ["en", "et", "de", "myv", "ru"];
 
 const TEXT = {
   ru: {
@@ -30,6 +30,12 @@ const TEXT = {
     allSections: "— alle Bereiche —", notes: "Notizen", select: "Wähle links eine Notiz aus.",
     open: "Notiz öffnen →", inGraph: "Im Graphen anzeigen →", backlinks: "Rückverweise",
     noBacklinks: "Noch keine Verbindungen", reference: "Verweis", series: "Serie", similar: "ähnlich",
+  },
+  myv: {
+    loading: "Сёрмадовкст тонговить…", error: "Сёрмадовкст а сатыть. Нолдык тевс npm run notes.",
+    allSections: "— весе пелькст —", notes: "сёрмадовкст", select: "Кочкак сёрмадовкс керш ёнксонь чувтосто.",
+    open: "Панжомс сёрмадовкс →", inGraph: "Невтемс графсо →", backlinks: "Мекев сюлмавкст",
+    noBacklinks: "Зярс сюлмавкст арасть", reference: "невтема", series: "серия", similar: "малавикс",
   },
 };
 

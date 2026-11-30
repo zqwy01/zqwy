@@ -3,179 +3,214 @@
     "aesthics/folk.md": {
       "en": "Aesthetics: Indie Folk",
       "et": "Esteetika: indie folk",
-      "de": "Ästhetik: Indie-Folk"
+      "de": "Ästhetik: Indie-Folk",
+      "myv": "Эстетика: инди-фолк"
     },
     "bio/whoami.md": {
       "en": "Source: [removed]",
       "et": "Allikas: [eemaldatud]",
-      "de": "Quelle: [entfernt]"
+      "de": "Quelle: [entfernt]",
+      "myv": "Лисьмапря: [нардазь]"
     },
     "linux/ubuntu_studio.md": {
       "en": "Ubuntu Studio",
       "et": "Ubuntu Studio",
-      "de": "Ubuntu Studio"
+      "de": "Ubuntu Studio",
+      "myv": "Ubuntu Studio"
     },
     "messangers/deltachat.md": {
       "en": "Delta Chat",
       "et": "Delta Chat",
-      "de": "Delta Chat"
+      "de": "Delta Chat",
+      "myv": "Delta Chat"
     },
     "music_albums/death_to_capital.md": {
       "en": "Crises, Sudden Spikes, Emotional Outbursts",
       "et": "Kriisid, äkklöögid, emotsionaalsed puhangud",
-      "de": "Krisen, plötzliche Ausschläge, emotionale Ausbrüche"
+      "de": "Krisen, plötzliche Ausschläge, emotionale Ausbrüche",
+      "myv": "Кризист, апак учонь кавтолдомат, эмоциянь лисемат"
     },
     "music_albums/Why Not.md": {
       "en": "Why Not",
       "et": "Miks mitte",
-      "de": "Warum nicht"
+      "de": "Warum nicht",
+      "myv": "Мезекс а"
     },
     "music/effects.md": {
       "en": "List of Music Effects",
       "et": "Muusikaefektide loend",
-      "de": "Liste der Musikeffekte"
+      "de": "Liste der Musikeffekte",
+      "myv": "Музыкань эффекттнэнь лув"
     },
     "phi/author.md": {
       "en": "Authorship",
       "et": "Autorsus",
-      "de": "Urheberschaft"
+      "de": "Urheberschaft",
+      "myv": "Авторонь правамо"
     },
     "phi/factory.md": {
       "en": "AI Production",
       "et": "AI tootmine",
-      "de": "KI-Produktion"
+      "de": "KI-Produktion",
+      "myv": "ИИ-нь теема"
     },
     "phi/oncology_in_russia.md": {
       "en": "Oncology in Russia",
       "et": "Onkoloogia Venemaal",
-      "de": "Onkologie in Russland"
+      "de": "Onkologie in Russland",
+      "myv": "Онкология Рузонь масторсо"
     },
     "phi/soc.md": {
       "en": "Socialization",
       "et": "Sotsialiseerimine",
-      "de": "Sozialisation"
+      "de": "Sozialisation",
+      "myv": "Социализация"
     },
     "phi/sound_but_text.md": {
       "en": "Sound as Text",
       "et": "Heli kui tekst",
-      "de": "Klang als Text"
+      "de": "Klang als Text",
+      "myv": "Вайгель кода текст"
     },
     "rhymes/bedolapa.md": {
       "en": "The Poor Fellow",
       "et": "Vaene mees",
-      "de": "Der arme Kerl"
+      "de": "Der arme Kerl",
+      "myv": "Кадовикс ломань"
     },
     "rhymes/whisper.md": {
       "en": "Whisper for an Ear",
       "et": "Sosina kõrvale",
-      "de": "Flüstern für ein Ohr"
+      "de": "Flüstern für ein Ohr",
+      "myv": "Шёпот пилес"
     },
     "sound_design/Панорамирование.md": {
       "en": "Panning",
       "et": "Panoraamimine",
-      "de": "Panoramierung"
+      "de": "Panoramierung",
+      "myv": "Панорамировамо"
     },
     "updates/1.1.md": {
       "en": "Update 1.1",
       "et": "Uuendus 1.1",
-      "de": "Update 1.1"
+      "de": "Update 1.1",
+      "myv": "Одкстомтома 1.1"
     },
     "zemic/00. Ветвь Лабиринта.md": {
       "en": "Branch of the Labyrinth",
       "et": "Labürindi haru",
-      "de": "Zweig des Labyrinths"
+      "de": "Zweig des Labyrinths",
+      "myv": "Лабиринтэнь тарка"
     },
     "zemic/01.1 Пробуждение у Скрижали.md": {
       "en": "At the Tablet",
       "et": "Skrjaali juures",
-      "de": "An der Tafel"
+      "de": "An der Tafel",
+      "myv": "Скрижаль вакссо"
     },
     "zemic/01.2 Скрижаль.md": {
       "en": "The Tablet",
       "et": "Skrjaal",
-      "de": "Die Tafel"
+      "de": "Die Tafel",
+      "myv": "Скрижаль"
     }
   },
   "sections": {
     "": {
       "en": "General",
       "et": "Üldine",
-      "de": "Allgemein"
+      "de": "Allgemein",
+      "myv": "Весемесь"
     },
     "aesthics": {
       "en": "Aesthetics",
       "et": "Esteetika",
-      "de": "Ästhetik"
+      "de": "Ästhetik",
+      "myv": "Эстетика"
     },
     "bio": {
       "en": "Bio",
       "et": "Bio",
-      "de": "Bio"
+      "de": "Bio",
+      "myv": "Био"
     },
     "dev": {
       "en": "Dev",
       "et": "Arendus",
-      "de": "Entwicklung"
+      "de": "Entwicklung",
+      "myv": "Теема"
     },
     "genres": {
       "en": "Genres",
       "et": "Žanrid",
-      "de": "Genres"
+      "de": "Genres",
+      "myv": "Жанрат"
     },
     "linux": {
       "en": "Linux",
       "et": "Linux",
-      "de": "Linux"
+      "de": "Linux",
+      "myv": "Linux"
     },
     "messangers": {
       "en": "Messengers",
       "et": "Sõnumside",
-      "de": "Messenger"
+      "de": "Messenger",
+      "myv": "Кучома таркат"
     },
     "music": {
       "en": "Music",
       "et": "Muusika",
-      "de": "Musik"
+      "de": "Musik",
+      "myv": "Музыка"
     },
     "music_albums": {
       "en": "Music Albums",
       "et": "Muusikaalbumid",
-      "de": "Musikalben"
+      "de": "Musikalben",
+      "myv": "Музыкань альбомт"
     },
     "notes": {
       "en": "Notes",
       "et": "Märkmed",
-      "de": "Notizen"
+      "de": "Notizen",
+      "myv": "Сёрмадовкст"
     },
     "phi": {
       "en": "Philosophy",
       "et": "Filosoofia",
-      "de": "Philosophie"
+      "de": "Philosophie",
+      "myv": "Философия"
     },
     "rhymes": {
       "en": "Rhymes",
       "et": "Riimid",
-      "de": "Reime"
+      "de": "Reime",
+      "myv": "Рифмат"
     },
     "sound_design": {
       "en": "Sound Design",
       "et": "Helidisain",
-      "de": "Sounddesign"
+      "de": "Sounddesign",
+      "myv": "Вайгелень дизайн"
     },
     "tiddly": {
       "en": "TiddlyWiki",
       "et": "TiddlyWiki",
-      "de": "TiddlyWiki"
+      "de": "TiddlyWiki",
+      "myv": "Tiddly"
     },
     "updates": {
       "en": "Updates",
       "et": "Uuendused",
-      "de": "Aktualisierungen"
+      "de": "Aktualisierungen",
+      "myv": "Одкстомтомат"
     },
     "zemic": {
       "en": "Zemic",
       "et": "Zemic",
-      "de": "Zemic"
+      "de": "Zemic",
+      "myv": "Zemic"
     }
   }
 }

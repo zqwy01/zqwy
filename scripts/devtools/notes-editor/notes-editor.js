@@ -7,7 +7,7 @@
  * responses. It is never part of dist/.
  */
 const API = "/__dev/api";
-const LANG = String(document.documentElement.lang || "ru").slice(0, 2);
+const LANG = (() => { const l = String(document.documentElement.lang || "ru").toLowerCase(); return ["en","et","de","myv","ru"].includes(l) ? l : l.slice(0,2); })();
 
 const I18N = {
   ru: {
@@ -121,6 +121,34 @@ const I18N = {
     hrTitle: "Trennlinie", undoTitle: "Rückgängig (Strg+Z)", redoTitle: "Wiederholen (Strg+Y)",
     boldText: "fett", italicText: "kursiv", strikeText: "durchgestrichen", codeText: "Code",
     linkText: "Linktext", imageText: "Beschreibung", column: "Spalte", codeHere: "Code hier",
+  },
+  myv: {
+    editor: "Сёрмадовксонь витнема", edit: "Витнемс", editTitle: "Витнемс лисьмапря markdown",
+    preview: "Икелепелев ваннома", save: "Ванстомс", saving: "Ванстови…", saved: "Ванстозь, лопась одов тонгови…",
+    cancel: "Лоткавтомс", close: "Пекстамс", discard: "Лоткавтомс апак вансто полавтоматнень?",
+    devHint: "DEV: полавтоматне сёрмадовить лисьмапря .md-с ды одов теить лопатнень.",
+    fallbackHint: "Ютавтозь арась — витневи канонической RU-файлась.",
+    loadError: "Эзь лисе тонгомс сёрмадовксонть", saveError: "Эзь лисе ванстомс",
+    previewError: "Икелепелев ванномась а саты",
+    copy: "Копиямс MD", copyTitle: "Копиямс markdown буферс", copied: "Markdown копиязь",
+    copyError: "Эзь лисе копиямс", download: "Таргамс .md", downloadTitle: "Таргамс лисьмапря .md",
+    delete: "Нардамс", deleteTitle: "Нардамс сёрмадовксонть весе ютавтозь марто",
+    deleteConfirm: "Нардамс сёрмадовксонть «{title}»?\nЛисьмапрят ({path}) ды весе ютавтозь нардазь свал.",
+    deleted: "Сёрмадовксось нардазь", deleteError: "Эзь лисе нардамс сёрмадовксонть",
+    create: "Од сёрмадовкс", createTitle: "Теемс од сёрмадовкс", newNote: "Сёрмадовксонь теема",
+    createHint: "Лемесь лиси файлань лемекс; сонзэ а эряви таго сёрмадомс текстсэ.",
+    section: "Пелькс (папка)", title: "Лем", titleRequired: "Сёрмадык сёрмадовксонь лементь",
+    sectionPlaceholder: "саемга, animals/birds", titlePlaceholder: "Сёрмадовксонь лем",
+    textPlaceholder: "Текст markdown-сэ…", createError: "Эзь лисе теемс сёрмадовксонть",
+    created: "Сёрмадовксось теезь", titleField: "Лем", sectionField: "Пелькс",
+    boldTitle: "Эчке (Ctrl+B)", italicTitle: "Наклонной (Ctrl+I)", strikeTitle: "Чачк-петкадозь",
+    codeTitle: "Код киксэ", h1Title: "Прявт лем 1", h2Title: "Прявт лем 2", h3Title: "Прявт лем 3",
+    quoteTitle: "Цитата", ulTitle: "Тешкст марто лув", olTitle: "Ловома марто лув",
+    nestedTitle: "Путозь лув", taskTitle: "Тевень лув", linkTitle: "Сюлмавкс (Ctrl+K)",
+    imageTitle: "Артовкс", codeBlockTitle: "Кодонь блок", tableTitle: "Таблица",
+    hrTitle: "Явома", undoTitle: "Велявтомс (Ctrl+Z)", redoTitle: "Теемс таго (Ctrl+Y)",
+    boldText: "эчке", italicText: "наклонной", strikeText: "чачк-петкадозь", codeText: "код",
+    linkText: "сюлмавксонь текст", imageText: "чарькодема", column: "Столбец", codeHere: "тесэ код",
   },
 };
 

@@ -12,8 +12,6 @@ export function install(P) {
     // document; re-apply the data-i18n keys copied onto them before pagechange.
     P.translateStatic();
     P.loadSettings();
-    P.bindPaletteHueWheel?.();
-    P.drawPaletteHueWheel?.(P.previewPaletteHueValue ?? P.readSettings?.()?.paletteHue ?? 210);
     P.bindColorPicker?.();
     // Only after the stored palette is painted: colour changes from here on
     // interpolate, while the first paint stays instant and flash-free.

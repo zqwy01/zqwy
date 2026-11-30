@@ -65,7 +65,8 @@
     "музыкальный",
     "музыкальные",
     "muusika",
-    "muusikaline"
+    "muusikaline",
+    "Musik"
   ],
   [
     "links",
@@ -73,7 +74,9 @@
     "ссылка",
     "link",
     "линк",
-    "lingid"
+    "lingid",
+    "Links",
+    "сюлмавкст"
   ],
   [
     "photo",
@@ -119,7 +122,9 @@
     "конфигурация",
     "config",
     "seaded",
-    "seade"
+    "seade",
+    "Einstellungen",
+    "ладямот"
   ],
   [
     "search",
@@ -128,7 +133,10 @@
     "найти",
     "otsing",
     "otsi",
-    "leia"
+    "leia",
+    "väljotsing",
+    "Suche",
+    "вешнема"
   ],
   [
     "album",
@@ -475,5 +483,54 @@
     "обновление",
     "патч",
     "uuendus"
+  ],
+  [
+    "notes",
+    "заметки",
+    "märkmed",
+    "Notizen",
+    "сёрмадовкст"
+  ],
+  [
+    "dictionary",
+    "словарь",
+    "sõnastik",
+    "Wörterbuch",
+    "валкс"
+  ],
+  [
+    "graph",
+    "граф",
+    "graaf",
+    "Graph",
+    "граф"
+  ],
+  [
+    "radio",
+    "радио",
+    "raadio",
+    "Radio",
+    "радио"
+  ],
+  [
+    "games",
+    "игры",
+    "mängud",
+    "Spiele",
+    "налксемат"
+  ],
+  [
+    "language",
+    "язык",
+    "keel",
+    "Sprache",
+    "кель"
+  ],
+  [
+    "erzya",
+    "эрзянский",
+    "ersan",
+    "Ersjanisch",
+    "эрзянь"
   ]
 ]

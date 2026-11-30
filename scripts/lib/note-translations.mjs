@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Optional EN/ET/DE/RU variants for notes.
+ * Optional EN/ET/DE/MYV/RU variants for notes.
  *
  * Canonical Russian notes live in src/notes/ru/ and define slugs, dates and
  * graph links. Translations live alongside them in src/notes/en/,
@@ -16,7 +16,7 @@ import { markdownToHtml, sectionLabel, slugify } from "./notes-source.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const NOTES_ROOT = path.resolve(HERE, "../..", "src", "notes");
 export const NOTES_I18N_ROOT = NOTES_ROOT; // compatibility export
-export const NOTE_LANGUAGES = ["en", "et", "de", "ru"];
+export const NOTE_LANGUAGES = ["en", "et", "de", "myv", "ru"];
 const INDEX_FILE = path.join(NOTES_ROOT, "i18n.json");
 const LEGACY_INDEX_FILE = path.join(NOTES_ROOT, "..", "notes-i18n", "index.json");
 
@@ -102,7 +102,7 @@ function noteLangFile(lang, note) {
 }
 
 /**
- * Build a `{ ru, en, et, de }` map for one note. Translation entries are null
+ * Build a `{ ru, en, et, de, myv }` map for one note. Translation entries are null
  * when no translation file exists; callers fall back to the RU variant.
  */
 export function loadNoteVariants(note, index = loadNoteTranslationIndex()) {
@@ -113,8 +113,9 @@ export function loadNoteVariants(note, index = loadNoteTranslationIndex()) {
     en: null,
     et: null,
     de: null,
+    myv: null,
   };
-  for (const lang of ["en", "et", "de"]) {
+  for (const lang of ["en", "et", "de", "myv"]) {
     const file = noteLangFile(lang, note);
     if (!fs.existsSync(file)) continue;
     let raw;

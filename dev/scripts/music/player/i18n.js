@@ -12,10 +12,10 @@ export function install(P) {
       Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : match);
   }
 
-  // menu.js owns the site-wide EN/ET/DE/RU switch and announces it with this event.
+  // menu.js owns the site-wide EN/ET/DE/MYV/RU switch and announces it with this event.
   // The player is injected outside [data-i18n] markup, so it translates itself.
   function setPlayerLanguage(language) {
-    const next = ["en", "et", "de", "ru"].includes(language) ? language : "ru";
+    const next = ["en", "et", "de", "myv", "ru"].includes(language) ? language : "ru";
     if (next !== P.playerLanguage) P.playerLanguage = next;
     P.applyPlayerLanguage();
   }

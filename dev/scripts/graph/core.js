@@ -238,7 +238,7 @@ export function install(P) {
     const cats = new Map();
     for (const c of noteGraph.categories || []) cats.set(c.id, c);
     if (!cats.has("word")) {
-      cats.set("word", { id: "word", label: P.t("wordCategory"), labelI18n: { ru: "Слова", en: "Words", de: "Wörter" } });
+      cats.set("word", { id: "word", label: P.t("wordCategory"), labelI18n: { ru: "Слова", en: "Words", et: "Sõnad", de: "Wörter", myv: "Валт" } });
     }
     return { nodes, links, categories: [...cats.values()] };
   }

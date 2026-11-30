@@ -5,7 +5,7 @@ export function install(P) {
 
   function lang() {
     const value = document.documentElement.lang;
-    return ["en", "et", "de", "ru"].includes(value) ? value : "ru";
+    return ["en", "et", "de", "myv", "ru"].includes(value) ? value : "ru";
   }
 
   function text() {
@@ -14,7 +14,7 @@ export function install(P) {
 
   function clock(ms) {
     try {
-      const locale = { ru: "ru-RU", en: "en-GB", et: "et-EE", de: "de-DE" }[P.lang()] || "ru-RU";
+      const locale = { ru: "ru-RU", en: "en-GB", et: "et-EE", de: "de-DE", myv: "myv-RU" }[P.lang()] || "ru-RU";
       return new Date(ms).toLocaleTimeString(locale, {
         hour: "2-digit", minute: "2-digit",
       });

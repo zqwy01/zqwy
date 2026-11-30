@@ -349,10 +349,69 @@ export function initContext(P) {
       relatedWords: "Verbundene Wörter", wordGraphAria: "Wortgraph",
       notesCount: "Notizen", occurrencesCount: "Vorkommen",
     },
+    myv: {
+      "engine.canvas": "Canvas · физика",
+      "engine.d3": "D3 · force",
+      "engine.cytoscape": "Cytoscape",
+      "engine.orbit": "Орбитат",
+      "engine.sigma": "Sigma.js",
+      "engine.vis": "vis.js · Network",
+      "engine.joint": "JointJS",
+      "engine.force-graph": "force-graph",
+      "engine.springy": "Springy",
+      "engine.force3d": "3d-force-graph",
+      "engineDesc.canvas": "Canvas 2D лангсо одов теезь вишкине машина. Эсь гуронь физикась, куть ушодови, лия библиотекат эрявизь.",
+      "engineDesc.d3": "D3-force: D3-нь классикань гуронь симуляция. Сюлмавксонь ды клубонь физиканть чарькодемс машты.",
+      "engineDesc.cytoscape": "Cytoscape.js: графтнень ды сеттнень туртов библиотека. Структура, стиль ды аравома ёнксне паро.",
+      "engineDesc.orbit": "Эсь орбитань аравома. Пелькст аравтовить орбитат лангс; физикань шкасто ловномачись сех покш.",
+      "engineDesc.sigma": "Sigma.js: WebGL-сэ графонь невтема. Ламо пелькст ды сюлмавкст супокш невтемс машты.",
+      "engineDesc.vis": "vis-network: интерактивности сеть физикань, кемекстамонь ды графонь мала ёнкс марто.",
+      "engineDesc.joint": "JointJS: диаграммань ды графонь библиотека. Сех паро структурань схематънес ды сюлмавкстнэс.",
+      "engineDesc.force-graph": "force-graph: d3-force лангсо Canvas/WebGL машина. Покш датань туртов пек интерактивной force-граф.",
+      "engineDesc.springy": "Springy.js: простая force-directed алгоритм. Вишкине библиотека пружинань физика марто.",
+      "engineDesc.force3d": "3d-force-graph: WebGL/Three.js лангсо колмо мерэнь force-граф. Графонь 3D-сэ ёмавтомс машты.",
+      graphEngines: "Машина", graphFilter: "Пелькс", noEngines: "машинат арасть",
+      graphDisplay: "Невтемс", graphShowNotes: "Сёрмадовкст", graphShowWords: "Валт",
+      engineDisabled: "{engine} машинась лоткавсь загрузкань ошибкань ёндо",
+      allSections: "— весе пелькст —",
+      sectionFilterPlaceholder: "Муемс пелькс…",
+      sectionFilterEmpty: "Пелькст эзть муеве",
+      "tip.fit": "Весе графонть путнемс сценань контявс",
+      "tip.pause": "Лоткавтомс пелькстнэнь молемань",
+      "tip.motion": "Поладомс пелькстнэнь молема",
+      "tip.walk": "А Automatic кинь сюлмазь сёрмадовкстнэва",
+      "tip.stopWalk": "Лоткавтомс автоматикань якамонть",
+      "tip.reset": "Одкстомтомс вешнеманть, фильтратнень ды кочказенть",
+      "tip.details": "Невтемс эли кавтомс кочказь сёрмадовксонь карточка",
+      "tip.fullscreen": "Графонь сценанть пачкодемс весе экранс",
+      "tip.exitFullscreen": "Мекев вишкине экранс",
+      "tip.closeDetails": "Пекстамс сёрмадовксонь карточка",
+      loading: "Графонь датат тонговить…",
+      loadingEngine: "Машинась тонгови…",
+      loadingScript: "Скриптсь тонгови: {file}",
+      fullscreen: "Покш экран",
+      exitFullscreen: "Пекстамс",
+      fullscreenUnsupported: "Покш экран а саты",
+      preparing: "Графсь ладяви…",
+      error: "Графось а саты: датат эзть тонгово.",
+      errorTitle: "Графось а саты",
+      errorHint: "Ванстык npm run build (эли npm run notes) ды data/note-graph.json, data/wiki-dictionary.json файлат",
+      retry: "Варштамс одов",
+      ready: "пелькт", links: "сюлмавкст", selected: "кочказь", engine: "машина",
+      reference: "невтемат", series: "серият", similar: "малавикст",
+      open: "Панжомс сёрмадовкс", neighbours: "Сюлмазь сёрмадовкст",
+      noNeighbours: "Зярс сюлмавкст арасть", walking: "якамо",
+      pause: "Лоткама", motion: "Молема", walk: "Якамо", stopWalk: "Лоткама",
+      fit: "Ладямс", reset: "Одкстомтомс", details: "Карточка", hideDetails: "Кавтомс карточканть",
+      graphAria: "Сёрмадовксонь граф", general: "Умбоксто",
+      word: "валт", openWord: "Панжомс валонть",
+      relatedWords: "Малавикс валт", wordGraphAria: "Валтнэнь граф",
+      notesCount: "сёрмадовкст", occurrencesCount: "вастневикс",
+    },
   };
   P.t = (key, vars) => {
     const value = document.documentElement.lang;
-    const lang = ["en", "et", "de", "ru"].includes(value) ? value : "ru";
+    const lang = ["en", "et", "de", "myv", "ru"].includes(value) ? value : "ru";
     let text = P.TEXT[lang][key] || P.TEXT.ru[key] || key;
     if (vars) {
       for (const [name, value] of Object.entries(vars)) {
@@ -365,13 +424,13 @@ export function initContext(P) {
   // Note data keeps stable RU ids/slugs; labels are looked up per UI language.
   P.nodeText = (node, field, fallback = "") => {
     const value = document.documentElement.lang;
-    const lang = ["en", "et", "de", "ru"].includes(value) ? value : "ru";
+    const lang = ["en", "et", "de", "myv", "ru"].includes(value) ? value : "ru";
     const map = node?.[`${field}I18n`];
     return map?.[lang] || map?.ru || node?.[field] || fallback;
   };
   P.categoryText = (category, fallback = "") => {
     const value = document.documentElement.lang;
-    const lang = ["en", "et", "de", "ru"].includes(value) ? value : "ru";
+    const lang = ["en", "et", "de", "myv", "ru"].includes(value) ? value : "ru";
     return category?.labelI18n?.[lang] || category?.labelI18n?.ru || category?.label || fallback;
   };
 

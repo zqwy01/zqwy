@@ -24,6 +24,7 @@ const STRINGS = {
   en: { message: "A new version is available", update: "Update", later: "Later" },
   et: { message: "Uus versioon on saadaval", update: "Uuenda", later: "Hiljem" },
   de: { message: "Eine neue Version ist verfügbar", update: "Aktualisieren", later: "Später" },
+  myv: { message: "Од версия саты", update: "Одкстомтомс", later: "Седе тов" },
 };
 
 function notifyUpdate(worker) {

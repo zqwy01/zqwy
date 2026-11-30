@@ -23,7 +23,7 @@ export const NOTES_I18N_DIR = NOTES_DIR; // compatibility export
 // работали с одним и тем же набором заметок. Переводы подхватываются только
 // для заметок, которые прошли этот фильтр.
 export const PRIVATE_NOTE_DIR = "bio/job";
-export const NOTE_LANG_DIRS = new Set(["en", "et", "de", "ru"]);
+export const NOTE_LANG_DIRS = new Set(["en", "et", "de", "myv", "ru"]);
 
 function relativeFromNotes(file) {
   return path.relative(NOTES_DIR, file).replace(/\\/g, "/");

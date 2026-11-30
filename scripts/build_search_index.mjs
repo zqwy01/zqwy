@@ -326,9 +326,9 @@ function collectNotes() {
     // bodies folded into the searchable fields. The visible title stays the
     // canonical one so results do not change when the UI language changes.
     return notes.map((note) => {
-      const extraTitles = ["en", "et", "de"].map((lang) => note.titleI18n?.[lang]).filter(Boolean);
-      const extraTexts = ["en", "et", "de"].map((lang) => note.textI18n?.[lang]).filter(Boolean);
-      const extraSections = ["en", "et", "de"].map((lang) => note.sectionI18n?.[lang]).filter(Boolean);
+      const extraTitles = ["en", "et", "de", "myv"].map((lang) => note.titleI18n?.[lang]).filter(Boolean);
+      const extraTexts = ["en", "et", "de", "myv"].map((lang) => note.textI18n?.[lang]).filter(Boolean);
+      const extraSections = ["en", "et", "de", "myv"].map((lang) => note.sectionI18n?.[lang]).filter(Boolean);
       return {
         ...note,
         alias: [note.alias, ...extraTitles].filter(Boolean).join(" "),

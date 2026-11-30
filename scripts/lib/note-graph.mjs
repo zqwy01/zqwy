@@ -249,26 +249,26 @@ export function buildNoteGraph(notes, options = {}) {
     return {
       id: note.slug,
       title: note.title,
-      titleI18n: Object.fromEntries(["en", "et", "de", "ru"].map((lang) => [
+      titleI18n: Object.fromEntries(["en", "et", "de", "myv", "ru"].map((lang) => [
         lang,
         localized(lang, "title", note.title),
       ])),
       path: `./wiki/zqwy/${note.slug}.html`,
       section: note.section || "",
-      sectionI18n: Object.fromEntries(["en", "et", "de", "ru"].map((lang) => [
+      sectionI18n: Object.fromEntries(["en", "et", "de", "myv", "ru"].map((lang) => [
         lang,
         lang === "ru" ? sectionLabel : (note.sectionI18n?.[lang] || sectionLabel),
       ])),
       category,
       categoryLabel,
-      categoryLabelI18n: Object.fromEntries(["en", "et", "de", "ru"].map((lang) => [
+      categoryLabelI18n: Object.fromEntries(["en", "et", "de", "myv", "ru"].map((lang) => [
         lang,
         lang === "ru" ? categoryLabel : (note.sectionI18n?.[lang] || categoryLabel),
       ])),
       date: note.date || "",
       chars: String(note.text || "").length,
       excerpt,
-      excerptI18n: Object.fromEntries(["en", "et", "de", "ru"].map((lang) => [
+      excerptI18n: Object.fromEntries(["en", "et", "de", "myv", "ru"].map((lang) => [
         lang,
         localized(lang, "text", String(note.text || "")).slice(0, 260),
       ])),
@@ -286,7 +286,7 @@ export function buildNoteGraph(notes, options = {}) {
       return {
         id,
         label,
-        labelI18n: Object.fromEntries(["en", "et", "de", "ru"].map((lang) => [
+        labelI18n: Object.fromEntries(["en", "et", "de", "myv", "ru"].map((lang) => [
           lang,
           lang === "ru" ? label : (sample?.sectionI18n?.[lang] || label),
         ])),

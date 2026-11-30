@@ -81,25 +81,9 @@ function shell({ title, description, body, depth, isIndex = false, titleKey = ""
           theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
         }
         document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
-        var palettes = ["default", "sepia", "nord", "forest", "ocean", "rose", "hue", "custom"];
+        var palettes = ["default", "sepia", "nord", "forest", "ocean", "rose", "custom"];
         var palette = s && palettes.indexOf(s.palette) >= 0 ? s.palette : "default";
         document.documentElement.dataset.palette = palette;
-        if (palette === "hue") {
-          var hv = Number(s && s.paletteHue);
-          if (!isFinite(hv)) hv = 210;
-          hv = ((hv % 360) + 360) % 360;
-          var light = theme === "light";
-          var hsl = function(h,sat,l){ return "hsl("+Math.round(h)+" "+Math.round(sat)+"% "+Math.round(l)+"%)"; };
-          var bg=hsl(hv,light?28:22,light?96:8), e1=hsl(hv,light?24:18,light?92:12), e2=hsl(hv,light?22:16,light?88:16);
-          var tx=hsl(hv,light?24:20,light?12:94), mu=hsl(hv,light?14:12,light?38:72), bd=hsl(hv,light?18:14,light?78:28), ac=hsl(hv,light?45:35,light?32:72);
-          var r=document.documentElement.style;
-          r.setProperty("--bg",bg); r.setProperty("--bg-elevated",e1); r.setProperty("--bg-elevated-2",e2);
-          r.setProperty("--text",tx); r.setProperty("--muted",mu); r.setProperty("--accent",ac); r.setProperty("--border",bd);
-          r.setProperty("--menu-text-color",tx); r.setProperty("--menu-background",bg); r.setProperty("--menu-button-background",e1); r.setProperty("--menu-button-background-hover",e2);
-          r.setProperty("--menu-search-bg",light?hsl(hv,30,98):e1); r.setProperty("--menu-search-text",tx); r.setProperty("--menu-search-border",bd); r.setProperty("--menu-search-placeholder",mu);
-          r.setProperty("--focus-border",light?"hsla("+hv+",30%,20%,0.28)":"hsla("+hv+",25%,92%,0.28)");
-          r.setProperty("color-scheme", light ? "light" : "dark");
-        }
         if (palette === "custom") {
           var cv = s && s.customColorVars && s.customColorVars[theme];
           if (cv) {
@@ -110,7 +94,7 @@ function shell({ title, description, body, depth, isIndex = false, titleKey = ""
           }
         }
         var language = s && s.language ? s.language : "ru";
-        document.documentElement.lang = ["en", "et", "de", "ru"].indexOf(language) >= 0 ? language : "ru";
+        document.documentElement.lang = ["en", "et", "de", "myv", "ru"].indexOf(language) >= 0 ? language : "ru";
       } catch (e) { document.documentElement.dataset.theme = "dark"; document.documentElement.dataset.palette = "default"; }
     })();
   </script>
@@ -281,6 +265,10 @@ const allI18n = {
     notesPageTitle: "zqwy — Notizen", notesPageDesc: "ZQWY-Notizen im Markdown-Format",
     notesDictionaryLink: "Wörterbuch", notesGraphLink: "Graph",
   },
+  myv: {
+    notesPageTitle: "zqwy — сёрмадовкст", notesPageDesc: "zqwy-нень markdown сёрмадовкст",
+    notesDictionaryLink: "Валкс", notesGraphLink: "Граф",
+  },
 };
 for (const note of notes) {
   for (const sectionPath of sectionPaths(note.section)) {
@@ -298,7 +286,7 @@ for (const note of notes) {
   }
 }
 function pickI18n(keys) {
-  const out = { ru: {}, en: {}, et: {}, de: {} };
+  const out = { ru: {}, en: {}, et: {}, de: {}, myv: {} };
   for (const lang of NOTE_LANGUAGES) {
     for (const key of keys) {
       if (Object.prototype.hasOwnProperty.call(allI18n[lang], key)) out[lang][key] = allI18n[lang][key];

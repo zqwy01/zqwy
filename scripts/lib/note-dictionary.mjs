@@ -16,13 +16,13 @@
  */
 import { wordTokens, MIN_TOKEN_LENGTH, STOPWORDS } from "./note-graph.mjs";
 
-const LANGUAGES = ["en", "et", "de", "ru"];
+const LANGUAGES = ["en", "et", "de", "myv", "ru"];
 const DEFAULT_MIN_NOTE_COUNT = 2;
 const NOTE_EXTRA_WORDS = 2;
 const MAX_SNIPPETS = 8;
 const CATEGORY_LABELS = {
-  note: { ru: "Заметки", en: "Notes", et: "Märkmed", de: "Notizen" },
-  word: { ru: "Слова", en: "Words", et: "Sõnad", de: "Wörter" },
+  note: { ru: "Заметки", en: "Notes", et: "Märkmed", de: "Notizen", myv: "Сёрмадовкст" },
+  word: { ru: "Слова", en: "Words", et: "Sõnad", de: "Wörter", myv: "Валт" },
 };
 
 const snippetCache = new Map();
@@ -33,7 +33,7 @@ function localize(map, lang, fallback) {
 
 function i18nOf(values, fallback = "") {
   // A plain string means "same text in every language" (words have no
-  // translations of their own); an object is a real EN/ET/DE/RU map.
+  // translations of their own); an object is a real EN/ET/DE/MYV/RU map.
   if (typeof values === "string" || typeof values === "number") {
     const same = String(values);
     return Object.fromEntries(LANGUAGES.map((lang) => [lang, same]));

@@ -545,7 +545,7 @@ export function initContext(P) {
     },
   };
   const initialLanguage = document.documentElement.lang;
-  P.playerLanguage = ["en", "et", "de", "ru"].includes(initialLanguage) ? initialLanguage : "ru";
+  P.playerLanguage = ["en", "et", "de", "myv", "ru"].includes(initialLanguage) ? initialLanguage : "ru";
 
   P.BAR_HTML = `
 <div class="player-bar" id="playerBar" hidden>

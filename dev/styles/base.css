@@ -738,12 +738,6 @@ body.menu-is-open {
 .settings-group label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .settings-group input[type="radio"],
 .settings-group input[type="checkbox"] { accent-color: var(--text); }
-.hue-palette-controls[hidden] { display: none; }
-.hue-palette-controls { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
-.hue-wheel-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.hue-wheel { width: 180px; height: 180px; border-radius: 50%; border: 1px solid var(--border); cursor: crosshair; touch-action: none; background: var(--bg-elevated); }
-.hue-range { width: 180px; accent-color: var(--text); }
-
 /* Full colour picker for the custom palette: saturation/value field, hue
    slider, HEX field and the browser's own eyedropper where available. */
 .color-palette-controls[hidden] { display: none; }
@@ -1113,7 +1107,7 @@ body.menu-is-open {
 }
 
 /* --- animated palette morph ---
-   Colour-only changes (picker drags, hue wheel) get the same gentle colour
+   Colour-only changes (picker drags) get the same gentle colour
    interpolation as a theme flip, without its screen wash or text halo. The
    class is added on the first change after load, so the stored palette still
    paints instantly. CSS retargets a running transition on every drag step. */

@@ -46,7 +46,6 @@ export function bindEvents(P) {
       P.applyMenuView();
       P.previewTheme = null;
       P.previewPalette = null;
-      P.previewPaletteHueValue = null;
       P.previewCustomColorValue = null;
       P.previewLanguage = null;
       P.els.settingsForm?.reset();
@@ -59,7 +58,6 @@ export function bindEvents(P) {
         if (langRadio) langRadio.checked = true;
         const paletteRadio = P.els.settingsForm.querySelector('input[name="palette"][value="default"]');
         if (paletteRadio) paletteRadio.checked = true;
-        P.els.settingsForm.querySelectorAll("[data-hue-palette-controls]").forEach((el) => { el.hidden = true; });
         P.els.settingsForm.querySelectorAll("[data-custom-palette-controls]").forEach((el) => { el.hidden = true; });
         P.drawColorPicker?.(P.DEFAULT_CUSTOM_COLOR);
       }
@@ -100,27 +98,13 @@ export function bindEvents(P) {
     }
   });
 
-  // Theme/palette/hue preview immediately; only Save writes to localStorage.
-  document.addEventListener("input", (ev) => {
-    const target = ev.target instanceof Element ? ev.target : null;
-    if (!target || !P.els.settingsForm?.contains(target)) return;
-    if (target.matches('input[name="paletteHue"]')) {
-      P.previewPaletteHue?.(target.value, false);
-      P.els.settingsForm.querySelectorAll("[data-hue-palette-controls]").forEach((el) => { el.hidden = false; });
-      const hueRadio = P.els.settingsForm.querySelector('input[name="palette"][value="hue"]');
-      if (hueRadio) hueRadio.checked = true;
-    }
-  });
-
+  // Theme/palette preview immediately; only Save writes to localStorage.
   document.addEventListener("change", (ev) => {
     const target = ev.target instanceof Element ? ev.target : null;
     if (!target || !P.els.settingsForm?.contains(target)) return;
     if (target.matches('input[name="theme"]')) P.previewThemeChoice(target.value);
     if (target.matches('input[name="palette"]')) {
       P.previewPaletteChoice(target.value);
-      P.els.settingsForm.querySelectorAll("[data-hue-palette-controls]").forEach((el) => {
-        el.hidden = target.value !== "hue";
-      });
       P.els.settingsForm.querySelectorAll("[data-custom-palette-controls]").forEach((el) => {
         el.hidden = target.value !== "custom";
       });

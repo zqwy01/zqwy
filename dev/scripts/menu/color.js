@@ -165,7 +165,7 @@ export function install(P) {
     const radio = P.els.settingsForm?.querySelector('input[name="palette"][value="custom"]');
     if (radio) radio.checked = true;
     P.els.settingsForm?.querySelectorAll("[data-custom-palette-controls]").forEach((el) => { el.hidden = false; });
-    P.applyTheme(theme, false, "custom", undefined, true);
+    P.applyTheme(theme, false, "custom", true);
     P.drawColorPicker?.(hex);
     P.setSavedMessage?.(P.t("themePreview"), 0);
   }

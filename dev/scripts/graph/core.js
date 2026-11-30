@@ -244,7 +244,7 @@ export function install(P) {
   }
 
   async function fetchData() {
-    P.els.status.textContent = P.t("loading");
+    if (P.els.status) P.els.status.textContent = P.t("loading");
     P.setLoading?.(P.t("loading"), "", 12);
     const early = window.__zqwyGraphDataPromise;
     window.__zqwyGraphDataPromise = null;
@@ -349,7 +349,7 @@ export function install(P) {
     }
     highlight();
     P.renderDetails();
-    P.updateStatus();
+    P.updateStatus?.();
     P.updateActions();
   }
 
@@ -391,7 +391,7 @@ export function install(P) {
     P.state.engine = null;
     P.state.signature = "";
     P.els.host.replaceChildren();
-    P.els.status.textContent = P.t("loadingEngine");
+    if (P.els.status) P.els.status.textContent = P.t("loadingEngine");
     P.setLoading?.(P.t("loadingEngine"), P.t(`engine.${id}`), 52);
 
     try {
@@ -436,7 +436,7 @@ export function install(P) {
         if (sequence === P.engineSeq && !P.state.selected && !P.state.walking) engine.fit?.();
       }, reducedMotion ? 0 : 900);
       P.renderEngines();
-      P.updateStatus();
+      P.updateStatus?.();
       P.hideLoading?.();
       prefetched.add(id);
       prefetchEngines();
@@ -453,7 +453,7 @@ export function install(P) {
         P.settings.engine = fallback;
         return selectEngine(fallback);
       }
-      P.els.status.textContent = P.t("error");
+      if (P.els.status) P.els.status.textContent = P.t("error");
       P.showLoadingError?.(error.message);
       return false;
     }
@@ -466,7 +466,7 @@ export function install(P) {
     if (nodeId && options.focus) P.state.engine?.focus?.(nodeId);
     highlight();
     P.renderDetails();
-    P.updateStatus();
+    P.updateStatus?.();
     P.showTooltip(null, null);
     syncUrl();
   }
@@ -494,7 +494,7 @@ export function install(P) {
       highlight();
     }
     P.updateActions();
-    P.updateStatus();
+    P.updateStatus?.();
   }
 
   function walkStep() {
@@ -514,7 +514,7 @@ export function install(P) {
     state.engine?.focus?.(next);
     highlight();
     P.renderDetails({ switching: true });
-    P.updateStatus();
+    P.updateStatus?.();
     P.updateActions();
     syncUrl();
   }
@@ -530,7 +530,7 @@ export function install(P) {
     P.state.engine?.focus?.(start);
     highlight();
     P.renderDetails();
-    P.updateStatus();
+    P.updateStatus?.();
     P.updateActions();
     // Give the camera glide and the card cross-fade time to settle before the
     // next neighbour takes over.
@@ -590,7 +590,7 @@ export function install(P) {
   function toggleFullscreen() {
     const stage = P.els.stage;
     if (!stage?.requestFullscreen || !document.exitFullscreen) {
-      P.els.status.textContent = P.t("fullscreenUnsupported");
+      if (P.els.status) P.els.status.textContent = P.t("fullscreenUnsupported");
       return;
     }
     if (document.fullscreenElement === stage) {
@@ -630,7 +630,7 @@ export function install(P) {
     }
     P.state.fsEnterRect = stage.getBoundingClientRect();
     void stage.requestFullscreen().catch(() => {
-      P.els.status.textContent = P.t("fullscreenUnsupported");
+      if (P.els.status) P.els.status.textContent = P.t("fullscreenUnsupported");
     });
   }
 
@@ -740,7 +740,7 @@ export function install(P) {
       P.state.signature = "";
       applyFilters();
       P.updateActions();
-      P.updateStatus();
+      P.updateStatus?.();
     });
 
     document.addEventListener("fullscreenchange", () => {
@@ -803,7 +803,7 @@ export function install(P) {
       P.hideLoading?.();
     } catch (error) {
       console.error("Graph data error:", error);
-      P.els.status.textContent = P.t("error");
+      if (P.els.status) P.els.status.textContent = P.t("error");
       if (P.els.empty) P.els.empty.hidden = false;
       P.showLoadingError?.(error.message);
     } finally {

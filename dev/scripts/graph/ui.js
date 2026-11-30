@@ -10,7 +10,7 @@ export function install(P) {
   let renderedDetailsId = null;
   Object.assign(P, {
     bindGraphElements, bindEngineSelect, renderEngines, renderSections, renderDetails,
-    hideDetails, showTooltip, updateStatus, updateActions, decorateActions,
+    hideDetails, showTooltip, updateActions, decorateActions,
     setLoading, hideLoading, showLoadingError, openSearch, closeSearch, syncSearch, syncDisplaySelect,
   });
 
@@ -23,7 +23,7 @@ export function install(P) {
       section: "graphSection", actions: "graphActions", host: "graphHost",
       stage: "graphStage", stageExit: "graphStageExit", tooltip: "graphTooltip", empty: "graphEmpty",
       details: "graphDetails", detailsBody: "graphDetailsBody",
-      detailsClose: "graphDetailsClose", detailsOpen: "graphDetailsOpen", status: "graphStatus",
+      detailsClose: "graphDetailsClose", detailsOpen: "graphDetailsOpen",
       sectionSelect: "graphSectionSelect", sectionTrigger: "graphSectionTrigger",
       sectionMenu: "graphSectionMenu", sectionFilter: "graphSectionFilter",
       sectionOptions: "graphSectionOptions", sectionEmpty: "graphSectionEmpty",
@@ -34,7 +34,7 @@ export function install(P) {
     };
     const els = {};
     for (const [key, id] of Object.entries(ids)) els[key] = document.getElementById(id);
-    if (!els.host || !els.engines || !els.status || !els.actions) return false;
+    if (!els.host || !els.engines || !els.actions) return false;
     P.els = els;
     bindEngineSelect();
     bindSectionSelect();
@@ -868,48 +868,8 @@ export function install(P) {
     tooltip.style.top = `${Math.max(46, Math.min(height - 12, point.y))}px`;
   }
 
-  function renderLegend() {
-    const box = document.getElementById("graphLegend");
-    if (!box) return;
-    box.replaceChildren();
-    const p = readPalette();
-    const hasWords = P.state.allNodes?.some((n) => n.kind === "word");
-    const hasNoteLinks = P.state.links?.some((l) => l.kind !== "word");
-    const items = [];
-    if (hasNoteLinks || !hasWords) {
-      items.push({ label: P.t("graphKindReference"), color: p.edge.reference });
-      items.push({ label: P.t("graphKindSeries"), color: p.edge.series });
-      items.push({ label: P.t("graphKindSimilar"), color: p.edge.similar });
-    }
-    if (hasWords) items.push({ label: P.t("graphKindWord"), color: p.edge.word });
-    for (const item of items) {
-      const el = document.createElement("span");
-      el.className = "graph-legend-item";
-      const dot = document.createElement("span");
-      dot.className = "graph-legend-dot";
-      dot.style.setProperty("--legend-color", item.color);
-      const label = document.createElement("span");
-      label.textContent = item.label;
-      el.append(dot, label);
-      box.append(el);
-    }
-  }
+  function updateStatus() {}
 
-  function updateStatus() {
-    renderLegend();
-    if (!P.els.status) return;
-    const meta = P.ENGINES.find((engine) => engine.id === P.settings.engine);
-    const pieces = [
-      `${P.state.nodes.length} ${P.t("ready")}`,
-      `${P.state.links.length} ${P.t("links")}`,
-      `${P.t("engine")}: ${P.t(`engine.${meta?.id || "canvas"}`)}`,
-    ];
-    if (P.state.walking) pieces.push(P.t("walking"));
-    const selected = P.state.nodeById.get(P.state.selected);
-    if (selected) pieces.push(`${P.t("selected")}: ${P.nodeText(selected, "title")}`);
-    if (P.state.notice) pieces.push(P.state.notice);
-    P.els.status.textContent = pieces.join(" · ");
-  }
 
   function updateActions() {
     if (P.els.loadingRetry) P.els.loadingRetry.textContent = P.t("retry");

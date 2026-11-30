@@ -179,8 +179,7 @@ requireText("scripts/graph/ui.js", "is-upward", "ограничения спис
 requireText("scripts/graph/ui.js", "is-closing", "анимации закрытия карточки");
 requireText("scripts/graph/ui.js", "is-switching", "плавной смены карточки при прогулке");
 requireText("scripts/graph/ui.js", "graphEnginePopover", "управления поповерами на сцене");
-requireText("scripts/graph/ui.js", "graph-legend-dot", "легенды цветов графа");
-requireText("wiki/graph/index.html", 'id="graphLegend"', "легенды графа");
+/* Нижний инфо-блок (legend/status) намеренно убран из графа. */
 requireText("wiki/graph/index.html", 'id="graphSearchToggle"', "кнопки поиска на сцене");
 requireText("scripts/graph/shared.js", "tweenView", "плавного движения камеры между заметками");
 requireText("scripts/graph/shared.js", "withTimeout", "таймаутов сетевых операций графа");

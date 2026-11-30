@@ -35,6 +35,14 @@ body.menu-is-open #menuButtonContainer {
   /* .site-menu-content already applies the side padding. */
   padding: var(--menu-row-open-top, calc(var(--page-top-padding) + 12px)) 0 12px !important;
 }
+/* The row stays docked in the panel for the whole closing animation (see
+   menu/ui.js), so it can collapse together with the catalog instead of being
+   pulled out a frame before the clip starts. Keep the docked padding and
+   clickability while the overlay is in its closing state. */
+.site-menu-overlay.is-closing #menuButtonContainer {
+  padding: var(--menu-row-open-top, calc(var(--page-top-padding) + 12px)) 0 12px !important;
+  pointer-events: auto;
+}
 /* The row leaves the page while docked. An empty slot of the same height keeps
    the headings below it from jumping up under the logo during the reveal. */
 .menu-row-placeholder {

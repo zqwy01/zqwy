@@ -163,7 +163,10 @@ export function install(P) {
   function closeMenu() {
     if (!P.els.hasMenu || !P.els.menu.classList.contains("is-open") || P.closing) return;
     P.closing = true;
-    dockRowToPage();
+    // Keep the row docked inside the panel until finishClose(). Moving it back
+    // immediately removes its height from the scroll container, so every
+    // catalog item jumps up by one row before the circular clip even starts.
+    // Staying docked lets the panel collapse around the logo as one piece.
     P.els.menu.classList.remove("is-open");
     P.els.menu.classList.add("is-closing");
     P.els.menu.setAttribute("aria-hidden", "true");
@@ -171,7 +174,9 @@ export function install(P) {
     P.els.logo.setAttribute("aria-label", P.t("menuOpen"));
     document.body.classList.remove("menu-is-open");
     document.body.style.overflow = P.prevOverflow;
-    P.els.logo.focus();
+    // Focusing now would scroll the panel back to the logo when the catalog
+    // was scrolled down. finishClose() restores focus after the row is back in
+    // the page.
     // Keep the overlay mounted until the slower close animation has finished.
     P.closeTimer = window.setTimeout(P.finishClose, 700);
   }

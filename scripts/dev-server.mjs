@@ -9,7 +9,7 @@
  *   - даёт API для чтения markdown, предпросмотра, создания, записи и удаления
  *     исходных .md с последующей перегенерацией страниц, графа и индекса.
  *
- * Редактор живёт в devtools/notes-editor и НЕ попадает в dist/: build_dist.sh
+ * Редактор живёт в scripts/devtools/notes-editor и НЕ попадает в dist/: build_dist.sh
  * копирует только dev/, а HTML для сборки генерируется обычным generators без
  * этих тегов. В собранной версии нет ни кнопок, ни скрипта, ни API.
  */
@@ -35,7 +35,7 @@ import { writeFileSafe } from "./lib/write-file-smb-safe.mjs";
 const run = promisify(execFile);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const PROJECT_ROOT = path.resolve(HERE, "..");
-const EDITOR_DIR = path.join(PROJECT_ROOT, "devtools", "notes-editor");
+const EDITOR_DIR = path.join(HERE, "devtools", "notes-editor");
 const PORT = Number(process.env.PORT || 8080);
 const HOST = process.env.HOST || "0.0.0.0";
 const MAX_BODY = 8 * 1024 * 1024;

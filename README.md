@@ -7,8 +7,9 @@
 | Путь | Что это | Править |
 |---|---|---|
 | `dev/` | исходники: разметка, стили, скрипты, данные, иконки | **да, здесь** |
-| `devtools/notes-editor/` | dev-only редактор заметок (markdown-панель, стили); не попадает в `dist/` | **да, при правках редактора** |
+| `scripts/devtools/notes-editor/` | dev-only редактор заметок (markdown-панель, стили); не попадает в `dist/` | **да, при правках редактора** |
 | `scripts/dev-server.mjs` | dev-сервер с API создания/правки/удаления заметок и подстановкой редактора в HTML | **да, при правках API** |
+| `scripts/packaging/` | упаковка `dist/` в десктопные артефакты: `package.mjs`, `prepare_release_payload.mjs`, Electron-обёртка `electron/main.js` | — |
 | `dist/` | собранная версия; монтируется в Docker как `/app/dist` | **нет, генерируется** |
 | `scripts/build_dist.sh` | сборка `dev/` → `dist/` | — |
 | `.github/workflows/deploy-pages.yml` | публикация `dist/` на GitHub Pages без dev-редактора | **да, при смене веток/параметров Pages** |
@@ -93,6 +94,13 @@ Docker-образ собирается по пайплайну из `Dockerfile`
 HTML/CSS/JS (`terser`, `clean-css-cli`, `html-minifier-terser`).
 Скрипт берёт точки входа пакетов из `node_modules/` напрямую, поэтому
 работает и без `.bin`-ссылок.
+
+Минификация выполняется параллельно: по одному Node-процессу на файл,
+одновременно столько, сколько ядер доступно (`nproc`). Число воркеров можно
+переопределить переменной `BUILD_JOBS` — например, `BUILD_JOBS=4 npm run build`
+или `BUILD_JOBS=1 npm run build` для последовательного режима. Результат
+минификации не зависит от числа воркеров; игры (`game/`) и готовый TiddlyWiki
+по-прежнему исключаются.
 
 Версия в меню (`settings` → «Версия сборки») берётся из
 `dev/data/build-info.json`. При каждой сборке `scripts/build_version.mjs`
@@ -1209,7 +1217,7 @@ npm run serve:dist        # собранная версия (после npm run 
   пересобирает индекс, граф и страницы; «Копировать MD»/«Скачать .md» работают
   с исходным markdown, а не с готовым HTML.
 
-Редактор живёт в `devtools/notes-editor/`, его JS/CSS подставляются только в
+Редактор живёт в `scripts/devtools/notes-editor/`, его JS/CSS подставляются только в
 HTML-ответы dev-сервера. В `dist/`, Docker-образе и `.deb` кнопок, скрипта и API
 нет: `build_dist.sh` дополнительно проверяет сборку на отсутствие этих меток.
 Старый статический режим без редактора доступен как `npm run serve:dev:static`.
@@ -1252,7 +1260,7 @@ docker compose --profile static up zqwy_web
 ```
 
 Сервис `zqwy_web` по-прежнему собирает `Dockerfile`: тесты → `npm run build` →
-проверка графа → `serve dist`. В этой версии редактора нет: `devtools/` не
+проверка графа → `serve dist`. В этой версии редактора нет: `scripts/devtools/` не
 попадает ни в контекст сборки, ни в `dist`, а `build_dist.sh` дополнительно
 прерывает сборку при обнаружении dev-меток.
 
@@ -1275,7 +1283,7 @@ docker compose --profile static up -d --force-recreate zqwy_web
 - **Локально** запускай `npm run serve:dev`. Только этот Node-сервер добавляет
   кнопки редактирования, markdown-панель и API записи в `.md`.
 - **На GitHub Pages** работает обычная статическая раздача готового `dist/`.
-  Там нет `devtools/`, нет тегов редактора в HTML и нет API — кнопок просто нет.
+  Там нет `scripts/devtools/`, нет тегов редактора в HTML и нет API — кнопок просто нет.
 
 Публикация настроена в `.github/workflows/deploy-pages.yml`: при пуше в `main`,
 `master` или `work` (и по кнопке `workflow_dispatch`) Actions делает `npm ci`,
@@ -1300,6 +1308,9 @@ HTTP-сервер на `127.0.0.1` и открывает `dist/` в WebView. Т�
 JSON-данных, ES-модули и аудио с `Range`-запросами — всё то, что ломается при
 открытии через `file://`. Service worker в обёртке отключён: обновление приходит
 вместе с новой версией приложения.
+
+Исходники упаковки живут в `scripts/packaging/`: точки входа `package.mjs` и
+`prepare_release_payload.mjs` плюс Electron-обёртка `electron/main.js`.
 
 ```bash
 npm run build         # обновить dist/ (и build-info.json)

@@ -36,7 +36,7 @@ docker compose --profile static up zqwy_web
 
 1. **`deps`** — `npm ci` с `package.json` и `package-lock.json`.
 2. **`test`** — `npm test` (чистый слой данных заметок и графа).
-3. **`build`** — `COPY dev`, `COPY src`, `COPY packaging`, затем
+3. **`build`** — `COPY dev`, `COPY src` (`scripts/`, включая упаковку, уже скопированы на стадии `test`), затем
    `npm run build && node scripts/verify_graph.mjs dist`.
 4. **`runtime`** — `serve dist -l ${PORT} -n`, по умолчанию `PORT=3000`.
 
@@ -50,9 +50,10 @@ docker compose --profile static build --build-arg BUILD_NUMBER=42 zqwy_web
 
 ## `.dockerignore`
 
-Исключает `.git`, `node_modules`, `dist`, `.cache`, `artifacts`, `devtools`,
-логи и `.env*`. `devtools/` не должен попадать в образ: редактор существует
-только в локальном dev-режиме и на GitHub Pages не выкладывается.
+Исключает `.git`, `node_modules`, `dist`, `.cache`, `artifacts`,
+`scripts/devtools`, логи и `.env*`. `scripts/devtools/` не должен попадать в
+образ: редактор существует только в локальном dev-режиме и на GitHub Pages не
+выкладывается.
 
 ## Полезное
 

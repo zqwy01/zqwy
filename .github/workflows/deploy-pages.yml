@@ -2,7 +2,7 @@ name: Deploy zqwy to GitHub Pages
 
 # Локально редактирование включается только Node-сервером `npm run serve:dev`.
 # GitHub Pages получает готовый dist/ после обычной сборки: в нём нет ни
-# devtools/notes-editor, ни тегов редактора, ни dev API.
+# scripts/devtools/notes-editor, ни тегов редактора, ни dev API.
 
 on:
   push:

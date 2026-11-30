@@ -40,8 +40,6 @@ FROM test AS build
 # src/tracks — каталог музыки. Новые файлы графа не игнорируются .gitignore.
 COPY dev ./dev
 COPY src ./src
-# Обёртка Electron нужна стадии package (scripts/package.mjs копирует main.js).
-COPY packaging ./packaging
 
 # BUILD_NUMBER можно передать снаружи, чтобы не менять счётчик в образе:
 #   docker compose build --build-arg BUILD_NUMBER=42
@@ -70,7 +68,7 @@ RUN npm run build \
 #  && rm -rf /var/lib/apt/lists/*
 #
 # # Упаковка .deb — часть пайплана: падение на этом шаге ломает сборку образа.
-# # scripts/package.mjs пишет результат в /src/artifacts/<id>/ и проверяет его
+# # scripts/packaging/package.mjs пишет результат в /src/artifacts/<id>/ и проверяет его
 # # через dpkg-deb, поэтому дополнительно требуем наличия самого файла.
 # RUN npm run package:deb \
 #  && test -n "$(find /src/artifacts -name '*.deb' -print -quit)"

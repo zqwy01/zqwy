@@ -1,6 +1,6 @@
 # Dev-only редактор заметок
 
-Эти файлы намеренно лежат **вне** `dev/`, чтобы `scripts/build_dist.sh`
+Эти файлы намеренно лежат **вне** `dev/` (в `scripts/devtools/notes-editor/`), чтобы `scripts/build_dist.sh`
 (`cp -a dev/. dist/`) и Docker-сборка никогда не включили редактор в `dist/`,
 `.deb` или packed Electron-приложение.
 

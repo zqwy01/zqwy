@@ -4,7 +4,7 @@ node_modules
 dist
 .cache
 artifacts
-devtools
+scripts/devtools
 *.log
 .env
 .env.*

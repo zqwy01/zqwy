@@ -187,7 +187,7 @@ fi
 echo "Копирование исходных файлов..."
 cp -a -- "$SRC_DIR"/. "$DIST_DIR"/
 
-# Редактор заметок живёт только в devtools/ и подключается dev-сервером на лету.
+# Редактор заметок живёт только в scripts/devtools/ и подключается dev-сервером на лету.
 # Fail-closed: если его файлы/теги случайно окажутся в dev/, сборка должна
 # прерваться, а не выложить инструменты правки в собранную версию.
 if grep -R -I -q -e 'data-zqwy-dev-editor' -e '/__dev/notes-editor' -e 'notes-editor\.js' -e 'notes-editor\.css' "$DIST_DIR"; then
@@ -252,26 +252,20 @@ mapfile -d '' -t files < <(
         -print0
 )
 
-# Общая статистика строк
-total_before_lines=0
-total_after_lines=0
-total_reduced_lines=0
-processed_files=0
+# Список файлов, которые действительно минифицируются, и число строк до
+# минификации. Статистику считаем отдельно от воркеров, чтобы вывод был
+# детерминированным, а параллельные задачи не гонялись за общими счётчиками.
+declare -a minify_files=()
+declare -a before_lines=()
 
 for file in "${files[@]}"; do
     relative_path="${file#"$DIST_DIR"/}"
-    temporary_file="${file}.min.tmp"
-
-    # Количество строк до минификации
-    before_lines=$(wc -l < "$file")
+    before_lines+=("$(wc -l < "$file")")
 
     # Игры — самостоятельные статические приложения. Минификация ломает
     # шаблонные строки, инлайн-скрипты и шейдеры, поэтому копируем их как есть.
     if [[ "$relative_path" == game/* ]]; then
         echo "ПРОПУСК (игры): $relative_path"
-        total_before_lines=$((total_before_lines + before_lines))
-        total_after_lines=$((total_after_lines + before_lines))
-        processed_files=$((processed_files + 1))
         continue
     fi
 
@@ -280,29 +274,32 @@ for file in "${files[@]}"; do
     # файл попадает в сборку без изменений.
     if [[ "$relative_path" == wiki/tiddlywiki/* ]]; then
         echo "ПРОПУСК (TiddlyWiki): $relative_path"
-        total_before_lines=$((total_before_lines + before_lines))
-        total_after_lines=$((total_after_lines + before_lines))
-        processed_files=$((processed_files + 1))
         continue
     fi
 
     # Если файл пустой, оставляем его пустым
     if [[ ! -s "$file" ]]; then
         echo "ПУСТОЙ: $relative_path — пропуск минификации"
-
-        total_before_lines=$((total_before_lines + before_lines))
-        total_after_lines=$((total_after_lines + before_lines))
-        processed_files=$((processed_files + 1))
-
         continue
     fi
+
+    minify_files+=("$file")
+done
+
+# Один файл обрабатывает отдельный Node-процесс. xargs -P запускает столько
+# воркеров, сколько ядер доступно: минификаторы CPU-bound и не используют
+# несколько потоков внутри одного процесса.
+minify_one() {
+    local file="$1"
+    local relative_path="${file#"$DIST_DIR"/}"
+    local temporary_file="${file}.min.tmp"
 
     # На случай старого временного файла
     rm -f -- "$temporary_file"
 
     case "$file" in
         *.js)
-            echo "JS:   $relative_path"
+            printf 'JS:   %s\n' "$relative_path"
 
             run_js_tool "$TERSER" \
                 "$file" \
@@ -313,7 +310,7 @@ for file in "${files[@]}"; do
             ;;
 
         *.css)
-            echo "CSS:  $relative_path"
+            printf 'CSS:  %s\n' "$relative_path"
 
             run_js_tool "$CLEANCSS" \
                 -O2 \
@@ -322,7 +319,7 @@ for file in "${files[@]}"; do
             ;;
 
         *.html|*.htm)
-            echo "HTML: $relative_path"
+            printf 'HTML: %s\n' "$relative_path"
 
             run_js_tool "$HTML_MINIFIER" \
                 --collapse-whitespace \
@@ -338,32 +335,56 @@ for file in "${files[@]}"; do
     # Минификатор не должен создавать пустой файл из непустого исходника
     if [[ ! -s "$temporary_file" ]]; then
         echo
-        echo "Ошибка: временный файл не создан или пуст:"
-        echo "  $temporary_file"
-        echo
-        echo "Исходный файл:"
-        echo "  $file"
+        echo "Ошибка: временный файл не создан или пуст:" >&2
+        echo "  $temporary_file" >&2
+        echo >&2
+        echo "Исходный файл:" >&2
+        echo "  $file" >&2
 
         rm -f -- "$temporary_file"
-        exit 1
+        return 1
     fi
 
     # Заменяем исходный файл минифицированным
     mv -- "$temporary_file" "$file"
+}
 
-    # Количество строк после минификации
-    after_lines=$(wc -l < "$file")
-    reduced_lines=$((before_lines - after_lines))
+# BUILD_JOBS=1 отключает параллелизм (например, при нехватке памяти).
+BUILD_JOBS="${BUILD_JOBS:-$(nproc 2>/dev/null || printf '1')}"
+if [[ ! "$BUILD_JOBS" =~ ^[1-9][0-9]*$ ]]; then
+    echo "Ошибка: BUILD_JOBS должно быть положительным целым числом: $BUILD_JOBS"
+    exit 1
+fi
 
-    # Обновляем общую статистику
-    total_before_lines=$((total_before_lines + before_lines))
-    total_after_lines=$((total_after_lines + after_lines))
+echo "Параллельность минификации: $BUILD_JOBS"
+export -f minify_one run_js_tool
+export DIST_DIR PROJECT_DIR BIN_DIR TERSER CLEANCSS HTML_MINIFIER
+
+# -r: не запускать xargs на пустом списке; -0: paths с пробелами и кириллицей.
+printf '%s\0' "${minify_files[@]}" | xargs -0 -r -n 1 -P "$BUILD_JOBS" bash -c 'minify_one "$1"' _
+
+# Общая статистика строк
+total_before_lines=0
+total_after_lines=0
+total_reduced_lines=0
+processed_files=0
+
+for i in "${!files[@]}"; do
+    file="${files[$i]}"
+    relative_path="${file#"$DIST_DIR"/}"
+    before="${before_lines[$i]}"
+    after=$(wc -l < "$file")
+    reduced_lines=$((before - after))
+
+    total_before_lines=$((total_before_lines + before))
+    total_after_lines=$((total_after_lines + after))
     total_reduced_lines=$((total_reduced_lines + reduced_lines))
     processed_files=$((processed_files + 1))
 
-    printf '      Строк: %d → %d, уменьшено: %d\n' \
-        "$before_lines" \
-        "$after_lines" \
+    printf '      %s: строк %d → %d, уменьшено: %d\n' \
+        "$relative_path" \
+        "$before" \
+        "$after" \
         "$reduced_lines"
 done
 

@@ -2,8 +2,9 @@
  * notes-editor.js — dev-only markdown editor for zqwy notes.
  * Marker: data-zqwy-dev-editor
  *
- * This file is served by scripts/dev-server.mjs from /__dev/notes-editor.js and
- * injected only into /dev/wiki/zqwy/ HTML responses. It is never part of dist/.
+ * Lives in scripts/devtools/notes-editor/; served by scripts/dev-server.mjs
+ * from /__dev/notes-editor.js and injected only into /dev/wiki/zqwy/ HTML
+ * responses. It is never part of dist/.
  */
 const API = "/__dev/api";
 const LANG = String(document.documentElement.lang || "ru").slice(0, 2);

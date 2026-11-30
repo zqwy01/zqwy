@@ -13,7 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
-const PROJECT_DIR = path.resolve(SCRIPT_DIR, "..");
+const PROJECT_DIR = path.resolve(SCRIPT_DIR, "..", "..");
 const DIST_DIR = path.join(PROJECT_DIR, "dist");
 const ARTIFACTS_DIR = path.join(PROJECT_DIR, "artifacts");
 
@@ -186,7 +186,7 @@ function parseArgs(argv) {
 function main() {
     const args = parseArgs(process.argv.slice(2));
     if (args.help) {
-        console.log("Использование: node scripts/prepare_release_payload.mjs [--profile full|lite] [--out <каталог>]");
+        console.log("Использование: node scripts/packaging/prepare_release_payload.mjs [--profile full|lite] [--out <каталог>]");
         return;
     }
 

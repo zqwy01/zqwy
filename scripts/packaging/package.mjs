@@ -17,9 +17,8 @@ import {
 } from "./prepare_release_payload.mjs";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
-const PROJECT_DIR = path.resolve(SCRIPT_DIR, "..");
+const PROJECT_DIR = path.resolve(SCRIPT_DIR, "..", "..");
 const ARTIFACTS_DIR = path.join(PROJECT_DIR, "artifacts");
-const PACKAGING_DIR = path.join(PROJECT_DIR, "packaging");
 const BUILDER_CLI = path.join(PROJECT_DIR, "node_modules", "electron-builder", "cli.js");
 
 function parseArgs(argv) {
@@ -71,7 +70,7 @@ function run(command, args, options, logStream) {
 
 function writeStage(stageDir, version, iconFile) {
     fs.mkdirSync(path.join(stageDir, "assets"), { recursive: true });
-    fs.copyFileSync(path.join(PACKAGING_DIR, "electron", "main.js"), path.join(stageDir, "main.js"));
+    fs.copyFileSync(path.join(SCRIPT_DIR, "electron", "main.js"), path.join(stageDir, "main.js"));
     fs.copyFileSync(iconFile, path.join(stageDir, "assets", "icon.png"));
 
     fs.writeFileSync(
@@ -275,7 +274,7 @@ async function buildDeb({ info, profile, arch }) {
 async function main() {
     const args = parseArgs(process.argv.slice(2));
     if (args.help) {
-        console.log("Использование: node scripts/package.mjs --target deb [--profile full|lite] [--arch x64]");
+        console.log("Использование: node scripts/packaging/package.mjs --target deb [--profile full|lite] [--arch x64]");
         return;
     }
     if (args.target !== "deb") {

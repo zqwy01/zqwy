@@ -1,8 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import path from "node:path";
 import {
+  NOTE_LANG_DIRS,
+  NOTES_DIR,
+  isPrivateNote,
+} from "./lib/notes-source.mjs";
+import {
   PROJECT_ROOT,
+  buildNoteIndex,
   injectEditor,
   newNoteSpec,
   normalizeSection,
@@ -12,6 +19,22 @@ import {
   resolveNoteSlug,
   safeResolve,
 } from "./dev-server.mjs";
+
+/** slug-ы берём из того же индекса, что и генератор: перенос папок не должен ломать тест. */
+function noteIndexEntries() {
+  return [...buildNoteIndex().values()];
+}
+
+function notesWithTranslation(lang) {
+  return noteIndexEntries().filter((entry) => {
+    const file = path.join(NOTES_DIR, lang, entry.relative);
+    return fs.existsSync(file) && !isPrivateNote(file);
+  });
+}
+
+function notesWithoutTranslation(lang) {
+  return noteIndexEntries().filter((entry) => !fs.existsSync(path.join(NOTES_DIR, lang, entry.relative)));
+}
 
 test("safeResolve допускает только корень проекта", () => {
   assert.equal(safeResolve("/../etc/passwd"), null);
@@ -27,17 +50,23 @@ test("renderNotePreview убирает заголовок файла и ренд
 });
 
 test("редактор подхватывает только существующий перевод", () => {
-  const opencode = resolveNoteSlug("dev-opencode");
-  assert.ok(opencode, "slug из генератора должен находиться");
-  const missingTranslation = noteSourceFor(opencode, "en");
+  const withoutTranslation = notesWithoutTranslation("en")[0];
+  assert.ok(withoutTranslation, "нужна заметка без перевода на en");
+  const foundWithoutTranslation = resolveNoteSlug(withoutTranslation.slug);
+  assert.equal(foundWithoutTranslation?.relative, withoutTranslation.relative);
+  const missingTranslation = noteSourceFor(foundWithoutTranslation, "en");
   assert.equal(missingTranslation.lang, "ru");
   assert.equal(missingTranslation.fallback, true);
+  assert.equal(missingTranslation.file, withoutTranslation.file);
 
-  const folk = resolveNoteSlug("aesthics-folk");
-  assert.ok(folk);
-  const translated = noteSourceFor(folk, "en");
+  const withTranslation = notesWithTranslation("en")[0];
+  assert.ok(withTranslation, "нужна заметка с переводом на en");
+  const foundWithTranslation = resolveNoteSlug(withTranslation.slug);
+  assert.equal(foundWithTranslation?.relative, withTranslation.relative);
+  const translated = noteSourceFor(foundWithTranslation, "en");
   assert.equal(translated.lang, "en");
   assert.equal(translated.fallback, false);
+  assert.equal(translated.file, path.join(NOTES_DIR, "en", withTranslation.relative));
 });
 
 test("теги редактора внедряются один раз", () => {
@@ -64,9 +93,15 @@ test("spec новой заметки совпадает со slug генерат
 });
 
 test("удаление собирает RU-исходник и существующие переводы", () => {
-  const folk = resolveNoteSlug("aesthics-folk");
-  const { files, page } = noteFilesForDeletion(folk);
-  assert.ok(files.some((file) => file.endsWith("src/notes/ru/aesthics/folk.md")));
-  assert.ok(files.some((file) => file.endsWith("src/notes/en/aesthics/folk.md")));
-  assert.ok(page.endsWith("dev/wiki/zqwy/aesthics-folk.html"));
+  const entry = notesWithTranslation("en")[0];
+  assert.ok(entry, "нужна заметка с переводом на en");
+  const resolved = resolveNoteSlug(entry.slug);
+  assert.equal(resolved?.relative, entry.relative);
+  const { files, page } = noteFilesForDeletion(resolved);
+  for (const lang of NOTE_LANG_DIRS) {
+    const file = path.join(NOTES_DIR, lang, entry.relative);
+    if (isPrivateNote(file)) continue;
+    assert.ok(files.includes(file), `исходник ${lang} должен попасть в удаление`);
+  }
+  assert.equal(page, path.join(PROJECT_ROOT, "dev", "wiki", "zqwy", `${entry.slug}.html`));
 });

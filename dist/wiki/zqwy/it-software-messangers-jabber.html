@@ -1,0 +1,46 @@
+<!doctype html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title data-i18n="notePageTitle.it-software-messangers-jabber">zqwy — jabber</title><meta name="description" data-i18n-content="noteDesc.it-software-messangers-jabber" content=""><link rel="icon" href="../../assets/icons/favicon.ico" type="image/x-icon"><link rel="stylesheet" href="../../styles/menu/menu.css"><link rel="stylesheet" href="../../styles/menu/menu_logo.css"><link rel="stylesheet" href="../../styles/base.css"><link rel="stylesheet" href="../../styles/home.css"><link rel="stylesheet" href="../../styles/notes.css"><link rel="stylesheet" href="../../styles/player.css"><script>(function () {
+      try {
+        var raw = localStorage.getItem("zqwy.site.settings.v1");
+        var s = raw ? JSON.parse(raw) : null;
+        var theme = s && s.theme ? s.theme : "dark";
+        if (theme === "system") {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
+        var palettes = ["default", "sepia", "nord", "forest", "ocean", "rose", "hue", "custom"];
+        var palette = s && palettes.indexOf(s.palette) >= 0 ? s.palette : "default";
+        document.documentElement.dataset.palette = palette;
+        if (palette === "hue") {
+          var hv = Number(s && s.paletteHue);
+          if (!isFinite(hv)) hv = 210;
+          hv = ((hv % 360) + 360) % 360;
+          var light = theme === "light";
+          var hsl = function(h,sat,l){ return "hsl("+Math.round(h)+" "+Math.round(sat)+"% "+Math.round(l)+"%)"; };
+          var bg=hsl(hv,light?28:22,light?96:8), e1=hsl(hv,light?24:18,light?92:12), e2=hsl(hv,light?22:16,light?88:16);
+          var tx=hsl(hv,light?24:20,light?12:94), mu=hsl(hv,light?14:12,light?38:72), bd=hsl(hv,light?18:14,light?78:28), ac=hsl(hv,light?45:35,light?32:72);
+          var r=document.documentElement.style;
+          r.setProperty("--bg",bg); r.setProperty("--bg-elevated",e1); r.setProperty("--bg-elevated-2",e2);
+          r.setProperty("--text",tx); r.setProperty("--muted",mu); r.setProperty("--accent",ac); r.setProperty("--border",bd);
+          r.setProperty("--menu-text-color",tx); r.setProperty("--menu-background",bg); r.setProperty("--menu-button-background",e1); r.setProperty("--menu-button-background-hover",e2);
+          r.setProperty("--menu-search-bg",light?hsl(hv,30,98):e1); r.setProperty("--menu-search-text",tx); r.setProperty("--menu-search-border",bd); r.setProperty("--menu-search-placeholder",mu);
+          r.setProperty("--focus-border",light?"hsla("+hv+",30%,20%,0.28)":"hsla("+hv+",25%,92%,0.28)");
+          r.setProperty("color-scheme", light ? "light" : "dark");
+        }
+        if (palette === "custom") {
+          var cv = s && s.customColorVars && s.customColorVars[theme];
+          if (cv) {
+            var cr = document.documentElement.style;
+            for (var ck in cv) {
+              if (Object.prototype.hasOwnProperty.call(cv, ck)) cr.setProperty(ck, cv[ck]);
+            }
+          }
+        }
+        var language = s && s.language ? s.language : "ru";
+        document.documentElement.lang = ["ru", "en", "de"].indexOf(language) >= 0 ? language : "ru";
+      } catch (e) { document.documentElement.dataset.theme = "dark"; document.documentElement.dataset.palette = "default"; }
+    })();</script><script type="application/json" id="zqwy-note-i18n">{"ru":{"noteTitle.it-software-messangers-jabber":"jabber","noteDesc.it-software-messangers-jabber":"","noteBody.it-software-messangers-jabber":"","notePageTitle.it-software-messangers-jabber":"zqwy — jabber","noteSection.general":"Общие","noteSection.it":"it","noteSection.it-software":"it / software","noteSection.it-software-messangers":"it / software / messangers"},"en":{"noteTitle.it-software-messangers-jabber":"jabber","noteDesc.it-software-messangers-jabber":"","noteBody.it-software-messangers-jabber":"","notePageTitle.it-software-messangers-jabber":"zqwy — jabber","noteSection.general":"General","noteSection.it":"it","noteSection.it-software":"it / software","noteSection.it-software-messangers":"it / software / messangers"},"de":{"noteTitle.it-software-messangers-jabber":"jabber","noteDesc.it-software-messangers-jabber":"","noteBody.it-software-messangers-jabber":"","notePageTitle.it-software-messangers-jabber":"zqwy — jabber","noteSection.general":"Allgemein","noteSection.it":"it","noteSection.it-software":"it / software","noteSection.it-software-messangers":"it / software / messangers"}}</script>  <!-- data-zqwy-pwa -->
+  <link rel="manifest" href="../../manifest.webmanifest" data-zqwy-pwa>
+  <meta name="theme-color" content="#000000" data-zqwy-pwa>
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png" data-zqwy-pwa>
+  <script type="module" src="../../scripts/pwa.js" data-zqwy-pwa></script>
+  </head><body><main class="page"><div class="page-content notes-page"><div class="container menu-button-container" id="menuButtonContainer"><div class="menu-trigger-row"><a class="menu-open-button" id="menuOpenButton" href="../../" data-back aria-label="Назад" data-i18n-aria-label="back"><img class="menu-open-image" src="../../assets/icons/favicon.ico" alt="" aria-hidden="true"></a><form class="site-search" id="siteSearch" role="search" aria-label="Поиск" data-i18n-aria-label="siteSearch"><label class="visually-hidden" for="siteSearchInput" data-i18n="siteSearchLabel">Общий поиск сайта</label> <input class="menu-search-input" id="siteSearchInput" name="search" type="search" placeholder="Поиск" autocomplete="off" enterkeyhint="search" aria-keyshortcuts="Control+F Meta+F" title="Общий поиск сайта (Ctrl+F)" data-i18n-placeholder="searchPlaceholder" data-i18n-title="searchTitle"></form></div></div><header class="home-head notes-head"><h1 class="home-title">zqwy notes</h1><p class="home-heading" data-i18n="notesHeading">Заметки в формате markdown, собранные из src/notes/ru/.</p><a class="notes-back" href="../../wiki/zqwy/"><span aria-hidden="true">←</span> <span data-i18n="notesBack">Назад к заметкам</span></a> <a class="notes-graph-link" href="../../wiki/graph/"><span aria-hidden="true">✦</span> <span data-i18n="notesGraphLink">Граф заметок</span></a> <a class="notes-graph-link notes-dictionary-link" href="../../wiki/dictionary/"><span aria-hidden="true">▤</span> <span data-i18n="notesDictionaryLink">Словарь</span></a> <a class="notes-graph-link notes-dictionary-link" href="../../wiki/dictionary/graph/"><span aria-hidden="true">✧</span> <span data-i18n="notesWordGraphLink">Граф слов</span></a></header><article class="notes-article"><header class="note-header"><p class="note-section" data-i18n="noteSection.it-software-messangers">it / software / messangers</p><h2 data-i18n="noteTitle.it-software-messangers-jabber">jabber</h2><p>it/software/messangers/jabber.md</p></header><div class="note-i18n-body" data-i18n-html="noteBody.it-software-messangers-jabber"></div></article></div></main><script src="../../scripts/transition.js" type="module"></script><script src="../../scripts/menu.js" type="module"></script><script src="../../scripts/player.js" type="module"></script></body></html>

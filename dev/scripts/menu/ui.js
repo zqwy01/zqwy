@@ -17,6 +17,11 @@ export function install(P) {
     if (P.closeTimer) { window.clearTimeout(P.closeTimer); P.closeTimer = null; }
     menu?.classList.remove("is-closing");
 
+    // Remember where the row belongs in the document so it can be put back
+    // after the catalog closes (and after SPA page swaps rebuild the DOM).
+    P.rowHome = container?.parentElement || null;
+    P.rowNext = container?.nextSibling || null;
+
     P.els = {
       container,
       menu,
@@ -56,11 +61,11 @@ export function install(P) {
     P.updateMenuOrigin();
   }
 
-  /* The catalog is a full-screen overlay, but the logo/search row is NEVER
-     moved into it. Moving the row made it inherit the panel's opening
-     transform (it jumped down and shrank) and, on mobile, changed its width
-     and padding between the two modes. The row now stays in the page at one
-     fixed coordinate; the overlay is revealed from that point instead.
+  /* The row is an ordinary in-flow element. While the catalog is open the
+     document is scroll-locked, so the row has to live inside the panel's own
+     scroll container — otherwise it stays pinned at the top and looks like a
+     header instead of scrolling with the catalog. Moving it back on close
+     restores exactly the same place in the page.
 
      These variables are the centre of the logo button in viewport pixels and
      are used by base.css as the origin of the clip-path reveal. */
@@ -73,7 +78,22 @@ export function install(P) {
 
   /* ---------- menu overlay (home page only) ---------- */
 
+  function dockRowToPanel() {
+    const row = P.els.container;
+    const host = P.els.panel?.querySelector(".site-menu-content") || P.els.panel;
+    if (!row || !host || row.parentElement === host) return;
+    host.insertBefore(row, host.firstChild);
+  }
+
+  function dockRowToPage() {
+    const row = P.els.container;
+    if (!row || !P.rowHome || row.parentElement === P.rowHome || !P.rowHome.isConnected) return;
+    if (P.rowNext && P.rowNext.parentNode === P.rowHome) P.rowHome.insertBefore(row, P.rowNext);
+    else P.rowHome.appendChild(row);
+  }
+
   function finishClose() {
+    dockRowToPage();
     P.closing = false;
     if (P.closeTimer) { window.clearTimeout(P.closeTimer); P.closeTimer = null; }
     P.els.menu?.classList.remove("is-closing");
@@ -93,6 +113,7 @@ export function install(P) {
     }
     P.lastFocus = document.activeElement;
     P.prevOverflow = document.body.style.overflow;
+    dockRowToPanel();
     P.els.menu.classList.add("is-open");
     P.els.menu.setAttribute("aria-hidden", "false");
     P.els.logo.setAttribute("aria-expanded", "true");
@@ -107,6 +128,7 @@ export function install(P) {
   function closeMenu() {
     if (!P.els.hasMenu || !P.els.menu.classList.contains("is-open") || P.closing) return;
     P.closing = true;
+    dockRowToPage();
     P.els.menu.classList.remove("is-open");
     P.els.menu.classList.add("is-closing");
     P.els.menu.setAttribute("aria-hidden", "true");

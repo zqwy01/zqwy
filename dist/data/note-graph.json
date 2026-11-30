@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T08:19:33.854Z",
+  "generatedAt": "2026-11-30T10:03:41.323Z",
   "nodes": [
     {
       "id": "aesthics-folk",
@@ -98,26 +98,26 @@
       "degree": 2
     },
     {
-      "id": "dev-cline",
+      "id": "it-dev-cline",
       "title": "cline",
       "titleI18n": {
         "ru": "cline",
         "en": "cline",
         "de": "cline"
       },
-      "path": "./wiki/zqwy/dev-cline.html",
-      "section": "dev",
+      "path": "./wiki/zqwy/it-dev-cline.html",
+      "section": "it/dev",
       "sectionI18n": {
-        "ru": "dev",
-        "en": "Dev",
-        "de": "Entwicklung"
+        "ru": "it / dev",
+        "en": "it / dev",
+        "de": "it / dev"
       },
-      "category": "dev",
-      "categoryLabel": "dev",
+      "category": "it",
+      "categoryLabel": "it",
       "categoryLabelI18n": {
-        "ru": "dev",
-        "en": "Dev",
-        "de": "Entwicklung"
+        "ru": "it",
+        "en": "it / dev",
+        "de": "it / dev"
       },
       "date": "2026-11-29",
       "chars": 0,
@@ -127,29 +127,29 @@
         "en": "",
         "de": ""
       },
-      "degree": 1
+      "degree": 12
     },
     {
-      "id": "dev-opencode",
+      "id": "it-dev-opencode",
       "title": "opencode",
       "titleI18n": {
         "ru": "opencode",
         "en": "opencode",
         "de": "opencode"
       },
-      "path": "./wiki/zqwy/dev-opencode.html",
-      "section": "dev",
+      "path": "./wiki/zqwy/it-dev-opencode.html",
+      "section": "it/dev",
       "sectionI18n": {
-        "ru": "dev",
-        "en": "Dev",
-        "de": "Entwicklung"
+        "ru": "it / dev",
+        "en": "it / dev",
+        "de": "it / dev"
       },
-      "category": "dev",
-      "categoryLabel": "dev",
+      "category": "it",
+      "categoryLabel": "it",
       "categoryLabelI18n": {
-        "ru": "dev",
-        "en": "Dev",
-        "de": "Entwicklung"
+        "ru": "it",
+        "en": "it / dev",
+        "de": "it / dev"
       },
       "date": "2026-11-29",
       "chars": 0,
@@ -159,39 +159,423 @@
         "en": "",
         "de": ""
       },
-      "degree": 1
+      "degree": 12
     },
     {
-      "id": "linux-ubuntu-studio",
+      "id": "it-linux-ubuntu-studio",
       "title": "ubuntu_studio",
       "titleI18n": {
         "ru": "ubuntu_studio",
-        "en": "Ubuntu Studio",
-        "de": "Ubuntu Studio"
+        "en": "ubuntu_studio",
+        "de": "ubuntu_studio"
       },
-      "path": "./wiki/zqwy/linux-ubuntu-studio.html",
-      "section": "linux",
+      "path": "./wiki/zqwy/it-linux-ubuntu-studio.html",
+      "section": "it/linux",
       "sectionI18n": {
-        "ru": "linux",
-        "en": "Linux",
-        "de": "Linux"
+        "ru": "it / linux",
+        "en": "it / linux",
+        "de": "it / linux"
       },
-      "category": "linux",
-      "categoryLabel": "linux",
+      "category": "it",
+      "categoryLabel": "it",
       "categoryLabelI18n": {
-        "ru": "linux",
-        "en": "Linux",
-        "de": "Linux"
+        "ru": "it",
+        "en": "it / linux",
+        "de": "it / linux"
       },
       "date": "2026-11-29",
       "chars": 3170,
       "excerpt": "Ubuntu 26.10: стоит ли обновляться с LTS? Личный опыт и выводы Появление Ubuntu 26.10 «Stonking Stingray» всего через полгода после LTS-релиза 26.04 неизбежно вызывает вопрос: стоит ли переходить на промежуточную версию? Я протестировал её в работе и готов под",
       "excerptI18n": {
         "ru": "Ubuntu 26.10: стоит ли обновляться с LTS? Личный опыт и выводы Появление Ubuntu 26.10 «Stonking Stingray» всего через полгода после LTS-релиза 26.04 неизбежно вызывает вопрос: стоит ли переходить на промежуточную версию? Я протестировал её в работе и готов под",
-        "en": "Ubuntu 26.10: Is It Worth Upgrading from LTS? Personal Experience and Conclusions The release of Ubuntu 26.10 \"Stonking Stingray\" just six months after the 26.04 LTS release inevitably raises the question: is it worth switching to an interim version? I tested ",
-        "de": "Ubuntu 26.10: Lohnt sich das Upgrade von LTS? Persönliche Erfahrungen und Fazit Das Erscheinen von Ubuntu 26.10 „Stonking Stingray\" nur ein halbes Jahr nach dem LTS-Release 26.04 wirft zwangsläufig die Frage auf: Lohnt der Wechsel auf eine Zwischenversion? Ich"
+        "en": "Ubuntu 26.10: стоит ли обновляться с LTS? Личный опыт и выводы Появление Ubuntu 26.10 «Stonking Stingray» всего через полгода после LTS-релиза 26.04 неизбежно вызывает вопрос: стоит ли переходить на промежуточную версию? Я протестировал её в работе и готов под",
+        "de": "Ubuntu 26.10: стоит ли обновляться с LTS? Личный опыт и выводы Появление Ubuntu 26.10 «Stonking Stingray» всего через полгода после LTS-релиза 26.04 неизбежно вызывает вопрос: стоит ли переходить на промежуточную версию? Я протестировал её в работе и готов под"
       },
-      "degree": 4
+      "degree": 6
+    },
+    {
+      "id": "it-os-sel4",
+      "title": "sel4",
+      "titleI18n": {
+        "ru": "sel4",
+        "en": "sel4",
+        "de": "sel4"
+      },
+      "path": "./wiki/zqwy/it-os-sel4.html",
+      "section": "it/os",
+      "sectionI18n": {
+        "ru": "it / os",
+        "en": "it / os",
+        "de": "it / os"
+      },
+      "category": "it",
+      "categoryLabel": "it",
+      "categoryLabelI18n": {
+        "ru": "it",
+        "en": "it / os",
+        "de": "it / os"
+      },
+      "date": "2026-11-30",
+      "chars": 4660,
+      "excerpt": "seL4 — это высокозащищённое микроядро операционной системы, уникальность которого заключается в формальном математическом доказательстве корректности его работы и обеспечения безопасности. Это не просто «ещё одно микроядро», а эталонная платформа для создания ",
+      "excerptI18n": {
+        "ru": "seL4 — это высокозащищённое микроядро операционной системы, уникальность которого заключается в формальном математическом доказательстве корректности его работы и обеспечения безопасности. Это не просто «ещё одно микроядро», а эталонная платформа для создания ",
+        "en": "seL4 — это высокозащищённое микроядро операционной системы, уникальность которого заключается в формальном математическом доказательстве корректности его работы и обеспечения безопасности. Это не просто «ещё одно микроядро», а эталонная платформа для создания ",
+        "de": "seL4 — это высокозащищённое микроядро операционной системы, уникальность которого заключается в формальном математическом доказательстве корректности его работы и обеспечения безопасности. Это не просто «ещё одно микроядро», а эталонная платформа для создания "
+      },
+      "degree": 2
+    },
+    {
+      "id": "it-software-daw-opendaw",
+      "title": "opendaw",
+      "titleI18n": {
+        "ru": "opendaw",
+        "en": "opendaw",
+        "de": "opendaw"
+      },
+      "path": "./wiki/zqwy/it-software-daw-opendaw.html",
+      "section": "it/software/daw",
+      "sectionI18n": {
+        "ru": "it / software / daw",
+        "en": "it / software / daw",
+        "de": "it / software / daw"
+      },
+      "category": "it",
+      "categoryLabel": "it",
+      "categoryLabelI18n": {
+        "ru": "it",
+        "en": "it / software / daw",
+        "de": "it / software / daw"
+      },
+      "date": "2026-11-29",
+      "chars": 0,
+      "excerpt": "",
+      "excerptI18n": {
+        "ru": "",
+        "en": "",
+        "de": ""
+      },
+      "degree": 2
+    },
+    {
+      "id": "it-software-messangers-deltachat",
+      "title": "deltachat",
+      "titleI18n": {
+        "ru": "deltachat",
+        "en": "deltachat",
+        "de": "deltachat"
+      },
+      "path": "./wiki/zqwy/it-software-messangers-deltachat.html",
+      "section": "it/software/messangers",
+      "sectionI18n": {
+        "ru": "it / software / messangers",
+        "en": "it / software / messangers",
+        "de": "it / software / messangers"
+      },
+      "category": "it",
+      "categoryLabel": "it",
+      "categoryLabelI18n": {
+        "ru": "it",
+        "en": "it / software / messangers",
+        "de": "it / software / messangers"
+      },
+      "date": "2026-11-29",
+      "chars": 4102,
+      "excerpt": "Delta Chat — это мессенджер, который работает поверх обычной электронной почты, превращая письма в чаты. Его главное преимущество в том, что для регистрации не нужен номер телефона, а переписка защищена сквозным шифрованием. Вот пошаговая инструкция, как устан",
+      "excerptI18n": {
+        "ru": "Delta Chat — это мессенджер, который работает поверх обычной электронной почты, превращая письма в чаты. Его главное преимущество в том, что для регистрации не нужен номер телефона, а переписка защищена сквозным шифрованием. Вот пошаговая инструкция, как устан",
+        "en": "Delta Chat — это мессенджер, который работает поверх обычной электронной почты, превращая письма в чаты. Его главное преимущество в том, что для регистрации не нужен номер телефона, а переписка защищена сквозным шифрованием. Вот пошаговая инструкция, как устан",
+        "de": "Delta Chat — это мессенджер, который работает поверх обычной электронной почты, превращая письма в чаты. Его главное преимущество в том, что для регистрации не нужен номер телефона, а переписка защищена сквозным шифрованием. Вот пошаговая инструкция, как устан"
+      },
+      "degree": 2
+    },
+    {
+      "id": "it-software-messangers-discord",
+      "title": "discord",
+      "titleI18n": {
+        "ru": "discord",
+        "en": "discord",
+        "de": "discord"
+      },
+      "path": "./wiki/zqwy/it-software-messangers-discord.html",
+      "section": "it/software/messangers",
+      "sectionI18n": {
+        "ru": "it / software / messangers",
+        "en": "it / software / messangers",
+        "de": "it / software / messangers"
+      },
+      "category": "it",
+      "categoryLabel": "it",
+      "categoryLabelI18n": {
+        "ru": "it",
+        "en": "it / software / messangers",
+        "de": "it / software / messangers"
+      },
+      "date": "2026-11-29",
+      "chars": 0,
+      "excerpt": "",
+      "excerptI18n": {
+        "ru": "",
+        "en": "",
+        "de": ""
+      },
+      "degree": 2
+    },
+    {
+      "id": "it-software-messangers-jabber",
+      "title": "jabber",
+      "titleI18n": {
+        "ru": "jabber",
+        "en": "jabber",
+        "de": "jabber"
+      },
+      "path": "./wiki/zqwy/it-software-messangers-jabber.html",
+      "section": "it/software/messangers",
+      "sectionI18n": {
+        "ru": "it / software / messangers",
+        "en": "it / software / messangers",
+        "de": "it / software / messangers"
+      },
+      "category": "it",
+      "categoryLabel": "it",
+      "categoryLabelI18n": {
+        "ru": "it",
+        "en": "it / software / messangers",
+        "de": "it / software / messangers"
+      },
+      "date": "2026-11-29",
+      "chars": 0,
+      "excerpt": "",
+      "excerptI18n": {
+        "ru": "",
+        "en": "",
+        "de": ""
+      },
+      "degree": 2
+    },
+    {
+      "id": "it-software-messangers-matrix",
+      "title": "matrix",
+      "titleI18n": {
+        "ru": "matrix",
+        "en": "matrix",
+        "de": "matrix"
+      },
+      "path": "./wiki/zqwy/it-software-messangers-matrix.html",
+      "section": "it/software/messangers",
+      "sectionI18n": {
+        "ru": "it / software / messangers",
+        "en": "it / software / messangers",
+        "de": "it / software / messangers"
+      },
+      "category": "it",
+      "categoryLabel": "it",
+      "categoryLabelI18n": {
+        "ru": "it",
+        "en": "it / software / messangers",
+        "de": "it / software / messangers"
+      },
+      "date": "2026-11-29",
+      "chars": 0,
+      "excerpt": "",
+      "excerptI18n": {
+        "ru": "",
+        "en": "",
+        "de": ""
+      },
+      "degree": 2
+    },
+    {
+      "id": "it-software-messangers-simplex",
+      "title": "simplex",
+      "titleI18n": {
+        "ru": "simplex",
+        "en": "simplex",
+        "de": "simplex"
+      },
+      "path": "./wiki/zqwy/it-software-messangers-simplex.html",
+      "section": "it/software/messangers",
+      "sectionI18n": {
+        "ru": "it / software / messangers",
+        "en": "it / software / messangers",
+        "de": "it / software / messangers"
+      },
+      "category": "it",
+      "categoryLabel": "it",
+      "categoryLabelI18n": {
+        "ru": "it",
+        "en": "it / software / messangers",
+        "de": "it / software / messangers"
+      },
+      "date": "2026-11-29",
+      "chars": 0,
+      "excerpt": "",
+      "excerptI18n": {
+        "ru": "",
+        "en": "",
+        "de": ""
+      },
+      "degree": 2
+    },
+    {
+      "id": "it-software-messangers-skype",
+      "title": "skype",
+      "titleI18n": {
+        "ru": "skype",
+        "en": "skype",
+        "de": "skype"
+      },
+      "path": "./wiki/zqwy/it-software-messangers-skype.html",
+      "section": "it/software/messangers",
+      "sectionI18n": {
+        "ru": "it / software / messangers",
+        "en": "it / software / messangers",
+        "de": "it / software / messangers"
+      },
+      "category": "it",
+      "categoryLabel": "it",
+      "categoryLabelI18n": {
+        "ru": "it",
+        "en": "it / software / messangers",
+        "de": "it / software / messangers"
+      },
+      "date": "2026-11-29",
+      "chars": 0,
+      "excerpt": "",
+      "excerptI18n": {
+        "ru": "",
+        "en": "",
+        "de": ""
+      },
+      "degree": 2
+    },
+    {
+      "id": "it-software-messangers-summary",
+      "title": "summary",
+      "titleI18n": {
+        "ru": "summary",
+        "en": "summary",
+        "de": "summary"
+      },
+      "path": "./wiki/zqwy/it-software-messangers-summary.html",
+      "section": "it/software/messangers",
+      "sectionI18n": {
+        "ru": "it / software / messangers",
+        "en": "it / software / messangers",
+        "de": "it / software / messangers"
+      },
+      "category": "it",
+      "categoryLabel": "it",
+      "categoryLabelI18n": {
+        "ru": "it",
+        "en": "it / software / messangers",
+        "de": "it / software / messangers"
+      },
+      "date": "2026-11-29",
+      "chars": 0,
+      "excerpt": "",
+      "excerptI18n": {
+        "ru": "",
+        "en": "",
+        "de": ""
+      },
+      "degree": 2
+    },
+    {
+      "id": "it-software-messangers-talk",
+      "title": "talk",
+      "titleI18n": {
+        "ru": "talk",
+        "en": "talk",
+        "de": "talk"
+      },
+      "path": "./wiki/zqwy/it-software-messangers-talk.html",
+      "section": "it/software/messangers",
+      "sectionI18n": {
+        "ru": "it / software / messangers",
+        "en": "it / software / messangers",
+        "de": "it / software / messangers"
+      },
+      "category": "it",
+      "categoryLabel": "it",
+      "categoryLabelI18n": {
+        "ru": "it",
+        "en": "it / software / messangers",
+        "de": "it / software / messangers"
+      },
+      "date": "2026-11-29",
+      "chars": 0,
+      "excerpt": "",
+      "excerptI18n": {
+        "ru": "",
+        "en": "",
+        "de": ""
+      },
+      "degree": 2
+    },
+    {
+      "id": "it-software-messangers-teamspeak",
+      "title": "teamspeak",
+      "titleI18n": {
+        "ru": "teamspeak",
+        "en": "teamspeak",
+        "de": "teamspeak"
+      },
+      "path": "./wiki/zqwy/it-software-messangers-teamspeak.html",
+      "section": "it/software/messangers",
+      "sectionI18n": {
+        "ru": "it / software / messangers",
+        "en": "it / software / messangers",
+        "de": "it / software / messangers"
+      },
+      "category": "it",
+      "categoryLabel": "it",
+      "categoryLabelI18n": {
+        "ru": "it",
+        "en": "it / software / messangers",
+        "de": "it / software / messangers"
+      },
+      "date": "2026-11-29",
+      "chars": 0,
+      "excerpt": "",
+      "excerptI18n": {
+        "ru": "",
+        "en": "",
+        "de": ""
+      },
+      "degree": 2
+    },
+    {
+      "id": "it-software-messangers-telegram",
+      "title": "telegram",
+      "titleI18n": {
+        "ru": "telegram",
+        "en": "telegram",
+        "de": "telegram"
+      },
+      "path": "./wiki/zqwy/it-software-messangers-telegram.html",
+      "section": "it/software/messangers",
+      "sectionI18n": {
+        "ru": "it / software / messangers",
+        "en": "it / software / messangers",
+        "de": "it / software / messangers"
+      },
+      "category": "it",
+      "categoryLabel": "it",
+      "categoryLabelI18n": {
+        "ru": "it",
+        "en": "it / software / messangers",
+        "de": "it / software / messangers"
+      },
+      "date": "2026-11-29",
+      "chars": 0,
+      "excerpt": "",
+      "excerptI18n": {
+        "ru": "",
+        "en": "",
+        "de": ""
+      },
+      "degree": 2
     },
     {
       "id": "music-effects",
@@ -671,7 +1055,7 @@
         "en": "Дрилл — мрачное ответвление трэпа со скользящим басом, быстрыми триплетами и суровой подачей. Ритм создаёт ощущение тревоги и постоянного движения, а тексты часто описывают уличную жизнь. Жанр зародился в Чикаго, а позже получил развитие в Бруклине и Лондоне.",
         "de": "Дрилл — мрачное ответвление трэпа со скользящим басом, быстрыми триплетами и суровой подачей. Ритм создаёт ощущение тревоги и постоянного движения, а тексты часто описывают уличную жизнь. Жанр зародился в Чикаго, а позже получил развитие в Бруклине и Лондоне."
       },
-      "degree": 7
+      "degree": 8
     },
     {
       "id": "music-genres-дроун",
@@ -1471,7 +1855,7 @@
         "en": "Фолкотроника — гибрид фолка и электроники: полевые записи, народные инструменты и вокал соединяются с синтезаторами, семплами и цифровой обработкой. Ритм может быть как акустическим, так и запрограммированным, а пространство звука часто напоминает эмбиент. Жан",
         "de": "Фолкотроника — гибрид фолка и электроники: полевые записи, народные инструменты и вокал соединяются с синтезаторами, семплами и цифровой обработкой. Ритм может быть как акустическим, так и запрограммированным, а пространство звука часто напоминает эмбиент. Жан"
       },
-      "degree": 7
+      "degree": 6
     },
     {
       "id": "music-genres-фонк",
@@ -1919,7 +2303,7 @@
         "en": "In this particular phrase, that is indeed the case. However, my definition is more low-level, since it includes elements of the non-linguistic, specifically the sonic — let's call it phonetic — part. Although, in truth, phonetics does not consider the entire a",
         "de": "In genau dieser Formulierung stimmt das tatsächlich. Meine Definition ist jedoch niedrigschwelliger, denn sie schließt Elemente des nicht-linguistischen, sondern des klanglichen – sagen wir: phonetischen – Anteils ein. Obwohl die Phonetik wiederum nicht den ge"
       },
-      "degree": 10
+      "degree": 9
     },
     {
       "id": "rhymes-bedolapa",
@@ -1984,358 +2368,6 @@
         "de": "date: 2026-11-25 Kurze Sätze für das Spiel «Öhrchen» /game/whisper/ . Der Ton ist freundlich und leise, ohne Mikrofon und ohne Text von Nutzern. Leiser. Öhrchen atmet schon ruhiger. Hör zu, wie das Fell der Stimme lauscht. Ich bin da. Ich flüstere nur. Das lin"
       },
       "degree": 4
-    },
-    {
-      "id": "software-daw-opendaw",
-      "title": "opendaw",
-      "titleI18n": {
-        "ru": "opendaw",
-        "en": "opendaw",
-        "de": "opendaw"
-      },
-      "path": "./wiki/zqwy/software-daw-opendaw.html",
-      "section": "software/daw",
-      "sectionI18n": {
-        "ru": "software / daw",
-        "en": "software / daw",
-        "de": "software / daw"
-      },
-      "category": "software",
-      "categoryLabel": "software",
-      "categoryLabelI18n": {
-        "ru": "software",
-        "en": "software / daw",
-        "de": "software / daw"
-      },
-      "date": "2026-11-29",
-      "chars": 0,
-      "excerpt": "",
-      "excerptI18n": {
-        "ru": "",
-        "en": "",
-        "de": ""
-      },
-      "degree": 10
-    },
-    {
-      "id": "software-messangers-deltachat",
-      "title": "deltachat",
-      "titleI18n": {
-        "ru": "deltachat",
-        "en": "deltachat",
-        "de": "deltachat"
-      },
-      "path": "./wiki/zqwy/software-messangers-deltachat.html",
-      "section": "software/messangers",
-      "sectionI18n": {
-        "ru": "software / messangers",
-        "en": "software / messangers",
-        "de": "software / messangers"
-      },
-      "category": "software",
-      "categoryLabel": "software",
-      "categoryLabelI18n": {
-        "ru": "software",
-        "en": "software / messangers",
-        "de": "software / messangers"
-      },
-      "date": "2026-11-29",
-      "chars": 4102,
-      "excerpt": "Delta Chat — это мессенджер, который работает поверх обычной электронной почты, превращая письма в чаты. Его главное преимущество в том, что для регистрации не нужен номер телефона, а переписка защищена сквозным шифрованием. Вот пошаговая инструкция, как устан",
-      "excerptI18n": {
-        "ru": "Delta Chat — это мессенджер, который работает поверх обычной электронной почты, превращая письма в чаты. Его главное преимущество в том, что для регистрации не нужен номер телефона, а переписка защищена сквозным шифрованием. Вот пошаговая инструкция, как устан",
-        "en": "Delta Chat — это мессенджер, который работает поверх обычной электронной почты, превращая письма в чаты. Его главное преимущество в том, что для регистрации не нужен номер телефона, а переписка защищена сквозным шифрованием. Вот пошаговая инструкция, как устан",
-        "de": "Delta Chat — это мессенджер, который работает поверх обычной электронной почты, превращая письма в чаты. Его главное преимущество в том, что для регистрации не нужен номер телефона, а переписка защищена сквозным шифрованием. Вот пошаговая инструкция, как устан"
-      },
-      "degree": 12
-    },
-    {
-      "id": "software-messangers-discord",
-      "title": "discord",
-      "titleI18n": {
-        "ru": "discord",
-        "en": "discord",
-        "de": "discord"
-      },
-      "path": "./wiki/zqwy/software-messangers-discord.html",
-      "section": "software/messangers",
-      "sectionI18n": {
-        "ru": "software / messangers",
-        "en": "software / messangers",
-        "de": "software / messangers"
-      },
-      "category": "software",
-      "categoryLabel": "software",
-      "categoryLabelI18n": {
-        "ru": "software",
-        "en": "software / messangers",
-        "de": "software / messangers"
-      },
-      "date": "2026-11-29",
-      "chars": 0,
-      "excerpt": "",
-      "excerptI18n": {
-        "ru": "",
-        "en": "",
-        "de": ""
-      },
-      "degree": 2
-    },
-    {
-      "id": "software-messangers-jabber",
-      "title": "jabber",
-      "titleI18n": {
-        "ru": "jabber",
-        "en": "jabber",
-        "de": "jabber"
-      },
-      "path": "./wiki/zqwy/software-messangers-jabber.html",
-      "section": "software/messangers",
-      "sectionI18n": {
-        "ru": "software / messangers",
-        "en": "software / messangers",
-        "de": "software / messangers"
-      },
-      "category": "software",
-      "categoryLabel": "software",
-      "categoryLabelI18n": {
-        "ru": "software",
-        "en": "software / messangers",
-        "de": "software / messangers"
-      },
-      "date": "2026-11-29",
-      "chars": 0,
-      "excerpt": "",
-      "excerptI18n": {
-        "ru": "",
-        "en": "",
-        "de": ""
-      },
-      "degree": 2
-    },
-    {
-      "id": "software-messangers-matrix",
-      "title": "matrix",
-      "titleI18n": {
-        "ru": "matrix",
-        "en": "matrix",
-        "de": "matrix"
-      },
-      "path": "./wiki/zqwy/software-messangers-matrix.html",
-      "section": "software/messangers",
-      "sectionI18n": {
-        "ru": "software / messangers",
-        "en": "software / messangers",
-        "de": "software / messangers"
-      },
-      "category": "software",
-      "categoryLabel": "software",
-      "categoryLabelI18n": {
-        "ru": "software",
-        "en": "software / messangers",
-        "de": "software / messangers"
-      },
-      "date": "2026-11-29",
-      "chars": 0,
-      "excerpt": "",
-      "excerptI18n": {
-        "ru": "",
-        "en": "",
-        "de": ""
-      },
-      "degree": 2
-    },
-    {
-      "id": "software-messangers-simplex",
-      "title": "simplex",
-      "titleI18n": {
-        "ru": "simplex",
-        "en": "simplex",
-        "de": "simplex"
-      },
-      "path": "./wiki/zqwy/software-messangers-simplex.html",
-      "section": "software/messangers",
-      "sectionI18n": {
-        "ru": "software / messangers",
-        "en": "software / messangers",
-        "de": "software / messangers"
-      },
-      "category": "software",
-      "categoryLabel": "software",
-      "categoryLabelI18n": {
-        "ru": "software",
-        "en": "software / messangers",
-        "de": "software / messangers"
-      },
-      "date": "2026-11-29",
-      "chars": 0,
-      "excerpt": "",
-      "excerptI18n": {
-        "ru": "",
-        "en": "",
-        "de": ""
-      },
-      "degree": 2
-    },
-    {
-      "id": "software-messangers-skype",
-      "title": "skype",
-      "titleI18n": {
-        "ru": "skype",
-        "en": "skype",
-        "de": "skype"
-      },
-      "path": "./wiki/zqwy/software-messangers-skype.html",
-      "section": "software/messangers",
-      "sectionI18n": {
-        "ru": "software / messangers",
-        "en": "software / messangers",
-        "de": "software / messangers"
-      },
-      "category": "software",
-      "categoryLabel": "software",
-      "categoryLabelI18n": {
-        "ru": "software",
-        "en": "software / messangers",
-        "de": "software / messangers"
-      },
-      "date": "2026-11-29",
-      "chars": 0,
-      "excerpt": "",
-      "excerptI18n": {
-        "ru": "",
-        "en": "",
-        "de": ""
-      },
-      "degree": 2
-    },
-    {
-      "id": "software-messangers-summary",
-      "title": "summary",
-      "titleI18n": {
-        "ru": "summary",
-        "en": "summary",
-        "de": "summary"
-      },
-      "path": "./wiki/zqwy/software-messangers-summary.html",
-      "section": "software/messangers",
-      "sectionI18n": {
-        "ru": "software / messangers",
-        "en": "software / messangers",
-        "de": "software / messangers"
-      },
-      "category": "software",
-      "categoryLabel": "software",
-      "categoryLabelI18n": {
-        "ru": "software",
-        "en": "software / messangers",
-        "de": "software / messangers"
-      },
-      "date": "2026-11-29",
-      "chars": 0,
-      "excerpt": "",
-      "excerptI18n": {
-        "ru": "",
-        "en": "",
-        "de": ""
-      },
-      "degree": 2
-    },
-    {
-      "id": "software-messangers-talk",
-      "title": "talk",
-      "titleI18n": {
-        "ru": "talk",
-        "en": "talk",
-        "de": "talk"
-      },
-      "path": "./wiki/zqwy/software-messangers-talk.html",
-      "section": "software/messangers",
-      "sectionI18n": {
-        "ru": "software / messangers",
-        "en": "software / messangers",
-        "de": "software / messangers"
-      },
-      "category": "software",
-      "categoryLabel": "software",
-      "categoryLabelI18n": {
-        "ru": "software",
-        "en": "software / messangers",
-        "de": "software / messangers"
-      },
-      "date": "2026-11-29",
-      "chars": 0,
-      "excerpt": "",
-      "excerptI18n": {
-        "ru": "",
-        "en": "",
-        "de": ""
-      },
-      "degree": 2
-    },
-    {
-      "id": "software-messangers-teamspeak",
-      "title": "teamspeak",
-      "titleI18n": {
-        "ru": "teamspeak",
-        "en": "teamspeak",
-        "de": "teamspeak"
-      },
-      "path": "./wiki/zqwy/software-messangers-teamspeak.html",
-      "section": "software/messangers",
-      "sectionI18n": {
-        "ru": "software / messangers",
-        "en": "software / messangers",
-        "de": "software / messangers"
-      },
-      "category": "software",
-      "categoryLabel": "software",
-      "categoryLabelI18n": {
-        "ru": "software",
-        "en": "software / messangers",
-        "de": "software / messangers"
-      },
-      "date": "2026-11-29",
-      "chars": 0,
-      "excerpt": "",
-      "excerptI18n": {
-        "ru": "",
-        "en": "",
-        "de": ""
-      },
-      "degree": 2
-    },
-    {
-      "id": "software-messangers-telegram",
-      "title": "telegram",
-      "titleI18n": {
-        "ru": "telegram",
-        "en": "telegram",
-        "de": "telegram"
-      },
-      "path": "./wiki/zqwy/software-messangers-telegram.html",
-      "section": "software/messangers",
-      "sectionI18n": {
-        "ru": "software / messangers",
-        "en": "software / messangers",
-        "de": "software / messangers"
-      },
-      "category": "software",
-      "categoryLabel": "software",
-      "categoryLabelI18n": {
-        "ru": "software",
-        "en": "software / messangers",
-        "de": "software / messangers"
-      },
-      "date": "2026-11-29",
-      "chars": 0,
-      "excerpt": "",
-      "excerptI18n": {
-        "ru": "",
-        "en": "",
-        "de": ""
-      },
-      "degree": 2
     },
     {
       "id": "sound-design-панорамирование",
@@ -2623,7 +2655,7 @@
         "en": "Эмбиент это относится к созданию музыкального пространства и атмосферы однако с таким утверждением ведь что угодно создаёт пространство и атмосферу? вот это как раз и не так, так как что угодно не обязательно использует объёмное пространство и тем самым напоми",
         "de": "Эмбиент это относится к созданию музыкального пространства и атмосферы однако с таким утверждением ведь что угодно создаёт пространство и атмосферу? вот это как раз и не так, так как что угодно не обязательно использует объёмное пространство и тем самым напоми"
       },
-      "degree": 8
+      "degree": 7
     },
     {
       "id": "tiddly-notes-folk-muzikal-nii-zhanr",
@@ -2783,7 +2815,7 @@
         "en": "Операционная система это такой набор программных утилит, что позволяет использовать устройство со всеми его компонентами и возможностями. Существует не малое множество ОС а сколько ядер, ох это уже совсем другой вопрос , и на данный момент опишу именно те, как",
         "de": "Операционная система это такой набор программных утилит, что позволяет использовать устройство со всеми его компонентами и возможностями. Существует не малое множество ОС а сколько ядер, ох это уже совсем другой вопрос , и на данный момент опишу именно те, как"
       },
-      "degree": 4
+      "degree": 3
     },
     {
       "id": "tiddly-notes-kiber-logos",
@@ -3359,7 +3391,7 @@
         "en": "Аксолотля окружает лабиринт. Оглядывается и всматривается в стенку, которая является поворотом ведущий вглубь лабиринта. Акс медленно разворачивается, проводит взглядом по мокрым стенам, на секунду замирает у поворота, ведущего всё глубже. Вода здесь темнее и ",
         "de": "Аксолотля окружает лабиринт. Оглядывается и всматривается в стенку, которая является поворотом ведущий вглубь лабиринта. Акс медленно разворачивается, проводит взглядом по мокрым стенам, на секунду замирает у поворота, ведущего всё глубже. Вода здесь темнее и "
       },
-      "degree": 3
+      "degree": 2
     },
     {
       "id": "tiddly-notes-algiz",
@@ -3577,7 +3609,7 @@
       "source": "aesthics-folk",
       "target": "phi-sound-but-text",
       "kind": "similar",
-      "weight": 0.201
+      "weight": 0.2
     },
     {
       "source": "aesthics-folk",
@@ -3601,19 +3633,31 @@
       "source": "animals-birds-индийский-бегунок",
       "target": "music-genres-лофи",
       "kind": "similar",
-      "weight": 0.161
+      "weight": 0.162
     },
     {
-      "source": "linux-ubuntu-studio",
+      "source": "it-linux-ubuntu-studio",
       "target": "tiddly-notes-kakie-suschestvuyut-os",
       "kind": "similar",
-      "weight": 0.176
+      "weight": 0.175
+    },
+    {
+      "source": "it-linux-ubuntu-studio",
+      "target": "it-os-sel4",
+      "kind": "similar",
+      "weight": 0.171
+    },
+    {
+      "source": "it-os-sel4",
+      "target": "it-software-messangers-deltachat",
+      "kind": "similar",
+      "weight": 0.177
     },
     {
       "source": "music-effects",
       "target": "sound-design-панорамирование",
       "kind": "similar",
-      "weight": 0.187
+      "weight": 0.186
     },
     {
       "source": "music-effects",
@@ -3625,7 +3669,7 @@
       "source": "music-effects",
       "target": "phi-sound-but-text",
       "kind": "similar",
-      "weight": 0.169
+      "weight": 0.168
     },
     {
       "source": "music-effects",
@@ -3637,7 +3681,7 @@
       "source": "music-genres-авантгард",
       "target": "music-genres-рнб",
       "kind": "similar",
-      "weight": 0.193
+      "weight": 0.194
     },
     {
       "source": "music-genres-авантгард",
@@ -3673,7 +3717,7 @@
       "source": "music-genres-басс",
       "target": "music-genres-харш",
       "kind": "similar",
-      "weight": 0.177
+      "weight": 0.178
     },
     {
       "source": "music-genres-басс",
@@ -3685,7 +3729,7 @@
       "source": "music-genres-бит",
       "target": "music-genres-трэп",
       "kind": "similar",
-      "weight": 0.205
+      "weight": 0.206
     },
     {
       "source": "music-genres-бит",
@@ -3697,7 +3741,7 @@
       "source": "music-genres-бит",
       "target": "music-genres-классическая",
       "kind": "similar",
-      "weight": 0.176
+      "weight": 0.175
     },
     {
       "source": "music-genres-бит",
@@ -3709,13 +3753,13 @@
       "source": "music-genres-брейкбит",
       "target": "music-genres-бумбэп",
       "kind": "similar",
-      "weight": 0.206
+      "weight": 0.207
     },
     {
       "source": "music-genres-брейкбит",
       "target": "music-genres-техно",
       "kind": "similar",
-      "weight": 0.199
+      "weight": 0.2
     },
     {
       "source": "music-genres-брейкбит",
@@ -3733,7 +3777,7 @@
       "source": "music-genres-бумбэп",
       "target": "music-genres-лофи",
       "kind": "similar",
-      "weight": 0.263
+      "weight": 0.264
     },
     {
       "source": "music-genres-бумбэп",
@@ -3757,7 +3801,7 @@
       "source": "music-genres-вэйв",
       "target": "music-genres-эмбиент",
       "kind": "similar",
-      "weight": 0.244
+      "weight": 0.243
     },
     {
       "source": "music-genres-вэйв",
@@ -3793,7 +3837,7 @@
       "source": "music-genres-гиперпоп",
       "target": "music-genres-техно",
       "kind": "similar",
-      "weight": 0.175
+      "weight": 0.176
     },
     {
       "source": "music-genres-гиперпоп",
@@ -3901,25 +3945,25 @@
       "source": "music-genres-джаз",
       "target": "music-genres-классическая",
       "kind": "similar",
-      "weight": 0.196
+      "weight": 0.195
     },
     {
       "source": "music-genres-джаз",
       "target": "music-genres-днб",
       "kind": "similar",
-      "weight": 0.184
+      "weight": 0.185
     },
     {
       "source": "music-genres-джаз",
       "target": "music-genres-лофи",
       "kind": "similar",
-      "weight": 0.184
+      "weight": 0.185
     },
     {
       "source": "music-genres-джаз",
       "target": "music-genres-неоклассическая",
       "kind": "similar",
-      "weight": 0.177
+      "weight": 0.178
     },
     {
       "source": "music-genres-днб",
@@ -3961,7 +4005,7 @@
       "source": "music-genres-дрилл",
       "target": "music-genres-мидтемпо",
       "kind": "similar",
-      "weight": 0.186
+      "weight": 0.183
     },
     {
       "source": "music-genres-дрилл",
@@ -4009,13 +4053,13 @@
       "source": "music-genres-едм",
       "target": "music-genres-электро",
       "kind": "similar",
-      "weight": 0.17
+      "weight": 0.171
     },
     {
       "source": "music-genres-идм",
       "target": "music-genres-мидтемпо",
       "kind": "similar",
-      "weight": 0.185
+      "weight": 0.186
     },
     {
       "source": "music-genres-идм",
@@ -4063,13 +4107,13 @@
       "source": "music-genres-инди",
       "target": "music-genres-синтпоп",
       "kind": "similar",
-      "weight": 0.186
+      "weight": 0.187
     },
     {
       "source": "music-genres-инди",
       "target": "music-genres-неоклассическая",
       "kind": "similar",
-      "weight": 0.172
+      "weight": 0.171
     },
     {
       "source": "music-genres-инди",
@@ -4111,7 +4155,7 @@
       "source": "music-genres-лофи",
       "target": "music-genres-нойз",
       "kind": "similar",
-      "weight": 0.183
+      "weight": 0.184
     },
     {
       "source": "music-genres-лофи",
@@ -4123,7 +4167,7 @@
       "source": "music-genres-лофи",
       "target": "music-genres-фолкотроника",
       "kind": "similar",
-      "weight": 0.172
+      "weight": 0.171
     },
     {
       "source": "music-genres-лофи",
@@ -4135,7 +4179,7 @@
       "source": "music-genres-метал",
       "target": "music-genres-хардкор",
       "kind": "similar",
-      "weight": 0.218
+      "weight": 0.219
     },
     {
       "source": "music-genres-метал",
@@ -4165,7 +4209,7 @@
       "source": "music-genres-мидтемпо",
       "target": "music-genres-техно",
       "kind": "similar",
-      "weight": 0.193
+      "weight": 0.194
     },
     {
       "source": "music-genres-мидтемпо",
@@ -4177,7 +4221,7 @@
       "source": "music-genres-мидтемпо",
       "target": "music-genres-транс",
       "kind": "similar",
-      "weight": 0.173
+      "weight": 0.174
     },
     {
       "source": "music-genres-неоклассическая",
@@ -4189,7 +4233,7 @@
       "source": "music-genres-нойз",
       "target": "tiddly-notes-embient-muzikal-nii-zhanr",
       "kind": "similar",
-      "weight": 0.205
+      "weight": 0.206
     },
     {
       "source": "music-genres-нойз",
@@ -4229,7 +4273,7 @@
     },
     {
       "source": "music-genres-оркестровая",
-      "target": "music-genres-фолкотроника",
+      "target": "music-genres-дрилл",
       "kind": "similar",
       "weight": 0.162
     },
@@ -4237,7 +4281,7 @@
       "source": "music-genres-панк",
       "target": "music-genres-хардкор",
       "kind": "similar",
-      "weight": 0.203
+      "weight": 0.204
     },
     {
       "source": "music-genres-панк",
@@ -4271,13 +4315,13 @@
     },
     {
       "source": "music-genres-пиано",
-      "target": "music-genres-гитара",
+      "target": "music-genres-бит",
       "kind": "similar",
       "weight": 0.16
     },
     {
       "source": "music-genres-пиано",
-      "target": "music-genres-бит",
+      "target": "music-genres-гитара",
       "kind": "similar",
       "weight": 0.16
     },
@@ -4309,13 +4353,13 @@
       "source": "music-genres-рок",
       "target": "music-genres-днб",
       "kind": "similar",
-      "weight": 0.16
+      "weight": 0.161
     },
     {
       "source": "music-genres-рэйв",
       "target": "music-genres-техно",
       "kind": "similar",
-      "weight": 0.228
+      "weight": 0.229
     },
     {
       "source": "music-genres-рэйв",
@@ -4327,7 +4371,7 @@
       "source": "music-genres-рэйв",
       "target": "music-genres-хаус",
       "kind": "similar",
-      "weight": 0.186
+      "weight": 0.187
     },
     {
       "source": "music-genres-рэйв",
@@ -4351,7 +4395,7 @@
       "source": "music-genres-синтпоп",
       "target": "music-genres-электро",
       "kind": "similar",
-      "weight": 0.196
+      "weight": 0.197
     },
     {
       "source": "music-genres-синтпоп",
@@ -4363,7 +4407,7 @@
       "source": "music-genres-синтпоп",
       "target": "music-genres-хаус",
       "kind": "similar",
-      "weight": 0.165
+      "weight": 0.166
     },
     {
       "source": "music-genres-синтпоп",
@@ -4375,7 +4419,7 @@
       "source": "music-genres-техно",
       "target": "music-genres-транс",
       "kind": "similar",
-      "weight": 0.252
+      "weight": 0.253
     },
     {
       "source": "music-genres-техно",
@@ -4465,7 +4509,7 @@
       "source": "music-genres-трэп",
       "target": "music-genres-дрилл",
       "kind": "similar",
-      "weight": 0.163
+      "weight": 0.162
     },
     {
       "source": "music-genres-фолк",
@@ -4483,23 +4527,23 @@
       "source": "music-genres-фолкотроника",
       "target": "music-genres-электро",
       "kind": "similar",
-      "weight": 0.225
+      "weight": 0.226
     },
     {
       "source": "music-genres-фолкотроника",
       "target": "music-genres-эмбиент",
       "kind": "similar",
-      "weight": 0.179
-    },
-    {
-      "source": "music-genres-фолкотроника",
-      "target": "tiddly-notes-embient-muzikal-nii-zhanr",
-      "kind": "similar",
-      "weight": 0.169
+      "weight": 0.178
     },
     {
       "source": "music-genres-фолкотроника",
       "target": "music-genres-хардкор",
+      "kind": "similar",
+      "weight": 0.168
+    },
+    {
+      "source": "music-genres-фолкотроника",
+      "target": "tiddly-notes-embient-muzikal-nii-zhanr",
       "kind": "similar",
       "weight": 0.168
     },
@@ -4531,7 +4575,7 @@
       "source": "music-genres-хардкор",
       "target": "music-genres-днб",
       "kind": "similar",
-      "weight": 0.169
+      "weight": 0.17
     },
     {
       "source": "music-genres-хардкор",
@@ -4621,7 +4665,7 @@
       "source": "music-genres-эмбиент",
       "target": "tiddly-notes-embient-muzikal-nii-zhanr",
       "kind": "similar",
-      "weight": 0.186
+      "weight": 0.185
     },
     {
       "source": "music-genres-эмбиент",
@@ -4651,7 +4695,7 @@
       "source": "music-albums-why-not",
       "target": "tiddly-notes-pochemu-net",
       "kind": "similar",
-      "weight": 0.371
+      "weight": 0.372
     },
     {
       "source": "phi-author",
@@ -4675,7 +4719,7 @@
       "source": "phi-soc",
       "target": "phi-sound-but-text",
       "kind": "similar",
-      "weight": 0.173
+      "weight": 0.172
     },
     {
       "source": "phi-sound-but-text",
@@ -4691,27 +4735,21 @@
     },
     {
       "source": "phi-sound-but-text",
-      "target": "tiddly-notes-kto-takoi-muzikant",
+      "target": "rhymes-whisper",
       "kind": "similar",
-      "weight": 0.177
+      "weight": 0.175
     },
     {
       "source": "phi-sound-but-text",
-      "target": "rhymes-whisper",
+      "target": "tiddly-notes-kto-takoi-muzikant",
       "kind": "similar",
-      "weight": 0.174
+      "weight": 0.175
     },
     {
       "source": "rhymes-bedolapa",
       "target": "rhymes-whisper",
       "kind": "similar",
       "weight": 0.265
-    },
-    {
-      "source": "software-messangers-deltachat",
-      "target": "tiddly-notes-kakie-suschestvuyut-os",
-      "kind": "similar",
-      "weight": 0.16
     },
     {
       "source": "tiddly-notes-bass-mitsva",
@@ -4855,7 +4893,7 @@
       "source": "tiddly-notes-embient-muzikal-nii-zhanr",
       "target": "tiddly-notes-muzikal-nie-zhanri",
       "kind": "similar",
-      "weight": 0.173
+      "weight": 0.172
     },
     {
       "source": "tiddly-notes-embient-muzikal-nii-zhanr",
@@ -4867,13 +4905,7 @@
       "source": "tiddly-notes-embient-muzikal-nii-zhanr",
       "target": "music-genres-вэйв",
       "kind": "similar",
-      "weight": 0.164
-    },
-    {
-      "source": "tiddly-notes-embient-muzikal-nii-zhanr",
-      "target": "tiddly-notes-akt-1-glava-2-pervaya-vstrecha",
-      "kind": "similar",
-      "weight": 0.159
+      "weight": 0.163
     },
     {
       "source": "tiddly-notes-folk-muzikal-nii-zhanr",
@@ -4889,13 +4921,13 @@
     },
     {
       "source": "tiddly-notes-folk-muzikal-nii-zhanr",
-      "target": "tiddly-notes-pishu-muziku",
+      "target": "tiddly-notes-iz-svoego",
       "kind": "similar",
       "weight": 0.174
     },
     {
       "source": "tiddly-notes-folk-muzikal-nii-zhanr",
-      "target": "tiddly-notes-iz-svoego",
+      "target": "tiddly-notes-pishu-muziku",
       "kind": "similar",
       "weight": 0.174
     },
@@ -4927,19 +4959,19 @@
       "source": "tiddly-notes-iom-kippur",
       "target": "tiddly-notes-iz-svoego",
       "kind": "similar",
-      "weight": 0.377
+      "weight": 0.378
     },
     {
       "source": "tiddly-notes-iom-kippur",
       "target": "tiddly-notes-pochemu-net",
       "kind": "similar",
-      "weight": 0.245
+      "weight": 0.246
     },
     {
       "source": "tiddly-notes-iz-svoego",
       "target": "tiddly-notes-aksolotl",
       "kind": "similar",
-      "weight": 0.377
+      "weight": 0.378
     },
     {
       "source": "tiddly-notes-iz-svoego",
@@ -4963,7 +4995,7 @@
       "source": "tiddly-notes-kakie-suschestvuyut-os",
       "target": "tiddly-notes-koadaptatsiya-zmei-predposilki-k-gipoteze",
       "kind": "similar",
-      "weight": 0.166
+      "weight": 0.165
     },
     {
       "source": "tiddly-notes-kiber-logos",
@@ -5011,13 +5043,13 @@
       "source": "tiddly-notes-kto-takoi-muzikant",
       "target": "tiddly-notes-folk-muzikal-nii-zhanr",
       "kind": "similar",
-      "weight": 0.161
+      "weight": 0.162
     },
     {
       "source": "tiddly-notes-kto-takoi-muzikant",
       "target": "tiddly-notes-biela",
       "kind": "similar",
-      "weight": 0.159
+      "weight": 0.16
     },
     {
       "source": "tiddly-notes-kuzya",
@@ -5047,13 +5079,13 @@
       "source": "tiddly-notes-muzikal-nie-zhanri",
       "target": "music-genres-мидтемпо",
       "kind": "similar",
-      "weight": 0.164
+      "weight": 0.165
     },
     {
       "source": "tiddly-notes-nekto",
       "target": "tiddly-notes-pochemu-net",
       "kind": "similar",
-      "weight": 0.217
+      "weight": 0.218
     },
     {
       "source": "tiddly-notes-nekto",
@@ -5077,13 +5109,13 @@
       "source": "tiddly-notes-novaya-skrizhal",
       "target": "zemic-01-2-скрижаль",
       "kind": "similar",
-      "weight": 0.177
+      "weight": 0.178
     },
     {
       "source": "tiddly-notes-novaya-skrizhal",
       "target": "tiddly-notes-algiz",
       "kind": "similar",
-      "weight": 0.169
+      "weight": 0.17
     },
     {
       "source": "tiddly-notes-novaya-skrizhal",
@@ -5101,7 +5133,7 @@
       "source": "tiddly-notes-pochemu-net",
       "target": "tiddly-notes-aksolotl",
       "kind": "similar",
-      "weight": 0.245
+      "weight": 0.246
     },
     {
       "source": "tiddly-notes-pochemu-net",
@@ -5149,7 +5181,7 @@
       "source": "tiddly-notes-algiz",
       "target": "tiddly-notes-biela",
       "kind": "similar",
-      "weight": 0.188
+      "weight": 0.187
     },
     {
       "source": "tiddly-notes-algiz",
@@ -5173,7 +5205,7 @@
       "source": "updates-1-1",
       "target": "music-effects",
       "kind": "similar",
-      "weight": 0.16
+      "weight": 0.159
     },
     {
       "source": "zemic-01-1-пробуждение-у-скрижали",
@@ -5185,7 +5217,7 @@
       "source": "zemic-01-2-скрижаль",
       "target": "tiddly-notes-nekto",
       "kind": "similar",
-      "weight": 0.16
+      "weight": 0.161
     },
     {
       "source": "animals-birds-индийский-бегунок",
@@ -5201,21 +5233,147 @@
     },
     {
       "source": "bio-whoami",
-      "target": "software-messangers-deltachat",
+      "target": "it-software-messangers-deltachat",
       "kind": "similar",
       "weight": 0.133
     },
     {
-      "source": "dev-cline",
-      "target": "dev-opencode",
+      "source": "it-dev-cline",
+      "target": "it-dev-opencode",
       "kind": "similar",
       "weight": 0.127
     },
     {
-      "source": "linux-ubuntu-studio",
-      "target": "phi-sound-but-text",
+      "source": "it-dev-cline",
+      "target": "it-linux-ubuntu-studio",
       "kind": "similar",
-      "weight": 0.153
+      "weight": 0.127
+    },
+    {
+      "source": "it-dev-opencode",
+      "target": "it-linux-ubuntu-studio",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "it-software-daw-opendaw",
+      "target": "it-dev-cline",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "it-software-daw-opendaw",
+      "target": "it-dev-opencode",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "it-software-messangers-discord",
+      "target": "it-dev-cline",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "it-software-messangers-discord",
+      "target": "it-dev-opencode",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "it-software-messangers-jabber",
+      "target": "it-dev-cline",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "it-software-messangers-jabber",
+      "target": "it-dev-opencode",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "it-software-messangers-matrix",
+      "target": "it-dev-cline",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "it-software-messangers-matrix",
+      "target": "it-dev-opencode",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "it-software-messangers-simplex",
+      "target": "it-dev-cline",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "it-software-messangers-simplex",
+      "target": "it-dev-opencode",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "it-software-messangers-skype",
+      "target": "it-dev-cline",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "it-software-messangers-skype",
+      "target": "it-dev-opencode",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "it-software-messangers-summary",
+      "target": "it-dev-cline",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "it-software-messangers-summary",
+      "target": "it-dev-opencode",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "it-software-messangers-talk",
+      "target": "it-dev-cline",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "it-software-messangers-talk",
+      "target": "it-dev-opencode",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "it-software-messangers-teamspeak",
+      "target": "it-dev-cline",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "it-software-messangers-teamspeak",
+      "target": "it-dev-opencode",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "it-software-messangers-telegram",
+      "target": "it-dev-cline",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "it-software-messangers-telegram",
+      "target": "it-dev-opencode",
+      "kind": "similar",
+      "weight": 0.127
     },
     {
       "source": "music-albums-why-not",
@@ -5249,123 +5407,9 @@
     },
     {
       "source": "rhymes-bedolapa",
-      "target": "linux-ubuntu-studio",
+      "target": "it-linux-ubuntu-studio",
       "kind": "similar",
       "weight": 0.135
-    },
-    {
-      "source": "software-daw-opendaw",
-      "target": "software-messangers-deltachat",
-      "kind": "similar",
-      "weight": 0.127
-    },
-    {
-      "source": "software-daw-opendaw",
-      "target": "software-messangers-discord",
-      "kind": "similar",
-      "weight": 0.127
-    },
-    {
-      "source": "software-messangers-discord",
-      "target": "software-messangers-deltachat",
-      "kind": "similar",
-      "weight": 0.127
-    },
-    {
-      "source": "software-messangers-jabber",
-      "target": "software-daw-opendaw",
-      "kind": "similar",
-      "weight": 0.127
-    },
-    {
-      "source": "software-messangers-jabber",
-      "target": "software-messangers-deltachat",
-      "kind": "similar",
-      "weight": 0.127
-    },
-    {
-      "source": "software-messangers-matrix",
-      "target": "software-daw-opendaw",
-      "kind": "similar",
-      "weight": 0.127
-    },
-    {
-      "source": "software-messangers-matrix",
-      "target": "software-messangers-deltachat",
-      "kind": "similar",
-      "weight": 0.127
-    },
-    {
-      "source": "software-messangers-simplex",
-      "target": "software-daw-opendaw",
-      "kind": "similar",
-      "weight": 0.127
-    },
-    {
-      "source": "software-messangers-simplex",
-      "target": "software-messangers-deltachat",
-      "kind": "similar",
-      "weight": 0.127
-    },
-    {
-      "source": "software-messangers-skype",
-      "target": "software-daw-opendaw",
-      "kind": "similar",
-      "weight": 0.127
-    },
-    {
-      "source": "software-messangers-skype",
-      "target": "software-messangers-deltachat",
-      "kind": "similar",
-      "weight": 0.127
-    },
-    {
-      "source": "software-messangers-summary",
-      "target": "software-daw-opendaw",
-      "kind": "similar",
-      "weight": 0.127
-    },
-    {
-      "source": "software-messangers-summary",
-      "target": "software-messangers-deltachat",
-      "kind": "similar",
-      "weight": 0.127
-    },
-    {
-      "source": "software-messangers-talk",
-      "target": "software-daw-opendaw",
-      "kind": "similar",
-      "weight": 0.127
-    },
-    {
-      "source": "software-messangers-talk",
-      "target": "software-messangers-deltachat",
-      "kind": "similar",
-      "weight": 0.127
-    },
-    {
-      "source": "software-messangers-teamspeak",
-      "target": "software-daw-opendaw",
-      "kind": "similar",
-      "weight": 0.127
-    },
-    {
-      "source": "software-messangers-teamspeak",
-      "target": "software-messangers-deltachat",
-      "kind": "similar",
-      "weight": 0.127
-    },
-    {
-      "source": "software-messangers-telegram",
-      "target": "software-daw-opendaw",
-      "kind": "similar",
-      "weight": 0.127
-    },
-    {
-      "source": "software-messangers-telegram",
-      "target": "software-messangers-deltachat",
-      "kind": "similar",
-      "weight": 0.127
     },
     {
       "source": "sound-design-панорамирование",
@@ -5383,11 +5427,11 @@
       "source": "tiddly-notes-postgres",
       "target": "tiddly-notes-novaya-skrizhal",
       "kind": "similar",
-      "weight": 0.154
+      "weight": 0.153
     },
     {
       "source": "tiddly-notes-retsept-blyuda",
-      "target": "linux-ubuntu-studio",
+      "target": "it-linux-ubuntu-studio",
       "kind": "similar",
       "weight": 0.127
     },
@@ -5395,13 +5439,13 @@
       "source": "tiddly-notes-utopicheskoe-buduschee",
       "target": "tiddly-notes-algiz",
       "kind": "similar",
-      "weight": 0.155
+      "weight": 0.154
     },
     {
       "source": "tiddly-notes-aks",
       "target": "tiddly-notes-akt-1-glava-2-pervaya-vstrecha",
       "kind": "similar",
-      "weight": 0.156
+      "weight": 0.155
     },
     {
       "source": "updates-1-1",
@@ -5445,21 +5489,12 @@
       }
     },
     {
-      "id": "dev",
-      "label": "dev",
+      "id": "it",
+      "label": "it",
       "labelI18n": {
-        "ru": "dev",
-        "en": "Dev",
-        "de": "Entwicklung"
-      }
-    },
-    {
-      "id": "linux",
-      "label": "linux",
-      "labelI18n": {
-        "ru": "linux",
-        "en": "Linux",
-        "de": "Linux"
+        "ru": "it",
+        "en": "it / dev",
+        "de": "it / dev"
       }
     },
     {
@@ -5496,15 +5531,6 @@
         "ru": "rhymes",
         "en": "Rhymes",
         "de": "Reime"
-      }
-    },
-    {
-      "id": "software",
-      "label": "software",
-      "labelI18n": {
-        "ru": "software",
-        "en": "software / daw",
-        "de": "software / daw"
       }
     },
     {
@@ -5545,10 +5571,10 @@
     }
   ],
   "stats": {
-    "nodes": 111,
-    "links": 310,
+    "nodes": 112,
+    "links": 312,
     "reference": 1,
     "series": 2,
-    "similar": 307
+    "similar": 309
   }
 }

@@ -37,7 +37,7 @@
           }
         }
         var language = s && s.language ? s.language : "ru";
-        document.documentElement.lang = ["ru", "en", "de"].indexOf(language) >= 0 ? language : "ru";
+        document.documentElement.lang = ["en", "et", "de", "ru"].indexOf(language) >= 0 ? language : "ru";
       } catch (e) {
         document.documentElement.dataset.theme = "dark";
         document.documentElement.dataset.palette = "default";

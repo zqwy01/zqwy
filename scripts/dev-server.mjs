@@ -401,7 +401,7 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPat
 if (isMain) {
   createServer().listen(PORT, HOST, () => {
     console.log(`zqwy dev-сервер с редактором заметок: http://localhost:${PORT}/dev/`);
-    console.log("Правки пишутся в src/notes/<ru|en|de>/ и пересобирают dev/wiki/zqwy + dev/data.");
+    console.log("Правки пишутся в src/notes/<en|et|de|ru>/ и пересобирают dev/wiki/zqwy + dev/data.");
     console.log("Собранная версия (npm run build) редактор не содержит.");
   });
 }

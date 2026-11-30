@@ -118,7 +118,7 @@
           }
         }
         var language = s && s.language ? s.language : "ru";
-        document.documentElement.lang = ["ru", "en", "de"].indexOf(language) >= 0 ? language : "ru";
+        document.documentElement.lang = ["en", "et", "de", "ru"].indexOf(language) >= 0 ? language : "ru";
       } catch (e) { document.documentElement.dataset.theme = "dark"; document.documentElement.dataset.palette = "default"; }
     })();
   </script>
@@ -204,12 +204,13 @@
                 var labels = {
                   ru: { canvas: "Canvas · физика", d3: "D3 · force", cytoscape: "Cytoscape", orbit: "Орбиты", sigma: "Sigma.js", vis: "vis.js · Network", joint: "JointJS", "force-graph": "force-graph", springy: "Springy", force3d: "3d-force-graph" },
                   en: { canvas: "Canvas · physics", d3: "D3 · force", cytoscape: "Cytoscape", orbit: "Orbits", sigma: "Sigma.js", vis: "vis.js · Network", joint: "JointJS", "force-graph": "force-graph", springy: "Springy", force3d: "3d-force-graph" },
+                  et: { canvas: "Canvas · füüsika", d3: "D3 · force", cytoscape: "Cytoscape", orbit: "Orbiidid", sigma: "Sigma.js", vis: "vis.js · Network", joint: "JointJS", "force-graph": "force-graph", springy: "Springy", force3d: "3d-force-graph" },
                   de: { canvas: "Canvas · Physik", d3: "D3 · force", cytoscape: "Cytoscape", orbit: "Orbits", sigma: "Sigma.js", vis: "vis.js · Network", joint: "JointJS", "force-graph": "force-graph", springy: "Springy", force3d: "3d-force-graph" }
                 };
                 var lang = document.documentElement.lang;
-                if (["ru", "en", "de"].indexOf(lang) < 0) lang = "ru";
+                if (["en", "et", "de", "ru"].indexOf(lang) < 0) lang = "ru";
                 var text = labels[lang];
-                var engineLabel = { ru: "Движок", en: "Engine", de: "Engine" }[lang];
+                var engineLabel = { ru: "Движок", en: "Engine", et: "Mootor", de: "Engine" }[lang];
                 var trigger = root.querySelector(".graph-engine-select-trigger");
                 var menu = root.querySelector(".graph-engine-select-menu");
                 var host = root.querySelector(".graph-engine-select-icon");

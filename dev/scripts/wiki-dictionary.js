@@ -4,7 +4,7 @@
 const SITE_ROOT = new URL("../", import.meta.url).href;
 const DATA_URL = new URL("../data/wiki-dictionary.json", import.meta.url).href;
 const PAGE_SIZE = 150;
-const LANGUAGES = ["ru", "en", "de"];
+const LANGUAGES = ["en", "et", "de", "ru"];
 
 const TEXT = {
   ru: {
@@ -24,6 +24,15 @@ const TEXT = {
     noteCount: "notes", wordCount: "occurrences", inNotes: "Used in notes",
     openGraph: "Explore connections in the word graph →", openNote: "Open note →",
     more: "Show more", close: "Close", retry: "Retry", stopWord: "stop word", shortWord: "short",
+  },
+  et: {
+    loading: "Sõnastiku laadimine…", error: "Sõnastik pole saadaval. Käivita npm run notes.",
+    words: "sõnad", notes: "märkmed", occurrences: "esinemised",
+    searchHint: "Midagi ei leitud", selected: "valitud",
+    detailEmpty: "Vali sõna, et näha, kus seda kasutati.",
+    noteCount: "märkmed", wordCount: "esinemised", inNotes: "Kasutatud märkmetes",
+    openGraph: "Uuri seoseid sõnagraafis →", openNote: "Ava märge →",
+    more: "Näita rohkem", close: "Sulge", retry: "Proovi uuesti", stopWord: "peatussõna", shortWord: "lühike",
   },
   de: {
     loading: "Wörterbuch wird geladen…", error: "Wörterbuch nicht verfügbar. Führe npm run notes aus.",

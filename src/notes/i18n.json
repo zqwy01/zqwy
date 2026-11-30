@@ -2,97 +2,180 @@
   "titles": {
     "aesthics/folk.md": {
       "en": "Aesthetics: Indie Folk",
+      "et": "Esteetika: indie folk",
       "de": "Ästhetik: Indie-Folk"
     },
     "bio/whoami.md": {
       "en": "Source: [removed]",
+      "et": "Allikas: [eemaldatud]",
       "de": "Quelle: [entfernt]"
     },
     "linux/ubuntu_studio.md": {
       "en": "Ubuntu Studio",
+      "et": "Ubuntu Studio",
       "de": "Ubuntu Studio"
     },
     "messangers/deltachat.md": {
       "en": "Delta Chat",
+      "et": "Delta Chat",
       "de": "Delta Chat"
     },
     "music_albums/death_to_capital.md": {
       "en": "Crises, Sudden Spikes, Emotional Outbursts",
+      "et": "Kriisid, äkklöögid, emotsionaalsed puhangud",
       "de": "Krisen, plötzliche Ausschläge, emotionale Ausbrüche"
     },
     "music_albums/Why Not.md": {
       "en": "Why Not",
+      "et": "Miks mitte",
       "de": "Warum nicht"
     },
     "music/effects.md": {
       "en": "List of Music Effects",
+      "et": "Muusikaefektide loend",
       "de": "Liste der Musikeffekte"
     },
     "phi/author.md": {
       "en": "Authorship",
+      "et": "Autorsus",
       "de": "Urheberschaft"
     },
     "phi/factory.md": {
       "en": "AI Production",
+      "et": "AI tootmine",
       "de": "KI-Produktion"
     },
     "phi/oncology_in_russia.md": {
       "en": "Oncology in Russia",
+      "et": "Onkoloogia Venemaal",
       "de": "Onkologie in Russland"
     },
     "phi/soc.md": {
       "en": "Socialization",
+      "et": "Sotsialiseerimine",
       "de": "Sozialisation"
     },
     "phi/sound_but_text.md": {
       "en": "Sound as Text",
+      "et": "Heli kui tekst",
       "de": "Klang als Text"
     },
     "rhymes/bedolapa.md": {
       "en": "The Poor Fellow",
+      "et": "Vaene mees",
       "de": "Der arme Kerl"
     },
     "rhymes/whisper.md": {
       "en": "Whisper for an Ear",
+      "et": "Sosina kõrvale",
       "de": "Flüstern für ein Ohr"
     },
     "sound_design/Панорамирование.md": {
       "en": "Panning",
+      "et": "Panoraamimine",
       "de": "Panoramierung"
     },
     "updates/1.1.md": {
       "en": "Update 1.1",
+      "et": "Uuendus 1.1",
       "de": "Update 1.1"
     },
     "zemic/00. Ветвь Лабиринта.md": {
       "en": "Branch of the Labyrinth",
+      "et": "Labürindi haru",
       "de": "Zweig des Labyrinths"
     },
     "zemic/01.1 Пробуждение у Скрижали.md": {
       "en": "At the Tablet",
+      "et": "Skrjaali juures",
       "de": "An der Tafel"
     },
     "zemic/01.2 Скрижаль.md": {
       "en": "The Tablet",
+      "et": "Skrjaal",
       "de": "Die Tafel"
     }
   },
   "sections": {
-    "": { "en": "General", "de": "Allgemein" },
-    "aesthics": { "en": "Aesthetics", "de": "Ästhetik" },
-    "bio": { "en": "Bio", "de": "Bio" },
-    "dev": { "en": "Dev", "de": "Entwicklung" },
-    "genres": { "en": "Genres", "de": "Genres" },
-    "linux": { "en": "Linux", "de": "Linux" },
-    "messangers": { "en": "Messengers", "de": "Messenger" },
-    "music": { "en": "Music", "de": "Musik" },
-    "music_albums": { "en": "Music Albums", "de": "Musikalben" },
-    "notes": { "en": "Notes", "de": "Notizen" },
-    "phi": { "en": "Philosophy", "de": "Philosophie" },
-    "rhymes": { "en": "Rhymes", "de": "Reime" },
-    "sound_design": { "en": "Sound Design", "de": "Sounddesign" },
-    "tiddly": { "en": "TiddlyWiki", "de": "TiddlyWiki" },
-    "updates": { "en": "Updates", "de": "Aktualisierungen" },
-    "zemic": { "en": "Zemic", "de": "Zemic" }
+    "": {
+      "en": "General",
+      "et": "Üldine",
+      "de": "Allgemein"
+    },
+    "aesthics": {
+      "en": "Aesthetics",
+      "et": "Esteetika",
+      "de": "Ästhetik"
+    },
+    "bio": {
+      "en": "Bio",
+      "et": "Bio",
+      "de": "Bio"
+    },
+    "dev": {
+      "en": "Dev",
+      "et": "Arendus",
+      "de": "Entwicklung"
+    },
+    "genres": {
+      "en": "Genres",
+      "et": "Žanrid",
+      "de": "Genres"
+    },
+    "linux": {
+      "en": "Linux",
+      "et": "Linux",
+      "de": "Linux"
+    },
+    "messangers": {
+      "en": "Messengers",
+      "et": "Sõnumside",
+      "de": "Messenger"
+    },
+    "music": {
+      "en": "Music",
+      "et": "Muusika",
+      "de": "Musik"
+    },
+    "music_albums": {
+      "en": "Music Albums",
+      "et": "Muusikaalbumid",
+      "de": "Musikalben"
+    },
+    "notes": {
+      "en": "Notes",
+      "et": "Märkmed",
+      "de": "Notizen"
+    },
+    "phi": {
+      "en": "Philosophy",
+      "et": "Filosoofia",
+      "de": "Philosophie"
+    },
+    "rhymes": {
+      "en": "Rhymes",
+      "et": "Riimid",
+      "de": "Reime"
+    },
+    "sound_design": {
+      "en": "Sound Design",
+      "et": "Helidisain",
+      "de": "Sounddesign"
+    },
+    "tiddly": {
+      "en": "TiddlyWiki",
+      "et": "TiddlyWiki",
+      "de": "TiddlyWiki"
+    },
+    "updates": {
+      "en": "Updates",
+      "et": "Uuendused",
+      "de": "Aktualisierungen"
+    },
+    "zemic": {
+      "en": "Zemic",
+      "et": "Zemic",
+      "de": "Zemic"
+    }
   }
 }

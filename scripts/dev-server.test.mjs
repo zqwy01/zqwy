@@ -69,6 +69,23 @@ test("редактор подхватывает только существую�
   assert.equal(translated.file, path.join(NOTES_DIR, "en", withTranslation.relative));
 });
 
+test("редактор подхватывает эстонский перевод и fallback на RU", () => {
+  const withTranslation = notesWithTranslation("et")[0];
+  assert.ok(withTranslation, "нужна заметка с переводом на et");
+  const foundWithTranslation = resolveNoteSlug(withTranslation.slug);
+  const translated = noteSourceFor(foundWithTranslation, "et");
+  assert.equal(translated.lang, "et");
+  assert.equal(translated.fallback, false);
+  assert.equal(translated.file, path.join(NOTES_DIR, "et", withTranslation.relative));
+
+  const withoutTranslation = notesWithoutTranslation("et")[0];
+  assert.ok(withoutTranslation, "нужна заметка без перевода на et");
+  const foundWithoutTranslation = resolveNoteSlug(withoutTranslation.slug);
+  const missingTranslation = noteSourceFor(foundWithoutTranslation, "et");
+  assert.equal(missingTranslation.lang, "ru");
+  assert.equal(missingTranslation.fallback, true);
+});
+
 test("теги редактора внедряются один раз", () => {
   const html = "<html><head></head><body><p>x</p></body></html>";
   const injected = injectEditor(html);

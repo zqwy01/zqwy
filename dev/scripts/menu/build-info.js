@@ -33,7 +33,7 @@ export function install(P) {
     if (!element.childNodes.length) element.textContent = label || P.t("buildUnavailable");
     const when = info.builtAt ? new Date(info.builtAt) : null;
     if (when && !Number.isNaN(when.getTime())) {
-      const locale = { ru: "ru-RU", en: "en-GB", de: "de-DE" }[P.language] || "ru-RU";
+      const locale = { ru: "ru-RU", en: "en-GB", et: "et-EE", de: "de-DE" }[P.language] || "ru-RU";
       element.title = `${label} · ${when.toLocaleString(locale, {
         dateStyle: "short", timeStyle: "short",
       })}`;

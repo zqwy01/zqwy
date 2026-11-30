@@ -7,7 +7,7 @@
  *   dev/game/index.html         — карточки игр и игровых проектов
  *   dev/data/music-catalog.json — релизы и треки (создаётся build_music_catalog.mjs)
  *   dev/data/wiki-notes.json  — заметки из src/notes/ (build_wiki_notes.mjs)
- *   dev/data/search-synonyms.json — пары слов RU/EN для поиска «tiktok = тикток»
+ *   dev/data/search-synonyms.json — пары слов RU/EN/ET для поиска «tiktok = тикток»
  *
  * Результат: dev/data/search-index.json в формате
  *   { generatedAt, synonyms, phrases, items: [{title, path, text, tags, category, type, keywords}] }
@@ -46,7 +46,7 @@ function decodeAttr(value) {
   return stripTags(value);
 }
 
-/* ---------- поиск треков на RU и EN ---------- */
+/* ---------- поиск треков на RU/EN/ET ---------- */
 
 /*
  * Названия треков в коллекции в основном английские. Чтобы трек находился
@@ -326,9 +326,9 @@ function collectNotes() {
     // bodies folded into the searchable fields. The visible title stays the
     // canonical one so results do not change when the UI language changes.
     return notes.map((note) => {
-      const extraTitles = ["en", "de"].map((lang) => note.titleI18n?.[lang]).filter(Boolean);
-      const extraTexts = ["en", "de"].map((lang) => note.textI18n?.[lang]).filter(Boolean);
-      const extraSections = ["en", "de"].map((lang) => note.sectionI18n?.[lang]).filter(Boolean);
+      const extraTitles = ["en", "et", "de"].map((lang) => note.titleI18n?.[lang]).filter(Boolean);
+      const extraTexts = ["en", "et", "de"].map((lang) => note.textI18n?.[lang]).filter(Boolean);
+      const extraSections = ["en", "et", "de"].map((lang) => note.sectionI18n?.[lang]).filter(Boolean);
       return {
         ...note,
         alias: [note.alias, ...extraTitles].filter(Boolean).join(" "),

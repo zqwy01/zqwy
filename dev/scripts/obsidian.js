@@ -4,7 +4,7 @@
 const SITE_ROOT = new URL("../", import.meta.url).href;
 const NOTES_URL = new URL("../data/wiki-notes.json", import.meta.url).href;
 const GRAPH_URL = new URL("../data/note-graph.json", import.meta.url).href;
-const LANGUAGES = ["ru", "en", "de"];
+const LANGUAGES = ["en", "et", "de", "ru"];
 
 const TEXT = {
   ru: {
@@ -18,6 +18,12 @@ const TEXT = {
     allSections: "— all sections —", notes: "notes", select: "Pick a note from the tree on the left.",
     open: "Open note →", inGraph: "Show in graph →", backlinks: "Backlinks",
     noBacklinks: "No connections yet", reference: "reference", series: "series", similar: "similar",
+  },
+  et: {
+    loading: "Märkmete laadimine…", error: "Märkmed pole saadaval. Käivita npm run notes.",
+    allSections: "— kõik jaotised —", notes: "märkmed", select: "Vali vasakult puust märge.",
+    open: "Ava märge →", inGraph: "Näita graafis →", backlinks: "Tagasisidemed",
+    noBacklinks: "Seoseid veel pole", reference: "viide", series: "seeria", similar: "sarnane",
   },
   de: {
     loading: "Notizen werden geladen…", error: "Notizen nicht verfügbar. Führe npm run notes aus.",

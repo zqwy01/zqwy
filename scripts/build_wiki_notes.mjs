@@ -4,6 +4,7 @@
  *
  * Source:  src/notes/ru/**\/*.md           (canonical Russian markdown)
  *          src/notes/en/**\/*.md           (optional English variants)
+ *          src/notes/et/**\/*.md           (optional Estonian variants)
  *          src/notes/de/**\/*.md           (optional German variants)
  *          src/notes/i18n.json            (short title/section labels)
  * Output:  dev/wiki/zqwy/index.html        (notes landing, SPA-compatible)
@@ -109,7 +110,7 @@ function shell({ title, description, body, depth, isIndex = false, titleKey = ""
           }
         }
         var language = s && s.language ? s.language : "ru";
-        document.documentElement.lang = ["ru", "en", "de"].indexOf(language) >= 0 ? language : "ru";
+        document.documentElement.lang = ["en", "et", "de", "ru"].indexOf(language) >= 0 ? language : "ru";
       } catch (e) { document.documentElement.dataset.theme = "dark"; document.documentElement.dataset.palette = "default"; }
     })();
   </script>
@@ -272,6 +273,10 @@ const allI18n = {
     notesPageTitle: "zqwy — notes", notesPageDesc: "ZQWY notes in markdown",
     notesDictionaryLink: "Dictionary", notesGraphLink: "Graph",
   },
+  et: {
+    notesPageTitle: "zqwy — märkmed", notesPageDesc: "ZQWY märkmed markdown-vormingus",
+    notesDictionaryLink: "Sõnastik", notesGraphLink: "Graaf",
+  },
   de: {
     notesPageTitle: "zqwy — Notizen", notesPageDesc: "ZQWY-Notizen im Markdown-Format",
     notesDictionaryLink: "Wörterbuch", notesGraphLink: "Graph",
@@ -293,7 +298,7 @@ for (const note of notes) {
   }
 }
 function pickI18n(keys) {
-  const out = { ru: {}, en: {}, de: {} };
+  const out = { ru: {}, en: {}, et: {}, de: {} };
   for (const lang of NOTE_LANGUAGES) {
     for (const key of keys) {
       if (Object.prototype.hasOwnProperty.call(allI18n[lang], key)) out[lang][key] = allI18n[lang][key];

@@ -8,6 +8,7 @@ test("bio/job notes are private in every language", () => {
   assert.ok(isPrivateNote(path.join(NOTES_RU_DIR, "bio", "job", "summary", "domix.md")));
   assert.ok(!isPrivateNote(path.join(NOTES_RU_DIR, "bio", "whoami.md")));
   assert.ok(isPrivateNote(path.join(NOTES_RU_DIR, "..", "en", "bio", "job", "resume.md")));
+  assert.ok(isPrivateNote(path.join(NOTES_RU_DIR, "..", "et", "bio", "job", "resume.md")));
   assert.ok(isPrivateNote(path.join(NOTES_RU_DIR, "..", "de", "bio", "job", "resume.md")));
 });
 

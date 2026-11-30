@@ -54,7 +54,7 @@
           }
         }
         var language = s && s.language ? s.language : "ru";
-        document.documentElement.lang = ["ru", "en", "de"].indexOf(language) >= 0 ? language : "ru";
+        document.documentElement.lang = ["en", "et", "de", "ru"].indexOf(language) >= 0 ? language : "ru";
       } catch (e) {
         document.documentElement.dataset.theme = "dark";
         document.documentElement.dataset.palette = "default";
@@ -95,18 +95,6 @@
         <div class="site-menu" role="dialog" aria-modal="true" aria-label="Меню сайта" data-i18n-aria-label="siteMenu">
           <header class="site-menu-header"></header>
           <nav class="site-menu-content" aria-label="Основное меню" data-i18n-aria-label="mainMenu">
-
-            <div class="menu-view-toggle" role="group" aria-label="Вид кнопок меню" data-i18n-aria-label="menuViewMode">
-              <button class="menu-view-btn" type="button" data-menu-view="list" aria-pressed="true" aria-label="Кнопки списком" title="Список" data-i18n-aria-label="menuViewList" data-i18n-title="menuViewListShort">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h3v3H4zm0 5h3v3H4zm0 5h3v3H4zm6-10h10v3H10zm0 5h10v3H10zm0 5h10v3H10z"/></svg>
-              </button>
-              <button class="menu-view-btn" type="button" data-menu-view="cards" aria-pressed="false" aria-label="Кнопки карточками" title="Карточки" data-i18n-aria-label="menuViewCards" data-i18n-title="menuViewCardsShort">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>
-              </button>
-              <button class="menu-view-btn" type="button" data-menu-view="large" aria-pressed="false" aria-label="Крупные кнопки" title="Крупно" data-i18n-aria-label="menuViewLarge" data-i18n-title="menuViewLargeShort">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v8H3zm0 10h8v8H3zm10 0h8v8h-8z"/></svg>
-              </button>
-            </div>
 
             <section class="site-menu-section" aria-label="Каталог" data-i18n-aria-label="catalog">
               <h3 class="site-menu-section-title" data-i18n="catalog">Каталог</h3>
@@ -173,9 +161,24 @@
                         <p class="catalog-hint" data-i18n="settingsHint">Настройки касаются всего веб-сайта.</p>
                         <fieldset class="settings-group">
                           <legend data-i18n="language">Язык</legend>
-                          <label><input type="radio" name="language" value="ru" checked> <span data-i18n="languageRu">Русский</span></label>
                           <label><input type="radio" name="language" value="en"> <span data-i18n="languageEn">English</span></label>
+                          <label><input type="radio" name="language" value="et"> <span data-i18n="languageEt">Эстонский</span></label>
                           <label><input type="radio" name="language" value="de"> <span data-i18n="languageDe">Deutsch</span></label>
+                          <label><input type="radio" name="language" value="ru" checked> <span data-i18n="languageRu">Русский</span></label>
+                        </fieldset>
+                        <fieldset class="settings-group">
+                          <legend data-i18n="menuViewMode">Вид кнопок меню</legend>
+                          <div class="menu-view-toggle" role="group" data-i18n-aria-label="menuViewMode">
+                            <button class="menu-view-btn" type="button" data-menu-view="list" aria-pressed="true" aria-label="Кнопки списком" title="Список" data-i18n-aria-label="menuViewList" data-i18n-title="menuViewListShort">
+                              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h3v3H4zm0 5h3v3H4zm0 5h3v3H4zm6-10h10v3H10zm0 5h10v3H10zm0 5h10v3H10z"/></svg>
+                            </button>
+                            <button class="menu-view-btn" type="button" data-menu-view="cards" aria-pressed="false" aria-label="Кнопки карточками" title="Карточки" data-i18n-aria-label="menuViewCards" data-i18n-title="menuViewCardsShort">
+                              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>
+                            </button>
+                            <button class="menu-view-btn" type="button" data-menu-view="large" aria-pressed="false" aria-label="Крупные кнопки" title="Крупно" data-i18n-aria-label="menuViewLarge" data-i18n-title="menuViewLargeShort">
+                              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v8H3zm0 10h8v8H3zm10 0h8v8h-8z"/></svg>
+                            </button>
+                          </div>
                         </fieldset>
                         <fieldset class="settings-group">
                           <legend data-i18n="theme">Тема</legend>

@@ -1,5 +1,6 @@
 /* menu/view.js — layout of the catalog buttons inside the open menu.
- * The three modes mirror the release view switch next to the music player. */
+ * The picker lives in site settings; the three modes mirror the release view
+ * switch next to the music player. */
 export function install(P) {
   Object.assign(P, { applyMenuView, setMenuView });
 

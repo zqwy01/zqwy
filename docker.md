@@ -15,7 +15,7 @@ docker compose up
 `node:24-bookworm-slim`. Корень проекта смонтирован в `/workspace`, поэтому:
 
 - правки через ✎ «Редактировать» попадают прямо в хост-файлы
-  `src/notes/<ru|en|de>/...`;
+  `src/notes/<en|et|de|ru>/...`;
 - после сохранения dev-сервер пересобирает хостовые `dev/wiki/zqwy/`,
   `dev/data/note-graph.json` и поисковый индекс;
 - `npm ci` и `npm run build` не нужны — dev-сервер использует только Node.

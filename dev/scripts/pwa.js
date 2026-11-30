@@ -22,6 +22,7 @@ window.addEventListener("zqwy:pagechange", syncHeadLinks);
 const STRINGS = {
   ru: { message: "Доступна новая версия", update: "Обновить", later: "Позже" },
   en: { message: "A new version is available", update: "Update", later: "Later" },
+  et: { message: "Uus versioon on saadaval", update: "Uuenda", later: "Hiljem" },
   de: { message: "Eine neue Version ist verfügbar", update: "Aktualisieren", later: "Später" },
 };
 

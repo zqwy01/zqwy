@@ -231,6 +231,65 @@ export function initContext(P) {
       relatedWords: "Related words", wordGraphAria: "Word graph",
       notesCount: "notes", occurrencesCount: "occurrences",
     },
+    et: {
+      "engine.canvas": "Canvas · füüsika",
+      "engine.d3": "D3 · force",
+      "engine.cytoscape": "Cytoscape",
+      "engine.orbit": "Orbiidid",
+      "engine.sigma": "Sigma.js",
+      "engine.vis": "vis.js · Network",
+      "engine.joint": "JointJS",
+      "engine.force-graph": "force-graph",
+      "engine.springy": "Springy",
+      "engine.force3d": "3d-force-graph",
+      "engineDesc.canvas": "Kerge sisseehitatud Canvas 2D mootor. Oma jõufüüsika, kiire käivitus, välised sõltuvused puuduvad.",
+      "engineDesc.d3": "D3-force: klassikaline D3 jõusimulatsioon. Hea loetavate seoste ja klastrite füüsika jaoks.",
+      "engineDesc.cytoscape": "Cytoscape.js: graafide ja võrkude teek. Kasulik struktuuri analüüsiks, stiilideks ja paigutusteks.",
+      "engineDesc.orbit": "Sisseehitatud orbiidipaigutus. Sõlmed paigutatakse orbiitidele loetavuse, mitte füüsilise simulatsiooni jaoks.",
+      "engineDesc.sigma": "Sigma.js: WebGL-graafide renderdaja. Sobib paljude sõlmede ja seoste sujuvaks kuvamiseks.",
+      "engineDesc.vis": "vis-network: interaktiivne võrk füüsika, stabiliseerimise ja mugava graafinavigeerimisega.",
+      "engineDesc.joint": "JointJS: diagrammide ja graafide teek. Paremini sobib struktureeritud skeemidele ja seostele.",
+      "engineDesc.force-graph": "force-graph: Canvas/WebGL-mootor d3-force'i baasil. Kiire interaktiivne force-graaf suurematele andmestikele.",
+      "engineDesc.springy": "Springy.js: lihtne jõupõhine algoritm. Kerge teek põhise vedrufüüsikaga.",
+      "engineDesc.force3d": "3d-force-graph: kolmemõõtline force-graaf WebGL/Three.js baasil. Võimaldab graafi uurida 3D-s.",
+      graphEngines: "Mootor", graphFilter: "Jaotis", noEngines: "mootoreid pole saadaval",
+      graphDisplay: "Kuva", graphShowNotes: "Märkmed", graphShowWords: "Sõnad",
+      engineDisabled: "Mootor {engine} keelati pärast laadimisviga",
+      allSections: "— kõik jaotised —",
+      sectionFilterPlaceholder: "Otsi jaotist…",
+      sectionFilterEmpty: "Jaotisi ei leitud",
+      "tip.fit": "Sobita kogu graaf vaateaknasse",
+      "tip.pause": "Peata sõlmede liikumine",
+      "tip.motion": "Jätka sõlmede liikumist",
+      "tip.walk": "Liigu automaatselt seotud märkmete vahel",
+      "tip.stopWalk": "Peata automaatne jalutuskäik",
+      "tip.reset": "Tühjenda otsing, filtrid ja valik",
+      "tip.details": "Näita või peida valitud märkme kaart",
+      "tip.fullscreen": "Ava graaf täisekraanil",
+      "tip.exitFullscreen": "Välju täisekraanist",
+      "tip.closeDetails": "Sulge märkme kaart",
+      loading: "Graafiandmete laadimine…",
+      loadingEngine: "Mootori laadimine…",
+      loadingScript: "Skripti laadimine: {file}",
+      fullscreen: "Täisekraan",
+      exitFullscreen: "Välju täisekraanist",
+      fullscreenUnsupported: "Täisekraan pole toetatud",
+      preparing: "Graafi ettevalmistamine…",
+      error: "Graaf pole saadaval: andmeid ei õnnestunud laadida.",
+      errorTitle: "Graaf pole saadaval",
+      errorHint: "Kontrolli npm run build (või npm run notes) ja faile data/note-graph.json, data/wiki-dictionary.json",
+      retry: "Proovi uuesti",
+      ready: "sõlme", links: "seost", selected: "valitud", engine: "mootor",
+      reference: "viited", series: "seeriad", similar: "sarnased",
+      open: "Ava märge", neighbours: "Seotud märkmed",
+      noNeighbours: "Seoseid veel pole", walking: "jalutuskäik",
+      pause: "Paus", motion: "Liikumine", walk: "Jalutuskäik", stopWalk: "Peata",
+      fit: "Sobita", reset: "Lähtesta", details: "Märkme kaart", hideDetails: "Peida kaart",
+      graphAria: "Märkmegraaf", general: "Üldised",
+      word: "sõnad", openWord: "Ava sõna",
+      relatedWords: "Seotud sõnad", wordGraphAria: "Sõnagraaf",
+      notesCount: "märkmed", occurrencesCount: "esinemised",
+    },
     de: {
       "engine.canvas": "Canvas · Physik",
       "engine.d3": "D3 · force",
@@ -293,7 +352,7 @@ export function initContext(P) {
   };
   P.t = (key, vars) => {
     const value = document.documentElement.lang;
-    const lang = ["ru", "en", "de"].includes(value) ? value : "ru";
+    const lang = ["en", "et", "de", "ru"].includes(value) ? value : "ru";
     let text = P.TEXT[lang][key] || P.TEXT.ru[key] || key;
     if (vars) {
       for (const [name, value] of Object.entries(vars)) {
@@ -306,13 +365,13 @@ export function initContext(P) {
   // Note data keeps stable RU ids/slugs; labels are looked up per UI language.
   P.nodeText = (node, field, fallback = "") => {
     const value = document.documentElement.lang;
-    const lang = ["ru", "en", "de"].includes(value) ? value : "ru";
+    const lang = ["en", "et", "de", "ru"].includes(value) ? value : "ru";
     const map = node?.[`${field}I18n`];
     return map?.[lang] || map?.ru || node?.[field] || fallback;
   };
   P.categoryText = (category, fallback = "") => {
     const value = document.documentElement.lang;
-    const lang = ["ru", "en", "de"].includes(value) ? value : "ru";
+    const lang = ["en", "et", "de", "ru"].includes(value) ? value : "ru";
     return category?.labelI18n?.[lang] || category?.labelI18n?.ru || category?.label || fallback;
   };
 

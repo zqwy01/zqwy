@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /*
- * Optional RU/EN/DE variants for notes.
+ * Optional EN/ET/DE/RU variants for notes.
  *
  * Canonical Russian notes live in src/notes/ru/ and define slugs, dates and
- * graph links. Translations live alongside them in src/notes/en/ and
- * src/notes/de/ with the same relative paths. src/notes/i18n.json provides
- * short titles and folder labels. Missing or empty variants fall back to RU.
+ * graph links. Translations live alongside them in src/notes/en/,
+ * src/notes/et/ and src/notes/de/ with the same relative paths.
+ * src/notes/i18n.json provides short titles and folder labels. Missing or
+ * empty variants fall back to RU.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -15,7 +16,7 @@ import { markdownToHtml, sectionLabel, slugify } from "./notes-source.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const NOTES_ROOT = path.resolve(HERE, "../..", "src", "notes");
 export const NOTES_I18N_ROOT = NOTES_ROOT; // compatibility export
-export const NOTE_LANGUAGES = ["ru", "en", "de"];
+export const NOTE_LANGUAGES = ["en", "et", "de", "ru"];
 const INDEX_FILE = path.join(NOTES_ROOT, "i18n.json");
 const LEGACY_INDEX_FILE = path.join(NOTES_ROOT, "..", "notes-i18n", "index.json");
 
@@ -101,8 +102,8 @@ function noteLangFile(lang, note) {
 }
 
 /**
- * Build a `{ ru, en, de }` map for one note. EN/DE entries are null when no
- * translation file exists; callers fall back to the RU variant.
+ * Build a `{ ru, en, et, de }` map for one note. Translation entries are null
+ * when no translation file exists; callers fall back to the RU variant.
  */
 export function loadNoteVariants(note, index = loadNoteTranslationIndex()) {
   const ruFile = note.file || noteLangFile("ru", note);
@@ -110,9 +111,10 @@ export function loadNoteVariants(note, index = loadNoteTranslationIndex()) {
   const variants = {
     ru: parseNoteVariant(rawRu, { fallbackTitle: note.title || "" }),
     en: null,
+    et: null,
     de: null,
   };
-  for (const lang of ["en", "de"]) {
+  for (const lang of ["en", "et", "de"]) {
     const file = noteLangFile(lang, note);
     if (!fs.existsSync(file)) continue;
     let raw;

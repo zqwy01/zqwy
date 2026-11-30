@@ -23,20 +23,20 @@ export const NOTES_I18N_DIR = NOTES_DIR; // compatibility export
 // работали с одним и тем же набором заметок. Переводы подхватываются только
 // для заметок, которые прошли этот фильтр.
 export const PRIVATE_NOTE_DIR = "bio/job";
-export const NOTE_LANG_DIRS = new Set(["ru", "en", "de"]);
+export const NOTE_LANG_DIRS = new Set(["en", "et", "de", "ru"]);
 
 function relativeFromNotes(file) {
   return path.relative(NOTES_DIR, file).replace(/\\/g, "/");
 }
 
 export function isPrivateNote(file) {
-  const relative = relativeFromNotes(file).replace(/^(ru|en|de)\//, "");
+  const relative = relativeFromNotes(file).replace(/^(en|et|de|ru)\//, "");
   return relative === PRIVATE_NOTE_DIR || relative.startsWith(`${PRIVATE_NOTE_DIR}/`);
 }
 
 export function noteRelative(file, root = NOTES_DIR) {
   const relative = path.relative(root, file).replace(/\\/g, "/");
-  return relative.replace(/^(ru|en|de)\//, "");
+  return relative.replace(/^(en|et|de|ru)\//, "");
 }
 
 // Plain-text notes sometimes arrive as .txt or with no extension at all

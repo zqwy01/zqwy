@@ -3,7 +3,7 @@ export function install(P) {
   Object.assign(P, { normalize, synonymMap, haystack, phraseQueries, editDistanceWithin, hayWordMatches, searchTokens, runSearch, findPageMatches, highlightPageHits, normalizeWithMap, wordTokens, buildSearchVariants, textMatchRanges, clearWordHighlights, markTextMatches, updateSearchStatus, activateWordHighlight, buildSuggestionCorpus, suggestionMatches, hideSuggestions, setActiveSuggestion, renderSuggestions, updateSuggestions, chooseSuggestion, renderResults, loadIndex, performSearch });
 
 
-  /* ---------- search: keywords + RU/EN synonyms + tracks ---------- */
+  /* ---------- search: keywords + RU/EN/ET/DE synonyms + tracks ---------- */
 
   function normalize(value) {
     return String(value || "")
@@ -11,6 +11,7 @@ export function install(P) {
       .replace(/ё/g, "е")
       .replace(/ä/g, "a")
       .replace(/ö/g, "o")
+      .replace(/õ/g, "o")
       .replace(/ü/g, "u")
       .replace(/ß/g, "ss")
       .replace(/[_-]+/g, " ")
@@ -459,7 +460,7 @@ export function install(P) {
       forms.forEach((form) => add(form, "page"));
     }
     return [...byKey.values()].sort((a, b) =>
-      a.label.localeCompare(b.label, "ru", { sensitivity: "base" }));
+      a.label.localeCompare(b.label, document.documentElement.lang || "ru", { sensitivity: "base" }));
   }
 
   function suggestionMatches(data, value) {

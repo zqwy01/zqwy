@@ -11,10 +11,11 @@ function note(slug, title, text, section = "music/genres") {
     section,
     relative: `${section}/${slug}.md`,
     date: "2024-01-01",
-    sectionI18n: { ru: "Жанры", en: "Genres", de: "Genres" },
+    sectionI18n: { ru: "Жанры", en: "Genres", et: "Žanrid", de: "Genres" },
     variants: {
       ru: { title, text },
       en: { title: `${title} EN`, text },
+      et: { title: `${title} ET`, text },
       de: { title: `${title} DE`, text },
     },
   };

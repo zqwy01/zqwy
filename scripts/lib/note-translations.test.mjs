@@ -27,15 +27,18 @@ test("parseNoteVariant separates front matter from searchable text and prefers t
   assert.ok(parsed.html.includes("tags:"));
 });
 
-test("real EN/DE variants exist for translated notes", () => {
+test("real EN/ET/DE variants exist for translated notes", () => {
   const relative = "music/effects.md";
   const note = parseNote(path.join(NOTES_RU_DIR, relative), NOTES_RU_DIR);
   const variants = loadNoteVariants(note, loadNoteTranslationIndex());
   assert.ok(variants.en, "English note variant should exist");
+  assert.ok(variants.et, "Estonian note variant should exist");
   assert.ok(variants.de, "German note variant should exist");
   assert.notEqual(variants.en.title, variants.ru.title);
+  assert.notEqual(variants.et.title, variants.ru.title);
   assert.notEqual(variants.de.title, variants.ru.title);
   assert.ok(variants.en.html.includes("Dynamic Processing"));
+  assert.ok(variants.et.html.includes("Dünaamiline töötlus"));
   assert.ok(variants.de.html.includes("Dynamikbearbeitung"));
   assert.ok(!variants.en.html.includes("---"));
 });
@@ -46,6 +49,8 @@ test("missing translations fall back to the Russian variant", () => {
   const note = parseNote(source, NOTES_RU_DIR);
   const variants = loadNoteVariants(note, loadNoteTranslationIndex());
   assert.equal(variants.en, null);
+  assert.equal(variants.et, null);
   assert.equal(variantFor(variants, "en"), variants.ru);
+  assert.equal(variantFor(variants, "et"), variants.ru);
   assert.equal(variantFor(variants, "de"), variants.ru);
 });

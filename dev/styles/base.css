@@ -537,7 +537,7 @@ body.menu-is-open {
 }
 .catalog-hint { margin: 0 0 8px; color: var(--muted); font-size: var(--fs-sm); }
 
-/* --- menu button layout switch (list / cards / large), like the player --- */
+/* --- menu button layout switch in site settings (list / cards / large) --- */
 .menu-view-toggle {
   position: relative;
   display: flex;
@@ -572,6 +572,12 @@ body.menu-is-open {
   opacity: 1;
   transform: translateY(0);
   transition-delay: 0.12s;
+}
+/* Inside the settings form the picker sits in its own fieldset, so it should
+   align with the other controls instead of hugging the catalog's right edge. */
+.site-settings-form .menu-view-toggle {
+  align-self: flex-start;
+  margin: 0;
 }
 .menu-view-btn {
   position: relative;

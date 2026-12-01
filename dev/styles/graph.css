@@ -333,6 +333,8 @@
 
 .graph-workspace { margin-top: 14px; }
 .graph-stage {
+  --bookmark-peek: 14px;
+  --bookmark-gutter: 12px;
   position: relative;
   height: clamp(420px, 68vh, 860px);
   overflow: hidden;
@@ -369,29 +371,32 @@
 .graph-host canvas,
 .graph-host svg { display: block; width: 100%; height: 100%; }
 
-/* Icon-only controls and graph search sit in the bottom-right corner of the
- * scene, so they are reachable with one hand and stay visible in fullscreen. */
+/* Icon-only controls live in a bookmark rail on the right edge of the scene.
+ * Like .graph-details-peek, only a thin tab shows until hover/focus; opening a
+ * control keeps it fully slid in. Search and popovers unfold to the left. */
 .graph-stage-actions {
   position: absolute;
-  z-index: 5;
+  z-index: 6;
   inset: 0;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  flex-wrap: nowrap;
   justify-content: flex-end;
   align-items: flex-end;
-  align-content: flex-end;
   gap: 6px;
-  padding: 12px;
+  padding: var(--bookmark-gutter);
   pointer-events: none;
 }
 .graph-stage-actions > * { pointer-events: auto; }
-.graph-stage-actions:has(.graph-stage-control.is-open) { z-index: 7; }
+.graph-stage-actions:has(.graph-stage-control.is-open),
+.graph-stage-actions:has(.graph-stage-search.is-open) { z-index: 7; }
 .graph-stage-search {
   display: inline-flex;
+  flex-direction: row-reverse;
   align-items: center;
   gap: 0;
   min-width: 0;
-  margin-right: auto;
+  max-width: 100%;
 }
 .graph-stage-search-toggle,
 .graph-stage-control-toggle {
@@ -402,45 +407,66 @@
   flex: 0 0 auto;
   width: 40px;
   height: 40px;
+  overflow: hidden;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
   background: var(--bg-elevated-2);
   color: var(--muted);
   cursor: pointer;
-  animation: graph-control-in .34s cubic-bezier(.2, .8, .2, 1) both;
-  transition: transform .18s cubic-bezier(.2, .8, .2, 1), border-color .18s ease,
+  animation: graph-bookmark-in .34s ease both;
+  transform: translateX(calc(100% + var(--bookmark-gutter) - var(--bookmark-peek)));
+  transition: transform .26s cubic-bezier(.22, 1, .36, 1), border-color .18s ease,
     background-color .18s ease, color .18s ease, box-shadow .18s ease;
 }
-.graph-stage-search-toggle:hover,
-.graph-stage-search-toggle:focus-visible {
+.graph-stage-search-toggle::after,
+.graph-stage-control-toggle::after,
+.graph-stage-actions > button::after,
+.graph-stage-exit::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  width: 2px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--muted);
+  opacity: .45;
+  transform: translateY(-50%);
+  transition: opacity .18s ease;
+  pointer-events: none;
+}
+.graph-stage-search:is(:hover, :focus-within, .is-open) .graph-stage-search-toggle,
+.graph-stage-control:is(:hover, :focus-within, .is-open) .graph-stage-control-toggle,
+.graph-stage-actions > button:is(:hover, :focus-visible, [data-active="true"]) {
+  transform: translateX(0);
   border-color: var(--focus-border);
   color: var(--text);
-  transform: translateY(-2px) scale(1.05);
   box-shadow: 0 8px 18px rgba(0, 0, 0, .3);
 }
-.graph-stage-search.is-open .graph-stage-search-toggle {
-  border-color: var(--focus-border);
-  color: var(--text);
-}
+.graph-stage-search:is(:hover, :focus-within, .is-open) .graph-stage-search-toggle::after,
+.graph-stage-control:is(:hover, :focus-within, .is-open) .graph-stage-control-toggle::after,
+.graph-stage-actions > button:is(:hover, :focus-visible, [data-active="true"])::after,
+.graph-stage-exit:is(:hover, :focus-visible)::after { opacity: 0; }
 .graph-stage-search-field {
   display: block;
   width: 0;
   max-width: min(320px, calc(100vw - 96px));
   overflow: hidden;
   opacity: 0;
-  transform: translateX(-8px) scale(.98);
-  transform-origin: left center;
+  transform: translateX(8px) scale(.98);
+  transform-origin: right center;
   pointer-events: none;
-  transition: width .28s cubic-bezier(.22, 1, .36, 1), opacity .2s ease, transform .28s cubic-bezier(.22, 1, .36, 1), margin-left .28s cubic-bezier(.22, 1, .36, 1);
-  margin-left: 0;
+  transition: width .28s cubic-bezier(.22, 1, .36, 1), opacity .2s ease, transform .28s cubic-bezier(.22, 1, .36, 1), margin-right .28s cubic-bezier(.22, 1, .36, 1);
+  margin-right: 0;
 }
 .graph-stage-search.is-open .graph-stage-search-field {
   width: clamp(180px, 26vw, 320px);
   opacity: 1;
   transform: none;
   pointer-events: auto;
-  margin-left: 6px;
+  margin-right: 6px;
 }
 .graph-stage-search input {
   width: 100%;
@@ -462,25 +488,14 @@
 }
 
 .graph-stage-control {
-  position: static;
+  position: relative;
   display: inline-flex;
   align-items: center;
 }
 
-.graph-stage-control-toggle:hover,
-.graph-stage-control-toggle:focus-visible {
-  border-color: var(--focus-border);
-  color: var(--text);
-  transform: translateY(-2px) scale(1.05);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, .3);
-}
-.graph-stage-control.is-open .graph-stage-control-toggle {
-  border-color: var(--focus-border);
-  color: var(--text);
-}
 .graph-stage-popover {
   position: absolute;
-  inset: 12px 12px 64px 12px;
+  inset: 12px 56px 64px 12px;
   z-index: 20;
   min-width: 0;
   max-width: none;
@@ -554,7 +569,7 @@
 .graph-stage-popover .graph-engine-select { width: 100%; }
 .graph-stage-popover .graph-engine-select-trigger { display: none; }
 .graph-stage-popover .graph-engines-group legend { margin-bottom: 8px; }
-.graph-stage-actions button {
+.graph-stage-actions > button {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -564,15 +579,17 @@
   overflow: hidden;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
   background: var(--bg-elevated-2);
   color: var(--muted);
   cursor: pointer;
-  animation: graph-control-in .34s cubic-bezier(.2, .8, .2, 1) both;
-  transition: transform .18s cubic-bezier(.2, .8, .2, 1), border-color .18s ease,
+  animation: graph-bookmark-in .34s ease both;
+  transform: translateX(calc(100% + var(--bookmark-gutter) - var(--bookmark-peek)));
+  transition: transform .26s cubic-bezier(.22, 1, .36, 1), border-color .18s ease,
     background-color .18s ease, color .18s ease, box-shadow .18s ease;
 }
-.graph-stage-actions button::before {
+.graph-stage-actions > button::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -593,23 +610,16 @@
 .graph-stage-actions > :nth-child(8) { animation-delay: .21s; }
 .graph-stage-actions > :nth-child(9) { animation-delay: .24s; }
 .graph-stage-actions > :nth-child(10) { animation-delay: .27s; }
-.graph-stage-actions button:hover,
-.graph-stage-actions button:focus-visible {
-  border-color: var(--focus-border);
-  color: var(--text);
-  transform: translateY(-2px) scale(1.05);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, .3);
+.graph-stage-actions > button:is(:hover, :focus-visible, [data-active="true"])::before {
+  opacity: 1;
+  transform: scale(1);
 }
-.graph-stage-actions button:hover::before,
-.graph-stage-actions button:focus-visible::before { opacity: 1; transform: scale(1); }
-.graph-stage-actions button:active {
-  transform: translateY(0) scale(.96);
+.graph-stage-actions > button:active {
+  transform: translateX(0) scale(.96);
   box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
 }
-.graph-stage-actions button[data-active="true"] {
-  border-color: var(--focus-border);
+.graph-stage-actions > button[data-active="true"] {
   background: var(--bg);
-  color: var(--text);
   box-shadow: inset 0 0 0 1px var(--focus-border);
 }
 .graph-action-icon {
@@ -623,9 +633,9 @@
 .graph-stage-actions button:hover .graph-action-icon,
 .graph-stage-actions button:focus-visible .graph-action-icon { transform: scale(1.1) rotate(-4deg); }
 .graph-stage-actions button:active .graph-action-icon { transform: scale(.9); }
-@keyframes graph-control-in {
-  from { opacity: 0; transform: translateY(10px) scale(.88); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+@keyframes graph-bookmark-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .graph-tooltip {
@@ -1008,13 +1018,25 @@
   justify-content: center;
   width: 40px;
   height: 40px;
+  overflow: hidden;
+  padding: 0;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
   background: var(--bg-elevated-2);
   color: var(--text);
   font-size: var(--fs-md);
   line-height: 1;
   cursor: pointer;
+  transform: translateX(calc(100% + var(--bookmark-gutter) - var(--bookmark-peek)));
+  transition: transform .26s cubic-bezier(.22, 1, .36, 1), border-color .18s ease,
+    background-color .18s ease, box-shadow .18s ease;
+}
+.graph-stage-exit:hover,
+.graph-stage-exit:focus-visible {
+  transform: translateX(0);
+  border-color: var(--focus-border);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .3);
 }
 .graph-stage:fullscreen .graph-stage-exit { display: inline-flex; }
 
@@ -1023,7 +1045,11 @@
   .graph-engine-select,
   .graph-section-select { width: 100%; }
   .graph-field { flex-basis: 100%; }
-  .graph-stage-actions button { width: 36px; height: 36px; }
+  .graph-stage-search-toggle,
+  .graph-stage-control-toggle,
+  .graph-stage-actions > button,
+  .graph-stage-exit { width: 36px; height: 36px; }
+  .graph-stage-popover { inset: 12px 48px 58px 12px; }
   .graph-details { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1035,20 +1061,28 @@
   .graph-details.is-switching.is-switch-in .graph-details-body,
   .graph-engine-select-menu,
   .graph-section-select-menu,
-  .graph-stage-actions button { animation: none; }
+  .graph-stage-search-toggle,
+  .graph-stage-control-toggle,
+  .graph-stage-actions > button { animation: none; }
   .graph-svg .ng-node.is-walking .ng-halo { animation: none; }
   .graph-engine-select-trigger,
   .graph-engine-select-chevron,
   .graph-section-select-trigger,
   .graph-section-select-chevron,
   .graph-section-option,
-  .graph-stage-actions button,
+  .graph-stage-search-toggle,
+  .graph-stage-control-toggle,
+  .graph-stage-search-field,
+  .graph-stage-actions > button,
+  .graph-stage-exit,
   .graph-action-icon,
   .graph-control-tip,
   .graph-details-close,
   .graph-kind { transition: none; }
-  .graph-stage-actions button:hover,
-  .graph-stage-actions button:active,
+  .graph-stage-search:is(:hover, :focus-within, .is-open) .graph-stage-search-toggle,
+  .graph-stage-control:is(:hover, :focus-within, .is-open) .graph-stage-control-toggle,
+  .graph-stage-actions > button:is(:hover, :focus-visible, [data-active="true"]),
+  .graph-stage-exit:is(:hover, :focus-visible) { transform: translateX(0); }
   .graph-section-select-trigger:hover { transform: none; }
   .graph-stage-actions button:hover .graph-action-icon { transform: none; }
   .graph-control-tip.is-visible { transform: translate(-50%, -100%); }

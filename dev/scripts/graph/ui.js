@@ -22,6 +22,7 @@ export function install(P) {
       filterWrap: "graphStageFilter", filterToggle: "graphFilterToggle", filterPopover: "graphFilterPopover",
       section: "graphSection", actions: "graphActions", host: "graphHost",
       stage: "graphStage", stageExit: "graphStageExit", tooltip: "graphTooltip", empty: "graphEmpty",
+      bookmarksLock: "graphBookmarksLock",
       details: "graphDetails", detailsBody: "graphDetailsBody",
       detailsClose: "graphDetailsClose", detailsOpen: "graphDetailsOpen",
       sectionSelect: "graphSectionSelect", sectionTrigger: "graphSectionTrigger",

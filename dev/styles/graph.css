@@ -371,18 +371,20 @@
 .graph-host canvas,
 .graph-host svg { display: block; width: 100%; height: 100%; }
 
-/* Icon-only controls live in a bookmark rail on the right edge of the scene.
- * Like .graph-details-peek, only a thin tab shows until hover/focus; opening a
- * control keeps it fully slid in. Search and popovers unfold to the left. */
+/* Icon-only controls live in a bookmark rail in the bottom-left corner of the
+ * scene. Search is the lowest tab, fullscreen the highest. Only a thin tab of
+ * each shows until the lock beside the rail is clicked — that pins every
+ * bookmark out. An open control stays out on its own too. Search and popovers
+ * unfold to the right. */
 .graph-stage-actions {
   position: absolute;
   z-index: 6;
   inset: 0;
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   flex-wrap: nowrap;
-  justify-content: flex-end;
-  align-items: flex-end;
+  justify-content: flex-start;
+  align-items: flex-start;
   gap: 6px;
   padding: var(--bookmark-gutter);
   pointer-events: none;
@@ -390,9 +392,41 @@
 .graph-stage-actions > * { pointer-events: auto; }
 .graph-stage-actions:has(.graph-stage-control.is-open),
 .graph-stage-actions:has(.graph-stage-search.is-open) { z-index: 7; }
+.graph-bookmarks-lock {
+  position: absolute;
+  left: 56px;
+  bottom: 12px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elevated-2);
+  color: var(--muted);
+  cursor: pointer;
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1), border-color .18s ease,
+    background-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.graph-bookmarks-lock svg { width: 16px; height: 16px; }
+.graph-bookmarks-lock:hover,
+.graph-bookmarks-lock:focus-visible {
+  border-color: var(--focus-border);
+  color: var(--text);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .28);
+}
+.graph-bookmarks-lock.is-active {
+  border-color: var(--focus-border);
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--focus-border);
+}
 .graph-stage-search {
   display: inline-flex;
-  flex-direction: row-reverse;
   align-items: center;
   gap: 0;
   min-width: 0;
@@ -410,24 +444,23 @@
   overflow: hidden;
   padding: 0;
   border: 1px solid var(--border);
-  border-right: 0;
-  border-radius: 10px 0 0 10px;
+  border-left: 0;
+  border-radius: 0 10px 10px 0;
   background: var(--bg-elevated-2);
   color: var(--muted);
   cursor: pointer;
   animation: graph-bookmark-in .34s ease both;
-  transform: translateX(calc(100% + var(--bookmark-gutter) - var(--bookmark-peek)));
+  transform: translateX(calc(-100% - var(--bookmark-gutter) + var(--bookmark-peek)));
   transition: transform .26s cubic-bezier(.22, 1, .36, 1), border-color .18s ease,
     background-color .18s ease, color .18s ease, box-shadow .18s ease;
 }
 .graph-stage-search-toggle::after,
 .graph-stage-control-toggle::after,
-.graph-stage-actions > button::after,
-.graph-stage-exit::after {
+.graph-stage-actions > button::after {
   content: "";
   position: absolute;
   top: 50%;
-  left: 6px;
+  right: 6px;
   width: 2px;
   height: 14px;
   border-radius: 2px;
@@ -437,36 +470,47 @@
   transition: opacity .18s ease;
   pointer-events: none;
 }
-.graph-stage-search:is(:hover, :focus-within, .is-open) .graph-stage-search-toggle,
-.graph-stage-control:is(:hover, :focus-within, .is-open) .graph-stage-control-toggle,
-.graph-stage-actions > button:is(:hover, :focus-visible, [data-active="true"]) {
+/* Only an explicit click on the lock pins the whole rail open. Individual
+ * controls stay out while their panel is open or while keyboard-focused. */
+.graph-stage-actions.is-expanded .graph-stage-search-toggle,
+.graph-stage-actions.is-expanded .graph-stage-control-toggle,
+.graph-stage-actions.is-expanded > button,
+.graph-stage-search.is-open .graph-stage-search-toggle,
+.graph-stage-control.is-open .graph-stage-control-toggle,
+.graph-stage-search-toggle:focus-visible,
+.graph-stage-control-toggle:focus-visible,
+.graph-stage-actions > button:is(:focus-visible, [data-active="true"]) {
   transform: translateX(0);
   border-color: var(--focus-border);
   color: var(--text);
   box-shadow: 0 8px 18px rgba(0, 0, 0, .3);
 }
-.graph-stage-search:is(:hover, :focus-within, .is-open) .graph-stage-search-toggle::after,
-.graph-stage-control:is(:hover, :focus-within, .is-open) .graph-stage-control-toggle::after,
-.graph-stage-actions > button:is(:hover, :focus-visible, [data-active="true"])::after,
-.graph-stage-exit:is(:hover, :focus-visible)::after { opacity: 0; }
+.graph-stage-actions.is-expanded .graph-stage-search-toggle::after,
+.graph-stage-actions.is-expanded .graph-stage-control-toggle::after,
+.graph-stage-actions.is-expanded > button::after,
+.graph-stage-search.is-open .graph-stage-search-toggle::after,
+.graph-stage-control.is-open .graph-stage-control-toggle::after,
+.graph-stage-search-toggle:focus-visible::after,
+.graph-stage-control-toggle:focus-visible::after,
+.graph-stage-actions > button:is(:focus-visible, [data-active="true"])::after { opacity: 0; }
 .graph-stage-search-field {
   display: block;
   width: 0;
   max-width: min(320px, calc(100vw - 96px));
   overflow: hidden;
   opacity: 0;
-  transform: translateX(8px) scale(.98);
-  transform-origin: right center;
+  transform: translateX(-8px) scale(.98);
+  transform-origin: left center;
   pointer-events: none;
-  transition: width .28s cubic-bezier(.22, 1, .36, 1), opacity .2s ease, transform .28s cubic-bezier(.22, 1, .36, 1), margin-right .28s cubic-bezier(.22, 1, .36, 1);
-  margin-right: 0;
+  transition: width .28s cubic-bezier(.22, 1, .36, 1), opacity .2s ease, transform .28s cubic-bezier(.22, 1, .36, 1), margin-left .28s cubic-bezier(.22, 1, .36, 1);
+  margin-left: 0;
 }
 .graph-stage-search.is-open .graph-stage-search-field {
   width: clamp(180px, 26vw, 320px);
   opacity: 1;
   transform: none;
   pointer-events: auto;
-  margin-right: 6px;
+  margin-left: 6px;
 }
 .graph-stage-search input {
   width: 100%;
@@ -487,15 +531,17 @@
   outline-offset: 1px;
 }
 
+/* Keep the wrapper unpositioned: .graph-stage-popover must size against the
+ * stage itself, not against this small toggle wrapper. */
 .graph-stage-control {
-  position: relative;
+  position: static;
   display: inline-flex;
   align-items: center;
 }
 
 .graph-stage-popover {
   position: absolute;
-  inset: 12px 56px 64px 12px;
+  inset: 12px 12px 64px 56px;
   z-index: 20;
   min-width: 0;
   max-width: none;
@@ -579,13 +625,13 @@
   overflow: hidden;
   padding: 0;
   border: 1px solid var(--border);
-  border-right: 0;
-  border-radius: 10px 0 0 10px;
+  border-left: 0;
+  border-radius: 0 10px 10px 0;
   background: var(--bg-elevated-2);
   color: var(--muted);
   cursor: pointer;
   animation: graph-bookmark-in .34s ease both;
-  transform: translateX(calc(100% + var(--bookmark-gutter) - var(--bookmark-peek)));
+  transform: translateX(calc(-100% - var(--bookmark-gutter) + var(--bookmark-peek)));
   transition: transform .26s cubic-bezier(.22, 1, .36, 1), border-color .18s ease,
     background-color .18s ease, color .18s ease, box-shadow .18s ease;
 }
@@ -610,7 +656,8 @@
 .graph-stage-actions > :nth-child(8) { animation-delay: .21s; }
 .graph-stage-actions > :nth-child(9) { animation-delay: .24s; }
 .graph-stage-actions > :nth-child(10) { animation-delay: .27s; }
-.graph-stage-actions > button:is(:hover, :focus-visible, [data-active="true"])::before {
+.graph-stage-actions.is-expanded > button::before,
+.graph-stage-actions > button:is(:focus-visible, [data-active="true"])::before {
   opacity: 1;
   transform: scale(1);
 }
@@ -1008,37 +1055,6 @@
   background: var(--bg);
 }
 .graph-stage:fullscreen::backdrop { background: var(--bg); }
-.graph-stage-exit {
-  display: none;
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 4;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  overflow: hidden;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-right: 0;
-  border-radius: 10px 0 0 10px;
-  background: var(--bg-elevated-2);
-  color: var(--text);
-  font-size: var(--fs-md);
-  line-height: 1;
-  cursor: pointer;
-  transform: translateX(calc(100% + var(--bookmark-gutter) - var(--bookmark-peek)));
-  transition: transform .26s cubic-bezier(.22, 1, .36, 1), border-color .18s ease,
-    background-color .18s ease, box-shadow .18s ease;
-}
-.graph-stage-exit:hover,
-.graph-stage-exit:focus-visible {
-  transform: translateX(0);
-  border-color: var(--focus-border);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, .3);
-}
-.graph-stage:fullscreen .graph-stage-exit { display: inline-flex; }
 
 @media (max-width: 700px) {
   .graph-stage { height: 58vh; min-height: 380px; }
@@ -1047,9 +1063,9 @@
   .graph-field { flex-basis: 100%; }
   .graph-stage-search-toggle,
   .graph-stage-control-toggle,
-  .graph-stage-actions > button,
-  .graph-stage-exit { width: 36px; height: 36px; }
-  .graph-stage-popover { inset: 12px 48px 58px 12px; }
+  .graph-stage-actions > button { width: 36px; height: 36px; }
+  .graph-bookmarks-lock { left: 48px; }
+  .graph-stage-popover { inset: 12px 12px 58px 48px; }
   .graph-details { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1074,15 +1090,19 @@
   .graph-stage-control-toggle,
   .graph-stage-search-field,
   .graph-stage-actions > button,
-  .graph-stage-exit,
+  .graph-bookmarks-lock,
   .graph-action-icon,
   .graph-control-tip,
   .graph-details-close,
   .graph-kind { transition: none; }
-  .graph-stage-search:is(:hover, :focus-within, .is-open) .graph-stage-search-toggle,
-  .graph-stage-control:is(:hover, :focus-within, .is-open) .graph-stage-control-toggle,
-  .graph-stage-actions > button:is(:hover, :focus-visible, [data-active="true"]),
-  .graph-stage-exit:is(:hover, :focus-visible) { transform: translateX(0); }
+  .graph-stage-actions.is-expanded .graph-stage-search-toggle,
+  .graph-stage-actions.is-expanded .graph-stage-control-toggle,
+  .graph-stage-actions.is-expanded > button,
+  .graph-stage-search.is-open .graph-stage-search-toggle,
+  .graph-stage-control.is-open .graph-stage-control-toggle,
+  .graph-stage-search-toggle:focus-visible,
+  .graph-stage-control-toggle:focus-visible,
+  .graph-stage-actions > button:is(:focus-visible, [data-active="true"]) { transform: translateX(0); }
   .graph-section-select-trigger:hover { transform: none; }
   .graph-stage-actions button:hover .graph-action-icon { transform: none; }
   .graph-control-tip.is-visible { transform: translate(-50%, -100%); }

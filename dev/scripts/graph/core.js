@@ -654,6 +654,18 @@ export function install(P) {
       else if (action === "fullscreen") toggleFullscreen();
     });
 
+    const lock = P.els.bookmarksLock;
+    lock?.addEventListener("click", () => {
+      const expanded = P.els.actions.classList.toggle("is-expanded");
+      const key = expanded ? "unpinControls" : "pinControls";
+      lock.setAttribute("aria-pressed", String(expanded));
+      lock.classList.toggle("is-active", expanded);
+      lock.dataset.i18nTitle = key;
+      lock.dataset.i18nAriaLabel = key;
+      lock.title = P.t(key);
+      lock.setAttribute("aria-label", lock.title);
+    });
+
     const onKindChange = (event) => {
       const input = event.target.closest("input[type=checkbox]");
       if (!input) return;

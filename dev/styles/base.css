@@ -1186,19 +1186,20 @@ html.zqwy-theme-changing[data-theme-change-to="light"]::after { background: #fff
   box-shadow: 0 0 0 2px rgba(255, 145, 40, .45);
 }
 
-/* --- animated language switch ---
-   The old wording fades out, is replaced while invisible, then fades in. */
-:root.zqwy-lang-changing [data-i18n],
-:root.zqwy-lang-changing [data-i18n-placeholder],
-:root.zqwy-lang-changing [data-i18n-title],
-:root.zqwy-lang-changing [data-i18n-aria-label],
-:root.zqwy-lang-changing [data-i18n-aria],
-:root.zqwy-lang-changing [data-i18n-html] {
-  transition: opacity .14s ease;
+/* --- animated language switch (split-flap board) ---
+   Short labels rotate around the X axis and swap exactly when they are
+   edge-on, so the page never fades to blank. Longer hints use a light
+   blur-rise; the classes exist only while the switch runs. */
+.zqwy-lang-flip {
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform;
 }
-:root.zqwy-lang-changing .lang-out {
-  opacity: 0;
-}
+/* A non-replaced inline box ignores transforms; make it transformable only
+   while it flips, then restore the original inline flow. */
+.zqwy-lang-flip-inline { display: inline-block; }
+.zqwy-lang-soft { will-change: opacity, filter, transform; }
 
 @media (prefers-reduced-motion: reduce) {
   :root.zqwy-palette-changing,
@@ -1213,14 +1214,6 @@ html.zqwy-theme-changing[data-theme-change-to="light"]::after { background: #fff
   }
   :root.zqwy-theme-changing { animation-duration: 1ms; }
   html.zqwy-theme-changing::after { animation-duration: 1ms; }
-  :root.zqwy-lang-changing [data-i18n],
-  :root.zqwy-lang-changing [data-i18n-placeholder],
-  :root.zqwy-lang-changing [data-i18n-title],
-  :root.zqwy-lang-changing [data-i18n-aria-label],
-  :root.zqwy-lang-changing [data-i18n-aria],
-  :root.zqwy-lang-changing [data-i18n-html] {
-    transition-duration: 1ms;
-  }
 }
 
 /* --- cursor-reactive hover glow for link and game cards ---

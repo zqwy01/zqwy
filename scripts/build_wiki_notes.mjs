@@ -249,7 +249,7 @@ const folderCount = countFolders(tree);
 const allI18n = {
   ru: {
     notesPageTitle: "zqwy — notes", notesPageDesc: "Заметки zqwy в формате markdown",
-    notesDictionaryLink: "Словарь", notesGraphLink: "Граф",
+    notesDictionaryLink: "словарь", notesGraphLink: "граф",
   },
   en: {
     notesPageTitle: "zqwy — notes", notesPageDesc: "ZQWY notes in markdown",
@@ -265,7 +265,7 @@ const allI18n = {
   },
   myv: {
     notesPageTitle: "zqwy — сёрмадовкст", notesPageDesc: "zqwy-нень markdown сёрмадовкст",
-    notesDictionaryLink: "Валкс", notesGraphLink: "Граф",
+    notesDictionaryLink: "Валкс", notesGraphLink: "граф",
   },
 };
 for (const note of notes) {

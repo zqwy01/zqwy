@@ -1,5 +1,5 @@
 /* Сгенерировано scripts/build_pwa.mjs — не редактировать вручную. */
-const VERSION = "1.6.23.86.d78e882";
+const VERSION = "1.6.23.87.915666d";
 const CACHE_PREFIX = "zqwy-";
 const SHELL_CACHE = CACHE_PREFIX + "shell-" + VERSION;
 const RUNTIME_CACHE = CACHE_PREFIX + "runtime-" + VERSION;
@@ -661,6 +661,7 @@ const PRECACHE = [
   "./wiki/zqwy/index.html",
   "./wiki/zqwy/it-dev-cline.html",
   "./wiki/zqwy/it-dev-opencode.html",
+  "./wiki/zqwy/it-docker-docker.html",
   "./wiki/zqwy/it-linux-ubuntu-studio.html",
   "./wiki/zqwy/it-os-sel4.html",
   "./wiki/zqwy/it-software-daw-opendaw.html",
@@ -729,7 +730,14 @@ const PRECACHE = [
   "./wiki/zqwy/phi-soc.html",
   "./wiki/zqwy/phi-sound-but-text.html",
   "./wiki/zqwy/rhymes-bedolapa.html",
+  "./wiki/zqwy/rhymes-kudesno.html",
   "./wiki/zqwy/rhymes-whisper.html",
+  "./wiki/zqwy/sound-design-engines-clap.html",
+  "./wiki/zqwy/sound-design-engines-vst.html",
+  "./wiki/zqwy/sound-design-engines-vst2.html",
+  "./wiki/zqwy/sound-design-engines-vst3.html",
+  "./wiki/zqwy/sound-design-engines-vsti.html",
+  "./wiki/zqwy/sound-design-plugins-vital.html",
   "./wiki/zqwy/sound-design-панорамирование.html",
   "./wiki/zqwy/tiddly-notes-aks.html",
   "./wiki/zqwy/tiddly-notes-aksolotl.html",

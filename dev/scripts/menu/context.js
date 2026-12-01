@@ -247,14 +247,14 @@ export function initContext(P) {
       radioEmpty: "Нет доступных треков", radioUnavailable: "Каталог недоступен",
       notesHeading: "Заметки в формате markdown, собранные из src/notes/.",
       notesBack: "Назад к заметкам",
-      notesGraphLink: "Граф",
+      notesGraphLink: "граф",
       graphHeading: "Связи между заметками. Тяните узлы, фильтры — по вкусу.",
       graphHint: "Двойной клик по заметке — открыть. Пробел — пауза, F — вписать, / — поиск.",
       graphEngines: "Движок", graphFilter: "Фильтр", graphSearch: "Поиск по графу", graphActions: "Действия",
       graphFit: "Вписать", graphPause: "Пауза", graphPlay: "Движение", graphWalk: "Прогулка",
       graphReset: "Сброс", graphFullscreen: "Полный экран", graphOpen: "Открыть заметку", graphNeighbours: "Связанные заметки",
       graphStats: "узлов", graphLinks: "связей", graphSelected: "выбрано",
-      notesDictionaryLink: "Словарь", 
+      notesDictionaryLink: "словарь", 
       pageTitleDictionary: "zqwy — словарь", metaDescDictionary: "Все уникальные слова из заметок: частота, заметки-источники и граф связей через слова",
       dictionaryHeading: "Все уникальные слова из заметок. Выберите слово — увидите, в каких заметках оно использовано.",
       dictionaryHint: "Поиск по слову или по названию заметки. Слова связаны с заметками в графе.",
@@ -809,7 +809,7 @@ export function initContext(P) {
       radioEmpty: "Трект арасть", radioUnavailable: "Каталогось а саты",
       notesHeading: "Markdown сёрмадовкст, пурнавтозь src/notes/-стэ.",
       notesBack: "Мекев сёрмадовкстнэс",
-      notesGraphLink: "Граф",
+      notesGraphLink: "граф",
       graphHeading: "Сёрмадовкстнэнь ютксо сюлмавкст. Усктнек пельктнэнь, ладянк фильтратнень мелеть коряс.",
       graphHint: "Кавксть лепштяк сёрмадовксонть панжомга. Пробел — лоткама, F — ладямс, / — вешнема.",
       graphEngines: "Машина", graphFilter: "Фильтра", graphSearch: "Вешнемс графсо", graphActions: "Тевтне",
@@ -985,7 +985,7 @@ export function initContext(P) {
   P.previewLanguage = null;
   P.themeAnimTimer = 0;
   P.paletteAnimTimer = 0;
-  P.langAnimTimer = 0;
+  P.langRun = null;
   P.savedTimer = 0;
   P.buildInfoCache = null;
 

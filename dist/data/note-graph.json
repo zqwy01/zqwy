@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T13:27:53.592Z",
+  "generatedAt": "2026-12-01T18:44:22.168Z",
   "nodes": [
     {
       "id": "aesthics-folk",
@@ -149,7 +149,7 @@
         "myv": "it / dev",
         "ru": "it"
       },
-      "date": "2026-11-29",
+      "date": "2026-11-30",
       "chars": 0,
       "excerpt": "",
       "excerptI18n": {
@@ -189,7 +189,7 @@
         "myv": "it / dev",
         "ru": "it"
       },
-      "date": "2026-11-29",
+      "date": "2026-11-30",
       "chars": 0,
       "excerpt": "",
       "excerptI18n": {
@@ -200,6 +200,46 @@
         "ru": ""
       },
       "degree": 12
+    },
+    {
+      "id": "it-docker-docker",
+      "title": "Docker",
+      "titleI18n": {
+        "en": "Docker",
+        "et": "Docker",
+        "de": "Docker",
+        "myv": "Docker",
+        "ru": "Docker"
+      },
+      "path": "./wiki/zqwy/it-docker-docker.html",
+      "section": "it/docker",
+      "sectionI18n": {
+        "en": "it / docker",
+        "et": "it / docker",
+        "de": "it / docker",
+        "myv": "it / docker",
+        "ru": "it / docker"
+      },
+      "category": "it",
+      "categoryLabel": "it",
+      "categoryLabelI18n": {
+        "en": "it / docker",
+        "et": "it / docker",
+        "de": "it / docker",
+        "myv": "it / docker",
+        "ru": "it"
+      },
+      "date": "2026-12-01",
+      "chars": 7400,
+      "excerpt": "Кратко о том, как в проекте собирается и запускается сайт. Два режима в docker-compose.yaml 1. Локальный режим с редактором по умолчанию bash docker compose up http://localhost:3001/dev/wiki/zqwy/ Сервис zqwy_dev запускает node scripts/dev-server.mjs в образе ",
+      "excerptI18n": {
+        "en": "Кратко о том, как в проекте собирается и запускается сайт. Два режима в docker-compose.yaml 1. Локальный режим с редактором по умолчанию bash docker compose up http://localhost:3001/dev/wiki/zqwy/ Сервис zqwy_dev запускает node scripts/dev-server.mjs в образе ",
+        "et": "Кратко о том, как в проекте собирается и запускается сайт. Два режима в docker-compose.yaml 1. Локальный режим с редактором по умолчанию bash docker compose up http://localhost:3001/dev/wiki/zqwy/ Сервис zqwy_dev запускает node scripts/dev-server.mjs в образе ",
+        "de": "Кратко о том, как в проекте собирается и запускается сайт. Два режима в docker-compose.yaml 1. Локальный режим с редактором по умолчанию bash docker compose up http://localhost:3001/dev/wiki/zqwy/ Сервис zqwy_dev запускает node scripts/dev-server.mjs в образе ",
+        "myv": "Кратко о том, как в проекте собирается и запускается сайт. Два режима в docker-compose.yaml 1. Локальный режим с редактором по умолчанию bash docker compose up http://localhost:3001/dev/wiki/zqwy/ Сервис zqwy_dev запускает node scripts/dev-server.mjs в образе ",
+        "ru": "Кратко о том, как в проекте собирается и запускается сайт. Два режима в docker-compose.yaml 1. Локальный режим с редактором по умолчанию bash docker compose up http://localhost:3001/dev/wiki/zqwy/ Сервис zqwy_dev запускает node scripts/dev-server.mjs в образе "
+      },
+      "degree": 9
     },
     {
       "id": "it-linux-ubuntu-studio",
@@ -229,7 +269,7 @@
         "myv": "it / linux",
         "ru": "it"
       },
-      "date": "2026-11-29",
+      "date": "2026-11-30",
       "chars": 3170,
       "excerpt": "Ubuntu 26.10: стоит ли обновляться с LTS? Личный опыт и выводы Появление Ubuntu 26.10 «Stonking Stingray» всего через полгода после LTS-релиза 26.04 неизбежно вызывает вопрос: стоит ли переходить на промежуточную версию? Я протестировал её в работе и готов под",
       "excerptI18n": {
@@ -239,7 +279,7 @@
         "myv": "Ubuntu 26.10: стоит ли обновляться с LTS? Личный опыт и выводы Появление Ubuntu 26.10 «Stonking Stingray» всего через полгода после LTS-релиза 26.04 неизбежно вызывает вопрос: стоит ли переходить на промежуточную версию? Я протестировал её в работе и готов под",
         "ru": "Ubuntu 26.10: стоит ли обновляться с LTS? Личный опыт и выводы Появление Ubuntu 26.10 «Stonking Stingray» всего через полгода после LTS-релиза 26.04 неизбежно вызывает вопрос: стоит ли переходить на промежуточную версию? Я протестировал её в работе и готов под"
       },
-      "degree": 6
+      "degree": 4
     },
     {
       "id": "it-os-sel4",
@@ -309,7 +349,7 @@
         "myv": "it / software / daw",
         "ru": "it"
       },
-      "date": "2026-11-29",
+      "date": "2026-11-30",
       "chars": 0,
       "excerpt": "",
       "excerptI18n": {
@@ -349,7 +389,7 @@
         "myv": "it / software / messangers",
         "ru": "it"
       },
-      "date": "2026-11-29",
+      "date": "2026-11-30",
       "chars": 4102,
       "excerpt": "Delta Chat — это мессенджер, который работает поверх обычной электронной почты, превращая письма в чаты. Его главное преимущество в том, что для регистрации не нужен номер телефона, а переписка защищена сквозным шифрованием. Вот пошаговая инструкция, как устан",
       "excerptI18n": {
@@ -389,7 +429,7 @@
         "myv": "it / software / messangers",
         "ru": "it"
       },
-      "date": "2026-11-29",
+      "date": "2026-11-30",
       "chars": 0,
       "excerpt": "",
       "excerptI18n": {
@@ -429,7 +469,7 @@
         "myv": "it / software / messangers",
         "ru": "it"
       },
-      "date": "2026-11-29",
+      "date": "2026-11-30",
       "chars": 0,
       "excerpt": "",
       "excerptI18n": {
@@ -469,7 +509,7 @@
         "myv": "it / software / messangers",
         "ru": "it"
       },
-      "date": "2026-11-29",
+      "date": "2026-11-30",
       "chars": 0,
       "excerpt": "",
       "excerptI18n": {
@@ -509,7 +549,7 @@
         "myv": "it / software / messangers",
         "ru": "it"
       },
-      "date": "2026-11-29",
+      "date": "2026-11-30",
       "chars": 0,
       "excerpt": "",
       "excerptI18n": {
@@ -549,7 +589,7 @@
         "myv": "it / software / messangers",
         "ru": "it"
       },
-      "date": "2026-11-29",
+      "date": "2026-11-30",
       "chars": 0,
       "excerpt": "",
       "excerptI18n": {
@@ -589,7 +629,7 @@
         "myv": "it / software / messangers",
         "ru": "it"
       },
-      "date": "2026-11-29",
+      "date": "2026-11-30",
       "chars": 0,
       "excerpt": "",
       "excerptI18n": {
@@ -629,7 +669,7 @@
         "myv": "it / software / messangers",
         "ru": "it"
       },
-      "date": "2026-11-29",
+      "date": "2026-11-30",
       "chars": 0,
       "excerpt": "",
       "excerptI18n": {
@@ -669,7 +709,7 @@
         "myv": "it / software / messangers",
         "ru": "it"
       },
-      "date": "2026-11-29",
+      "date": "2026-11-30",
       "chars": 0,
       "excerpt": "",
       "excerptI18n": {
@@ -709,7 +749,7 @@
         "myv": "it / software / messangers",
         "ru": "it"
       },
-      "date": "2026-11-29",
+      "date": "2026-11-30",
       "chars": 0,
       "excerpt": "",
       "excerptI18n": {
@@ -759,7 +799,7 @@
         "myv": "Музыкань эффекттнэнь лув; Динамикань ваннома - Компрессор — полавты покш вайгельтнэнь ды вишкенть вельгетнень ютксо явоманть. Пекстамс транзиенттнэнь, седе вишкине тевтемс саунд. Састо тевс нолдазь басонть ды барабантнэнь туртов. - Лимитер — компрессоронь покш",
         "ru": "Вот структурированный список основных музыкальных эффектов, сгруппированных по их назначению. Этот перечень охватывает как традиционные студийные обработчики, так и креативные инструменты звукового дизайна. 🎛️ Динамическая обработка Эти эффекты управляют гром"
       },
-      "degree": 8
+      "degree": 7
     },
     {
       "id": "music-genres-авантгард",
@@ -799,7 +839,7 @@
         "myv": "Авантгард авангард — музыка, сознательно отходящая от привычных форм, гармонии и ритма. Здесь используются новые техники игры, нестандартная нотация, случайность и электронные средства. Граница между жанрами размыта: авангард может быть как в классической, так",
         "ru": "Авантгард авангард — музыка, сознательно отходящая от привычных форм, гармонии и ритма. Здесь используются новые техники игры, нестандартная нотация, случайность и электронные средства. Граница между жанрами размыта: авангард может быть как в классической, так"
       },
-      "degree": 4
+      "degree": 3
     },
     {
       "id": "music-genres-басс",
@@ -1959,7 +1999,7 @@
         "myv": "Рок — жанр с гитарной основой, ударными и басом, появившийся в 1950–60-х и ставший главной силой популярной музыки. Ему присущи энергия, риффы и живое исполнение, а также широкий спектр настроений — от оптимизма до протеста. От поп-музыки отличается акцентом н",
         "ru": "Рок — жанр с гитарной основой, ударными и басом, появившийся в 1950–60-х и ставший главной силой популярной музыки. Ему присущи энергия, риффы и живое исполнение, а также широкий спектр настроений — от оптимизма до протеста. От поп-музыки отличается акцентом н"
       },
-      "degree": 6
+      "degree": 7
     },
     {
       "id": "music-genres-рэйв",
@@ -2039,7 +2079,7 @@
         "myv": "Синт — музыка, основой которой являются синтезатор и синтетические тембры. Диапазон широк: от аналоговых басов и арпеджио до цифровых текстур и модульного шума. Синтезатор здесь выступает не заменой классическим инструментам, а самостоятельным средством звуков",
         "ru": "Синт — музыка, основой которой являются синтезатор и синтетические тембры. Диапазон широк: от аналоговых басов и арпеджио до цифровых текстур и модульного шума. Синтезатор здесь выступает не заменой классическим инструментам, а самостоятельным средством звуков"
       },
-      "degree": 3
+      "degree": 4
     },
     {
       "id": "music-genres-синтпоп",
@@ -2479,7 +2519,7 @@
         "myv": "Хаус — танцевальная музыка с ровным пульсом на каждую долю и темпом около 120–130 ударов в минуту. Ритм держится на бочке, хэтах, перкуссии и басовой линии, поверх которых работает семпл или аккорд. Жанр зародился в Чикаго и стал основой для множества клубных ",
         "ru": "Хаус — танцевальная музыка с ровным пульсом на каждую долю и темпом около 120–130 ударов в минуту. Ритм держится на бочке, хэтах, перкуссии и басовой линии, поверх которых работает семпл или аккорд. Жанр зародился в Чикаго и стал основой для множества клубных "
       },
-      "degree": 12
+      "degree": 14
     },
     {
       "id": "music-genres-электро",
@@ -2599,7 +2639,7 @@
         "myv": "Сводная Live Table жанров и заметок, связанных с каждым из них. Строки собираются автоматически из раздела music/genres : новый файл жанра или новая заметка со ссылкой на жанр например, Название жанра попадает в таблицу после очередной сборки сайта. <!-- zqwy-",
         "ru": "Сводная Live Table жанров и заметок, связанных с каждым из них. Строки собираются автоматически из раздела music/genres : новый файл жанра или новая заметка со ссылкой на жанр например, Название жанра попадает в таблицу после очередной сборки сайта. <!-- zqwy-"
       },
-      "degree": 4
+      "degree": 5
     },
     {
       "id": "music-albums-why-not",
@@ -2919,6 +2959,46 @@
         "myv": "Не кормят бедолагу, а снизу надпись: «Стоит по воли»; Забирайте его — «Бедолапу», коли будет знать кого кусать!",
         "ru": "Не кормят бедолагу, а снизу надпись: «Стоит по воли»; Забирайте его — «Бедолапу», коли будет знать кого кусать!"
       },
+      "degree": 3
+    },
+    {
+      "id": "rhymes-kudesno",
+      "title": "kudesno",
+      "titleI18n": {
+        "en": "kudesno",
+        "et": "kudesno",
+        "de": "kudesno",
+        "myv": "kudesno",
+        "ru": "kudesno"
+      },
+      "path": "./wiki/zqwy/rhymes-kudesno.html",
+      "section": "rhymes",
+      "sectionI18n": {
+        "en": "Rhymes",
+        "et": "Riimid",
+        "de": "Reime",
+        "myv": "Рифмат",
+        "ru": "rhymes"
+      },
+      "category": "rhymes",
+      "categoryLabel": "rhymes",
+      "categoryLabelI18n": {
+        "en": "Rhymes",
+        "et": "Riimid",
+        "de": "Reime",
+        "myv": "Рифмат",
+        "ru": "rhymes"
+      },
+      "date": "2026-12-01",
+      "chars": 41,
+      "excerpt": "кудесно и прелестно, а на глазах известно",
+      "excerptI18n": {
+        "en": "кудесно и прелестно, а на глазах известно",
+        "et": "кудесно и прелестно, а на глазах известно",
+        "de": "кудесно и прелестно, а на глазах известно",
+        "myv": "кудесно и прелестно, а на глазах известно",
+        "ru": "кудесно и прелестно, а на глазах известно"
+      },
       "degree": 2
     },
     {
@@ -2959,7 +3039,247 @@
         "myv": "date: 2026-11-25 Короткие фразы для игры «Ушко» /game/whisper/ . Тон — добрый, тихий, без микрофона и без пользовательского текста. Тише. Ушко уже дышит спокойнее. Слушай, как шерсть слушает голос. Я рядом. Я только шепчу. Левое ухо слышит дождь, правое — шаги",
         "ru": "date: 2026-11-25 Короткие фразы для игры «Ушко» /game/whisper/ . Тон — добрый, тихий, без микрофона и без пользовательского текста. Тише. Ушко уже дышит спокойнее. Слушай, как шерсть слушает голос. Я рядом. Я только шепчу. Левое ухо слышит дождь, правое — шаги"
       },
+      "degree": 5
+    },
+    {
+      "id": "sound-design-engines-clap",
+      "title": "Clap",
+      "titleI18n": {
+        "en": "Clap",
+        "et": "Clap",
+        "de": "Clap",
+        "myv": "Clap",
+        "ru": "Clap"
+      },
+      "path": "./wiki/zqwy/sound-design-engines-clap.html",
+      "section": "sound_design/engines",
+      "sectionI18n": {
+        "en": "sound_design / engines",
+        "et": "sound_design / engines",
+        "de": "sound_design / engines",
+        "myv": "sound_design / engines",
+        "ru": "sound_design / engines"
+      },
+      "category": "sound_design",
+      "categoryLabel": "sound_design",
+      "categoryLabelI18n": {
+        "en": "sound_design / engines",
+        "et": "sound_design / engines",
+        "de": "sound_design / engines",
+        "myv": "sound_design / engines",
+        "ru": "sound_design"
+      },
+      "date": "2026-12-01",
+      "chars": 0,
+      "excerpt": "",
+      "excerptI18n": {
+        "en": "",
+        "et": "",
+        "de": "",
+        "myv": "",
+        "ru": ""
+      },
+      "degree": 5
+    },
+    {
+      "id": "sound-design-engines-vst",
+      "title": "VST",
+      "titleI18n": {
+        "en": "VST",
+        "et": "VST",
+        "de": "VST",
+        "myv": "VST",
+        "ru": "VST"
+      },
+      "path": "./wiki/zqwy/sound-design-engines-vst.html",
+      "section": "sound_design/engines",
+      "sectionI18n": {
+        "en": "sound_design / engines",
+        "et": "sound_design / engines",
+        "de": "sound_design / engines",
+        "myv": "sound_design / engines",
+        "ru": "sound_design / engines"
+      },
+      "category": "sound_design",
+      "categoryLabel": "sound_design",
+      "categoryLabelI18n": {
+        "en": "sound_design / engines",
+        "et": "sound_design / engines",
+        "de": "sound_design / engines",
+        "myv": "sound_design / engines",
+        "ru": "sound_design"
+      },
+      "date": "2026-12-01",
+      "chars": 0,
+      "excerpt": "",
+      "excerptI18n": {
+        "en": "",
+        "et": "",
+        "de": "",
+        "myv": "",
+        "ru": ""
+      },
       "degree": 4
+    },
+    {
+      "id": "sound-design-engines-vst2",
+      "title": "VST2",
+      "titleI18n": {
+        "en": "VST2",
+        "et": "VST2",
+        "de": "VST2",
+        "myv": "VST2",
+        "ru": "VST2"
+      },
+      "path": "./wiki/zqwy/sound-design-engines-vst2.html",
+      "section": "sound_design/engines",
+      "sectionI18n": {
+        "en": "sound_design / engines",
+        "et": "sound_design / engines",
+        "de": "sound_design / engines",
+        "myv": "sound_design / engines",
+        "ru": "sound_design / engines"
+      },
+      "category": "sound_design",
+      "categoryLabel": "sound_design",
+      "categoryLabelI18n": {
+        "en": "sound_design / engines",
+        "et": "sound_design / engines",
+        "de": "sound_design / engines",
+        "myv": "sound_design / engines",
+        "ru": "sound_design"
+      },
+      "date": "2026-12-01",
+      "chars": 0,
+      "excerpt": "",
+      "excerptI18n": {
+        "en": "",
+        "et": "",
+        "de": "",
+        "myv": "",
+        "ru": ""
+      },
+      "degree": 3
+    },
+    {
+      "id": "sound-design-engines-vst3",
+      "title": "VST3",
+      "titleI18n": {
+        "en": "VST3",
+        "et": "VST3",
+        "de": "VST3",
+        "myv": "VST3",
+        "ru": "VST3"
+      },
+      "path": "./wiki/zqwy/sound-design-engines-vst3.html",
+      "section": "sound_design/engines",
+      "sectionI18n": {
+        "en": "sound_design / engines",
+        "et": "sound_design / engines",
+        "de": "sound_design / engines",
+        "myv": "sound_design / engines",
+        "ru": "sound_design / engines"
+      },
+      "category": "sound_design",
+      "categoryLabel": "sound_design",
+      "categoryLabelI18n": {
+        "en": "sound_design / engines",
+        "et": "sound_design / engines",
+        "de": "sound_design / engines",
+        "myv": "sound_design / engines",
+        "ru": "sound_design"
+      },
+      "date": "2026-12-01",
+      "chars": 0,
+      "excerpt": "",
+      "excerptI18n": {
+        "en": "",
+        "et": "",
+        "de": "",
+        "myv": "",
+        "ru": ""
+      },
+      "degree": 2
+    },
+    {
+      "id": "sound-design-engines-vsti",
+      "title": "VSTI",
+      "titleI18n": {
+        "en": "VSTI",
+        "et": "VSTI",
+        "de": "VSTI",
+        "myv": "VSTI",
+        "ru": "VSTI"
+      },
+      "path": "./wiki/zqwy/sound-design-engines-vsti.html",
+      "section": "sound_design/engines",
+      "sectionI18n": {
+        "en": "sound_design / engines",
+        "et": "sound_design / engines",
+        "de": "sound_design / engines",
+        "myv": "sound_design / engines",
+        "ru": "sound_design / engines"
+      },
+      "category": "sound_design",
+      "categoryLabel": "sound_design",
+      "categoryLabelI18n": {
+        "en": "sound_design / engines",
+        "et": "sound_design / engines",
+        "de": "sound_design / engines",
+        "myv": "sound_design / engines",
+        "ru": "sound_design"
+      },
+      "date": "2026-12-01",
+      "chars": 0,
+      "excerpt": "",
+      "excerptI18n": {
+        "en": "",
+        "et": "",
+        "de": "",
+        "myv": "",
+        "ru": ""
+      },
+      "degree": 2
+    },
+    {
+      "id": "sound-design-plugins-vital",
+      "title": "Vital",
+      "titleI18n": {
+        "en": "Vital",
+        "et": "Vital",
+        "de": "Vital",
+        "myv": "Vital",
+        "ru": "Vital"
+      },
+      "path": "./wiki/zqwy/sound-design-plugins-vital.html",
+      "section": "sound_design/plugins",
+      "sectionI18n": {
+        "en": "sound_design / plugins",
+        "et": "sound_design / plugins",
+        "de": "sound_design / plugins",
+        "myv": "sound_design / plugins",
+        "ru": "sound_design / plugins"
+      },
+      "category": "sound_design",
+      "categoryLabel": "sound_design",
+      "categoryLabelI18n": {
+        "en": "sound_design / plugins",
+        "et": "sound_design / plugins",
+        "de": "sound_design / plugins",
+        "myv": "sound_design / plugins",
+        "ru": "sound_design"
+      },
+      "date": "2026-12-01",
+      "chars": 0,
+      "excerpt": "",
+      "excerptI18n": {
+        "en": "",
+        "et": "",
+        "de": "",
+        "myv": "",
+        "ru": ""
+      },
+      "degree": 2
     },
     {
       "id": "sound-design-панорамирование",
@@ -3439,7 +3759,7 @@
         "myv": "<div class=\"container\" <div class=\"bg-image\" </div <div class=\"content\" <div class=\"wavesurfer-placeholder\" data-src=\"https://archive.org/download/zqwy_someone/5_zqwy_yom_kippur/5_zqwy_yom_kippur.mp3\" </div </div </div",
         "ru": "<div class=\"container\" <div class=\"bg-image\" </div <div class=\"content\" <div class=\"wavesurfer-placeholder\" data-src=\"https://archive.org/download/zqwy_someone/5_zqwy_yom_kippur/5_zqwy_yom_kippur.mp3\" </div </div </div"
       },
-      "degree": 8
+      "degree": 9
     },
     {
       "id": "tiddly-notes-iz-svoego",
@@ -3839,7 +4159,7 @@
         "myv": "Скрижаль душ это центр лабиринта, происхождение всего, каждый синтез и их переход в междумирье, на гране. Хранит память всех путей, которые уже прошли и готовит подходящие для тех, кто ещё придёт. Души вновь и вновь возвращаются к скрижали, а по-другую сторону",
         "ru": "Скрижаль душ это центр лабиринта, происхождение всего, каждый синтез и их переход в междумирье, на гране. Хранит память всех путей, которые уже прошли и готовит подходящие для тех, кто ещё придёт. Души вновь и вновь возвращаются к скрижали, а по-другую сторону"
       },
-      "degree": 4
+      "degree": 3
     },
     {
       "id": "tiddly-notes-pishu-muziku",
@@ -3999,7 +4319,7 @@
         "myv": "посолили поперчили добавили томатов помешали добавили паприки помешали, замариновали и в холодильник ждём десять часов ставим в разгоретую духовку до ста восьмидесяти градусов цельсия от десяти до пятнадцати минут",
         "ru": "посолили поперчили добавили томатов помешали добавили паприки помешали, замариновали и в холодильник ждём десять часов ставим в разгоретую духовку до ста восьмидесяти градусов цельсия от десяти до пятнадцати минут"
       },
-      "degree": 1
+      "degree": 2
     },
     {
       "id": "tiddly-notes-skrizhal",
@@ -4039,7 +4359,7 @@
         "myv": "<div class=\"container\" <div class=\"bg-image\" </div <div class=\"content\" <div class=\"wavesurfer-placeholder\" data-src=\"https://archive.org/download/zqwy_someone/7_zqwy_tablet/7_zqwy_tablet.mp3\" </div скрипки, тревожный трек </div </div",
         "ru": "<div class=\"container\" <div class=\"bg-image\" </div <div class=\"content\" <div class=\"wavesurfer-placeholder\" data-src=\"https://archive.org/download/zqwy_someone/7_zqwy_tablet/7_zqwy_tablet.mp3\" </div скрипки, тревожный трек </div </div"
       },
-      "degree": 10
+      "degree": 9
     },
     {
       "id": "tiddly-notes-utopicheskoe-buduschee",
@@ -4199,7 +4519,7 @@
         "myv": "<div class=\"container\" <div class=\"bg-image\" </div <div class=\"content\" <div class=\"wavesurfer-placeholder\" data-src=\"https://archive.org/download/zqwy_someone/8_zqwy_axolotol/8_zqwy_axolotol.mp3\" </div </div </div",
         "ru": "<div class=\"container\" <div class=\"bg-image\" </div <div class=\"content\" <div class=\"wavesurfer-placeholder\" data-src=\"https://archive.org/download/zqwy_someone/8_zqwy_axolotol/8_zqwy_axolotol.mp3\" </div </div </div"
       },
-      "degree": 8
+      "degree": 9
     },
     {
       "id": "tiddly-notes-akt-1-glava-2-pervaya-vstrecha",
@@ -4319,7 +4639,7 @@
         "myv": "Phasex: Встречает пользователя минималистичный дизайн с небольшим количеством возможностей. С первого взгялда не супер-удобный, но в целом наполнение из четырёх осциляторов, лфо, и последовательно нескольких эффектов. Этого достаточно для создание сложных звук",
         "ru": "Phasex: Встречает пользователя минималистичный дизайн с небольшим количеством возможностей. С первого взгялда не супер-удобный, но в целом наполнение из четырёх осциляторов, лфо, и последовательно нескольких эффектов. Этого достаточно для создание сложных звук"
       },
-      "degree": 2
+      "degree": 3
     },
     {
       "id": "updates-1-1",
@@ -4490,6 +4810,12 @@
       "weight": 1
     },
     {
+      "source": "sound-design-engines-vst2",
+      "target": "sound-design-engines-vst3",
+      "kind": "series",
+      "weight": 0.8
+    },
+    {
       "source": "zemic-00-ветвь-лабиринта",
       "target": "zemic-01-1-пробуждение-у-скрижали",
       "kind": "series",
@@ -4505,7 +4831,7 @@
       "source": "aesthics-folk",
       "target": "phi-sound-but-text",
       "kind": "similar",
-      "weight": 0.2
+      "weight": 0.201
     },
     {
       "source": "aesthics-folk",
@@ -4515,13 +4841,13 @@
     },
     {
       "source": "aesthics-folk",
-      "target": "phi-soc",
+      "target": "tiddly-notes-kakie-suschestvuyut-os",
       "kind": "similar",
       "weight": 0.164
     },
     {
       "source": "aesthics-folk",
-      "target": "tiddly-notes-kakie-suschestvuyut-os",
+      "target": "phi-soc",
       "kind": "similar",
       "weight": 0.164
     },
@@ -4530,6 +4856,30 @@
       "target": "music-genres-лофи",
       "kind": "similar",
       "weight": 0.162
+    },
+    {
+      "source": "it-docker-docker",
+      "target": "updates-1-1",
+      "kind": "similar",
+      "weight": 0.175
+    },
+    {
+      "source": "it-docker-docker",
+      "target": "music-музыкальные-жанры",
+      "kind": "similar",
+      "weight": 0.167
+    },
+    {
+      "source": "it-docker-docker",
+      "target": "it-software-messangers-deltachat",
+      "kind": "similar",
+      "weight": 0.161
+    },
+    {
+      "source": "it-docker-docker",
+      "target": "tiddly-notes-iom-kippur",
+      "kind": "similar",
+      "weight": 0.159
     },
     {
       "source": "it-linux-ubuntu-studio",
@@ -4553,7 +4903,7 @@
       "source": "music-effects",
       "target": "sound-design-панорамирование",
       "kind": "similar",
-      "weight": 0.186
+      "weight": 0.187
     },
     {
       "source": "music-effects",
@@ -4565,13 +4915,13 @@
       "source": "music-effects",
       "target": "phi-sound-but-text",
       "kind": "similar",
-      "weight": 0.168
+      "weight": 0.169
     },
     {
       "source": "music-effects",
       "target": "music-genres-харш",
       "kind": "similar",
-      "weight": 0.168
+      "weight": 0.169
     },
     {
       "source": "music-genres-авантгард",
@@ -4583,19 +4933,13 @@
       "source": "music-genres-авантгард",
       "target": "music-genres-гиперпоп",
       "kind": "similar",
-      "weight": 0.164
+      "weight": 0.165
     },
     {
       "source": "music-genres-авантгард",
       "target": "music-genres-эмбиент",
       "kind": "similar",
       "weight": 0.162
-    },
-    {
-      "source": "music-genres-авантгард",
-      "target": "music-effects",
-      "kind": "similar",
-      "weight": 0.159
     },
     {
       "source": "music-genres-басс",
@@ -4631,7 +4975,7 @@
       "source": "music-genres-бит",
       "target": "music-genres-рнб",
       "kind": "similar",
-      "weight": 0.182
+      "weight": 0.183
     },
     {
       "source": "music-genres-бит",
@@ -4649,7 +4993,7 @@
       "source": "music-genres-брейкбит",
       "target": "music-genres-бумбэп",
       "kind": "similar",
-      "weight": 0.207
+      "weight": 0.208
     },
     {
       "source": "music-genres-брейкбит",
@@ -4661,7 +5005,7 @@
       "source": "music-genres-брейкбит",
       "target": "music-genres-дабстеп",
       "kind": "similar",
-      "weight": 0.168
+      "weight": 0.169
     },
     {
       "source": "music-genres-брейкбит",
@@ -4679,7 +5023,7 @@
       "source": "music-genres-бумбэп",
       "target": "music-genres-хаус",
       "kind": "similar",
-      "weight": 0.186
+      "weight": 0.187
     },
     {
       "source": "music-genres-бумбэп",
@@ -4727,7 +5071,7 @@
       "source": "music-genres-гиперпоп",
       "target": "music-genres-даб",
       "kind": "similar",
-      "weight": 0.181
+      "weight": 0.182
     },
     {
       "source": "music-genres-гиперпоп",
@@ -4739,23 +5083,23 @@
       "source": "music-genres-гиперпоп",
       "target": "music-genres-дабстеп",
       "kind": "similar",
-      "weight": 0.173
+      "weight": 0.174
     },
     {
       "source": "music-genres-гитара",
       "target": "music-genres-рок",
       "kind": "similar",
-      "weight": 0.212
+      "weight": 0.211
     },
     {
       "source": "music-genres-гитара",
-      "target": "music-genres-басс",
+      "target": "music-genres-нойз",
       "kind": "similar",
       "weight": 0.172
     },
     {
       "source": "music-genres-гитара",
-      "target": "music-genres-нойз",
+      "target": "music-genres-басс",
       "kind": "similar",
       "weight": 0.171
     },
@@ -4763,13 +5107,13 @@
       "source": "music-genres-гитара",
       "target": "music-genres-фолк",
       "kind": "similar",
-      "weight": 0.166
+      "weight": 0.165
     },
     {
       "source": "music-genres-грайм",
       "target": "music-genres-нойз",
       "kind": "similar",
-      "weight": 0.191
+      "weight": 0.192
     },
     {
       "source": "music-genres-грайм",
@@ -4799,31 +5143,31 @@
       "source": "music-genres-даб",
       "target": "music-genres-хардкор",
       "kind": "similar",
-      "weight": 0.187
+      "weight": 0.188
     },
     {
       "source": "music-genres-даб",
       "target": "tiddly-notes-beskonechnii-kollaps",
       "kind": "similar",
-      "weight": 0.182
+      "weight": 0.183
     },
     {
       "source": "music-genres-даб",
       "target": "music-genres-дабстеп",
       "kind": "similar",
-      "weight": 0.179
+      "weight": 0.18
     },
     {
       "source": "music-genres-дабстеп",
       "target": "music-genres-хаус",
       "kind": "similar",
-      "weight": 0.21
+      "weight": 0.211
     },
     {
       "source": "music-genres-дабстеп",
       "target": "music-genres-мидтемпо",
       "kind": "similar",
-      "weight": 0.208
+      "weight": 0.209
     },
     {
       "source": "music-genres-дабстеп",
@@ -4835,13 +5179,13 @@
       "source": "music-genres-дабстеп",
       "target": "music-genres-рок",
       "kind": "similar",
-      "weight": 0.179
+      "weight": 0.18
     },
     {
       "source": "music-genres-джаз",
       "target": "music-genres-классическая",
       "kind": "similar",
-      "weight": 0.195
+      "weight": 0.196
     },
     {
       "source": "music-genres-джаз",
@@ -4865,13 +5209,13 @@
       "source": "music-genres-днб",
       "target": "music-genres-трэп",
       "kind": "similar",
-      "weight": 0.222
+      "weight": 0.223
     },
     {
       "source": "music-genres-днб",
       "target": "music-genres-техно",
       "kind": "similar",
-      "weight": 0.212
+      "weight": 0.213
     },
     {
       "source": "music-genres-днб",
@@ -4913,7 +5257,7 @@
       "source": "music-genres-дроун",
       "target": "music-genres-днб",
       "kind": "similar",
-      "weight": 0.167
+      "weight": 0.168
     },
     {
       "source": "music-genres-дроун",
@@ -4943,7 +5287,7 @@
       "source": "music-genres-едм",
       "target": "music-genres-идм",
       "kind": "similar",
-      "weight": 0.177
+      "weight": 0.178
     },
     {
       "source": "music-genres-едм",
@@ -4967,37 +5311,37 @@
       "source": "music-genres-идм",
       "target": "music-музыкальные-жанры",
       "kind": "similar",
-      "weight": 0.166
+      "weight": 0.167
     },
     {
       "source": "music-genres-идм",
       "target": "music-genres-инди",
       "kind": "similar",
-      "weight": 0.163
+      "weight": 0.164
     },
     {
       "source": "music-genres-индастриал",
       "target": "music-genres-техно",
       "kind": "similar",
-      "weight": 0.194
+      "weight": 0.195
     },
     {
       "source": "music-genres-индастриал",
       "target": "tiddly-notes-muzikal-nie-zhanri",
       "kind": "similar",
-      "weight": 0.193
+      "weight": 0.194
     },
     {
       "source": "music-genres-индастриал",
       "target": "music-genres-рэйв",
       "kind": "similar",
-      "weight": 0.188
+      "weight": 0.189
     },
     {
       "source": "music-genres-индастриал",
       "target": "music-genres-мидтемпо",
       "kind": "similar",
-      "weight": 0.185
+      "weight": 0.186
     },
     {
       "source": "music-genres-инди",
@@ -5009,7 +5353,7 @@
       "source": "music-genres-инди",
       "target": "music-genres-неоклассическая",
       "kind": "similar",
-      "weight": 0.171
+      "weight": 0.172
     },
     {
       "source": "music-genres-инди",
@@ -5039,7 +5383,7 @@
       "source": "music-genres-классическая",
       "target": "music-genres-гитара",
       "kind": "similar",
-      "weight": 0.163
+      "weight": 0.164
     },
     {
       "source": "music-genres-классическая",
@@ -5057,31 +5401,31 @@
       "source": "music-genres-лофи",
       "target": "music-genres-фонк",
       "kind": "similar",
-      "weight": 0.178
+      "weight": 0.179
     },
     {
       "source": "music-genres-лофи",
       "target": "music-genres-фолкотроника",
       "kind": "similar",
-      "weight": 0.171
+      "weight": 0.172
     },
     {
       "source": "music-genres-лофи",
       "target": "music-genres-эмбиент",
       "kind": "similar",
-      "weight": 0.171
+      "weight": 0.172
     },
     {
       "source": "music-genres-метал",
       "target": "music-genres-хардкор",
       "kind": "similar",
-      "weight": 0.219
+      "weight": 0.22
     },
     {
       "source": "music-genres-метал",
       "target": "music-genres-панк",
       "kind": "similar",
-      "weight": 0.185
+      "weight": 0.186
     },
     {
       "source": "music-genres-метал",
@@ -5093,13 +5437,13 @@
       "source": "music-genres-метал",
       "target": "music-genres-электро",
       "kind": "similar",
-      "weight": 0.175
+      "weight": 0.176
     },
     {
       "source": "music-genres-мидтемпо",
       "target": "music-genres-хаус",
       "kind": "similar",
-      "weight": 0.197
+      "weight": 0.198
     },
     {
       "source": "music-genres-мидтемпо",
@@ -5111,7 +5455,7 @@
       "source": "music-genres-мидтемпо",
       "target": "music-genres-днб",
       "kind": "similar",
-      "weight": 0.178
+      "weight": 0.179
     },
     {
       "source": "music-genres-мидтемпо",
@@ -5135,13 +5479,13 @@
       "source": "music-genres-нойз",
       "target": "music-genres-индастриал",
       "kind": "similar",
-      "weight": 0.181
+      "weight": 0.182
     },
     {
       "source": "music-genres-нойз",
       "target": "music-genres-фолк",
       "kind": "similar",
-      "weight": 0.18
+      "weight": 0.181
     },
     {
       "source": "music-genres-нойз",
@@ -5153,13 +5497,13 @@
       "source": "music-genres-оркестровая",
       "target": "music-genres-пиано",
       "kind": "similar",
-      "weight": 0.182
+      "weight": 0.183
     },
     {
       "source": "music-genres-оркестровая",
       "target": "music-genres-электро",
       "kind": "similar",
-      "weight": 0.163
+      "weight": 0.164
     },
     {
       "source": "music-genres-оркестровая",
@@ -5189,7 +5533,7 @@
       "source": "music-genres-панк",
       "target": "music-genres-мидтемпо",
       "kind": "similar",
-      "weight": 0.168
+      "weight": 0.169
     },
     {
       "source": "music-genres-панк",
@@ -5213,7 +5557,7 @@
       "source": "music-genres-пиано",
       "target": "music-genres-бит",
       "kind": "similar",
-      "weight": 0.16
+      "weight": 0.161
     },
     {
       "source": "music-genres-пиано",
@@ -5225,7 +5569,7 @@
       "source": "music-genres-рнб",
       "target": "music-genres-классическая",
       "kind": "similar",
-      "weight": 0.159
+      "weight": 0.16
     },
     {
       "source": "music-genres-рнб",
@@ -5237,13 +5581,13 @@
       "source": "music-genres-рок",
       "target": "music-genres-джаз",
       "kind": "similar",
-      "weight": 0.175
+      "weight": 0.176
     },
     {
       "source": "music-genres-рок",
       "target": "music-genres-фолк",
       "kind": "similar",
-      "weight": 0.167
+      "weight": 0.166
     },
     {
       "source": "music-genres-рок",
@@ -5252,16 +5596,22 @@
       "weight": 0.161
     },
     {
+      "source": "music-genres-рок",
+      "target": "music-genres-хаус",
+      "kind": "similar",
+      "weight": 0.159
+    },
+    {
       "source": "music-genres-рэйв",
       "target": "music-genres-техно",
       "kind": "similar",
-      "weight": 0.229
+      "weight": 0.23
     },
     {
       "source": "music-genres-рэйв",
       "target": "music-genres-транс",
       "kind": "similar",
-      "weight": 0.221
+      "weight": 0.222
     },
     {
       "source": "music-genres-рэйв",
@@ -5273,7 +5623,7 @@
       "source": "music-genres-рэйв",
       "target": "music-genres-мидтемпо",
       "kind": "similar",
-      "weight": 0.17
+      "weight": 0.171
     },
     {
       "source": "music-genres-синт",
@@ -5285,13 +5635,19 @@
       "source": "music-genres-синт",
       "target": "music-genres-техно",
       "kind": "similar",
-      "weight": 0.16
+      "weight": 0.161
+    },
+    {
+      "source": "music-genres-синт",
+      "target": "music-genres-хаус",
+      "kind": "similar",
+      "weight": 0.159
     },
     {
       "source": "music-genres-синтпоп",
       "target": "music-genres-электро",
       "kind": "similar",
-      "weight": 0.197
+      "weight": 0.198
     },
     {
       "source": "music-genres-синтпоп",
@@ -5321,19 +5677,19 @@
       "source": "music-genres-техно",
       "target": "music-genres-хаус",
       "kind": "similar",
-      "weight": 0.189
+      "weight": 0.19
     },
     {
       "source": "music-genres-техно",
       "target": "music-genres-электро",
       "kind": "similar",
-      "weight": 0.171
+      "weight": 0.167
     },
     {
       "source": "music-genres-техно",
       "target": "music-genres-фолк",
       "kind": "similar",
-      "weight": 0.167
+      "weight": 0.166
     },
     {
       "source": "music-genres-транс",
@@ -5363,7 +5719,7 @@
       "source": "music-genres-трипхоп",
       "target": "music-музыкальные-жанры",
       "kind": "similar",
-      "weight": 0.164
+      "weight": 0.165
     },
     {
       "source": "music-genres-трипхоп",
@@ -5373,13 +5729,13 @@
     },
     {
       "source": "music-genres-трипхоп",
-      "target": "music-genres-гитара",
+      "target": "music-genres-фолкотроника",
       "kind": "similar",
       "weight": 0.161
     },
     {
       "source": "music-genres-трипхоп",
-      "target": "music-genres-фолкотроника",
+      "target": "music-genres-гитара",
       "kind": "similar",
       "weight": 0.161
     },
@@ -5405,13 +5761,13 @@
       "source": "music-genres-трэп",
       "target": "music-genres-дрилл",
       "kind": "similar",
-      "weight": 0.162
+      "weight": 0.163
     },
     {
       "source": "music-genres-фолк",
       "target": "tiddly-notes-folk-muzikal-nii-zhanr",
       "kind": "similar",
-      "weight": 0.163
+      "weight": 0.164
     },
     {
       "source": "music-genres-фолк",
@@ -5423,7 +5779,7 @@
       "source": "music-genres-фолкотроника",
       "target": "music-genres-электро",
       "kind": "similar",
-      "weight": 0.226
+      "weight": 0.227
     },
     {
       "source": "music-genres-фолкотроника",
@@ -5447,13 +5803,13 @@
       "source": "music-genres-фонк",
       "target": "tiddly-notes-muzikal-nie-zhanri",
       "kind": "similar",
-      "weight": 0.194
+      "weight": 0.195
     },
     {
       "source": "music-genres-фонк",
       "target": "music-genres-гиперпоп",
       "kind": "similar",
-      "weight": 0.163
+      "weight": 0.164
     },
     {
       "source": "music-genres-фонк",
@@ -5477,7 +5833,7 @@
       "source": "music-genres-хардкор",
       "target": "music-genres-дрилл",
       "kind": "similar",
-      "weight": 0.169
+      "weight": 0.17
     },
     {
       "source": "music-genres-хардкор",
@@ -5513,19 +5869,19 @@
       "source": "music-genres-хаус",
       "target": "music-genres-индастриал",
       "kind": "similar",
-      "weight": 0.173
+      "weight": 0.174
     },
     {
       "source": "music-genres-хаус",
       "target": "music-genres-днб",
       "kind": "similar",
-      "weight": 0.173
+      "weight": 0.174
     },
     {
       "source": "music-genres-хаус",
       "target": "tiddly-notes-muzikal-nie-zhanri",
       "kind": "similar",
-      "weight": 0.163
+      "weight": 0.164
     },
     {
       "source": "music-genres-хаус",
@@ -5537,13 +5893,13 @@
       "source": "music-genres-электро",
       "target": "music-genres-эмбиент",
       "kind": "similar",
-      "weight": 0.196
+      "weight": 0.197
     },
     {
       "source": "music-genres-электро",
       "target": "music-genres-дабстеп",
       "kind": "similar",
-      "weight": 0.172
+      "weight": 0.173
     },
     {
       "source": "music-genres-электро",
@@ -5555,25 +5911,25 @@
       "source": "music-genres-электро",
       "target": "music-genres-идм",
       "kind": "similar",
-      "weight": 0.16
+      "weight": 0.161
     },
     {
       "source": "music-genres-эмбиент",
       "target": "tiddly-notes-embient-muzikal-nii-zhanr",
       "kind": "similar",
-      "weight": 0.185
+      "weight": 0.186
     },
     {
       "source": "music-genres-эмбиент",
       "target": "tiddly-notes-muzikal-nie-zhanri",
       "kind": "similar",
-      "weight": 0.179
+      "weight": 0.18
     },
     {
       "source": "music-genres-эмбиент",
       "target": "music-genres-нойз",
       "kind": "similar",
-      "weight": 0.174
+      "weight": 0.175
     },
     {
       "source": "music-genres-эмбиент",
@@ -5585,7 +5941,7 @@
       "source": "music-музыкальные-жанры",
       "target": "music-genres-метал",
       "kind": "similar",
-      "weight": 0.164
+      "weight": 0.165
     },
     {
       "source": "music-albums-why-not",
@@ -5621,7 +5977,7 @@
       "source": "phi-sound-but-text",
       "target": "tiddly-notes-droun-muzikal-nii-zhanr",
       "kind": "similar",
-      "weight": 0.188
+      "weight": 0.189
     },
     {
       "source": "phi-sound-but-text",
@@ -5675,31 +6031,31 @@
       "source": "tiddly-notes-bertol-d-auerbah",
       "target": "tiddly-notes-muzikal-nie-zhanri",
       "kind": "similar",
-      "weight": 0.159
+      "weight": 0.16
     },
     {
       "source": "tiddly-notes-beskonechnii-kollaps",
       "target": "tiddly-notes-skrizhal",
       "kind": "similar",
-      "weight": 0.27
+      "weight": 0.271
     },
     {
       "source": "tiddly-notes-beskonechnii-kollaps",
       "target": "tiddly-notes-iom-kippur",
       "kind": "similar",
-      "weight": 0.26
+      "weight": 0.261
     },
     {
       "source": "tiddly-notes-beskonechnii-kollaps",
       "target": "tiddly-notes-aksolotl",
       "kind": "similar",
-      "weight": 0.26
+      "weight": 0.261
     },
     {
       "source": "tiddly-notes-beskonechnii-kollaps",
       "target": "tiddly-notes-iz-svoego",
       "kind": "similar",
-      "weight": 0.259
+      "weight": 0.26
     },
     {
       "source": "tiddly-notes-bezumie-na-vkuse",
@@ -5723,19 +6079,19 @@
       "source": "tiddly-notes-bezumie-na-vkuse",
       "target": "tiddly-notes-iz-svoego",
       "kind": "similar",
-      "weight": 0.352
+      "weight": 0.354
     },
     {
       "source": "tiddly-notes-biela",
       "target": "tiddly-notes-beskonechnii-kollaps",
       "kind": "similar",
-      "weight": 0.255
+      "weight": 0.256
     },
     {
       "source": "tiddly-notes-biela",
       "target": "tiddly-notes-iz-svoego",
       "kind": "similar",
-      "weight": 0.243
+      "weight": 0.244
     },
     {
       "source": "tiddly-notes-biela",
@@ -5759,7 +6115,7 @@
       "source": "tiddly-notes-droun-muzikal-nii-zhanr",
       "target": "tiddly-notes-postgres",
       "kind": "similar",
-      "weight": 0.162
+      "weight": 0.161
     },
     {
       "source": "tiddly-notes-droun-muzikal-nii-zhanr",
@@ -5789,7 +6145,7 @@
       "source": "tiddly-notes-embient-muzikal-nii-zhanr",
       "target": "tiddly-notes-muzikal-nie-zhanri",
       "kind": "similar",
-      "weight": 0.172
+      "weight": 0.173
     },
     {
       "source": "tiddly-notes-embient-muzikal-nii-zhanr",
@@ -5807,7 +6163,7 @@
       "source": "tiddly-notes-folk-muzikal-nii-zhanr",
       "target": "tiddly-notes-muzikal-nie-zhanri",
       "kind": "similar",
-      "weight": 0.196
+      "weight": 0.197
     },
     {
       "source": "tiddly-notes-folk-muzikal-nii-zhanr",
@@ -5855,31 +6211,31 @@
       "source": "tiddly-notes-iom-kippur",
       "target": "tiddly-notes-iz-svoego",
       "kind": "similar",
-      "weight": 0.378
+      "weight": 0.381
     },
     {
       "source": "tiddly-notes-iom-kippur",
       "target": "tiddly-notes-pochemu-net",
       "kind": "similar",
-      "weight": 0.246
+      "weight": 0.247
     },
     {
       "source": "tiddly-notes-iz-svoego",
       "target": "tiddly-notes-aksolotl",
       "kind": "similar",
-      "weight": 0.378
+      "weight": 0.381
     },
     {
       "source": "tiddly-notes-iz-svoego",
       "target": "tiddly-notes-skrizhal",
       "kind": "similar",
-      "weight": 0.355
+      "weight": 0.358
     },
     {
       "source": "tiddly-notes-iz-svoego",
       "target": "tiddly-notes-pochemu-net",
       "kind": "similar",
-      "weight": 0.269
+      "weight": 0.27
     },
     {
       "source": "tiddly-notes-iz-svoego",
@@ -5915,13 +6271,13 @@
       "source": "tiddly-notes-koadaptatsiya-zmei-predposilki-k-gipoteze",
       "target": "tiddly-notes-kuzya",
       "kind": "similar",
-      "weight": 0.164
+      "weight": 0.165
     },
     {
       "source": "tiddly-notes-koadaptatsiya-zmei-predposilki-k-gipoteze",
       "target": "tiddly-notes-manekeni",
       "kind": "similar",
-      "weight": 0.163
+      "weight": 0.164
     },
     {
       "source": "tiddly-notes-koadaptatsiya-zmei-predposilki-k-gipoteze",
@@ -5951,7 +6307,7 @@
       "source": "tiddly-notes-kuzya",
       "target": "tiddly-notes-manekeni",
       "kind": "similar",
-      "weight": 0.177
+      "weight": 0.178
     },
     {
       "source": "tiddly-notes-muzikal-nie-zhanri",
@@ -5969,7 +6325,7 @@
       "source": "tiddly-notes-muzikal-nie-zhanri",
       "target": "tiddly-notes-pishu-muziku",
       "kind": "similar",
-      "weight": 0.171
+      "weight": 0.172
     },
     {
       "source": "tiddly-notes-muzikal-nie-zhanri",
@@ -5987,19 +6343,19 @@
       "source": "tiddly-notes-nekto",
       "target": "tiddly-notes-iom-kippur",
       "kind": "similar",
-      "weight": 0.213
+      "weight": 0.214
     },
     {
       "source": "tiddly-notes-nekto",
       "target": "tiddly-notes-aksolotl",
       "kind": "similar",
-      "weight": 0.213
+      "weight": 0.214
     },
     {
       "source": "tiddly-notes-nekto",
       "target": "tiddly-notes-skrizhal",
       "kind": "similar",
-      "weight": 0.206
+      "weight": 0.207
     },
     {
       "source": "tiddly-notes-novaya-skrizhal",
@@ -6017,7 +6373,7 @@
       "source": "tiddly-notes-novaya-skrizhal",
       "target": "tiddly-notes-nekto",
       "kind": "similar",
-      "weight": 0.165
+      "weight": 0.166
     },
     {
       "source": "tiddly-notes-pishu-muziku",
@@ -6029,19 +6385,19 @@
       "source": "tiddly-notes-pochemu-net",
       "target": "tiddly-notes-aksolotl",
       "kind": "similar",
-      "weight": 0.246
+      "weight": 0.247
     },
     {
       "source": "tiddly-notes-pochemu-net",
       "target": "tiddly-notes-skrizhal",
       "kind": "similar",
-      "weight": 0.235
+      "weight": 0.237
     },
     {
       "source": "tiddly-notes-pochemu-net",
       "target": "tiddly-notes-bezumie-na-vkuse",
       "kind": "similar",
-      "weight": 0.234
+      "weight": 0.235
     },
     {
       "source": "tiddly-notes-pochemu-net",
@@ -6065,7 +6421,7 @@
       "source": "tiddly-notes-skrizhal",
       "target": "tiddly-notes-v-lesu",
       "kind": "similar",
-      "weight": 0.173
+      "weight": 0.174
     },
     {
       "source": "tiddly-notes-v-lesu",
@@ -6074,10 +6430,16 @@
       "weight": 0.172
     },
     {
+      "source": "tiddly-notes-aksolotl",
+      "target": "it-docker-docker",
+      "kind": "similar",
+      "weight": 0.159
+    },
+    {
       "source": "tiddly-notes-algiz",
       "target": "tiddly-notes-biela",
       "kind": "similar",
-      "weight": 0.187
+      "weight": 0.188
     },
     {
       "source": "tiddly-notes-algiz",
@@ -6095,7 +6457,7 @@
       "source": "tiddly-notes-open-source-music-instruments",
       "target": "tiddly-notes-folk-muzikal-nii-zhanr",
       "kind": "similar",
-      "weight": 0.161
+      "weight": 0.159
     },
     {
       "source": "updates-1-1",
@@ -6119,17 +6481,17 @@
       "source": "animals-birds-индийский-бегунок",
       "target": "tiddly-notes-pishu-muziku",
       "kind": "similar",
-      "weight": 0.143
+      "weight": 0.144
+    },
+    {
+      "source": "bio-whoami",
+      "target": "it-docker-docker",
+      "kind": "similar",
+      "weight": 0.135
     },
     {
       "source": "bio-whoami",
       "target": "rhymes-whisper",
-      "kind": "similar",
-      "weight": 0.133
-    },
-    {
-      "source": "bio-whoami",
-      "target": "it-software-messangers-deltachat",
       "kind": "similar",
       "weight": 0.133
     },
@@ -6141,13 +6503,13 @@
     },
     {
       "source": "it-dev-cline",
-      "target": "it-linux-ubuntu-studio",
+      "target": "it-docker-docker",
       "kind": "similar",
       "weight": 0.127
     },
     {
       "source": "it-dev-opencode",
-      "target": "it-linux-ubuntu-studio",
+      "target": "it-docker-docker",
       "kind": "similar",
       "weight": 0.127
     },
@@ -6287,7 +6649,7 @@
       "source": "phi-factory",
       "target": "tiddly-notes-embient-muzikal-nii-zhanr",
       "kind": "similar",
-      "weight": 0.158
+      "weight": 0.157
     },
     {
       "source": "phi-oncology-in-russia",
@@ -6308,6 +6670,66 @@
       "weight": 0.135
     },
     {
+      "source": "rhymes-kudesno",
+      "target": "rhymes-bedolapa",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "rhymes-kudesno",
+      "target": "rhymes-whisper",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "sound-design-engines-clap",
+      "target": "sound-design-engines-vst",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "sound-design-engines-clap",
+      "target": "sound-design-engines-vst2",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "sound-design-engines-vst",
+      "target": "sound-design-engines-vst2",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "sound-design-engines-vst3",
+      "target": "sound-design-engines-clap",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "sound-design-engines-vsti",
+      "target": "sound-design-engines-clap",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "sound-design-engines-vsti",
+      "target": "sound-design-engines-vst",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "sound-design-plugins-vital",
+      "target": "sound-design-engines-clap",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
+      "source": "sound-design-plugins-vital",
+      "target": "sound-design-engines-vst",
+      "kind": "similar",
+      "weight": 0.127
+    },
+    {
       "source": "sound-design-панорамирование",
       "target": "music-genres-неоклассическая",
       "kind": "similar",
@@ -6317,11 +6739,11 @@
       "source": "tiddly-notes-bertol-d-auerbah",
       "target": "tiddly-notes-iz-svoego",
       "kind": "similar",
-      "weight": 0.154
+      "weight": 0.155
     },
     {
       "source": "tiddly-notes-postgres",
-      "target": "tiddly-notes-novaya-skrizhal",
+      "target": "tiddly-notes-open-source-music-instruments",
       "kind": "similar",
       "weight": 0.153
     },
@@ -6332,22 +6754,22 @@
       "weight": 0.127
     },
     {
+      "source": "tiddly-notes-retsept-blyuda",
+      "target": "it-docker-docker",
+      "kind": "similar",
+      "weight": 0.124
+    },
+    {
       "source": "tiddly-notes-utopicheskoe-buduschee",
       "target": "tiddly-notes-algiz",
       "kind": "similar",
-      "weight": 0.154
+      "weight": 0.155
     },
     {
       "source": "tiddly-notes-aks",
       "target": "tiddly-notes-akt-1-glava-2-pervaya-vstrecha",
       "kind": "similar",
       "weight": 0.155
-    },
-    {
-      "source": "updates-1-1",
-      "target": "tiddly-notes-skrizhal",
-      "kind": "similar",
-      "weight": 0.153
     },
     {
       "source": "zemic-00-ветвь-лабиринта",
@@ -6449,10 +6871,10 @@
       "id": "sound_design",
       "label": "sound_design",
       "labelI18n": {
-        "en": "Sound Design",
-        "et": "Helidisain",
-        "de": "Sounddesign",
-        "myv": "Вайгелень дизайн",
+        "en": "sound_design / engines",
+        "et": "sound_design / engines",
+        "de": "sound_design / engines",
+        "myv": "sound_design / engines",
         "ru": "sound_design"
       }
     },
@@ -6491,10 +6913,10 @@
     }
   ],
   "stats": {
-    "nodes": 112,
-    "links": 312,
+    "nodes": 120,
+    "links": 329,
     "reference": 1,
-    "series": 2,
-    "similar": 309
+    "series": 3,
+    "similar": 325
   }
 }

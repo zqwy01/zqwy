@@ -391,7 +391,7 @@
 }
 .graph-stage-actions > * { pointer-events: auto; }
 .graph-stage-actions:has(.graph-stage-control.is-open),
-.graph-stage-actions:has(.graph-stage-search.is-open) { z-index: 7; }
+.graph-stage-actions:has(.graph-stage-search.is-open) { z-index: 40; }
 .graph-bookmarks-lock {
   position: relative;
   display: inline-flex;
@@ -559,15 +559,15 @@
 
 .graph-stage-popover {
   position: absolute;
-  inset: 8px;
-  z-index: 20;
+  inset: 0;
+  z-index: 30;
   min-width: 0;
   max-width: none;
   padding: 20px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 0;
+  border-radius: inherit;
   background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, .4);
+  box-shadow: none;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   overflow: auto;
@@ -693,11 +693,11 @@
   width: 20px;
   height: 20px;
   color: inherit;
-  transition: transform .2s cubic-bezier(.2, .8, .2, 1);
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1);
 }
 .graph-stage-actions button:hover .graph-action-icon,
-.graph-stage-actions button:focus-visible .graph-action-icon { transform: scale(1.1) rotate(-4deg); }
-.graph-stage-actions button:active .graph-action-icon { transform: scale(.9); }
+.graph-stage-actions button:focus-visible .graph-action-icon { transform: scale(1.16); }
+.graph-stage-actions button:active .graph-action-icon { transform: scale(.92); }
 @keyframes graph-bookmark-in {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -1083,7 +1083,7 @@
   .graph-stage-control-toggle,
   .graph-stage-actions > button { width: 36px; height: 36px; }
   .graph-bookmarks-lock { width: 36px; height: 36px; }
-  .graph-stage-popover { inset: 6px; }
+  .graph-stage-popover { padding: 12px; }
   .graph-details { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {

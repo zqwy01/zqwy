@@ -1246,7 +1246,8 @@ HTML-ответы dev-сервера. В `dist/`, Docker-образе и `.deb` 
 
 ## Docker
 
-В `docker-compose.yaml` два режима.
+В `docker-compose.yaml` два режима. Подробности о BuildKit, кэшах,
+параллельной сборке и ежедневной уборке Docker — в [docker.md](docker.md).
 
 ### По умолчанию — локальный режим с редактором
 

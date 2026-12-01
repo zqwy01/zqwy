@@ -27,6 +27,15 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      # Параллельность минификации: 0 = по числу доступных ядер. TiddlyWiki по
+      # умолчанию обновляется автоматически, но npm проверяется не чаще раза в
+      # сутки; версию можно зафиксировать через TIDDLYWIKI_VERSION=5.4.1.
+      args:
+        BUILD_JOBS: ${BUILD_JOBS:-0}
+        MINIFY_CACHE: ${MINIFY_CACHE:-1}
+        MINIFY_CACHE_MAX_AGE_DAYS: ${MINIFY_CACHE_MAX_AGE_DAYS:-30}
+        TIDDLYWIKI_VERSION: ${TIDDLYWIKI_VERSION:-latest}
+        TIDDLYWIKI_CHECK_INTERVAL: ${TIDDLYWIKI_CHECK_INTERVAL:-86400}
     # Пересобирать образ на каждом `docker compose up` (без stale-кэша).
     pull_policy: build
     container_name: zqwy_web

@@ -6,6 +6,11 @@
  * network, a previously downloaded version is reused (TIDDLYWIKI_OFFLINE=1
  * forces that behaviour). A specific release can be pinned with
  * TIDDLYWIKI_VERSION, e.g. `TIDDLYWIKI_VERSION=5.4.1 npm run wiki:tiddlywiki`.
+ *
+ * For TIDDLYWIKI_VERSION=latest the npm registry is checked at most once per
+ * TIDDLYWIKI_CHECK_INTERVAL seconds (default 24h). So a new release is picked
+ * up automatically on the next build after the interval, while repeated builds
+ * do not pay for a network round-trip. TIDDLYWIKI_REFRESH=1 forces the check.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -19,9 +24,37 @@ export const PACKAGE_DIR = path.join(CACHE_DIR, "node_modules", "tiddlywiki");
 export const CLI_FILE = path.join(PACKAGE_DIR, "tiddlywiki.js");
 
 const NPM = process.platform === "win32" ? "npm.cmd" : "npm";
+const CHECK_FILE = path.join(CACHE_DIR, ".last-version-check");
+const DEFAULT_CHECK_INTERVAL_SECONDS = 24 * 60 * 60;
 
 function flag(name) {
   return ["1", "true", "yes", "on"].includes(String(process.env[name] || "").toLowerCase());
+}
+
+function checkIntervalSeconds() {
+  const raw = Number(process.env.TIDDLYWIKI_CHECK_INTERVAL ?? DEFAULT_CHECK_INTERVAL_SECONDS);
+  return Number.isFinite(raw) && raw >= 0 ? raw : DEFAULT_CHECK_INTERVAL_SECONDS;
+}
+
+// Отметка живёт в .cache/tiddlywiki/, а в Docker этот каталог смонтирован как
+// BuildKit cache mount. Поэтому интервал переживает пересборку слоя.
+function versionCheckIsFresh() {
+  const interval = checkIntervalSeconds();
+  if (interval === 0) return false;
+  try {
+    return Date.now() - fs.statSync(CHECK_FILE).mtimeMs < interval * 1000;
+  } catch {
+    return false;
+  }
+}
+
+function markVersionChecked() {
+  try {
+    fs.mkdirSync(CACHE_DIR, { recursive: true });
+    fs.writeFileSync(CHECK_FILE, `${new Date().toISOString()}\n`);
+  } catch (error) {
+    console.warn(`TiddlyWiki: не удалось сохранить отметку проверки версии: ${error.message}`);
+  }
 }
 
 export function installedVersion() {
@@ -62,15 +95,23 @@ export function ensureTiddlyWiki() {
   const current = installedVersion();
 
   let target = requested;
+  let checkedLatest = false;
+
   if (offline && current) {
     target = current;
   } else if (requested === "latest" && !offline) {
-    try {
-      target = latestVersion();
-    } catch {
-      if (!current) throw new Error("Не удалось узнать актуальную версию TiddlyWiki и в кэше её нет");
-      console.warn("Не удалось проверить актуальную версию TiddlyWiki — используем кэш.");
+    if (current && !refresh && versionCheckIsFresh()) {
       target = current;
+      console.log(`TiddlyWiki: версия ${current} проверена недавно, сеть не нужна.`);
+    } else {
+      try {
+        target = latestVersion();
+        checkedLatest = true;
+      } catch {
+        if (!current) throw new Error("Не удалось узнать актуальную версию TiddlyWiki и в кэше её нет");
+        console.warn("Не удалось проверить актуальную версию TiddlyWiki — используем кэш.");
+        target = current;
+      }
     }
   }
 
@@ -80,6 +121,10 @@ export function ensureTiddlyWiki() {
   } else {
     console.log(`TiddlyWiki: используем кэш ${current} (${path.relative(PROJECT, CACHE_DIR)}/)`);
   }
+
+  // Отмечаем проверку только после успешной установки: если npm упал,
+  // следующая сборка должна повторить попытку, а не ждать сутки.
+  if (checkedLatest) markVersionChecked();
 
   if (!fs.existsSync(CLI_FILE)) {
     throw new Error(`TiddlyWiki загружен, но CLI не найден: ${CLI_FILE}`);

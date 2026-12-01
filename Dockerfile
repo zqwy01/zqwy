@@ -11,16 +11,30 @@ FROM node:24-bookworm-slim AS deps
 
 WORKDIR /src
 
+# TiddlyWiki по умолчанию обновляется автоматически, но не чаще раза в сутки:
+# новая версия подхватится при следующей сборке после проверки, а повторные
+# сборки используют уже скачанный движок из /src/.cache. Чтобы зафиксировать
+# версию, передайте --build-arg TIDDLYWIKI_VERSION=5.4.1; чтобы проверять
+# обновления при каждой сборке — TIDDLYWIKI_CHECK_INTERVAL=0.
+ARG TIDDLYWIKI_VERSION=latest
+ARG TIDDLYWIKI_CHECK_INTERVAL=86400
+ENV TIDDLYWIKI_VERSION=${TIDDLYWIKI_VERSION} \
+    TIDDLYWIKI_CHECK_INTERVAL=${TIDDLYWIKI_CHECK_INTERVAL}
+
 # electron-builder скачивает платформенные бинарники в эти кэши. Кэши не
 # попадают в контекст (.dockerignore), но переиспользуются между слоями образа.
+# npm_config_cache направляет npm в /root/.npm, который смонтирован как
+# BuildKit cache mount: пакеты не скачиваются заново при инвалидации слоя.
 ENV ELECTRON_CACHE=/src/.cache/electron \
-    ELECTRON_BUILDER_CACHE=/src/.cache/electron-builder
+    ELECTRON_BUILDER_CACHE=/src/.cache/electron-builder \
+    npm_config_cache=/root/.npm
 
 # .dockerignore исключает node_modules, dist, .git, .cache и artifacts, поэтому
 # в контекст попадают только исходники. npm ci даёт воспроизводимый набор
 # инструментов минификации и упаковки.
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --no-audit --no-fund --prefer-offline
 
 
 FROM deps AS test
@@ -38,8 +52,10 @@ FROM test AS build
 
 # Исходники сайта. src/ нужен целиком: src/notes — источник заметок и графа,
 # src/tracks — каталог музыки. Новые файлы графа не игнорируются .gitignore.
-COPY dev ./dev
-COPY src ./src
+# COPY --link позволяет BuildKit переиспользовать слои и копировать их
+# параллельно, не пересобирая всю цепочку.
+COPY --link dev ./dev
+COPY --link src ./src
 
 # BUILD_NUMBER можно передать снаружи, чтобы не менять счётчик в образе:
 #   docker compose build --build-arg BUILD_NUMBER=42
@@ -48,11 +64,28 @@ COPY src ./src
 # внутри RUN, поэтому отдельная ENV здесь не нужна.
 ARG BUILD_NUMBER
 
+# Параллельность минификации. 0 или пусто — по числу доступных ядер (nproc).
+# Можно ограничить на слабой машине: --build-arg BUILD_JOBS=4.
+ARG BUILD_JOBS=0
+ENV BUILD_JOBS=${BUILD_JOBS}
+
+# Кэш минификации по SHA-256 входных файлов. MINIFY_CACHE=0 отключает его,
+# MINIFY_CACHE_MAX_AGE_DAYS ограничивает срок жизни записей.
+ARG MINIFY_CACHE=1
+ARG MINIFY_CACHE_MAX_AGE_DAYS=30
+ENV MINIFY_CACHE=${MINIFY_CACHE} \
+    MINIFY_CACHE_MAX_AGE_DAYS=${MINIFY_CACHE_MAX_AGE_DAYS}
+
 # npm run build -> scripts/build_dist.sh:
-#   каталог музыки -> заметки + dev/data/note-graph.json -> версия ->
-#   поисковый индекс -> копирование dev/ в dist/ -> минификация.
+#   (каталог музыки ∥ версия ∥ заметки) -> (TiddlyWiki ∥ граф ∥ индекс)
+#   -> копирование dev/ в dist/ -> минификация (∥ по ядрам, с кэшем по SHA-256).
 # build_dist.sh сам проверяет данные графа; здесь проверяем готовый dist.
-RUN npm run build \
+# /src/.cache — cache mount для TiddlyWiki, минификации и electron-builder:
+# скачанные движки и готовые минифицированные файлы переживают инвалидацию
+# слоя, но не попадают в итоговый образ.
+RUN --mount=type=cache,target=/root/.npm \
+    --mount=type=cache,target=/src/.cache \
+    npm run build \
  && node scripts/verify_graph.mjs dist
 
 
@@ -87,9 +120,10 @@ FROM node:24-bookworm-slim AS runtime
 
 WORKDIR /app
 
-RUN npm install -g serve@14
+RUN --mount=type=cache,target=/root/.npm \
+    npm install -g serve@14 --no-audit --no-fund
 
-COPY --from=build /src/dist ./dist
+COPY --link --from=build /src/dist ./dist
 
 # ПАУЗА: перенос готового пакета на хост тоже отключён.
 # COPY --from=package /out/ /opt/zqwy-artifacts/

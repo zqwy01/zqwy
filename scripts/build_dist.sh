@@ -80,6 +80,25 @@ echo "Исходники:   $SRC_DIR"
 echo "Результат:   $DIST_DIR"
 echo
 
+# Независимые генераторы запускаются фоновыми процессами: каждый использует
+# своё ядро, пока остальные шаги заняты I/O. wait_background ждёт все процессы
+# и возвращает 1, если упал хотя бы один; set -e тогда останавливает сборку, но
+# остальные шаги успевают завершиться и не оставляют частично собранных данных.
+parallel_pids=()
+start_background() {
+    "$@" &
+    parallel_pids+=("$!")
+}
+wait_background() {
+    local status=0
+    local pid
+    for pid in "${parallel_pids[@]}"; do
+        wait "$pid" || status=1
+    done
+    parallel_pids=()
+    return "$status"
+}
+
 # Обложки — генерируются только при сборке, если указаны оригиналы (путь не хранится в приложении после сборки).
 # Укажите каталог оригиналов: export COVERS_ORIGINALS=/путь/к/оригиналам_обложек
 if [[ -f "$PROJECT_DIR/scripts/build_covers.py" ]]; then
@@ -100,23 +119,31 @@ if [[ -f "$PROJECT_DIR/scripts/build_covers.py" ]]; then
     fi
 fi
 
-# Каталог музыки — производный от src/tracks файл, поэтому обновляем его
-# перед копированием исходников. Если src/tracks нет (например, сборка без
-# контекста с аудио), используем готовый dev/data/music-catalog.json.
+# Каталог музыки и версия сборки не зависят от заметок, поэтому запускаем их
+# параллельно с генерацией wiki: пока build_wiki_notes.mjs обходит src/notes/,
+# другие ядра собирают каталог треков и build-info.json.
+# Если src/tracks нет (например, сборка без контекста с аудио), используем
+# готовый dev/data/music-catalog.json.
 if [[ -f "$PROJECT_DIR/scripts/build_music_catalog.mjs" ]]; then
     if [[ -d "$PROJECT_DIR/src/tracks" ]]; then
-        echo "Обновление каталога музыки..."
-        node "$PROJECT_DIR/scripts/build_music_catalog.mjs"
+        echo "Обновление каталога музыки (параллельно)..."
+        start_background node "$PROJECT_DIR/scripts/build_music_catalog.mjs"
     else
         echo "Пропуск каталога музыки: нет $PROJECT_DIR/src/tracks (используется готовый dev/data/music-catalog.json)."
     fi
-    echo
 fi
 
-# Заметки из src/notes/ — источник для режима wiki/zqwy. Генерируем их перед
-# индексом поиска: индекс подхватывает метаданные заметок. TXT и текстовые
-# файлы без расширения нормализуются в .md внутри генератора. Если src/notes
-# отсутствует, оставляем готовые файлы в dev/.
+# Версия сборки показывается в панели настроек. Генерируем её до копирования
+# исходников, чтобы dist/data/build-info.json всегда соответствовал сборке.
+if [[ -f "$PROJECT_DIR/scripts/build_version.mjs" ]]; then
+    echo "Обновление информации о сборке (параллельно)..."
+    start_background node "$PROJECT_DIR/scripts/build_version.mjs"
+fi
+
+# Заметки из src/notes/ — источник для режима wiki/zqwy. TXT и текстовые файлы
+# без расширения нормализуются в .md внутри генератора. Если src/notes нет,
+# оставляем готовые файлы в dev/. Запускается в основном процессе: следующий
+# блок (TiddlyWiki, граф, индекс) зависит от его результата.
 if [[ -f "$PROJECT_DIR/scripts/build_wiki_notes.mjs" ]]; then
     if [[ -d "$PROJECT_DIR/src/notes" ]]; then
         echo "Обновление заметок wiki (zqwy)..."
@@ -124,43 +151,39 @@ if [[ -f "$PROJECT_DIR/scripts/build_wiki_notes.mjs" ]]; then
     else
         echo "Пропуск заметок wiki: нет $PROJECT_DIR/src/notes (используются готовые dev/wiki/zqwy и dev/data/wiki-notes.json)."
     fi
-    echo
 fi
 
-# TiddlyWiki: движок скачивается в игнорируемый .cache/ (только для сборки),
-# заметки из src/notes/ превращаются в tiddlers и собираются в один index.html.
-# SKIP_TIDDLYWIKI=1 отключает шаг, например в офлайн-окружении без кэша.
+# Ждём каталог музыки и build-info.json: без них индекс поиска и последующая
+# копия dev/ будут неполными.
+wait_background
+echo
+
+# После заметок TiddlyWiki, проверка графа и поисковый индекс независимы:
+#   - TiddlyWiki пишет dev/wiki/tiddlywiki/;
+#   - verify_graph читает dev/data/note-graph.json;
+#   - search_index читает dev/data/wiki-notes.json и music-catalog.json.
 if [[ -f "$PROJECT_DIR/scripts/build_tiddlywiki.mjs" && "${SKIP_TIDDLYWIKI:-0}" != "1" ]]; then
-    echo "Обновление TiddlyWiki (заметки → tiddlers)..."
-    node "$PROJECT_DIR/scripts/build_tiddlywiki.mjs"
-    echo
+    echo "Обновление TiddlyWiki (заметки → tiddlers, параллельно)..."
+    start_background node "$PROJECT_DIR/scripts/build_tiddlywiki.mjs"
 else
     echo "Пропуск TiddlyWiki: SKIP_TIDDLYWIKI=1 или генератор не найден."
-    echo
 fi
 
-# Граф заметок строится тем же генератором (dev/data/note-graph.json).
+# Граф заметок строится генератором заметок (dev/data/note-graph.json).
 # Проверяем сразу, чтобы сборка не продолжалась с пустыми/битыми данными.
 if [[ -f "$PROJECT_DIR/scripts/verify_graph.mjs" ]]; then
-    echo "Проверка данных графа заметок..."
-    node "$PROJECT_DIR/scripts/verify_graph.mjs" dev "$PROJECT_DIR"
-    echo
-fi
-
-# Версия сборки показывается в панели настроек. Генерируем её до копирования
-# исходников, чтобы dist/data/build-info.json всегда соответствовал сборке.
-if [[ -f "$PROJECT_DIR/scripts/build_version.mjs" ]]; then
-    echo "Обновление информации о сборке..."
-    node "$PROJECT_DIR/scripts/build_version.mjs"
-    echo
+    echo "Проверка данных графа заметок (параллельно)..."
+    start_background node "$PROJECT_DIR/scripts/verify_graph.mjs" dev "$PROJECT_DIR"
 fi
 
 # Индекс поиска зависит и от ссылок, и от свежего каталога музыки.
 if [[ -f "$PROJECT_DIR/scripts/build_search_index.mjs" ]]; then
-    echo "Обновление индекса поиска..."
-    node "$PROJECT_DIR/scripts/build_search_index.mjs"
-    echo
+    echo "Обновление индекса поиска (параллельно)..."
+    start_background node "$PROJECT_DIR/scripts/build_search_index.mjs"
 fi
+
+wait_background
+echo
 
 echo "Очистка директории сборки..."
 # Не удаляем сам каталог dist/: он часто смонтирован в Docker-контейнер
@@ -286,6 +309,71 @@ for file in "${files[@]}"; do
     minify_files+=("$file")
 done
 
+# SHA-256 без зависимости от конкретной утилиты: в Debian/Ubuntu есть
+# sha256sum, в macOS — shasum. Используется и для ключей кэша, и для подписи
+# инструментов.
+hash_stdin() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum | cut -d ' ' -f 1
+    else
+        shasum -a 256 | cut -d ' ' -f 1
+    fi
+}
+
+hash_file() {
+    hash_stdin < "$1"
+}
+
+# Кэш минификации: ключ = SHA-256 содержимого файла + тип + подпись
+# инструментов/флагов. Подпись меняется при обновлении package-lock.json,
+# версии Node или MINIFY_CACHE_VERSION, поэтому старый результат не будет
+# использован с другим минификатором. Кэш лежит в .cache/ (игнорируется git и
+# .dockerignore); в Docker это BuildKit cache mount, в образ он не попадает.
+MINIFY_CACHE="${MINIFY_CACHE:-1}"
+MINIFY_CACHE_VERSION="2026-12-01.1"
+MINIFY_CACHE_MAX_AGE_DAYS="${MINIFY_CACHE_MAX_AGE_DAYS:-30}"
+
+compute_minify_cache_signature() {
+    local lock_hash="no-package-lock"
+    local node_version="unknown-node"
+
+    if [[ -f "$PROJECT_DIR/package-lock.json" ]]; then
+        lock_hash="$(hash_file "$PROJECT_DIR/package-lock.json")"
+    fi
+    node_version="$(node --version 2>/dev/null || printf 'unknown-node')"
+
+    printf '%s\n%s\n%s\n' \
+        "$MINIFY_CACHE_VERSION" \
+        "$node_version" \
+        "$lock_hash" \
+        | hash_stdin
+}
+
+minify_cache_key() {
+    local file="$1"
+    local kind="$2"
+
+    printf '%s\n%s\n' "$kind" "$(hash_file "$file")" | hash_stdin
+}
+
+# Любая ошибка кэша не должна ломать сборку: минификация — оптимизация, а не
+# источник истины. При сбое просто минифицируем файл заново.
+minify_cache_store() {
+    local source="$1"
+    local cache_path="$2"
+    local cache_dir="${cache_path%/*}"
+    local cache_tmp="${cache_path}.tmp.$$"
+
+    if ! mkdir -p -- "$cache_dir" 2>/dev/null; then
+        return 0
+    fi
+    if cp -- "$source" "$cache_tmp" 2>/dev/null && mv -- "$cache_tmp" "$cache_path" 2>/dev/null; then
+        return 0
+    fi
+    rm -f -- "$cache_tmp" 2>/dev/null || true
+    return 0
+}
+
 # Один файл обрабатывает отдельный Node-процесс. xargs -P запускает столько
 # воркеров, сколько ядер доступно: минификаторы CPU-bound и не используют
 # несколько потоков внутри одного процесса.
@@ -293,44 +381,69 @@ minify_one() {
     local file="$1"
     local relative_path="${file#"$DIST_DIR"/}"
     local temporary_file="${file}.min.tmp"
+    local kind=""
+    local cache_path=""
+    local cache_hit=0
 
     # На случай старого временного файла
     rm -f -- "$temporary_file"
 
     case "$file" in
-        *.js)
-            printf 'JS:   %s\n' "$relative_path"
-
-            run_js_tool "$TERSER" \
-                "$file" \
-                --compress \
-                --mangle \
-                --format comments=false \
-                --output "$temporary_file"
-            ;;
-
-        *.css)
-            printf 'CSS:  %s\n' "$relative_path"
-
-            run_js_tool "$CLEANCSS" \
-                -O2 \
-                -o "$temporary_file" \
-                "$file"
-            ;;
-
-        *.html|*.htm)
-            printf 'HTML: %s\n' "$relative_path"
-
-            run_js_tool "$HTML_MINIFIER" \
-                --collapse-whitespace \
-                --remove-comments \
-                --remove-redundant-attributes \
-                --remove-empty-attributes \
-                --use-short-doctype \
-                "$file" \
-                -o "$temporary_file"
-            ;;
+        *.js) kind="js" ;;
+        *.css) kind="css" ;;
+        *.html|*.htm) kind="html" ;;
     esac
+
+    if [[ "$MINIFY_CACHE" != "0" && -n "$kind" ]]; then
+        cache_path="$MINIFY_CACHE_ROOT/$kind/$(minify_cache_key "$file" "$kind").$kind"
+        if [[ -s "$cache_path" ]]; then
+            if cp -- "$cache_path" "$temporary_file" 2>/dev/null; then
+                # Отмечаем использование, чтобы очистка старых записей не
+                # удаляла файл, который регулярно берут из кэша.
+                touch -- "$cache_path" 2>/dev/null || true
+                cache_hit=1
+            fi
+        fi
+    fi
+
+    if (( cache_hit )); then
+        printf 'КЭШ %-4s %s\n' "$(printf '%s' "$kind" | tr '[:lower:]' '[:upper:]')" "$relative_path"
+    else
+        case "$file" in
+            *.js)
+                printf 'JS:   %s\n' "$relative_path"
+
+                run_js_tool "$TERSER" \
+                    "$file" \
+                    --compress \
+                    --mangle \
+                    --format comments=false \
+                    --output "$temporary_file"
+                ;;
+
+            *.css)
+                printf 'CSS:  %s\n' "$relative_path"
+
+                run_js_tool "$CLEANCSS" \
+                    -O2 \
+                    -o "$temporary_file" \
+                    "$file"
+                ;;
+
+            *.html|*.htm)
+                printf 'HTML: %s\n' "$relative_path"
+
+                run_js_tool "$HTML_MINIFIER" \
+                    --collapse-whitespace \
+                    --remove-comments \
+                    --remove-redundant-attributes \
+                    --remove-empty-attributes \
+                    --use-short-doctype \
+                    "$file" \
+                    -o "$temporary_file"
+                ;;
+        esac
+    fi
 
     # Минификатор не должен создавать пустой файл из непустого исходника
     if [[ ! -s "$temporary_file" ]]; then
@@ -345,23 +458,60 @@ minify_one() {
         return 1
     fi
 
+    if (( ! cache_hit )) && [[ "$MINIFY_CACHE" != "0" && -n "$cache_path" ]]; then
+        minify_cache_store "$temporary_file" "$cache_path"
+    fi
+
     # Заменяем исходный файл минифицированным
     mv -- "$temporary_file" "$file"
 }
 
-# BUILD_JOBS=1 отключает параллелизм (например, при нехватке памяти).
-BUILD_JOBS="${BUILD_JOBS:-$(nproc 2>/dev/null || printf '1')}"
+# BUILD_JOBS=1 отключает параллелизм (например, при нехватке памяти),
+# BUILD_JOBS=0 или пусто — автоматически по числу доступных ядер.
+if [[ -z "${BUILD_JOBS:-}" || "$BUILD_JOBS" == "0" ]]; then
+    BUILD_JOBS="$(nproc 2>/dev/null || printf '1')"
+fi
 if [[ ! "$BUILD_JOBS" =~ ^[1-9][0-9]*$ ]]; then
-    echo "Ошибка: BUILD_JOBS должно быть положительным целым числом: $BUILD_JOBS"
+    echo "Ошибка: BUILD_JOBS должно быть неотрицательным целым числом (0 = auto): $BUILD_JOBS"
     exit 1
 fi
 
 echo "Параллельность минификации: $BUILD_JOBS"
-export -f minify_one run_js_tool
+
+MINIFY_CACHE_ROOT=""
+MINIFY_CACHE_BASE="${MINIFY_CACHE_DIR:-$PROJECT_DIR/.cache/minify}"
+if [[ "$MINIFY_CACHE" != "0" ]]; then
+    minify_signature="$(compute_minify_cache_signature)"
+    MINIFY_CACHE_ROOT="$MINIFY_CACHE_BASE/${minify_signature:0:16}"
+    if mkdir -p -- "$MINIFY_CACHE_ROOT" 2>/dev/null; then
+        echo "Кэш минификации: $MINIFY_CACHE_ROOT"
+    else
+        echo "Предупреждение: не удалось создать кэш минификации — работаем без него."
+        MINIFY_CACHE="0"
+        MINIFY_CACHE_ROOT=""
+    fi
+else
+    echo "Кэш минификации отключён (MINIFY_CACHE=0)."
+fi
+
+export -f minify_one run_js_tool hash_stdin hash_file minify_cache_key minify_cache_store
 export DIST_DIR PROJECT_DIR BIN_DIR TERSER CLEANCSS HTML_MINIFIER
+export MINIFY_CACHE MINIFY_CACHE_ROOT
 
 # -r: не запускать xargs на пустом списке; -0: paths с пробелами и кириллицей.
 printf '%s\0' "${minify_files[@]}" | xargs -0 -r -n 1 -P "$BUILD_JOBS" bash -c 'minify_one "$1"' _
+
+# Кэш не должен расти бесконечно: записи, которые не использовались дольше
+# MINIFY_CACHE_MAX_AGE_DAYS, удаляются. В Docker это делает BuildKit cache
+# mount, но локальные сборки тоже нужно ограничивать.
+if [[ "$MINIFY_CACHE" != "0" && -d "$MINIFY_CACHE_BASE" ]]; then
+    if [[ "$MINIFY_CACHE_MAX_AGE_DAYS" =~ ^[0-9]+$ ]] && (( MINIFY_CACHE_MAX_AGE_DAYS > 0 )); then
+        find "$MINIFY_CACHE_BASE" -type f -mtime +"$MINIFY_CACHE_MAX_AGE_DAYS" -delete 2>/dev/null || true
+        find "$MINIFY_CACHE_BASE" -mindepth 1 -type d -empty -delete 2>/dev/null || true
+    else
+        echo "Предупреждение: MINIFY_CACHE_MAX_AGE_DAYS должно быть неотрицательным целым числом — очистка кэша пропущена."
+    fi
+fi
 
 # Общая статистика строк
 total_before_lines=0

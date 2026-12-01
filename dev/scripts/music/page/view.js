@@ -5,6 +5,7 @@ export function install(P) {
 
   function refresh() {
     P.ensureLightbox();
+    P.cancelAlbumSwitch?.(); // drop an in-flight release swap when the page is rebuilt
     P.ui = {
       albumList: document.getElementById("albumList"),
       albumFilter: document.getElementById("albumFilter"),

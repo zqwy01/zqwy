@@ -1,7 +1,28 @@
 /* music/catalog.js — модуль скрипта music.js. */
 export function install(P) {
-  Object.assign(P, { captureReleaseRects, animateReleaseRects, releaseButton, listAlbumItem, cardAlbumItem, renderAlbums, renderAlbum, markActiveTrack, seedDurations, applyDurations, selectAlbum, playTrack, pulseTrackButton });
+  Object.assign(P, { captureReleaseRects, animateReleaseRects, releaseButton, listAlbumItem, cardAlbumItem, renderAlbums, renderAlbum, markActiveTrack, seedDurations, applyDurations, selectAlbum, playTrack, pulseTrackButton, cancelAlbumSwitch });
 
+
+  // A release switch is two short animations (old panel out, new panel in).
+  // The token invalidates a pending swap when the visitor clicks another
+  // release (or leaves the page) mid-animation.
+  const ALBUM_SWITCH_OUT_MS = 180;
+  const ALBUM_SWITCH_IN_MS = 280;
+  let albumSwitchToken = 0;
+  let albumSwitchTimer = 0;
+
+  function cancelAlbumSwitch() {
+    albumSwitchToken += 1;
+    if (albumSwitchTimer) {
+      window.clearTimeout(albumSwitchTimer);
+      albumSwitchTimer = 0;
+    }
+    P.ui.albumPanel?.classList.remove("is-album-switch-out", "is-album-switch-in");
+  }
+
+  function reducedMotion() {
+    return !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  }
 
   /* Releases are re-rendered when the view or full-screen mode changes. Remember
      where each button was so the new, differently sized buttons can animate from
@@ -292,17 +313,49 @@ export function install(P) {
 
   function selectAlbum(album, options = {}) {
     if (!album) return;
-    P.state.album = album;
-    P.renderAlbums();
-    P.renderAlbum({ scroll: options.scroll === true });
-    try { localStorage.setItem(P.STORAGE_ALBUM, album.id); } catch {}
-    P.player()?.setContext(album);
-    if (options.updateHash !== false) {
-      const hash = `#${encodeURIComponent(album.id)}`;
-      if (window.location.hash !== hash) {
-        window.history.replaceState(window.history.state, "", hash);
+    const previous = P.state.album;
+    const panel = P.ui.albumPanel;
+    // Only a real change of an already rendered album needs the crossfade;
+    // the first render (or a reduced-motion visitor) swaps immediately.
+    const animate = !!previous && previous.id !== album.id
+      && !!panel && !!P.ui.trackList?.childElementCount && !reducedMotion();
+
+    cancelAlbumSwitch();
+    const token = albumSwitchToken;
+
+    const commit = () => {
+      P.state.album = album;
+      P.renderAlbums();
+      P.renderAlbum({ scroll: options.scroll === true });
+      try { localStorage.setItem(P.STORAGE_ALBUM, album.id); } catch {}
+      P.player()?.setContext(album);
+      if (options.updateHash !== false) {
+        const hash = `#${encodeURIComponent(album.id)}`;
+        if (window.location.hash !== hash) {
+          window.history.replaceState(window.history.state, "", hash);
+        }
       }
+    };
+
+    if (!animate) {
+      commit();
+      return;
     }
+
+    panel.classList.add("is-album-switch-out");
+    albumSwitchTimer = window.setTimeout(() => {
+      if (token !== albumSwitchToken || !panel.isConnected) return;
+      panel.classList.remove("is-album-switch-out");
+      commit();
+      if (token !== albumSwitchToken || !panel.isConnected) return;
+      void panel.offsetWidth; // restart the entrance even on a rapid re-switch
+      panel.classList.add("is-album-switch-in");
+      albumSwitchTimer = window.setTimeout(() => {
+        if (token !== albumSwitchToken) return;
+        panel.classList.remove("is-album-switch-in");
+        albumSwitchTimer = 0;
+      }, ALBUM_SWITCH_IN_MS + 40);
+    }, ALBUM_SWITCH_OUT_MS + 20);
   }
 
   function playTrack(index, options = {}) {

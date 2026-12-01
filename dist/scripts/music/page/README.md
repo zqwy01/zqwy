@@ -9,7 +9,7 @@
 | `utils.js` | `player()`, `assetUrl()`, `formatTime()`, `plural()` |
 | `covers.js` | лайтбокс обложки и буквенный фолбэк, если картинки нет |
 | `view.js` | режимы `list`/`cards`/`large`, fullscreen, collapsed, измерение ширины колонки |
-| `catalog.js` | рендер релизов и треков, выбор альбома, play/pause, очередь, FLIP-анимация |
+| `catalog.js` | рендер релизов и треков, выбор альбома, play/pause, очередь, FLIP-анимация релизов и плавная смена панели треков |
 | `init.js` | загрузка каталога и первичный рендер |
 | `events.js` | обработчики кликов, лайтбокса, `hashchange`, `zqwy:playerstate` |
 

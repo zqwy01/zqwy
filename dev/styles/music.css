@@ -792,6 +792,29 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   }
 }
 
+/* --- switching between releases --- */
+/* The old track list leaves first; the new one is rendered underneath and
+   revealed as one panel so the header, cover and tracks change together
+   instead of popping into place. */
+@keyframes album-panel-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes album-panel-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.music-main.is-album-switch-out {
+  animation: album-panel-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+.music-main.is-album-switch-in {
+  animation: album-panel-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .music-main.is-album-switch-out,
+  .music-main.is-album-switch-in { animation: none; }
+}
+
 /* --- fullscreen cover preview --- */
 .cover-lightbox {
   position: fixed;

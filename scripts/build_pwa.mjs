@@ -155,10 +155,10 @@ async function networkFirst(event) {
   }
 }
 
-// Стили должны обновляться в первый же заход после публикации: layout-правки
-// (например, закрепление #menuButtonContainer) иначе остаются в старом кэше
-// до второй перезагрузки. Офлайн всё равно работает из precache/runtime.
-async function cssNetworkFirst(event) {
+// Стили и мелкие метаданные должны обновляться в первый же заход после
+// публикации: layout-правки и номер сборки в build-info.json иначе остаются
+// в старом кэше до второй перезагрузки. Офлайн работает из precache/runtime.
+async function networkFirstCached(event) {
   const request = event.request;
   try {
     const response = await fetch(request);
@@ -167,20 +167,6 @@ async function cssNetworkFirst(event) {
   } catch (error) {
     return await caches.match(cleanRequest(request), { ignoreSearch: true }) || Response.error();
   }
-}
-
-async function staleWhileRevalidate(event) {
-  const request = event.request;
-  const cached = await caches.match(cleanRequest(request));
-  const update = fetch(request)
-    .then((response) => {
-      event.waitUntil(putInRuntime(request, response.clone()));
-      return response;
-    })
-    .catch(() => null);
-  event.waitUntil(update);
-  if (cached) return cached;
-  return (await update) || Response.error();
 }
 
 async function cacheFirst(event) {
@@ -208,10 +194,8 @@ self.addEventListener("fetch", (event) => {
 
   if (isDocumentRequest(request, url)) {
     event.respondWith(networkFirst(event));
-  } else if (url.pathname.endsWith(".css")) {
-    event.respondWith(cssNetworkFirst(event));
-  } else if (url.pathname.endsWith(".json")) {
-    event.respondWith(staleWhileRevalidate(event));
+  } else if (url.pathname.endsWith(".css") || url.pathname.endsWith(".json")) {
+    event.respondWith(networkFirstCached(event));
   } else {
     event.respondWith(cacheFirst(event));
   }

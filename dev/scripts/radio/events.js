@@ -14,9 +14,6 @@ export function bindEvents(P) {
         return;
       }
       if (target.closest("#radioSyncNow")) P.syncNow();
-      else if (target.closest("#radioProgramPrev")) P.jumpProgram(-1);
-      else if (target.closest("#radioProgramNext")) P.jumpProgram(1);
-      else if (target.closest("#radioProgramNow")) P.jumpProgram(0);
     });
 
     document.addEventListener("change", (ev) => {

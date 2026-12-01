@@ -16,9 +16,6 @@ export function install(P) {
     P.ui.progressFill = document.getElementById("radioProgressFill");
     P.ui.program = document.getElementById("radioProgram");
     P.ui.programMeta = document.getElementById("radioProgramMeta");
-    P.ui.programPrev = document.getElementById("radioProgramPrev");
-    P.ui.programNow = document.getElementById("radioProgramNow");
-    P.ui.programNext = document.getElementById("radioProgramNext");
     P.ui.empty = document.getElementById("radioEmpty");
     P.ui.syncNow = document.getElementById("radioSyncNow");
     P.ui.syncMessage = document.getElementById("radioSyncMessage");
@@ -103,10 +100,6 @@ export function install(P) {
       }
       P.state.lastActiveIndex = -1;
     }
-
-    if (P.ui.programPrev) P.ui.programPrev.textContent = copy.prevBlock;
-    if (P.ui.programNow) P.ui.programNow.textContent = copy.nowBlock;
-    if (P.ui.programNext) P.ui.programNext.textContent = copy.nextBlock;
 
     P.ui.program.querySelectorAll(".radio-program-item").forEach((row) => {
       const active = Number(row.dataset.radioIndex) === position.index;

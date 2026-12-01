@@ -43,8 +43,10 @@ COPY src ./src
 
 # BUILD_NUMBER можно передать снаружи, чтобы не менять счётчик в образе:
 #   docker compose build --build-arg BUILD_NUMBER=42
-ARG BUILD_NUMBER=1
-ENV BUILD_NUMBER=${BUILD_NUMBER}
+# Без build-arg переменная остаётся unset: build_version.mjs увеличивает
+# scripts/.build-number, как и при обычной локальной сборке. ARG доступен
+# внутри RUN, поэтому отдельная ENV здесь не нужна.
+ARG BUILD_NUMBER
 
 # npm run build -> scripts/build_dist.sh:
 #   каталог музыки -> заметки + dev/data/note-graph.json -> версия ->

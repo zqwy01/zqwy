@@ -42,7 +42,9 @@ docker compose --profile static up zqwy_web
 
 Весь `src/` копируется в образ: `src/notes` — источник заметок и графа,
 `src/tracks` — аудио для плеера. Поэтому каталог музыки, граф, версия и поисковый
-индекс пересоздаются при каждой сборке. `BUILD_NUMBER` можно передать снаружи:
+индекс пересоздаются при каждой сборке. `BUILD_NUMBER` можно передать снаружи
+(без `--build-arg` переменная не задаётся и используется файл-счётчик
+`scripts/.build-number`):
 
 ```bash
 docker compose --profile static build --build-arg BUILD_NUMBER=42 zqwy_web

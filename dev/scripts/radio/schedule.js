@@ -1,6 +1,6 @@
 /* radio/schedule.js — модуль скрипта radio.js. */
 export function install(P) {
-  Object.assign(P, { hash, buildPool, programFor, positionAt, albumFor, indexAtOffset, syncNow, jumpProgram, clampBlock });
+  Object.assign(P, { hash, buildPool, programFor, positionAt, albumFor, syncNow });
 
 
   function hash(value) {
@@ -110,12 +110,6 @@ export function install(P) {
     };
   }
 
-  function indexAtOffset(position, offsetMs) {
-    const target = Math.max(0, Math.min(P.CYCLE_MS - 1, offsetMs));
-    const entry = position.program.find((item) => item.endMs > target) || position.program[position.program.length - 1];
-    return entry ? entry.index : 0;
-  }
-
   function syncNow() {
     const position = P.state.position || P.positionAt(Date.now());
     P.state.position = position;
@@ -141,22 +135,4 @@ export function install(P) {
     P.state.lastResyncAt = Date.now();
     P.render(position);
     P.showSyncMessage("syncDone", drift);
-  }
-
-  function jumpProgram(direction) {
-    P.state.followCurrent = false;
-    const position = P.state.position || P.positionAt(Date.now());
-    P.state.position = position;
-    if (direction === 0) {
-      P.state.followCurrent = true;
-      P.state.lastActiveIndex = -1;
-      P.scrollProgramTo(position.index);
-      return;
-    }
-    const targetBlock = P.clampBlock(position.blockIndex + direction);
-    P.scrollProgramTo(P.indexAtOffset(position, targetBlock * P.BLOCK_MS + 1000));
-  }
-
-  function clampBlock(index) {
-    return Math.max(0, Math.min(P.BLOCKS_PER_DAY - 1, index));
   }}

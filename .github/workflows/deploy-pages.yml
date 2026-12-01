@@ -37,6 +37,15 @@ jobs:
       - name: Test data layer
         run: npm test
 
+      # Счётчик в checkout не меняется между запусками workflow, поэтому без
+      # внешнего номера каждая публикация показывала бы одно и то же число.
+      # Добавляем к нему номер запуска (и номер повторной попытки).
+      - name: Assign build number
+        run: |
+          base="$(node -p "Number(require('./dev/data/build-info.json').build) || 0")"
+          attempt="${GITHUB_RUN_ATTEMPT:-1}"
+          echo "BUILD_NUMBER=$((base + GITHUB_RUN_NUMBER + attempt - 1))" >> "$GITHUB_ENV"
+
       - name: Build static site
         run: npm run build
 

@@ -580,17 +580,10 @@
   will-change: opacity, transform;
 }
 .graph-stage-popover[hidden] { display: none !important; }
-.graph-stage-popover.is-opening {
-  animation: graph-popover-in .24s cubic-bezier(.22, 1, .36, 1) both;
-}
 .graph-stage-popover.is-closing {
   pointer-events: none;
   opacity: 0;
   transform: translateY(10px) scale(.985);
-}
-@keyframes graph-popover-in {
-  from { opacity: 0; transform: translateY(10px) scale(.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .graph-stage-popover .graph-toolbar-row-filters { padding-top: 0; border-top: 0; display: flex; flex-direction: column; gap: 12px; align-items: stretch; min-height: 100%; }
 .graph-stage-popover .graph-kinds { gap: 8px; }
@@ -1134,7 +1127,7 @@
   .graph-control-tip,
   .graph-details-close,
   .graph-kind { transition: none; }
-  .graph-stage-popover.is-opening { animation: none; }
+
   .graph-stage-actions.is-expanded .graph-stage-search-toggle,
   .graph-stage-actions.is-expanded .graph-stage-control-toggle,
   .graph-stage-actions.is-expanded > button,

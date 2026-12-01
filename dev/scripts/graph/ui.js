@@ -70,6 +70,9 @@ export function install(P) {
         continue;
       }
       popover.classList.remove("is-opening");
+      // Force reflow so transition runs from the visible state, not from a
+      // just-removed animation frame.
+      void popover.offsetWidth;
       popover.classList.add("is-closing");
       const onEnd = (event) => {
         if (event.target !== popover || event.propertyName !== "opacity") return;
@@ -80,7 +83,7 @@ export function install(P) {
       popover._closeHandler = onEnd;
       popover.addEventListener("transitionend", onEnd);
       clearTimeout(popover._closeTimer);
-      popover._closeTimer = setTimeout(() => finishPopoverClose(popover), 260);
+      popover._closeTimer = setTimeout(() => finishPopoverClose(popover), 280);
     }
   }
 
@@ -102,11 +105,16 @@ export function install(P) {
         }
         clearTimeout(popover._closeTimer);
         popover.removeEventListener("transitionend", popover._closeHandler);
-        popover.classList.remove("is-closing");
+        popover.classList.remove("is-closing", "is-opening");
         popover.hidden = false;
-        popover.classList.remove("is-opening");
-        void popover.offsetWidth;
-        popover.classList.add("is-opening");
+        // Two RAFs ensure browser paints the initial (hidden->visible) state
+        // before animation class is applied, so Chrome always plays the open.
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (popover.hidden) return;
+            popover.classList.add("is-opening");
+          });
+        });
         wrap.classList.add("is-open");
         toggle.setAttribute("aria-expanded", "true");
         if (wrap === P.els.engineWrap) {

@@ -303,6 +303,12 @@ body.music-releases-collapsed .album-expand-btn {
   list-style: none;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* A native light-grey thumb looked like a bright stripe appearing next to
+     the track list at the end of a release switch. Keep a reserved gutter and
+     paint the thumb in theme colours instead. */
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
   transition:
     grid-template-columns 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     gap 0.24s ease,
@@ -313,6 +319,13 @@ body.music-releases-collapsed .album-expand-btn {
     transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0s linear 0s;
 }
+.album-list::-webkit-scrollbar { width: 8px; }
+.album-list::-webkit-scrollbar-track { background: transparent; }
+.album-list::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: var(--border);
+}
+.album-list::-webkit-scrollbar-thumb:hover { background: var(--muted); }
 
 .album-item {
   display: flex;
@@ -793,9 +806,9 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
 }
 
 /* --- switching between releases --- */
-/* The old track list leaves first; the new one is rendered underneath and
-   revealed as one panel so the header, cover and tracks change together
-   instead of popping into place. */
+/* Animate the album's contents, not .music-main itself: the header's bottom
+   border then stays at a constant brightness instead of fading with the panel
+   and snapping back to full contrast on the last frame. */
 @keyframes album-panel-out {
   from { opacity: 1; transform: none; }
   to { opacity: 0; transform: translateY(-8px); }
@@ -804,15 +817,23 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: none; }
 }
-.music-main.is-album-switch-out {
+.music-main.is-album-switch-out .album-cover,
+.music-main.is-album-switch-out .album-meta,
+.music-main.is-album-switch-out .music-track-list {
   animation: album-panel-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
 }
-.music-main.is-album-switch-in {
+.music-main.is-album-switch-in .album-cover,
+.music-main.is-album-switch-in .album-meta,
+.music-main.is-album-switch-in .music-track-list {
   animation: album-panel-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .music-main.is-album-switch-out,
-  .music-main.is-album-switch-in { animation: none; }
+  .music-main.is-album-switch-out .album-cover,
+  .music-main.is-album-switch-out .album-meta,
+  .music-main.is-album-switch-out .music-track-list,
+  .music-main.is-album-switch-in .album-cover,
+  .music-main.is-album-switch-in .album-meta,
+  .music-main.is-album-switch-in .music-track-list { animation: none; }
 }
 
 /* --- fullscreen cover preview --- */

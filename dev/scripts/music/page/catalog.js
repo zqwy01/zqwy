@@ -10,6 +10,7 @@ export function install(P) {
   const ALBUM_SWITCH_IN_MS = 280;
   let albumSwitchToken = 0;
   let albumSwitchTimer = 0;
+  let albumSwitchCleanup = null;
 
   function cancelAlbumSwitch() {
     albumSwitchToken += 1;
@@ -17,6 +18,8 @@ export function install(P) {
       window.clearTimeout(albumSwitchTimer);
       albumSwitchTimer = 0;
     }
+    albumSwitchCleanup?.();
+    albumSwitchCleanup = null;
     P.ui.albumPanel?.classList.remove("is-album-switch-out", "is-album-switch-in");
   }
 
@@ -123,7 +126,7 @@ export function install(P) {
 
   /* ---------- catalog rendering ---------- */
 
-  function renderAlbums() {
+  function renderAlbums(options = {}) {
     if (!P.state.catalog || !P.ui.albumList) return;
     const query = (P.ui.albumFilter?.value || "").trim().toLowerCase();
     const albums = P.state.catalog.albums.filter((album) => {
@@ -147,7 +150,10 @@ export function install(P) {
     }
     P.ui.albumList.appendChild(fragment);
     P.ui.albumList.scrollTop = scrollTop;
-    P.fitSidebarToTitles();
+    // Selecting a release only changes which row is active. The visible
+    // titles (and therefore the ideal column width) stay the same, so don't
+    // restart the grid-width transition and slide the sidebar scrollbar.
+    if (!options.keepWidth) P.fitSidebarToTitles();
 
     if (P.ui.musicCount) {
       P.ui.musicCount.textContent = query
@@ -325,7 +331,7 @@ export function install(P) {
 
     const commit = () => {
       P.state.album = album;
-      P.renderAlbums();
+      P.renderAlbums({ keepWidth: true });
       P.renderAlbum({ scroll: options.scroll === true });
       try { localStorage.setItem(P.STORAGE_ALBUM, album.id); } catch {}
       P.player()?.setContext(album);
@@ -350,11 +356,25 @@ export function install(P) {
       if (token !== albumSwitchToken || !panel.isConnected) return;
       void panel.offsetWidth; // restart the entrance even on a rapid re-switch
       panel.classList.add("is-album-switch-in");
-      albumSwitchTimer = window.setTimeout(() => {
+
+      // End on the real animationend, not just on a timer: cutting the last
+      // frame made the header line jump to full contrast. The timer is only
+      // a fallback if the animation never fires (hidden tab, old browser).
+      const finishIn = () => {
         if (token !== albumSwitchToken) return;
         panel.classList.remove("is-album-switch-in");
-        albumSwitchTimer = 0;
-      }, ALBUM_SWITCH_IN_MS + 40);
+        if (albumSwitchTimer) {
+          window.clearTimeout(albumSwitchTimer);
+          albumSwitchTimer = 0;
+        }
+        albumSwitchCleanup = null;
+      };
+      const onEnd = (event) => {
+        if (event.animationName === "album-panel-in") finishIn();
+      };
+      panel.addEventListener("animationend", onEnd);
+      albumSwitchCleanup = () => panel.removeEventListener("animationend", onEnd);
+      albumSwitchTimer = window.setTimeout(finishIn, ALBUM_SWITCH_IN_MS + 120);
     }, ALBUM_SWITCH_OUT_MS + 20);
   }
 

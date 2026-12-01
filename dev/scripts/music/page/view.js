@@ -114,7 +114,9 @@ export function install(P) {
     const labels = [...P.ui.albumList.querySelectorAll(".album-item-title, .album-card-title")];
     if (!labels.length) return;
     const style = getComputedStyle(labels[0]);
-    P.measureCtx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    // Measure with a constant weight: the active row becomes bold, and using
+    // its weight here would resize the column on every release selection.
+    P.measureCtx.font = `${style.fontStyle} 400 ${style.fontSize} ${style.fontFamily}`;
     let max = 0;
     labels.forEach((label) => {
       max = Math.max(max, P.measureCtx.measureText(label.textContent || "").width);

@@ -565,7 +565,7 @@
   z-index: 30;
   min-width: 0;
   max-width: none;
-  padding: 20px;
+  padding: 20px 20px 20px 56px;
   border: 0;
   border-radius: inherit;
   background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
@@ -573,8 +573,25 @@
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   overflow: auto;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transform-origin: bottom left;
+  transition: opacity .2s ease, transform .24s cubic-bezier(.22, 1, .36, 1);
+  will-change: opacity, transform;
 }
 .graph-stage-popover[hidden] { display: none !important; }
+.graph-stage-popover.is-opening {
+  animation: graph-popover-in .24s cubic-bezier(.22, 1, .36, 1) both;
+}
+.graph-stage-popover.is-closing {
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(10px) scale(.985);
+}
+@keyframes graph-popover-in {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
 .graph-stage-popover .graph-toolbar-row-filters { padding-top: 0; border-top: 0; display: flex; flex-direction: column; gap: 12px; align-items: stretch; min-height: 100%; }
 .graph-stage-popover .graph-kinds { gap: 8px; }
 .graph-stage-popover .graph-kind { font-size: var(--fs-xs); }
@@ -1086,7 +1103,7 @@
   .graph-stage-control-toggle,
   .graph-stage-actions > button { width: 36px; height: 36px; }
   .graph-bookmarks-lock { width: 36px; height: 36px; }
-  .graph-stage-popover { padding: 12px; }
+  .graph-stage-popover { padding: 12px 12px 12px 48px; }
   .graph-details { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1112,10 +1129,12 @@
   .graph-stage-search-field,
   .graph-stage-actions > button,
   .graph-bookmarks-lock,
+  .graph-stage-popover,
   .graph-action-icon,
   .graph-control-tip,
   .graph-details-close,
   .graph-kind { transition: none; }
+  .graph-stage-popover.is-opening { animation: none; }
   .graph-stage-actions.is-expanded .graph-stage-search-toggle,
   .graph-stage-actions.is-expanded .graph-stage-control-toggle,
   .graph-stage-actions.is-expanded > button,

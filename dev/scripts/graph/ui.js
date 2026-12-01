@@ -46,15 +46,41 @@ export function install(P) {
     return true;
   }
 
-  function closeStagePopovers(except = null) {
+  function finishPopoverClose(popover) {
+    if (!popover || !popover.classList.contains("is-closing")) return;
+    popover.classList.remove("is-closing");
+    popover.hidden = true;
+  }
+
+  function closeStagePopovers(except = null, { immediate = false } = {}) {
     for (const [wrap, popover, toggle] of [
       [P.els.engineWrap, P.els.enginePopover, P.els.engineToggle],
       [P.els.filterWrap, P.els.filterPopover, P.els.filterToggle],
     ]) {
       if (!wrap || !popover || !toggle || wrap === except) continue;
-      popover.hidden = true;
       wrap.classList.remove("is-open");
       toggle.setAttribute("aria-expanded", "false");
+      if (popover.hidden) {
+        popover.classList.remove("is-opening", "is-closing");
+        continue;
+      }
+      if (immediate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        popover.classList.remove("is-opening", "is-closing");
+        popover.hidden = true;
+        continue;
+      }
+      popover.classList.remove("is-opening");
+      popover.classList.add("is-closing");
+      const onEnd = (event) => {
+        if (event.target !== popover || event.propertyName !== "opacity") return;
+        popover.removeEventListener("transitionend", onEnd);
+        finishPopoverClose(popover);
+      };
+      popover.removeEventListener("transitionend", popover._closeHandler);
+      popover._closeHandler = onEnd;
+      popover.addEventListener("transitionend", onEnd);
+      clearTimeout(popover._closeTimer);
+      popover._closeTimer = setTimeout(() => finishPopoverClose(popover), 260);
     }
   }
 
@@ -68,18 +94,28 @@ export function install(P) {
       wrap.dataset.bound = "1";
       toggle.addEventListener("click", (event) => {
         event.stopPropagation();
-        const open = !popover.hidden;
+        const open = !popover.hidden && !popover.classList.contains("is-closing");
         closeStagePopovers(open ? null : wrap);
-        popover.hidden = open;
-        wrap.classList.toggle("is-open", !open);
-        toggle.setAttribute("aria-expanded", String(!open));
-        if (!open && wrap === P.els.engineWrap) {
+        if (open) {
+          closeStagePopovers();
+          return;
+        }
+        clearTimeout(popover._closeTimer);
+        popover.removeEventListener("transitionend", popover._closeHandler);
+        popover.classList.remove("is-closing");
+        popover.hidden = false;
+        popover.classList.remove("is-opening");
+        void popover.offsetWidth;
+        popover.classList.add("is-opening");
+        wrap.classList.add("is-open");
+        toggle.setAttribute("aria-expanded", "true");
+        if (wrap === P.els.engineWrap) {
           const menu = P.els.engines?.querySelector(".graph-engine-select-menu");
           const trigger = P.els.engines?.querySelector(".graph-engine-select-trigger");
           if (menu) { menu.hidden = false; menu.style.position = "static"; menu.style.maxHeight = "none"; menu.style.width = "100%"; menu.style.height = "100%"; menu.style.overflow = "auto"; }
           if (trigger) { trigger.setAttribute("aria-expanded", "true"); trigger.style.display = "none"; }
         }
-        if (!open && wrap === P.els.filterWrap) {
+        if (wrap === P.els.filterWrap) {
           closeSectionMenu();
         }
       });

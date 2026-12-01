@@ -394,6 +394,7 @@
 .graph-stage-actions:has(.graph-stage-search.is-open) { z-index: 40; }
 .graph-bookmarks-lock {
   position: relative;
+  z-index: 35;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -453,6 +454,7 @@
 .graph-stage-search-toggle,
 .graph-stage-control-toggle {
   position: relative;
+  z-index: 35;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -635,6 +637,7 @@
 .graph-stage-popover .graph-engines-group legend { margin-bottom: 8px; }
 .graph-stage-actions > button {
   position: relative;
+  z-index: 35;
   display: inline-flex;
   align-items: center;
   justify-content: center;

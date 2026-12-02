@@ -216,26 +216,37 @@ export function bindEvents(P) {
     else if (P.FX_RANGES[key]) P.applyFxSetting(key, input.value);
   });
 
+  // A 100% buffered range only means every byte arrived; the browser may still
+  // be decoding. Keep the bar at 99% and switch to "processing" until `canplay`
+  // confirms that playback can actually start.
+  function reportNativeLoadingProgress(floor) {
+    if (!P.usesNativeProgress() || !P.loadingEl || P.loadingEl.hidden) return;
+    const percent = Math.max(P.bufferedPercent(), floor);
+    if (percent >= 100) P.setLoadingPhase("processing");
+    else P.setLoadingProgress(Math.min(percent, 99));
+  }
+
   P.audio.addEventListener("loadedmetadata", () => {
     if (P.pendingStart != null && P.pendingStart > 0) {
       try { P.audio.currentTime = P.pendingStart; } catch {}
     }
     P.pendingStart = null;
     P.updateTime();
-    if (P.usesNativeProgress() && P.loadingEl && !P.loadingEl.hidden) {
-      P.setLoadingProgress(Math.max(P.bufferedPercent(), 20));
-    }
+    reportNativeLoadingProgress(20);
   });
   P.audio.addEventListener("progress", () => {
-    if (P.usesNativeProgress() && P.loadingEl && !P.loadingEl.hidden) P.setLoadingProgress(P.bufferedPercent());
+    reportNativeLoadingProgress(0);
   });
   P.audio.addEventListener("loadeddata", () => {
-    if (P.usesNativeProgress() && P.loadingEl && !P.loadingEl.hidden) {
-      P.setLoadingProgress(Math.max(P.bufferedPercent(), 45));
-    }
+    reportNativeLoadingProgress(45);
   });
   P.audio.addEventListener("canplay", () => { if (P.usesNativeProgress()) P.finishLoading(); });
-  P.audio.addEventListener("playing", P.finishLoading);
+  P.audio.addEventListener("playing", () => {
+    P.finishLoading();
+    // Start warming the next track only once this one is actually audible.
+    // Waiting a fixed 300 ms after load made quick switches miss the preload.
+    P.schedulePreload(0);
+  });
   P.audio.addEventListener("timeupdate", () => { P.updateTime(); P.saveStateSoon(); });
   P.audio.addEventListener("play", P.updatePlayState);
   P.audio.addEventListener("pause", () => { P.updatePlayState(); P.saveStateSoon(); });

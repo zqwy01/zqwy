@@ -45,7 +45,7 @@ export function install(P) {
     if (P.state.current) P.renderMetadata();
     else P.$("playerTitle").textContent = P.pt("nothingPlaying");
     const loadingText = document.querySelector(".player-loading-text");
-    if (loadingText) loadingText.textContent = P.pt("loading");
+    if (loadingText) loadingText.textContent = P.pt(P.loadingPhase === "processing" ? "processing" : "loading");
   }
   Object.assign(P, { pt, setPlayerLanguage, applyPlayerLanguage });
 }

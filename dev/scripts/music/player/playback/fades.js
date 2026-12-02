@@ -116,7 +116,10 @@ export function install(P) {
     if (duration <= 0) { proceed(); return; }
 
     // A rapid next/next chain must not leave several overlapping ghosts.
-    P.stopFades({ commit: true });
+    // Discard the pending commit from the previous click: it is already stale,
+    // and committing it here would load an intermediate track the listener
+    // never asked to hear.
+    P.stopFades({ commit: false });
 
     const element = document.createElement("audio");
     element.preload = "auto";
@@ -184,12 +187,9 @@ export function install(P) {
     }
     };
 
-    // Do not start the outgoing ghost before an incoming baked file exists
-    // when bake-worthy FX are active; limiter-only stays live.
-    if (nextTrack && P.bakeWorthyFxEnabled && P.bakeWorthyFxEnabled() && !P.isTrackRendered(nextTrack)) {
-      P.ensureRenderedTrack(nextTrack).then(start, start);
-      return;
-    }
+    // Never wait for an offline bake before switching. The incoming track
+    // starts immediately on the original file through the live FX graph;
+    // the idle bake runs later and swaps to the blob when it is ready.
     start();
   }
 

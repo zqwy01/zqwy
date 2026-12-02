@@ -155,12 +155,10 @@ export function install(P) {
         P.preloadUrl = "";
       }
     };
-    // Bake ahead only for bake-worthy DSP effects. Limiter-only should not
-    // trigger expensive offline renders during preload.
-    if (P.bakeWorthyFxEnabled && P.bakeWorthyFxEnabled() && !P.isTrackRendered(upcoming)) {
-      P.ensureRenderedTrack(upcoming).then(apply, apply);
-      return;
-    }
+    // Warm the original file immediately. Previously this waited for the
+    // offline bake to finish, so a quick switch always missed the preload.
+    // Baking stays on the current track's idle timer; it must not compete
+    // with the next track's network/decode when the listener switches.
     apply();
   }
   Object.assign(P, { queueItem, enqueue, removeFromQueue, clearQueue, getQueue, playQueued, pickShuffleIndex, upcomingTrack, cancelPreload, schedulePreload, updatePreload });

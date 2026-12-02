@@ -129,6 +129,10 @@ export function install(P) {
   function destroyWaveforms() {
     P.pauseExternalEngines();
     P.waveform?.removeEventListener("dblclick", P.handleWaveDoubleClick);
+    if (P.waveSurferBarSync) {
+      window.removeEventListener("resize", P.waveSurferBarSync);
+      P.waveSurferBarSync = null;
+    }
     if (P.waveSurfer) {
       try { P.waveSurfer.destroy(); } catch {}
       P.waveSurfer = null;

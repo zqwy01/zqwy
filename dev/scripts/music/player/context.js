@@ -81,6 +81,7 @@ export function initContext(P) {
       shareCopy: "Скопировать ссылку", shareCopied: "Ссылка скопирована",
       shareManual: "Ссылка готова — скопируйте её из поля",
       close: "Остановить и закрыть плеер", loading: "Загрузка трека",
+      processing: "Обработка трека",
       createRemix: "Создать ремикс", saveRemix: "Сохранить ремикс", loadRemix: "Загрузить ремикс",
       remixSection: "Ремикс",
       remixHint: "«Создать ремикс» запекает текущие эффекты сразу. «Сохранить ремикс» скачивает готовый файл в выбранном формате. Исходные файлы не перезаписываются.",
@@ -200,6 +201,7 @@ export function initContext(P) {
       shareCopy: "Copy link", shareCopied: "Link copied",
       shareManual: "Link ready — copy it from the field",
       close: "Stop and close the player", loading: "Loading track",
+      processing: "Processing track",
       createRemix: "Create remix", saveRemix: "Save remix", loadRemix: "Load remix",
       remixSection: "Remix",
       remixHint: "“Create remix” bakes the current effects immediately. “Save remix” downloads the result in the selected format. Source files are never overwritten.",
@@ -319,6 +321,7 @@ export function initContext(P) {
       shareCopy: "Kopeeri link", shareCopied: "Link kopeeritud",
       shareManual: "Link on valmis — kopeeri see väljalt",
       close: "Peata ja sulge pleier", loading: "Loo laadimine",
+      processing: "Loo töötlemine",
       createRemix: "Loo remiks", saveRemix: "Salvesta remiks", loadRemix: "Laadi remiks",
       remixSection: "Remiks",
       remixHint: "„Remiksi loomine“ kirjutab praegused efektid kohe sisse. „Remiksi salvestamine“ laadib tulemuse alla valitud vormingus. Algfaile ei kirjutata kunagi üle.",
@@ -438,6 +441,7 @@ export function initContext(P) {
       shareCopy: "Link kopieren", shareCopied: "Link kopiert",
       shareManual: "Link bereit — kopiere ihn aus dem Feld",
       close: "Player anhalten und schließen", loading: "Titel wird geladen",
+      processing: "Titel wird verarbeitet",
       createRemix: "Remix erstellen", saveRemix: "Remix speichern", loadRemix: "Remix laden",
       remixSection: "Remix",
       remixHint: "„Remix erstellen“ backt die aktuellen Effekte sofort ein. „Remix speichern“ lädt das Ergebnis im gewählten Format herunter. Quelldateien werden nie überschrieben.",
@@ -679,7 +683,7 @@ export function initContext(P) {
          percentage is visible even when a library renders its own controls. -->
     <div class="player-loading" id="playerLoading" hidden role="status" aria-live="polite">
       <span class="player-loading-ring" aria-hidden="true"></span>
-      <span class="player-loading-text">${P.pt("loading")}</span>
+      <span class="player-loading-text" id="playerLoadingText">${P.pt("loading")}</span>
       <span class="player-loading-percent" id="playerLoadingPercent">0%</span>
       <span class="player-loading-track" aria-hidden="true">
         <span class="player-loading-fill" id="playerLoadingFill"></span>
@@ -919,6 +923,7 @@ export function initContext(P) {
   P.queueTimer = 0;
   P.loadHideTimer = 0;
   P.loadFallbackTimer = 0;
+  P.loadingPhase = "download";
   P.preloadTimer = 0;
   P.preloadUrl = "";
   P.shufflePick = null;
@@ -970,6 +975,7 @@ export function initDom(P) {
   P.loadingEl = P.$("playerLoading");
   P.loadingPercentEl = P.$("playerLoadingPercent");
   P.loadingFillEl = P.$("playerLoadingFill");
+  P.loadingTextEl = P.$("playerLoadingText");
   P.bar = P.$("playerBar");
   P.seek = P.$("playerSeek");
   P.waveform = P.$("playerWaveform");

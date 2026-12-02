@@ -15,13 +15,48 @@ export function install(P) {
 
   /* ---------- loading progress (shown in the seek/waveform row) ---------- */
 
+  // Download progress is not the same as "the track is ready": WaveSurfer
+  // still has to decode the audio and render the waveform after the last byte
+  // arrives. Keep the number below 100 until the engine explicitly reports
+  // ready, and use a separate "processing" phase for the silent decode/render
+  // stretch.
+  const LOADING_STALL_MS = 12000;
+  const LOADING_PROCESSING_MS = 20000;
+
+  function armLoadingFallback(ms = LOADING_STALL_MS) {
+    if (P.loadFallbackTimer) { window.clearTimeout(P.loadFallbackTimer); P.loadFallbackTimer = 0; }
+    if (!P.loadingEl || P.loadingEl.hidden) return;
+    P.loadFallbackTimer = window.setTimeout(() => P.finishLoading(), ms);
+  }
+
   function setLoadingProgress(value) {
     const numeric = Number(value);
     if (!Number.isFinite(numeric)) return;
     const percent = Math.round(Math.min(100, Math.max(0, numeric)));
     if (P.loadingPercentEl) P.loadingPercentEl.textContent = `${percent}%`;
     if (P.loadingFillEl) P.loadingFillEl.style.width = `${percent}%`;
-    P.loadingEl?.setAttribute("aria-label", `${P.pt("loading")}: ${percent}%`);
+    const label = P.pt(P.loadingPhase === "processing" ? "processing" : "loading");
+    P.loadingEl?.setAttribute("aria-label", `${label}: ${percent}%`);
+    // The fallback is a stall watchdog, not a fixed deadline: every real
+    // progress update proves the transfer is alive, so restart the window.
+    if (percent < 100) armLoadingFallback();
+  }
+
+  function setLoadingPhase(phase) {
+    const processing = phase === "processing";
+    const next = processing ? "processing" : "download";
+    if (P.loadingPhase === next) return;
+    P.loadingPhase = next;
+    P.loadingEl?.classList.toggle("is-processing", processing);
+    if (P.loadingTextEl) P.loadingTextEl.textContent = P.pt(processing ? "processing" : "loading");
+    if (processing) {
+      // The bytes are here, but the waveform is still being decoded and drawn.
+      // 99% + an animated bar communicates "almost done, still working".
+      P.setLoadingProgress(99);
+      armLoadingFallback(LOADING_PROCESSING_MS);
+    } else {
+      armLoadingFallback();
+    }
   }
 
   function setLoading(active, progress = 0) {
@@ -30,20 +65,27 @@ export function install(P) {
     if (!P.loadingEl) return;
     P.loadingEl.hidden = !active;
     P.bar.classList.toggle("is-loading", !!active);
-    if (!active) return;
+    if (!active) {
+      P.loadingEl.classList.remove("is-processing");
+      P.loadingPhase = "download";
+      if (P.loadingTextEl) P.loadingTextEl.textContent = P.pt("loading");
+      return;
+    }
+    P.setLoadingPhase("download");
     P.setLoadingProgress(progress);
-    // Never leave the overlay stuck if a browser/library reports no progress.
-    P.loadFallbackTimer = window.setTimeout(() => P.finishLoading(), 12000);
   }
 
   function finishLoading() {
     if (!P.loadingEl || P.loadingEl.hidden) return;
+    P.loadingEl.classList.remove("is-processing");
+    P.loadingPhase = "download";
     P.setLoadingProgress(100);
     if (P.loadFallbackTimer) { window.clearTimeout(P.loadFallbackTimer); P.loadFallbackTimer = 0; }
     if (P.loadHideTimer) window.clearTimeout(P.loadHideTimer);
     P.loadHideTimer = window.setTimeout(() => {
       P.loadingEl.hidden = true;
       P.bar.classList.remove("is-loading");
+      if (P.loadingTextEl) P.loadingTextEl.textContent = P.pt("loading");
       P.loadHideTimer = 0;
     }, 220);
   }
@@ -185,5 +227,5 @@ export function install(P) {
       off: P.pt("repeatOff"), all: P.pt("repeatAll"), one: P.pt("repeatOne"),
     }[P.state.repeat]);
   }
-  Object.assign(P, { setWaveMode, setLoadingProgress, setLoading, finishLoading, usesNativeProgress, bufferedPercent, syncProgramLockUi, waveformColors, showWaveMode, hideWaveMode, handleWaveDoubleClick, showBar, hideBar, pulseElement, updatePlayState, updateMuteState, updateTime, applyShuffle, applyRepeat });
+  Object.assign(P, { setWaveMode, setLoadingProgress, setLoadingPhase, setLoading, finishLoading, usesNativeProgress, bufferedPercent, syncProgramLockUi, waveformColors, showWaveMode, hideWaveMode, handleWaveDoubleClick, showBar, hideBar, pulseElement, updatePlayState, updateMuteState, updateTime, applyShuffle, applyRepeat });
 }

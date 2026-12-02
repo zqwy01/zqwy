@@ -5,6 +5,40 @@ import { P } from "../context.js";
 export function install(P) {
 
 
+  // WaveSurfer multiplies barWidth/barGap by devicePixelRatio, but desktop
+  // browsers can report a fractional ratio (page zoom, 110/125/150% display
+  // scaling). 2px bars and 1px gaps then land on sub-pixels, and Chrome
+  // rasterises neighbouring bars into uneven blocks or drops some entirely —
+  // the wave looks like a row of dashes. Round the bar and gap to whole device
+  // pixels so the pattern stays uniform at any ratio.
+  function waveSurferBarMetrics() {
+    // Do not clamp the ratio to 1: browser zoom can make it fractional or
+    // below 1 (for example 90%), and the bars must follow the real pixel grid.
+    const ratio = window.devicePixelRatio || 1;
+    return {
+      ratio,
+      barWidth: Math.max(1, Math.round(2 * ratio)) / ratio,
+      barGap: Math.max(1, Math.round(1 * ratio)) / ratio,
+    };
+  }
+
+  // WaveSurfer clamps its internal pixel ratio to >= 1, so at browser zoom
+  // below 100% the canvas is rasterised at CSS resolution and then scaled down
+  // by the compositor. Together with WaveSurfer's `image-rendering: pixelated`
+  // that makes Chrome drop or duplicate columns and the bars become uneven.
+  // Restore the real ratio so one canvas pixel maps to one device pixel.
+  function syncWaveSurferPixelRatio() {
+    if ((window.devicePixelRatio || 1) >= 1) return false;
+    try {
+      const renderer = P.waveSurfer?.getRenderer?.();
+      if (!renderer) return false;
+      renderer.getPixelRatio = () => window.devicePixelRatio || 1;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async function createWaveSurfer(url, startAt, autoplay) {
     try { await P.loadWaveSurferScript(); } catch {
       if (!P.state.engineExplicit) P.fallbackToHtml5();
@@ -29,6 +63,7 @@ export function install(P) {
     P.showWaveMode();
     P.waveform.addEventListener("dblclick", P.handleWaveDoubleClick);
     const colors = P.waveformColors();
+    const barMetrics = waveSurferBarMetrics();
 
     try {
       P.waveSurfer = window.WaveSurfer.create({
@@ -36,8 +71,8 @@ export function install(P) {
         media: P.audio,
         url,
         height: 56,
-        barWidth: 2,
-        barGap: 1,
+        barWidth: barMetrics.barWidth,
+        barGap: barMetrics.barGap,
         barRadius: 1,
         normalize: true,
         interact: true,
@@ -55,10 +90,24 @@ export function install(P) {
       return false;
     }
 
+    if (syncWaveSurferPixelRatio()) {
+      try { P.waveSurfer.getRenderer()?.reRender?.(); } catch {}
+    }
+
     P.waveSurfer.on("loading", (progress) => {
       const fraction = Number(progress);
-      if (Number.isFinite(fraction)) P.setLoadingProgress(fraction <= 1 ? fraction * 100 : fraction);
+      if (!Number.isFinite(fraction)) return;
+      // This WaveSurfer build reports an integer 0–100 percentage.
+      const percent = Math.min(100, Math.max(0, fraction));
+      // `loading` only tracks the network transfer. Once every byte is here,
+      // WaveSurfer still decodes the audio and renders the waveform, so switch
+      // to the "processing" phase instead of claiming the track is ready.
+      if (percent >= 100) P.setLoadingPhase("processing");
+      else P.setLoadingProgress(percent);
     });
+    // No Content-Length (chunked/proxied files) means `loading` never reports
+    // 100%; decoding is the first reliable sign that the fetch is over.
+    P.waveSurfer.on("decode", () => P.setLoadingPhase("processing"));
     P.waveSurfer.on("ready", () => {
       P.finishLoading();
       if (startAt) P.setTime(startAt);
@@ -86,6 +135,21 @@ export function install(P) {
       if (autoplay) P.attemptPlay();
       P.notify("engine");
     });
+
+    // Page zoom and moving the window between displays change devicePixelRatio
+    // without recreating the player; re-align the bars so they stay crisp.
+    let barRatio = barMetrics.ratio;
+    if (P.waveSurferBarSync) window.removeEventListener("resize", P.waveSurferBarSync);
+    P.waveSurferBarSync = () => {
+      const next = waveSurferBarMetrics();
+      if (next.ratio === barRatio) return;
+      barRatio = next.ratio;
+      if (!P.waveSurfer) return;
+      syncWaveSurferPixelRatio();
+      try { P.waveSurfer.setOptions({ barWidth: next.barWidth, barGap: next.barGap }); } catch {}
+    };
+    window.addEventListener("resize", P.waveSurferBarSync);
+
     return true;
   }
   Object.assign(P, { createWaveSurfer });

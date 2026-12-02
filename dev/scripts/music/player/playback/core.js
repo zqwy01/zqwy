@@ -244,6 +244,10 @@ export function install(P) {
       // Warm the next file while the current one starts, so switching tracks
       // doesn't feel like waiting for a fresh network request.
       P.schedulePreload();
+      // Effects are already audible through the live graph. Only schedule the
+      // offline render after the track has been playing for the configured
+      // idle delay; it must never sit between the click and the first sound.
+      if (P.bakeWorthyFxEnabled() && !P.isTrackRendered(track)) P.requestFxRender();
       if (incomingTarget > 0) {
         P.runIncomingFade(incomingTarget, fadeInMs);
       } else {
@@ -258,43 +262,7 @@ export function install(P) {
       return true;
     };
 
-    const hasBaked = P.isTrackRendered(track);
-    const needsBake = P.bakeWorthyFxEnabled() && !hasBaked;
-    // Limiter-only default: use live WebAudio limiter, no expensive offline bake.
-    if (!needsBake) {
-      if (P.limiterEnabled && !P.anyFxEnabled()) P.ensureMasterOutput();
-      return Promise.resolve(apply());
-    }
-
-    // Start playback immediately using the original file (with live FX if available),
-    // then bake in the background and swap to baked blob when ready (no replay gap).
-    const started = apply();
-    if (!started) return Promise.resolve(false);
-
-    P.setLoading(true, 10);
-    P.ensureRenderedTrack(track).then((baked) => {
-      if (token !== P.loadToken || P.state.current !== track) return;
-      P.setFxRendering(false, !baked);
-      if (!baked) return;
-      const bakedUrl = P.playableUrl(track);
-      if (!bakedUrl || bakedUrl === P.audio.currentSrc || bakedUrl === P.audio.src) return;
-      const wasPlaying = !P.audio.paused;
-      const pos = Number.isFinite(P.audio.currentTime) ? P.audio.currentTime : (start || 0);
-      P.stopLiveFx();
-      P.destroyWaveforms();
-      P.pendingStart = pos;
-      P.pendingAutoplay = wasPlaying;
-      P.loadEngine(bakedUrl, pos, wasPlaying);
-      P.applyPlaybackRate();
-      // Baked source already contains FX/limiter/EQ where applicable.
-      P.connectMainOutput();
-    }, () => {
-      if (token !== P.loadToken || P.state.current !== track) return;
-      P.setFxRendering(false, true);
-    }).finally(() => {
-      if (token === P.loadToken) P.setLoading(false);
-    });
-    return Promise.resolve(started);
+    return Promise.resolve(apply());
   }
 
   function renderMetadata() {

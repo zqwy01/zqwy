@@ -250,6 +250,17 @@
   background: var(--text);
   transition: width 0.16s ease;
 }
+/* Bytes are downloaded, but decoding/rendering still runs without a real
+   progress source. A moving stripe says "still working" without lying. */
+.player-loading.is-processing .player-loading-fill {
+  background: linear-gradient(90deg, var(--text) 0%, var(--muted) 50%, var(--text) 100%);
+  background-size: 200% 100%;
+  animation: player-loading-shimmer 1.1s linear infinite;
+}
+@keyframes player-loading-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
 
 /* Engine-owned controls (MediaElement.js, AmplitudeJS, APlayer, jPlayer) and
    Howler's analyser live in this same row instead of a separate overlay. */
@@ -803,6 +814,7 @@ body.has-player.has-waveform #playerSettings .player-settings-mount {
   .player-bar.is-visible .player-tools .player-btn { animation: none; }
   .player-loading-ring { animation: none; }
   .player-loading-fill { transition: none; }
+  .player-loading.is-processing .player-loading-fill { animation: none; }
 }
 
 /* Playback speed + parametric equalizer settings */

@@ -1,7 +1,7 @@
 # Vendor libraries
 
 All files here are local, pinned copies used by the player engines in
-`scripts/player.js` and by the graph engines in `scripts/graph.js`. They are
+`dev/scripts/player.js` and by the graph engines in `dev/scripts/graph.js`. They are
 loaded lazily only when the corresponding engine is selected; the site never
 depends on a CDN at runtime.
 

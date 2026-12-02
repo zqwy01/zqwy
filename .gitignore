@@ -36,18 +36,18 @@ dev/styles/*
 !dev/styles/home.css
 !dev/styles/wiki-dictionary.css
 !dev/styles/obsidian.css
-!dev/vendor/
-dev/vendor/*
-!dev/vendor/d3-*.min.js
-!dev/vendor/cytoscape.min.js
-!dev/vendor/sigma.min.js
-!dev/vendor/vis-network.min.js
-!dev/vendor/force-graph.min.js
-!dev/vendor/3d-force-graph.min.js
-!dev/vendor/springy.js
-!dev/vendor/joint.min.js
-!dev/vendor/underscore-min.js
-!dev/vendor/backbone-min.js
+!dev/scripts/vendor/
+dev/scripts/vendor/*
+!dev/scripts/vendor/d3-*.min.js
+!dev/scripts/vendor/cytoscape.min.js
+!dev/scripts/vendor/sigma.min.js
+!dev/scripts/vendor/vis-network.min.js
+!dev/scripts/vendor/force-graph.min.js
+!dev/scripts/vendor/3d-force-graph.min.js
+!dev/scripts/vendor/springy.js
+!dev/scripts/vendor/joint.min.js
+!dev/scripts/vendor/underscore-min.js
+!dev/scripts/vendor/backbone-min.js
 # Исходники новой игры: dev/ игнорируется целиком, поэтому каталог игры
 # включаем явно; остальные подпапки dev/game/ остаются проигнорированными.
 !dev/game/

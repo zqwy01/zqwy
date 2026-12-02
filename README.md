@@ -26,23 +26,23 @@
 | `scripts/build_pwa.mjs` | генератор `dist/sw.js` и PWA-тегов в HTML после минификации | — |
 | `scripts/build_pwa_icons.py` | генератор иконок 192/512/maskable из `favicon.ico` | — |
 | `dev/scripts/` | первокод сайта: меню, поиск, SPA-переходы, плеер, страничные скрипты | **да, здесь** |
-| `dev/vendor/` | локальные закреплённые библиотеки плеера, подгружаются лениво | **нет, библиотеки** |
+| `dev/scripts/vendor/` | локальные закреплённые библиотеки плеера, подгружаются лениво | **нет, библиотеки** |
 | `dev/assets/icons/links.svg` | локальный спрайт SVG-логотипов для карточек `/links/` | **да, при новых ссылках** |
 | `dev/assets/icons/favicon.ico` | рантайм-иконка сайта (favicon) | **да, при замене логотипа** |
 | `src/icons/` | исходная/утилитарная графика-мастер; не рантайм-иконки ссылок | **нет, исходники** |
-| `dev/vendor/wavesurfer.min.js` | локальная копия WaveSurfer.js для одного из движков плеера | **нет, библиотека** |
-| `dev/vendor/peaks.min.js` | локальная копия Peaks.js для одного из движков плеера | **нет, библиотека** |
-| `dev/vendor/howler.min.js` | локальная копия Howler.js 2.2.4 (движок аудио) | **нет, библиотека** |
-| `dev/vendor/waviz.min.js` | локальная копия Waviz 1.0.0 (визуализация Web Audio) | **нет, библиотека** |
-| `dev/vendor/mediaelement-and-player.min.js` | локальная копия MediaElement.js 7.1.0 | **нет, библиотека** |
-| `dev/vendor/amplitude.min.js` | локальная копия AmplitudeJS 5.3.2 | **нет, библиотека** |
-| `dev/vendor/aplayer.min.js` | локальная копия APlayer 1.10.1 | **нет, библиотека** |
-| `dev/vendor/jquery.min.js` | локальная копия jQuery 2.2.4 (зависимость jPlayer) | **нет, библиотека** |
-| `dev/vendor/jquery.jplayer.min.js` | локальная копия jPlayer 2.9.2 | **нет, библиотека** |
-| `dev/vendor/aplayer.min.css` | стили APlayer для видимого интерфейса движка | **нет, библиотека** |
-| `dev/vendor/mediaelementplayer.min.css` | стили MediaElement.js для видимого интерфейса движка | **нет, библиотека** |
-| `dev/vendor/jplayer.blue.monday.min.css` | скин jPlayer blue.monday | **нет, библиотека** |
-| `dev/vendor/image/jplayer.blue.monday.*` | изображения скина jPlayer | **нет, библиотека** |
+| `dev/scripts/vendor/wavesurfer.min.js` | локальная копия WaveSurfer.js для одного из движков плеера | **нет, библиотека** |
+| `dev/scripts/vendor/peaks.min.js` | локальная копия Peaks.js для одного из движков плеера | **нет, библиотека** |
+| `dev/scripts/vendor/howler.min.js` | локальная копия Howler.js 2.2.4 (движок аудио) | **нет, библиотека** |
+| `dev/scripts/vendor/waviz.min.js` | локальная копия Waviz 1.0.0 (визуализация Web Audio) | **нет, библиотека** |
+| `dev/scripts/vendor/mediaelement-and-player.min.js` | локальная копия MediaElement.js 7.1.0 | **нет, библиотека** |
+| `dev/scripts/vendor/amplitude.min.js` | локальная копия AmplitudeJS 5.3.2 | **нет, библиотека** |
+| `dev/scripts/vendor/aplayer.min.js` | локальная копия APlayer 1.10.1 | **нет, библиотека** |
+| `dev/scripts/vendor/jquery.min.js` | локальная копия jQuery 2.2.4 (зависимость jPlayer) | **нет, библиотека** |
+| `dev/scripts/vendor/jquery.jplayer.min.js` | локальная копия jPlayer 2.9.2 | **нет, библиотека** |
+| `dev/scripts/vendor/aplayer.min.css` | стили APlayer для видимого интерфейса движка | **нет, библиотека** |
+| `dev/scripts/vendor/mediaelementplayer.min.css` | стили MediaElement.js для видимого интерфейса движка | **нет, библиотека** |
+| `dev/scripts/vendor/jplayer.blue.monday.min.css` | скин jPlayer blue.monday | **нет, библиотека** |
+| `dev/scripts/vendor/image/jplayer.blue.monday.*` | изображения скина jPlayer | **нет, библиотека** |
 | `src/covers/` | только сжатые `.webp`-обложки для сайта | **нет, генерируются** |
 | `src/notes/` | исходники заметок для режима `wiki/zqwy` (`.md`, а также `.txt`/без расширения — конвертируются в `.md` при сборке) | **да, markdown** |
 | `src/` | аудио, шрифты, иконки и прочие данные | **нет, данные** |
@@ -51,14 +51,14 @@
 Правило простое: правки вносятся в `dev/`, на сайт попадает `dist/`.
 Правка в `dist/` пропадёт при следующей сборке.
 
-`dev/vendor/` и `dev/scripts/` намеренно разделены: в `scripts/` лежит наш
-код, который можно править и минифицировать, а в `vendor/` — закреплённые
-копии сторонних библиотек для движков плеера. Они загружаются лениво только
-при выборе соответствующего движка и никогда не заменяются CDN: SMB-раздел
-не любит symlink, а локальные копии гарантируют офлайн-работу. Аналогично
-`dev/assets/icons/` — это first-party рантайм-иконки сайта (favicon и логотипы
-ссылок), а `src/icons/` остаётся каталогом исходной/утилитарной графики;
-новые логотипы ссылок туда не кладутся.
+Каталог `dev/scripts/vendor/` намеренно отделён от остального `dev/scripts/`:
+в остальном `dev/scripts/` лежит наш код, который можно править и
+минифицировать, а в `dev/scripts/vendor/` — закреплённые копии сторонних
+библиотек для движков плеера. Они загружаются лениво только при выборе соответствующего движка и
+никогда не заменяются CDN: SMB-раздел не любит symlink, а локальные копии
+гарантируют офлайн-работу. Аналогично `dev/assets/icons/` — это first-party
+рантайм-иконки сайта (favicon и логотипы ссылок), а `src/icons/` остаётся
+каталогом исходной/утилитарной графики; новые логотипы ссылок туда не кладутся.
 
 ## Сборка
 
@@ -334,7 +334,7 @@ checkout.
 | `springy` | Springy 2 | Маленький force-движок, свой Canvas-рендер |
 | `force3d` | 3d-force-graph 1 | WebGL-сферы, 3D-орбита и D3-коллизии |
 
-Все библиотеки лежат в `dev/vendor/` и подгружаются динамически только при
+Все библиотеки лежат в `dev/scripts/vendor/` и подгружаются динамически только при
 выборе соответствующего движка — CDN в рантайме не используется. Первая
 загрузка переиспользует уже начатый в `head` JSON-запрос и берёт ровно один
 модуль выбранного движка; остальные модули догружаются по одному в свободное
@@ -931,7 +931,7 @@ SPA-переходы и плеер.
 APlayer или jPlayer она открывается сама (в том числе после восстановления
 движка из `localStorage`). Закрыть её можно той же кнопкой, крестиком или
 `Esc`. Стили APlayer, MediaElement.js и скин jPlayer подгружаются лениво из
-`dev/vendor/`, AmplitudeJS оформлен в `styles/player.css`. Все интерфейсы
+`dev/scripts/vendor/`, AmplitudeJS оформлен в `styles/player.css`. Все интерфейсы
 управляют тем же общим `<audio>`, поэтому очередь, Media Session и горячие
 клавиши не ломаются.
 
@@ -940,7 +940,7 @@ APlayer или jPlayer она открывается сама (в том чис�
   переключении на него панель интерфейса движка закрывается.
 - **WaveSurfer.js (форма волны)** — движок по умолчанию, когда JavaScript
   работает (проверяются `Promise`, `fetch`, `requestAnimationFrame` и 2D-canvas).
-  Подключается лениво из `dev/vendor/wavesurfer.min.js`; вместо ползунка
+  Подключается лениво из `dev/scripts/vendor/wavesurfer.min.js`; вместо ползунка
   перемотки показывается волновая форма. Перемотка курсором включена: клик и перетаскивание по волне
   меняют позицию (`interact`, `dragToSeek`, плюс событие `interaction`,
   продублированное на общий `<audio>`). Общий `<audio>` остаётся источником
@@ -948,41 +948,41 @@ APlayer или jPlayer она открывается сама (в том чис�
   Библиотека взята из
   `tiddlywiki-data/files/dev/scripts/containers/player/player_types/wavesurfer/`.
 - **Peaks.js (форма волны)** — подключается лениво из
-  `dev/vendor/peaks.min.js` (`peaks.js@3.1.0`, UMD-сборка). Волна рисуется в
+  `dev/scripts/vendor/peaks.min.js` (`peaks.js@3.1.0`, UMD-сборка). Волна рисуется в
   `zoomview`, данные декодируются через `webAudio: { audioContext }`, а
   перемотка идёт через тот же `<audio>`. При переключении темы цвета волны
   обновляются без пересоздания плеера.
 - **Howler.js (живой сигнал)** — подключается лениво из
-  `dev/vendor/howler.min.js` (`howler.js@2.2.4`). Howler управляет тем же общим
+  `dev/scripts/vendor/howler.min.js` (`howler.js@2.2.4`). Howler управляет тем же общим
   `<audio>`: на время создания `Howl` его `_obtainHtml5Audio()` возвращает наш
   элемент. В панели движка `<canvas id="labAnalyser">` рисует реальный сигнал,
   который Howler отдаёт в Web Audio, и показывает его уровень в процентах.
   При выходе из движка обработчики снимаются с `<audio>`.
-- **Waviz (визуализация)** — подключается лениво из `dev/vendor/waviz.min.js`
+- **Waviz (визуализация)** — подключается лениво из `dev/scripts/vendor/waviz.min.js`
   (`waviz@1.0.0`, UMD-сборка). В строке волны появляется `<canvas>`, на котором
   Waviz рисует живую линию через Web Audio (`simpleLine`) во время
   воспроизведения и останавливается на паузе. `AudioContext` общий с Peaks,
   `MediaElementSource` для `<audio>` создаётся один раз и переиспользуется.
-- **MediaElement.js (интерфейс)** — `dev/vendor/mediaelement-and-player.min.js`
-  (`mediaelement@7.1.0`) + `dev/vendor/mediaelementplayer.min.css`. Библиотека
+- **MediaElement.js (интерфейс)** — `dev/scripts/vendor/mediaelement-and-player.min.js`
+  (`mediaelement@7.1.0`) + `dev/scripts/vendor/mediaelementplayer.min.css`. Библиотека
   один раз оборачивает общий `<audio>` настоящим `MediaElementPlayer`, а его
   контейнер `.mejs__container` с кнопками, прогрессом и громкостью переносится
   в `#labMediaElement`. Поэтому видны именно родные элементы управления
   MediaElement.js, а не пустая обёртка.
-- **AmplitudeJS (интерфейс)** — `dev/vendor/amplitude.min.js`
+- **AmplitudeJS (интерфейс)** — `dev/scripts/vendor/amplitude.min.js`
   (`amplitudejs@5.3.2`). Разметка в `#engineLab` (`amplitude-play-pause`,
   `amplitude-current-time`, `amplitude-duration-time`, `amplitude-song-slider`,
   `amplitude-volume-slider`, `data-amplitude-song-info`) существует до вызова
   `Amplitude.init()`, поэтому библиотека привязывается к ней сама. Конфиг
   указывает на общий `<audio>`, а собственные обработчики Amplitude остаются
   на приватном элементе и не мешают очереди zqwy.
-- **APlayer (интерфейс)** — `dev/vendor/aplayer.min.js` (`aplayer@1.10.1`) +
-  `dev/vendor/aplayer.min.css`. Экземпляр создаётся прямо в `#labAPlayer` и
+- **APlayer (интерфейс)** — `dev/scripts/vendor/aplayer.min.js` (`aplayer@1.10.1`) +
+  `dev/scripts/vendor/aplayer.min.css`. Экземпляр создаётся прямо в `#labAPlayer` и
   показывает свою обложку, название, список и кнопки; на время конструктора
   `document.createElement('audio')` возвращает общий элемент, поэтому APlayer
   управляет именно им.
-- **jPlayer (интерфейс)** — `dev/vendor/jquery.jplayer.min.js` (`jPlayer@2.9.2`)
-  вместе с закреплённым `dev/vendor/jquery.min.js` (jQuery 2.2.4),
+- **jPlayer (интерфейс)** — `dev/scripts/vendor/jquery.jplayer.min.js` (`jPlayer@2.9.2`)
+  вместе с закреплённым `dev/scripts/vendor/jquery.min.js` (jQuery 2.2.4),
   `jplayer.blue.monday.min.css` и изображениями скина. В `#labJPlayer` лежит
   стандартная разметка jPlayer (`jp-play`, `jp-seek-bar`, `jp-volume-bar`,
   `jp-current-time`, `jp-duration`), а плагин получает общий `<audio>` тем же
@@ -1154,13 +1154,13 @@ lossless без сглаживания; остальные — lossy WebP qualit
   изменения размеров, измерение ширины колонки по самому длинному названию,
   deep-link `?album=&track=`, кнопка play/pause в номере активного трека,
   кнопка добавления в очередь, лайтбокс обложки, синхронизация с плеером.
-- `vendor/wavesurfer.min.js` — локальная библиотека WaveSurfer.js.
-- `vendor/peaks.min.js` — локальная библиотека Peaks.js.
-- `vendor/howler.min.js`, `vendor/waviz.min.js`, `vendor/mediaelement-and-player.min.js`,
-  `vendor/amplitude.min.js`, `vendor/aplayer.min.js`, `vendor/jquery.min.js`,
-  `vendor/jquery.jplayer.min.js` — локальные библиотеки остальных движков.
-- `vendor/aplayer.min.css`, `vendor/mediaelementplayer.min.css`,
-  `vendor/jplayer.blue.monday.min.css`, `vendor/image/jplayer.blue.monday.*`
+- `scripts/vendor/wavesurfer.min.js` — локальная библиотека WaveSurfer.js.
+- `scripts/vendor/peaks.min.js` — локальная библиотека Peaks.js.
+- `scripts/vendor/howler.min.js`, `scripts/vendor/waviz.min.js`, `scripts/vendor/mediaelement-and-player.min.js`,
+  `scripts/vendor/amplitude.min.js`, `scripts/vendor/aplayer.min.js`, `scripts/vendor/jquery.min.js`,
+  `scripts/vendor/jquery.jplayer.min.js` — локальные библиотеки остальных движков.
+- `scripts/vendor/aplayer.min.css`, `scripts/vendor/mediaelementplayer.min.css`,
+  `scripts/vendor/jplayer.blue.monday.min.css`, `scripts/vendor/image/jplayer.blue.monday.*`
   — стили и изображения для видимых интерфейсов APlayer, MediaElement.js и
   jPlayer.
 - `assets/icons/favicon.ico` — иконка/логотип кнопки.
@@ -1205,9 +1205,9 @@ lossless без сглаживания; остальные — lossy WebP qualit
 - `wiki/obsidian/index.html` + `scripts/obsidian.js` + `styles/obsidian.css` —
   рабочая страница Obsidian: дерево заметок, поиск, предпросмотр, обратные
   ссылки и переход в граф с выбранной заметкой.
-- `vendor/d3-*.min.js`, `vendor/cytoscape.min.js`, `vendor/sigma.min.js`,
-  `vendor/vis-network.min.js`, `vendor/joint.min.js`, `vendor/force-graph.min.js`,
-  `vendor/springy.js`, `vendor/3d-force-graph.min.js` и зависимости JointJS —
+- `scripts/vendor/d3-*.min.js`, `scripts/vendor/cytoscape.min.js`, `scripts/vendor/sigma.min.js`,
+  `scripts/vendor/vis-network.min.js`, `scripts/vendor/joint.min.js`, `scripts/vendor/force-graph.min.js`,
+  `scripts/vendor/springy.js`, `scripts/vendor/3d-force-graph.min.js` и зависимости JointJS —
   локальные библиотеки графовых движков, подгружаемые только по запросу.
 
 ## Локальный просмотр

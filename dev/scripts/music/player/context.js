@@ -9,8 +9,8 @@ export const P = {};
 export function initContext(P) {
   // Derived from this module's URL: document.currentScript is null in modules.
   const MODULE_URL = import.meta.url;
-  P.VENDOR_BASE = new URL("../../../vendor/", MODULE_URL).href;
-  P.SITE_ROOT = new URL("../", P.VENDOR_BASE).href;
+  P.VENDOR_BASE = new URL("../../vendor/", MODULE_URL).href;
+  P.SITE_ROOT = new URL("../../../", MODULE_URL).href;
 
 
   P.STORAGE_STATE = "zqwy.player.state.v1";

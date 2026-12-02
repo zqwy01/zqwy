@@ -77,7 +77,10 @@ export function install(P) {
 
   function listAlbumItem(album, index) {
     const button = P.releaseButton(album, index);
-    button.className = "album-item";
+    // Add to the class list instead of replacing it: releaseButton() already
+    // marks the selected release with .is-active, and assigning className
+    // silently dropped that marker from every re-render.
+    button.classList.add("album-item");
     const title = document.createElement("span");
     title.className = "album-item-title";
     title.textContent = album.title;
@@ -90,7 +93,7 @@ export function install(P) {
 
   function cardAlbumItem(album, index) {
     const button = P.releaseButton(album, index);
-    button.className = "album-card-item";
+    button.classList.add("album-card-item");
 
     const cover = document.createElement("span");
     cover.className = "album-card-cover";

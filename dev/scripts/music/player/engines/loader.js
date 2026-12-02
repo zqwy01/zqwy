@@ -11,7 +11,7 @@ export function install(P) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.dataset.engineCss = key;
-    link.href = P.VENDOR_BASE ? `${P.VENDOR_BASE}${file}` : `${P.basePrefix()}vendor/${file}`;
+    link.href = P.VENDOR_BASE ? `${P.VENDOR_BASE}${file}` : `${P.basePrefix()}scripts/vendor/${file}`;
     document.head.appendChild(link);
   }
 
@@ -108,7 +108,7 @@ export function install(P) {
       const script = document.createElement("script");
       script.src = P.VENDOR_BASE
         ? `${P.VENDOR_BASE}${file}`
-        : `${P.basePrefix()}vendor/${file}`;
+        : `${P.basePrefix()}scripts/vendor/${file}`;
       script.onload = () => resolve();
       script.onerror = () => reject(new Error(`${file} not loaded`));
       document.head.appendChild(script);

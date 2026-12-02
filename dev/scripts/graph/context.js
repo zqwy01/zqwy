@@ -9,7 +9,7 @@ export function initContext(P) {
   // Unified graph settings; legacy per-mode keys are migrated on load.
   P.SETTINGS_KEY = "zqwy.graph.settings.v1";
   P.LEGACY_SETTINGS_KEYS = ["zqwy.note-graph.settings.v1", "zqwy.word-graph.settings.v1"];
-  P.VENDOR_BASE = new URL("../../vendor/", import.meta.url).href;
+  P.VENDOR_BASE = new URL("../vendor/", import.meta.url).href;
 
   P.ENGINES = [
     { id: "canvas", mark: "◉", load: () => import("./engines/canvas-force.js") },

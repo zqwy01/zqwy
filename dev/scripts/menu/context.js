@@ -26,6 +26,10 @@ export function initContext(P) {
   /* Site chrome and note content are translated into EN/ET/DE/MYV/RU. The search
      index always covers all four languages, regardless of the UI setting. */
   P.LANGUAGES = ["en", "et", "de", "myv", "ru"];
+  // Language names are endonyms: each option is always written in its own
+  // language, so a speaker can find their language even when the UI is in
+  // another one. That is why languageRu/En/Et/De/Myv are identical in every
+  // dictionary below and must stay untranslated.
   P.I18N = {
     et: {
       menuOpen: "Ava menüü", menuClose: "Sulge menüü",
@@ -120,7 +124,7 @@ export function initContext(P) {
       eyedropperUnsupported: "Pipett pole siin saadaval — proovi Chrome'i või Edge'i.",
       eyedropperFailed: "Värvi ei õnnestunud võtta. Proovi uuesti.",
       search: "Otsing", rememberQuery: "Mäleta viimane päring",
-      language: "Keel", languageRu: "Vene", languageEn: "Inglise", languageEt: "Eesti", languageDe: "Saksa", languageMyv: "Erzja",
+      language: "Keel", languageRu: "Русский", languageEn: "English", languageEt: "Eesti", languageDe: "Deutsch", languageMyv: "Эрзянь кель",
       reset: "Lähtesta", save: "Salvesta",
       searching: "Otsing: „{query}“…", found: "Leitud: {count}",
       matchProgress: "Vaste {current} / {total} · Enter — järgmine",
@@ -313,7 +317,7 @@ export function initContext(P) {
       eyedropperUnsupported: "Пипетка недоступна в этом браузере — используйте Chrome или Edge.",
       eyedropperFailed: "Не удалось взять цвет. Попробуйте ещё раз.",
       search: "Поиск", rememberQuery: "Запоминать последний запрос",
-      language: "Язык", languageRu: "Русский", languageEn: "English", languageEt: "Эстонский", languageDe: "Deutsch", languageMyv: "Эрзянский",
+      language: "Язык", languageRu: "Русский", languageEn: "English", languageEt: "Eesti", languageDe: "Deutsch", languageMyv: "Эрзянь кель",
       reset: "Сбросить", save: "Сохранить",
       searching: "Поиск: «{query}»…", found: "Найдено: {count}",
       matchProgress: "Совпадение {current} из {total} · Enter — дальше",
@@ -506,7 +510,7 @@ export function initContext(P) {
       eyedropperUnsupported: "The eyedropper is unavailable here — try Chrome or Edge.",
       eyedropperFailed: "Could not sample the colour. Please try again.",
       search: "Search", rememberQuery: "Remember last query",
-      language: "Language", languageRu: "Russian", languageEn: "English", languageEt: "Estonian", languageDe: "German", languageMyv: "Erzya",
+      language: "Language", languageRu: "Русский", languageEn: "English", languageEt: "Eesti", languageDe: "Deutsch", languageMyv: "Эрзянь кель",
       reset: "Reset", save: "Save",
       searching: "Searching: “{query}”…", found: "Found: {count}",
       matchProgress: "Match {current} of {total} · Enter — next",
@@ -687,7 +691,7 @@ export function initContext(P) {
       eyedropperUnsupported: "Die Pipette ist hier nicht verfügbar — nutzen Sie Chrome oder Edge.",
       eyedropperFailed: "Die Farbe konnte nicht entnommen werden. Bitte erneut versuchen.",
       search: "Suche", rememberQuery: "Letzte Anfrage merken",
-      language: "Sprache", languageRu: "Russisch", languageEn: "Englisch", languageEt: "Estnisch", languageDe: "Deutsch", languageMyv: "Erza",
+      language: "Sprache", languageRu: "Русский", languageEn: "English", languageEt: "Eesti", languageDe: "Deutsch", languageMyv: "Эрзянь кель",
       reset: "Zurücksetzen", save: "Speichern",
       searching: "Suche: „{query}“…", found: "Gefunden: {count}",
       matchProgress: "Treffer {current} von {total} · Enter — weiter",
@@ -875,7 +879,7 @@ export function initContext(P) {
       eyedropperUnsupported: "Пипеткась те браузерсэ а саты — теварсевтек Chrome эли Edge.",
       eyedropperFailed: "Эзь лисе саемс тюсонть. Варштык одов.",
       search: "Вешнема", rememberQuery: "Мельсэ кирдемс меельце вешнема валонть",
-      language: "Кель", languageRu: "Рузонь кель", languageEn: "Англонь кель", languageEt: "Эстононь кель", languageDe: "Немецень кель", languageMyv: "Эрзянь кель",
+      language: "Кель", languageRu: "Русский", languageEn: "English", languageEt: "Eesti", languageDe: "Deutsch", languageMyv: "Эрзянь кель",
       reset: "Одкстомтомс", save: "Ванстомс",
       searching: "Вешнема: «{query}»…", found: "Муезь: {count}",
       matchProgress: "Малавикс {current} {total}-стэ · Enter — седе тов",

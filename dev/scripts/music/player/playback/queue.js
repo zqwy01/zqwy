@@ -155,9 +155,9 @@ export function install(P) {
         P.preloadUrl = "";
       }
     };
-    // Bake the upcoming track ahead of time: the actual switch then reuses the
-    // blob instead of making the listener wait for an OfflineAudioContext pass.
-    if (P.anyFxEnabled() && !P.isTrackRendered(upcoming)) {
+    // Bake ahead only for bake-worthy DSP effects. Limiter-only should not
+    // trigger expensive offline renders during preload.
+    if (P.bakeWorthyFxEnabled && P.bakeWorthyFxEnabled() && !P.isTrackRendered(upcoming)) {
       P.ensureRenderedTrack(upcoming).then(apply, apply);
       return;
     }

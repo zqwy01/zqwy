@@ -182,9 +182,21 @@ function sendJson(res, status, value) {
   res.end(body);
 }
 
-function sendText(res, status, text, type = "text/plain; charset=utf-8") {
-  res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store" });
-  res.end(text);
+function sendText(res, status, text, type = "text/plain; charset=utf-8", headers = {}) {
+  const body = Buffer.isBuffer(text) ? text : Buffer.from(String(text));
+  res.writeHead(status, {
+    "Content-Type": type,
+    "Content-Length": body.length,
+    "Cache-Control": "no-store",
+    ...headers,
+  });
+  if (res.req?.method === "HEAD") return res.end();
+  res.end(body);
+}
+
+function isCacheableStatic(file) {
+  const ext = path.extname(file).toLowerCase();
+  return [".js", ".mjs", ".css", ".json", ".webmanifest", ".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".woff", ".woff2", ".mp3", ".ogg", ".opus", ".wav", ".flac", ".m4a"].includes(ext);
 }
 
 function readJsonBody(req) {
@@ -366,7 +378,28 @@ async function serveEditorAsset(res, pathname) {
   }
 }
 
-async function serveStatic(res, url) {
+function parseRange(rangeHeader, size) {
+  if (!rangeHeader || !rangeHeader.startsWith("bytes=")) return null;
+  const [startRaw, endRaw] = rangeHeader.slice(6).split("-", 2);
+  if (startRaw === "" && endRaw === "") return null;
+  let start;
+  let end;
+  if (startRaw === "") {
+    const suffix = Number(endRaw);
+    if (!Number.isInteger(suffix) || suffix <= 0) return null;
+    start = Math.max(0, size - suffix);
+    end = size - 1;
+  } else {
+    start = Number(startRaw);
+    end = endRaw === "" ? size - 1 : Number(endRaw);
+    if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < start) return null;
+    if (start >= size) return { unsatisfiable: true };
+    end = Math.min(end, size - 1);
+  }
+  return { start, end };
+}
+
+async function serveStatic(req, res, url) {
   let file = safeResolve(url.pathname);
   if (!file) return sendText(res, 403, "Forbidden");
   let stat;
@@ -380,11 +413,47 @@ async function serveStatic(res, url) {
   if (!stat.isFile()) return sendText(res, 404, "Not found");
 
   const ext = path.extname(file).toLowerCase();
-  let data = await fsp.readFile(file);
+  const type = MIME[ext] || "application/octet-stream";
+  const cacheControl = isCacheableStatic(file) ? "no-cache" : "no-store";
+
   if ((ext === ".html" || ext === ".htm") && decodeURIComponent(url.pathname).startsWith("/dev/wiki/zqwy/")) {
+    let data = await fsp.readFile(file);
     data = Buffer.from(injectEditor(data.toString("utf8")), "utf8");
+    return sendText(res, 200, data, type, { "Cache-Control": cacheControl });
   }
-  return sendText(res, 200, data, MIME[ext] || "application/octet-stream");
+
+  const size = stat.size;
+  const range = parseRange(req.headers.range, size);
+  if (range?.unsatisfiable) {
+    res.writeHead(416, { "Content-Range": `bytes */${size}`, "Cache-Control": cacheControl });
+    return res.end();
+  }
+
+  const baseHeaders = {
+    "Accept-Ranges": "bytes",
+    "Cache-Control": cacheControl,
+    "Last-Modified": stat.mtime.toUTCString(),
+  };
+
+  if (range) {
+    const { start, end } = range;
+    res.writeHead(206, {
+      ...baseHeaders,
+      "Content-Type": type,
+      "Content-Length": end - start + 1,
+      "Content-Range": `bytes ${start}-${end}/${size}`,
+    });
+    if (req.method === "HEAD") return res.end();
+    const stream = fs.createReadStream(file, { start, end });
+    stream.on("error", () => { if (!res.headersSent) res.writeHead(500); res.end(); });
+    return stream.pipe(res);
+  }
+
+  res.writeHead(200, { ...baseHeaders, "Content-Type": type, "Content-Length": size });
+  if (req.method === "HEAD") return res.end();
+  const stream = fs.createReadStream(file);
+  stream.on("error", () => { if (!res.headersSent) res.writeHead(500); res.end(); });
+  return stream.pipe(res);
 }
 
 async function requestHandler(req, res) {
@@ -394,7 +463,7 @@ async function requestHandler(req, res) {
     if (url.pathname === "/__dev/notes-editor.js" || url.pathname === "/__dev/notes-editor.css") {
       return await serveEditorAsset(res, url.pathname);
     }
-    return await serveStatic(res, url);
+    return await serveStatic(req, res, url);
   } catch (error) {
     return sendJson(res, 500, { error: error?.message || String(error) });
   }

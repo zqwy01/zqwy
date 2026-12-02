@@ -184,9 +184,9 @@ export function install(P) {
     }
     };
 
-    // Do not start the outgoing ghost before the incoming baked file exists:
-    // otherwise the fade ends in silence while the next track is still rendering.
-    if (nextTrack && P.anyFxEnabled() && !P.isTrackRendered(nextTrack)) {
+    // Do not start the outgoing ghost before an incoming baked file exists
+    // when bake-worthy FX are active; limiter-only stays live.
+    if (nextTrack && P.bakeWorthyFxEnabled && P.bakeWorthyFxEnabled() && !P.isTrackRendered(nextTrack)) {
       P.ensureRenderedTrack(nextTrack).then(start, start);
       return;
     }

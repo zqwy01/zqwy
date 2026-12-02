@@ -44,18 +44,17 @@ export function install(P) {
 
   function setEngine(name) {
     if (!P.ENGINES.includes(name)) return;
-    if (name === P.state.engine) {
-      // Selecting the engine that is already active is still an explicit
-      // choice — e.g. confirming HTML5 after the default engine failed.
-      if (!P.state.engineExplicit) {
-        P.state.engineExplicit = true;
-        P.saveState();
-        P.notify("settings");
-      }
-      return;
-    }
     const wasPlaying = !P.audio.paused;
     const time = P.audio.currentTime || P.state.time || 0;
+    if (name === P.state.engine) {
+      P.state.engineExplicit = true;
+      // Allow re-applying the same engine (recover after failed WaveSurfer).
+      if (P.state.current) P.loadCurrent({ autoplay: wasPlaying, startTime: time, fadeIn: false });
+      P.syncSettingsUI();
+      P.saveState();
+      P.notify("engine");
+      return;
+    }
 
     P.destroyWaveforms();
     P.state.engine = name;

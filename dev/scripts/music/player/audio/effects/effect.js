@@ -19,6 +19,13 @@ export function install(P) {
       || P.FX_KINDS.some((kind) => !!P.state[`${kind}Enabled`]);
   }
 
+  // Auto-bake is expensive (full decode + offline render + WAV encode). For
+  // playback, live WebAudio processing is enough for limiter/EQ; bake only when
+  // user-enabled DSP effects are present or when explicitly requested (remix).
+  function bakeWorthyFxEnabled() {
+    return P.state.eqEnabled || P.FX_KINDS.some((kind) => !!P.state[`${kind}Enabled`]);
+  }
+
   function fxSnapshot() {
     const settings = { fx: {} };
     P.FX_KINDS.forEach((kind) => {
@@ -130,5 +137,5 @@ export function install(P) {
     else P.stopLiveFx();
     P.connectMainOutput();
   }
-  Object.assign(P, { anyFxEnabled, fxSnapshot, fxSettingsKey, getDecodeContext, decodeTrack, liveFxActive, stopLiveFxOscillators, stopLiveFx, normalizeBakeDelay, bakeDelayMs, wireLiveFxOutput, ensureLiveFx, syncLiveFx });
+  Object.assign(P, { anyFxEnabled, bakeWorthyFxEnabled, fxSnapshot, fxSettingsKey, getDecodeContext, decodeTrack, liveFxActive, stopLiveFxOscillators, stopLiveFx, normalizeBakeDelay, bakeDelayMs, wireLiveFxOutput, ensureLiveFx, syncLiveFx });
 }

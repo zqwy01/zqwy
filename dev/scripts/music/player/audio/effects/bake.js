@@ -80,10 +80,8 @@ export function install(P) {
 
   function setFxRendering(active, failed = false) {
     if (!active) P.fxRenderFailed = !!failed;
-    const enabled = P.anyFxEnabled();
+    const enabled = P.bakeWorthyFxEnabled ? P.bakeWorthyFxEnabled() : P.anyFxEnabled();
     document.querySelectorAll("[data-fx-status]").forEach((el) => {
-      // Keep the warning visible after a failed render: the checkbox is on,
-      // but the audible source is deliberately still the untouched original.
       el.hidden = !active && !enabled && !P.fxRenderFailed;
       el.textContent = P.fxStatusText(active, failed);
       el.classList.toggle("is-active", !!active);
@@ -114,6 +112,20 @@ export function install(P) {
     if (P.fxRenderTimer) window.clearTimeout(P.fxRenderTimer);
     P.fxRenderToken++;
     const token = P.fxRenderToken;
+    if (!P.bakeWorthyFxEnabled()) {
+      P.fxRenderDeadline = 0;
+      P.stopFxCountdown();
+      P.setFxRendering(false, false);
+      // If we are currently on a baked source but effects no longer warrant baking,
+      // switch back to original for faster/cleaner playback.
+      const track = P.state.current;
+      if (track && P.isTrackRendered(track)) {
+        const wasPlaying = !P.audio.paused;
+        const position = P.audio.currentTime || 0;
+        P.loadCurrent({ autoplay: wasPlaying, startTime: position, fadeIn: false });
+      }
+      return;
+    }
     const delay = P.bakeDelayMs();
     P.fxRenderDeadline = Date.now() + delay;
     P.fxRenderFailed = false;
@@ -128,24 +140,21 @@ export function install(P) {
       const wasPlaying = !P.audio.paused;
       const position = P.audio.currentTime || 0;
       P.setFxRendering(true);
-      const baked = P.anyFxEnabled() ? await P.ensureRenderedTrack(track) : true;
+      const baked = await P.ensureRenderedTrack(track);
       if (token !== P.fxRenderToken || P.state.current !== track) return;
       P.setFxRendering(false, !baked);
-      P.loadCurrent({ autoplay: wasPlaying, startTime: position, fadeIn: false });
+      if (baked) P.loadCurrent({ autoplay: wasPlaying, startTime: position, fadeIn: false });
     }, delay);
   }
 
   function applyFxState() {
     P.syncFxVisual();
-    // Slider movement is heard immediately; baking happens after the idle
-    // delay. Both paths read the same persisted state.
     P.syncLiveFx();
-    if (!P.anyFxEnabled()) {
+    if (!P.bakeWorthyFxEnabled()) {
       P.fxRenderDeadline = 0;
       P.stopFxCountdown();
       P.setFxRendering(false, false);
     }
-    // loadCurrent() already waits for the first render during restore.
     if (!P.restoring) P.requestFxRender();
   }
 

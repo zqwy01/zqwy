@@ -93,14 +93,13 @@ export function install(P) {
     P.mountSettings();
     P.applyPlaybackRate();
     P.ensureMasterOutput();
-    // A shared link can change the limiter mode after the context already
-    // exists; drop the old graph so the restored mode is the audible one.
     if (P.audioContext) P.rebuildLimiter();
     P.ensureMainGain();
     if (P.state.eqEnabled) P.ensureEqChain();
     P.applyEqState();
-    // The UI and the baked audio are both built from this restored state.
     P.applyFxState();
+    // Limiter-only default: keep live graph ready but don't auto-bake on restore.
+    if (P.limiterEnabled && !P.bakeWorthyFxEnabled()) P.connectMainOutput();
   }
 
   function restore() {

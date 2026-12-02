@@ -128,7 +128,10 @@ export function install(P) {
     if (!P.masterOutputNode || !P.audioContext) return;
     try { P.masterOutputNode.disconnect(); } catch {}
     const meter = P.ensureLimiterMeter();
-    if (P.limiterEnabled) {
+    // If the current track is already a fully baked render, limiter/EQ/FX are baked in;
+    // applying master limiter again would double-process.
+    const bakedActive = !!P.state.current && P.anyFxEnabled() && P.isTrackRendered(P.state.current);
+    if (P.limiterEnabled && !bakedActive) {
       const input = P.ensureLimiter();
       if (input && P.limiterOutputNode) {
         try { P.limiterOutputNode.disconnect(); } catch {}
@@ -154,6 +157,13 @@ export function install(P) {
   function connectMainOutput() {
     if (!P.mainGainNode || !P.audioContext) return;
     try { P.mainGainNode.disconnect(); } catch {}
+    const bakedActive = !!P.state.current && P.anyFxEnabled() && P.isTrackRendered(P.state.current);
+    if (bakedActive) {
+      // Baked source already contains EQ/FX/limiter; avoid double-processing.
+      try { P.stopLiveFx(); } catch {}
+      try { P.mainGainNode.connect(P.outputDestination()); } catch {}
+      return;
+    }
     const fxInput = P.liveFxActive() ? P.ensureLiveFx() : null;
     if (!fxInput) P.stopLiveFx();
     const target = fxInput || (P.state.eqEnabled && P.eqInputNode ? P.eqInputNode : P.outputDestination());

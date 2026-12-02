@@ -1,6 +1,17 @@
 /* menu/events.js — модуль скрипта menu.js. */
 export function bindEvents(P) {
 
+  // The expand transition settles the panel's inline `max-height` either on
+  // `transitionend` or on a fallback timer. A newer toggle replaces the pending
+  // settle, so an older timer cannot snap the panel to `none` mid-animation.
+  const pendingSettles = new WeakMap();
+  function cancelPendingSettle(panel) {
+    const state = pendingSettles.get(panel);
+    if (!state) return;
+    pendingSettles.delete(panel);
+    window.clearTimeout(state.timer);
+    panel.removeEventListener("transitionend", state.onEnd);
+  }
 
   /* ---------- one delegated listener set for the whole site ---------- */
 
@@ -71,6 +82,7 @@ export function bindEvents(P) {
       const panel = document.getElementById(toggle.getAttribute("data-toggle"));
       if (!panel) return;
       const isOpen = toggle.getAttribute("aria-expanded") === "true";
+      cancelPendingSettle(panel);
       if (isOpen) {
         panel.style.maxHeight = `${panel.scrollHeight}px`;
         void panel.offsetHeight;
@@ -79,8 +91,10 @@ export function bindEvents(P) {
         toggle.setAttribute("aria-expanded", "false");
         panel.addEventListener("transitionend", function done(event) {
           if (event.propertyName !== "max-height") return;
-          panel.style.maxHeight = "";
           panel.removeEventListener("transitionend", done);
+          // Reopening during the collapse must keep the panel's own state.
+          if (panel.classList.contains("is-open")) return;
+          panel.style.maxHeight = "";
         });
       } else {
         panel.style.maxHeight = "0px";
@@ -88,12 +102,28 @@ export function bindEvents(P) {
         panel.classList.add("is-open");
         panel.style.maxHeight = `${panel.scrollHeight}px`;
         toggle.setAttribute("aria-expanded", "true");
-        panel.addEventListener("transitionend", function done(event) {
-          if (event.propertyName !== "max-height") return;
+        // `transitionend` is not guaranteed on mobile: a transition can be
+        // collapsed to zero duration, or the engine can skip the repaint while
+        // the catalog is clipped. Leaving the measured pixel height behind
+        // clips everything that grows afterwards (the build line, an extra
+        // hint) and shows the black catalog background over the form. Keep the
+        // event as the happy path, but also settle on a timer.
+        const state = { timer: 0, onEnd: null };
+        const settle = () => {
+          if (pendingSettles.get(panel) !== state) return;
+          pendingSettles.delete(panel);
+          panel.removeEventListener("transitionend", state.onEnd);
+          window.clearTimeout(state.timer);
+          if (!panel.classList.contains("is-open")) return;
           panel.style.maxHeight = "none";
-          panel.removeEventListener("transitionend", done);
           panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
-        });
+        };
+        state.onEnd = (event) => {
+          if (event.propertyName === "max-height") settle();
+        };
+        state.timer = window.setTimeout(settle, 480);
+        pendingSettles.set(panel, state);
+        panel.addEventListener("transitionend", state.onEnd);
       }
     }
   });

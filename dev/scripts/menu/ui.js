@@ -79,11 +79,22 @@ export function install(P) {
 
      These variables are the centre of the logo button in viewport pixels and
      are used by base.css as the origin of the clip-path reveal. */
-  function updateMenuOrigin() {
+  function updateMenuOrigin(force = false) {
     if (!P.els.menu || !P.els.logo) return;
+    // While the catalog is open the row is docked inside the scroll container.
+    // Scrolling moves the logo off-screen, and Android Chrome fires `resize`
+    // when the URL bar hides/shows — recomputing from an off-screen logo would
+    // push the clip-path origin above the viewport and expose the backdrop as a
+    // rounded "panel" at the bottom. The origin must stay fixed for the whole
+    // open/close cycle; 200% covers the panel regardless, but the closing
+    // animation needs the same origin it opened with.
+    if (!force && (P.closing || P.els.menu.classList.contains("is-open"))) return;
     const rect = P.els.logo.getBoundingClientRect();
-    P.els.menu.style.setProperty("--menu-origin-x", `${Math.round(rect.left + rect.width / 2)}px`);
-    P.els.menu.style.setProperty("--menu-origin-y", `${Math.round(rect.top + rect.height / 2)}px`);
+    const viewW = window.innerWidth || document.documentElement.clientWidth;
+    const viewH = window.innerHeight || document.documentElement.clientHeight;
+    const clamp = (value, max) => Math.round(Math.max(0, Math.min(max, value)));
+    P.els.menu.style.setProperty("--menu-origin-x", `${clamp(rect.left + rect.width / 2, viewW)}px`);
+    P.els.menu.style.setProperty("--menu-origin-y", `${clamp(rect.top + rect.height / 2, viewH)}px`);
   }
 
   /* ---------- menu overlay (home page only) ---------- */
@@ -144,6 +155,10 @@ export function install(P) {
     }
     P.lastFocus = document.activeElement;
     P.prevOverflow = document.body.style.overflow;
+    // Freeze the reveal origin from the logo's closed position, before the row
+    // is moved into the scroll container and before any resize can report a
+    // scrolled-away logo. It must not change again until the catalog closes.
+    P.updateMenuOrigin(true);
     dockRowToPanel();
     // Compute the closed clip-path before the overlay becomes visible. Without
     // this flush some engines paint one frame with the fully open clip and the
@@ -155,8 +170,6 @@ export function install(P) {
     P.els.logo.setAttribute("aria-label", P.t("menuClose"));
     document.body.classList.add("menu-is-open");
     document.body.style.overflow = "hidden";
-    // Refresh the reveal origin in case the viewport changed while closed.
-    P.updateMenuOrigin();
     P.els.panel.scrollTop = 0;
   }
 

@@ -319,6 +319,14 @@ body.menu-is-open #menuButtonContainer::before {
 .site-menu-overlay {
   visibility: hidden !important;
   transition: none !important;
+  /* A fixed box resolves against the LARGE viewport, which on Android includes
+     the strip behind the retractable browser UI. While that UI is on screen the
+     bottom of the panel sits underneath it and the catalog's last rows look
+     cut off by a black band. The dynamic viewport always matches the area that
+     is actually visible, so the overlay can never grow past the screen edge.
+     `100%` is the fallback for engines without `dvh`. */
+  height: 100%;
+  height: 100dvh;
 }
 .site-menu-overlay.is-open,
 .site-menu-overlay.is-closing {
@@ -328,7 +336,13 @@ body.menu-is-open #menuButtonContainer::before {
   transform: none !important;
   clip-path: circle(0px at var(--menu-origin-x, 50%) var(--menu-origin-y, 88px));
   transition: clip-path var(--menu-close-duration) var(--menu-reveal-ease);
-  will-change: clip-path;
+  /* menu.css asks for `will-change: opacity, transform`, but base.css pins both
+     properties, and a permanent `will-change: clip-path` promoted the whole
+     scroll container to its own composited layer. On Android Chrome the part
+     that appears later — e.g. the settings panel growing after a tap — could
+     stay unpainted and read as a black block over the form. Let the engine
+     repaint normally; the clip itself still animates. */
+  will-change: auto;
 }
 .site-menu-overlay.is-open .site-menu {
   clip-path: circle(200% at var(--menu-origin-x, 50%) var(--menu-origin-y, 88px));

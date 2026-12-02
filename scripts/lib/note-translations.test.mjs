@@ -1,13 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { parseNote, NOTES_RU_DIR } from "./notes-source.mjs";
+import { parseNote, walkNotes, NOTES_RU_DIR } from "./notes-source.mjs";
 import {
   loadNoteTranslationIndex,
   loadNoteVariants,
   parseNoteVariant,
   sectionPaths,
   sectionTranslationKey,
+  translationRelativeCandidates,
   variantFor,
 } from "./note-translations.mjs";
 
@@ -56,4 +57,35 @@ test("missing translations fall back to the Russian variant", () => {
   assert.equal(variantFor(variants, "et"), variants.ru);
   assert.equal(variantFor(variants, "de"), variants.ru);
   assert.equal(variantFor(variants, "myv"), variants.ru);
+});
+
+test("legacy translation paths resolve after notes moved under it/", () => {
+  const index = loadNoteTranslationIndex();
+  for (const relative of ["it/linux/ubuntu_studio.md", "it/software/messangers/deltachat.md"]) {
+    const note = parseNote(path.join(NOTES_RU_DIR, relative), NOTES_RU_DIR);
+    const variants = loadNoteVariants(note, index);
+    assert.ok(variants.en, `${relative}: EN variant should exist`);
+    assert.ok(variants.et, `${relative}: ET variant should exist`);
+    assert.ok(variants.de, `${relative}: DE variant should exist`);
+    assert.ok(variants.myv, `${relative}: MYV variant should exist`);
+  }
+  assert.deepEqual(translationRelativeCandidates("it/software/messangers/deltachat.md"), [
+    "it/software/messangers/deltachat.md",
+    "software/messangers/deltachat.md",
+    "messangers/deltachat.md",
+  ]);
+});
+
+test("every note with an EN translation also has a full MYV translation", () => {
+  const index = loadNoteTranslationIndex();
+  const missing = [];
+  for (const file of walkNotes(NOTES_RU_DIR)) {
+    const note = parseNote(file, NOTES_RU_DIR);
+    const variants = loadNoteVariants(note, index);
+    if (variants.en && !variants.myv) missing.push(note.relative);
+    if (variants.en && variants.myv) {
+      assert.notEqual(variants.myv.title, "", `${note.relative}: MYV title should not be empty`);
+    }
+  }
+  assert.deepEqual(missing, [], `MYV translations missing for: ${missing.join(", ")}`);
 });

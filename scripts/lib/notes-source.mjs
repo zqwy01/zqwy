@@ -30,13 +30,13 @@ function relativeFromNotes(file) {
 }
 
 export function isPrivateNote(file) {
-  const relative = relativeFromNotes(file).replace(/^(en|et|de|ru)\//, "");
+  const relative = relativeFromNotes(file).replace(/^(en|et|de|myv|ru)\//, "");
   return relative === PRIVATE_NOTE_DIR || relative.startsWith(`${PRIVATE_NOTE_DIR}/`);
 }
 
 export function noteRelative(file, root = NOTES_DIR) {
   const relative = path.relative(root, file).replace(/\\/g, "/");
-  return relative.replace(/^(en|et|de|ru)\//, "");
+  return relative.replace(/^(en|et|de|myv|ru)\//, "");
 }
 
 // Plain-text notes sometimes arrive as .txt or with no extension at all

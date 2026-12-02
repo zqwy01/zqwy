@@ -30,6 +30,7 @@ import {
   slugify,
   walkNotes,
 } from "./lib/notes-source.mjs";
+import { translationRelativeCandidates } from "./lib/note-translations.mjs";
 import { writeFileSafe } from "./lib/write-file-smb-safe.mjs";
 
 const run = promisify(execFile);
@@ -100,11 +101,13 @@ export function noteSourceFor(entry, requestedLang) {
   if (!entry) return null;
   const lang = NOTE_LANG_DIRS.has(requestedLang) ? requestedLang : "ru";
   if (lang === "ru") return { lang: "ru", file: entry.file, fallback: false };
-  const file = path.join(NOTES_DIR, lang, entry.relative);
-  if (!fs.existsSync(file) || isPrivateNote(file)) {
-    return { lang: "ru", file: entry.file, fallback: true };
+  for (const candidate of translationRelativeCandidates(entry.relative)) {
+    const file = path.join(NOTES_DIR, lang, candidate);
+    if (fs.existsSync(file) && !isPrivateNote(file)) {
+      return { lang, file, fallback: false };
+    }
   }
-  return { lang, file, fallback: false };
+  return { lang: "ru", file: entry.file, fallback: true };
 }
 
 /** Раздел новой заметки: только безопасные сегменты, без «..» и абсолютных путей. */
@@ -140,9 +143,13 @@ export function newNoteSpec({ section = "", title = "", text = "" } = {}) {
 export function noteFilesForDeletion(entry) {
   if (!entry) return { files: [], page: "" };
   const files = [];
+  if (entry.file && !isPrivateNote(entry.file)) files.push(entry.file);
   for (const lang of NOTE_LANG_DIRS) {
-    const file = path.join(NOTES_DIR, lang, entry.relative);
-    if (!isPrivateNote(file)) files.push(file);
+    if (lang === "ru") continue;
+    for (const candidate of translationRelativeCandidates(entry.relative)) {
+      const file = path.join(NOTES_DIR, lang, candidate);
+      if (fs.existsSync(file) && !isPrivateNote(file) && !files.includes(file)) files.push(file);
+    }
   }
   const page = path.join(PROJECT_ROOT, "dev", "wiki", "zqwy", `${entry.slug}.html`);
   return { files, page };

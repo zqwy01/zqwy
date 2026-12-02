@@ -96,9 +96,37 @@ export function parseNoteVariant(raw, { fallbackTitle = "", indexTitle = "" } = 
   };
 }
 
-function noteLangFile(lang, note) {
-  const relative = note.relative || "";
+/**
+ * Russian notes were moved under `it/` while their translations kept the older
+ * relative paths. Try the canonical path first, then the pre-move aliases so
+ * existing EN/ET/DE/MYV files keep resolving.
+ */
+export function translationRelativeCandidates(relative) {
+  const value = String(relative || "").replace(/\\/g, "/");
+  const candidates = [value];
+  if (value.startsWith("it/")) candidates.push(value.slice("it/".length));
+  if (value.startsWith("it/software/")) candidates.push(value.slice("it/software/".length));
+  return [...new Set(candidates.filter(Boolean))];
+}
+
+function translationTitle(index, relative, lang) {
+  for (const candidate of translationRelativeCandidates(relative)) {
+    const title = index.titles?.[candidate]?.[lang];
+    if (title) return title;
+  }
+  return "";
+}
+
+function noteLangFile(lang, relative) {
   return path.join(NOTES_ROOT, lang, relative);
+}
+
+function translationFile(lang, note) {
+  for (const candidate of translationRelativeCandidates(note.relative)) {
+    const file = noteLangFile(lang, candidate);
+    if (fs.existsSync(file)) return file;
+  }
+  return null;
 }
 
 /**
@@ -106,7 +134,7 @@ function noteLangFile(lang, note) {
  * when no translation file exists; callers fall back to the RU variant.
  */
 export function loadNoteVariants(note, index = loadNoteTranslationIndex()) {
-  const ruFile = note.file || noteLangFile("ru", note);
+  const ruFile = note.file || noteLangFile("ru", note.relative);
   const rawRu = fs.readFileSync(ruFile, "utf8");
   const variants = {
     ru: parseNoteVariant(rawRu, { fallbackTitle: note.title || "" }),
@@ -116,14 +144,14 @@ export function loadNoteVariants(note, index = loadNoteTranslationIndex()) {
     myv: null,
   };
   for (const lang of ["en", "et", "de", "myv"]) {
-    const file = noteLangFile(lang, note);
-    if (!fs.existsSync(file)) continue;
+    const file = translationFile(lang, note);
+    if (!file) continue;
     let raw;
     try { raw = fs.readFileSync(file, "utf8"); } catch { continue; }
     if (!raw.trim()) continue;
     variants[lang] = parseNoteVariant(raw, {
       fallbackTitle: note.title || "",
-      indexTitle: index.titles?.[note.relative]?.[lang] || "",
+      indexTitle: translationTitle(index, note.relative, lang),
     });
   }
   return variants;

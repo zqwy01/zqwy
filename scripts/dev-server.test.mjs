@@ -86,6 +86,19 @@ test("редактор подхватывает эстонский перево�
   assert.equal(missingTranslation.fallback, true);
 });
 
+test("редактор находит перевод по старому пути после переезда заметки в it/", () => {
+  const entry = resolveNoteSlug("it-linux-ubuntu-studio");
+  assert.ok(entry, "нужна заметка it/linux/ubuntu_studio.md");
+  const translated = noteSourceFor(entry, "myv");
+  assert.equal(translated.lang, "myv");
+  assert.equal(translated.fallback, false);
+  assert.equal(translated.file, path.join(NOTES_DIR, "myv", "linux", "ubuntu_studio.md"));
+
+  const deletion = noteFilesForDeletion(entry);
+  assert.ok(deletion.files.includes(translated.file), "старый путь перевода должен удаляться вместе с заметкой");
+  assert.ok(deletion.files.includes(entry.file), "RU-исходник должен попасть в удаление");
+});
+
 test("теги редактора внедряются один раз", () => {
   const html = "<html><head></head><body><p>x</p></body></html>";
   const injected = injectEditor(html);

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Build the interactive TiddlyWiki edition at dev/wiki/tiddlywiki/index.html
+ * Build the interactive TiddlyWiki edition at dev/modules/wiki/tiddlywiki/index.html
  * from the markdown notes in src/notes/.
  *
  * Pipeline:
@@ -8,7 +8,7 @@
  *     -> Markdown -> native WikiText tiddlers (no markdown plugin required)
  *     -> .cache/tiddlywiki/zqwy-wiki/  (temporary wiki, never committed)
  *     -> tiddlywiki CLI --build index
- *     -> dev/wiki/tiddlywiki/index.html  (single interactive file)
+ *     -> dev/modules/wiki/tiddlywiki/index.html  (single interactive file)
  *
  * The engine itself is installed on demand by scripts/fetch_tiddlywiki.mjs.
  */
@@ -33,7 +33,7 @@ import {
   ensureTiddlyWiki,
 } from "./fetch_tiddlywiki.mjs";
 
-const OUT_DIR = path.join(PROJECT, "dev", "wiki", "tiddlywiki");
+const OUT_DIR = path.join(PROJECT, "dev", "modules", "wiki", "tiddlywiki");
 const WIKI_DIR = path.join(CACHE_DIR, "zqwy-wiki");
 const TIDDLERS_DIR = path.join(WIKI_DIR, "tiddlers");
 const EDITION_INFO = path.join(PACKAGE_DIR, "editions", "empty", "tiddlywiki.info");

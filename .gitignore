@@ -13,29 +13,50 @@ artifacts/
 # Движок TiddlyWiki скачивается при сборке и в репозиторий не попадает.
 .cache/
 # dev/ пересоздаётся сборкой (npm run build). Исключения ниже — источники
-# графа заметок: они нужны в свежем checkout для CI/Docker и не генерируются.
+# страниц, модулей, общего кода и графа заметок: они нужны в свежем checkout
+# для CI/Docker.
 dev/*
-!dev/wiki/
-dev/wiki/*
-!dev/wiki/graph/
-!dev/wiki/dictionary/
-!dev/wiki/obsidian/
+!dev/index.html
+!dev/manifest.webmanifest
+
+# Модули: страница и её скрипты/стили/данные лежат рядом.
+!dev/modules/
+dev/modules/*
+!dev/modules/links/
+!dev/modules/music/
+!dev/modules/radio/
+!dev/modules/game/
+# wiki содержит сгенерированные заметки: публикуем только исходники страниц.
+!dev/modules/wiki/
+dev/modules/wiki/*
+!dev/modules/wiki/graph/
+!dev/modules/wiki/dictionary/
+!dev/modules/wiki/obsidian/
+!dev/modules/wiki/scripts/
+dev/modules/wiki/scripts/*
+!dev/modules/wiki/scripts/graph.js
+!dev/modules/wiki/scripts/graph/
+!dev/modules/wiki/scripts/wiki-dictionary.js
+!dev/modules/wiki/scripts/obsidian.js
+!dev/modules/wiki/styles/
+dev/modules/wiki/styles/*
+!dev/modules/wiki/styles/graph.css
+!dev/modules/wiki/styles/wiki-dictionary.css
+!dev/modules/wiki/styles/obsidian.css
+!dev/modules/wiki/styles/notes.css
+
+# Общий код и оформление, который используют все модули.
 !dev/scripts/
 dev/scripts/*
-!dev/scripts/graph.js
-!dev/scripts/graph/
-!dev/scripts/wiki-dictionary.js
-!dev/scripts/obsidian.js
 !dev/scripts/menu/
 dev/scripts/menu/*
 !dev/scripts/menu/color.js
 !dev/scripts/menu/view.js
-!dev/styles/
-dev/styles/*
-!dev/styles/graph.css
-!dev/styles/home.css
-!dev/styles/wiki-dictionary.css
-!dev/styles/obsidian.css
+dev/scripts/menu/note-i18n.js
+!dev/scripts/transition/
+!dev/scripts/hover-glow/
+!dev/scripts/hover-glow.js
+!dev/scripts/pwa.js
 !dev/scripts/vendor/
 dev/scripts/vendor/*
 !dev/scripts/vendor/d3-*.min.js
@@ -48,19 +69,28 @@ dev/scripts/vendor/*
 !dev/scripts/vendor/joint.min.js
 !dev/scripts/vendor/underscore-min.js
 !dev/scripts/vendor/backbone-min.js
-# Исходники новой игры: dev/ игнорируется целиком, поэтому каталог игры
-# включаем явно; остальные подпапки dev/game/ остаются проигнорированными.
-!dev/game/
-dev/game/*
-!dev/game/forgotten_peacemaker/
+!dev/styles/
+dev/styles/*
+!dev/styles/home.css
+!dev/styles/base.css
+!dev/styles/links.css
+!dev/styles/menu/
+dev/styles/menu/*
+!dev/styles/menu/menu.css
+!dev/styles/menu/menu_logo.css
+!dev/data/
+dev/data/*
+!dev/data/build-info.json
+!dev/data/music-catalog.json
+!dev/data/search-index.json
+!dev/data/search-synonyms.json
+!dev/data/wiki-notes.json
 # Локальные заметки bio/job и их копии в сборке — во всех языках
 src/notes/bio/job/
 src/notes/*/bio/job/
 dist/src/notes/*/bio/job/
 
 # Источники PWA: манифест, registration-модуль и иконки.
-!dev/manifest.webmanifest
-!dev/scripts/pwa.js
 !dev/assets/
 dev/assets/*
 !dev/assets/icons/

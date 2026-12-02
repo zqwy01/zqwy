@@ -11,6 +11,8 @@ import path from "node:path";
 const target = process.argv[2] === "dist" ? "dist" : "dev";
 const root = path.resolve(process.argv[3] || process.cwd());
 const base = path.join(root, target);
+// В dev исходники лежат в модуле, в dist сборка раскладывает его в корень.
+const wiki = target === "dist" ? "wiki/" : "modules/wiki/";
 const problems = [];
 
 function readJson(relative) {
@@ -96,31 +98,31 @@ if (dictionary) {
 }
 
 for (const relative of [
-  "wiki/graph/index.html",
-  "wiki/dictionary/index.html",
-  "wiki/obsidian/index.html",
-  "styles/graph.css",
-  "styles/wiki-dictionary.css",
-  "styles/obsidian.css",
-  "scripts/wiki-dictionary.js",
-  "scripts/obsidian.js",
-  "scripts/graph.js",
-  "scripts/graph/index.js",
-  "scripts/graph/context.js",
-  "scripts/graph/core.js",
-  "scripts/graph/shared.js",
-  "scripts/graph/ui.js",
-  "scripts/graph/vendor.js",
-  "scripts/graph/engines/canvas-force.js",
-  "scripts/graph/engines/d3-force.js",
-  "scripts/graph/engines/cytoscape.js",
-  "scripts/graph/engines/orbit.js",
-  "scripts/graph/engines/sigma.js",
-  "scripts/graph/engines/vis.js",
-  "scripts/graph/engines/jointjs.js",
-  "scripts/graph/engines/force-graph.js",
-  "scripts/graph/engines/springy.js",
-  "scripts/graph/engines/3d-force-graph.js",
+  `${wiki}graph/index.html`,
+  `${wiki}dictionary/index.html`,
+  `${wiki}obsidian/index.html`,
+  `${wiki}styles/graph.css`,
+  `${wiki}styles/wiki-dictionary.css`,
+  `${wiki}styles/obsidian.css`,
+  `${wiki}scripts/wiki-dictionary.js`,
+  `${wiki}scripts/obsidian.js`,
+  `${wiki}scripts/graph.js`,
+  `${wiki}scripts/graph/index.js`,
+  `${wiki}scripts/graph/context.js`,
+  `${wiki}scripts/graph/core.js`,
+  `${wiki}scripts/graph/shared.js`,
+  `${wiki}scripts/graph/ui.js`,
+  `${wiki}scripts/graph/vendor.js`,
+  `${wiki}scripts/graph/engines/canvas-force.js`,
+  `${wiki}scripts/graph/engines/d3-force.js`,
+  `${wiki}scripts/graph/engines/cytoscape.js`,
+  `${wiki}scripts/graph/engines/orbit.js`,
+  `${wiki}scripts/graph/engines/sigma.js`,
+  `${wiki}scripts/graph/engines/vis.js`,
+  `${wiki}scripts/graph/engines/jointjs.js`,
+  `${wiki}scripts/graph/engines/force-graph.js`,
+  `${wiki}scripts/graph/engines/springy.js`,
+  `${wiki}scripts/graph/engines/3d-force-graph.js`,
   "scripts/vendor/d3-dispatch.min.js",
   "scripts/vendor/d3-quadtree.min.js",
   "scripts/vendor/d3-timer.min.js",
@@ -164,57 +166,57 @@ function forbidText(relative, needle, label) {
   }
 }
 
-requireText("wiki/graph/index.html", 'id="graphEngines"', "списка движков");
-requireText("wiki/graph/index.html", 'class="graph-engine-select-trigger"', "кнопки выбора движка");
-requireText("wiki/graph/index.html", 'class="graph-stage-actions"', "иконок управления на сцене");
-requireText("wiki/graph/index.html", 'data-action="fullscreen"', "кнопки полноэкранного режима на сцене");
-requireText("wiki/graph/index.html", 'data-action="details"', "кнопки карточки заметки на сцене");
-requireText("wiki/graph/index.html", "data-graph-bootstrap", "раннего списка движков");
-requireText("wiki/graph/index.html", "__zqwyGraphDataPromise", "раннего запроса данных графа");
-requireText("wiki/graph/index.html", 'type="module" async', "неблокирующего входа графа");
-requireText("wiki/graph/index.html", 'id="graphSectionFilter"', "фильтра разделов");
-requireText("scripts/graph/ui.js", "graph-engine-option", "опций с иконками движков");
-requireText("scripts/graph/ui.js", "graph-section-option", "списка разделов с фильтром");
-requireText("scripts/graph/ui.js", "is-upward", "ограничения списка разделов");
-requireText("scripts/graph/ui.js", "is-closing", "анимации закрытия карточки");
-requireText("scripts/graph/ui.js", "is-switching", "плавной смены карточки при прогулке");
-requireText("scripts/graph/ui.js", "graphEnginePopover", "управления поповерами на сцене");
+requireText(`${wiki}graph/index.html`, 'id="graphEngines"', "списка движков");
+requireText(`${wiki}graph/index.html`, 'class="graph-engine-select-trigger"', "кнопки выбора движка");
+requireText(`${wiki}graph/index.html`, 'class="graph-stage-actions"', "иконок управления на сцене");
+requireText(`${wiki}graph/index.html`, 'data-action="fullscreen"', "кнопки полноэкранного режима на сцене");
+requireText(`${wiki}graph/index.html`, 'data-action="details"', "кнопки карточки заметки на сцене");
+requireText(`${wiki}graph/index.html`, "data-graph-bootstrap", "раннего списка движков");
+requireText(`${wiki}graph/index.html`, "__zqwyGraphDataPromise", "раннего запроса данных графа");
+requireText(`${wiki}graph/index.html`, 'type="module" async', "неблокирующего входа графа");
+requireText(`${wiki}graph/index.html`, 'id="graphSectionFilter"', "фильтра разделов");
+requireText(`${wiki}scripts/graph/ui.js`, "graph-engine-option", "опций с иконками движков");
+requireText(`${wiki}scripts/graph/ui.js`, "graph-section-option", "списка разделов с фильтром");
+requireText(`${wiki}scripts/graph/ui.js`, "is-upward", "ограничения списка разделов");
+requireText(`${wiki}scripts/graph/ui.js`, "is-closing", "анимации закрытия карточки");
+requireText(`${wiki}scripts/graph/ui.js`, "is-switching", "плавной смены карточки при прогулке");
+requireText(`${wiki}scripts/graph/ui.js`, "graphEnginePopover", "управления поповерами на сцене");
 /* Нижний инфо-блок (legend/status) намеренно убран из графа. */
-requireText("wiki/graph/index.html", 'id="graphSearchToggle"', "кнопки поиска на сцене");
-requireText("scripts/graph/shared.js", "tweenView", "плавного движения камеры между заметками");
-requireText("scripts/graph/shared.js", "withTimeout", "таймаутов сетевых операций графа");
+requireText(`${wiki}graph/index.html`, 'id="graphSearchToggle"', "кнопки поиска на сцене");
+requireText(`${wiki}scripts/graph/shared.js`, "tweenView", "плавного движения камеры между заметками");
+requireText(`${wiki}scripts/graph/shared.js`, "withTimeout", "таймаутов сетевых операций графа");
 requireText("scripts/menu/search.js", "indexPromise", "одного запроса индекса поиска");
 requireText("scripts/menu/context.js", "catalogNotesGroup", "переводов группы заметок");
 requireText("scripts/menu/context.js", "catalogDictionaryList", "переводов списка слов");
 requireText("scripts/transition/navigation.js", "AbortController", "отмены зависшего перехода");
-requireText("scripts/graph/core.js", "switching", "анимации автоматических переходов");
-requireText("scripts/graph/core.js", "engineDisabled", "автоотключения движков");
-requireText("scripts/graph/core.js", "listenersBound", "однократного связывания событий графа");
-requireText("scripts/graph/core.js", "__zqwyGraphPendingEngine", "раннего выбора движка");
-requireText("scripts/graph/core.js", "window.__zqwyGraphDataPromise", "переиспользования данных первой загрузки");
-requireText("scripts/graph/core.js", '"details"', "открытия карточки кнопкой управления");
-requireText("styles/graph.css", "graph-details-in", "анимации открытия карточки заметки");
-requireText("styles/graph.css", "graph-details-out", "анимации закрытия карточки заметки");
-requireText("styles/graph.css", "graph-section-select-menu.is-upward", "списка разделов внутри панели");
-requireText("styles/graph.css", ".graph-section-options", "прокручиваемого списка разделов");
-requireText("styles/graph.css", "graph-detail-switch-in", "анимации смены карточки при прогулке");
+requireText(`${wiki}scripts/graph/core.js`, "switching", "анимации автоматических переходов");
+requireText(`${wiki}scripts/graph/core.js`, "engineDisabled", "автоотключения движков");
+requireText(`${wiki}scripts/graph/core.js`, "listenersBound", "однократного связывания событий графа");
+requireText(`${wiki}scripts/graph/core.js`, "__zqwyGraphPendingEngine", "раннего выбора движка");
+requireText(`${wiki}scripts/graph/core.js`, "window.__zqwyGraphDataPromise", "переиспользования данных первой загрузки");
+requireText(`${wiki}scripts/graph/core.js`, '"details"', "открытия карточки кнопкой управления");
+requireText(`${wiki}styles/graph.css`, "graph-details-in", "анимации открытия карточки заметки");
+requireText(`${wiki}styles/graph.css`, "graph-details-out", "анимации закрытия карточки заметки");
+requireText(`${wiki}styles/graph.css`, "graph-section-select-menu.is-upward", "списка разделов внутри панели");
+requireText(`${wiki}styles/graph.css`, ".graph-section-options", "прокручиваемого списка разделов");
+requireText(`${wiki}styles/graph.css`, "graph-detail-switch-in", "анимации смены карточки при прогулке");
 forbidText("scripts/transition/events.js", "P.initialLoaderTimer = window.setTimeout", "лоадер первой загрузки");
 
-requireText("wiki/dictionary/index.html", 'data-dictionary-page', "страницы словаря");
-requireText("wiki/dictionary/index.html", 'id="dictionarySearch"', "поиска по словарю");
-requireText("wiki/dictionary/index.html", 'id="dictionaryDetailBody"', "панели использований слова");
-requireText("wiki/dictionary/index.html", 'id="dictionaryNoStopWords"', "опции «без стоп-слов»");
-requireText("wiki/graph/index.html", 'wiki-dictionary.json', "данных графа слов");
-requireText("wiki/graph/index.html", 'value="word"', "фильтра связей через слова");
-requireText("wiki/graph/index.html", 'id="graphDisplayGroup"', "фильтра отображения заметок и слов");
-requireText("scripts/wiki-dictionary.js", "zqwy:pagechange", "SPA-перехода словаря");
-requireText("scripts/wiki-dictionary.js", "__zqwyDictionaryDataPromise", "раннего запроса словаря");
-requireText("scripts/graph/core.js", "WORD_DATA_URL", "загрузки данных графа слов");
-requireText("scripts/graph/core.js", "__merged", "объединения графов заметок и слов");
-requireText("scripts/graph/core.js", "nodeKinds", "фильтра отображения типов узлов");
-requireText("scripts/graph/ui.js", "openWord", "ссылки на все использования слова");
-requireText("scripts/graph/ui.js", "relatedWords", "карточки слова");
-requireText("scripts/obsidian.js", "obsidianBacklinks", "обратных ссылок Obsidian");
+requireText(`${wiki}dictionary/index.html`, 'data-dictionary-page', "страницы словаря");
+requireText(`${wiki}dictionary/index.html`, 'id="dictionarySearch"', "поиска по словарю");
+requireText(`${wiki}dictionary/index.html`, 'id="dictionaryDetailBody"', "панели использований слова");
+requireText(`${wiki}dictionary/index.html`, 'id="dictionaryNoStopWords"', "опции «без стоп-слов»");
+requireText(`${wiki}graph/index.html`, 'wiki-dictionary.json', "данных графа слов");
+requireText(`${wiki}graph/index.html`, 'value="word"', "фильтра связей через слова");
+requireText(`${wiki}graph/index.html`, 'id="graphDisplayGroup"', "фильтра отображения заметок и слов");
+requireText(`${wiki}scripts/wiki-dictionary.js`, "zqwy:pagechange", "SPA-перехода словаря");
+requireText(`${wiki}scripts/wiki-dictionary.js`, "__zqwyDictionaryDataPromise", "раннего запроса словаря");
+requireText(`${wiki}scripts/graph/core.js`, "WORD_DATA_URL", "загрузки данных графа слов");
+requireText(`${wiki}scripts/graph/core.js`, "__merged", "объединения графов заметок и слов");
+requireText(`${wiki}scripts/graph/core.js`, "nodeKinds", "фильтра отображения типов узлов");
+requireText(`${wiki}scripts/graph/ui.js`, "openWord", "ссылки на все использования слова");
+requireText(`${wiki}scripts/graph/ui.js`, "relatedWords", "карточки слова");
+requireText(`${wiki}scripts/obsidian.js`, "obsidianBacklinks", "обратных ссылок Obsidian");
 
 const homePage = path.join(base, "index.html");
 if (fs.existsSync(homePage)) {

@@ -1,9 +1,9 @@
 # Vendor libraries
 
 All files here are local, pinned copies used by the player engines in
-`dev/scripts/player.js` and by the graph engines in `dev/scripts/graph.js`. They are
-loaded lazily only when the corresponding engine is selected; the site never
-depends on a CDN at runtime.
+`dev/modules/music/scripts/player/` and by the graph engines in
+`dev/modules/wiki/scripts/graph/`. They are loaded lazily only when the
+corresponding engine is selected; the site never depends on a CDN at runtime.
 
 | File | Library | Version | License |
 | --- | --- | --- | --- |
@@ -37,7 +37,8 @@ depends on a CDN at runtime.
 The three stylesheets above are loaded lazily together with their libraries:
 they make APlayer, MediaElement.js and jPlayer render their own recognizable
 controls in the player's "engine lab" panel instead of staying invisible.
-AmplitudeJS ships no stylesheet, so its small skin lives in `styles/player.css`.
+AmplitudeJS ships no stylesheet, so its small skin lives in
+`dev/modules/music/styles/player.css`.
 
 jPlayer is a jQuery plugin, so jQuery is pinned to the last 2.x release: it
 still provides the `.bind()`/`.unbind()` API that jPlayer 2.9.2 expects.

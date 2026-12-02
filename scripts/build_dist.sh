@@ -149,7 +149,7 @@ if [[ -f "$PROJECT_DIR/scripts/build_wiki_notes.mjs" ]]; then
         echo "Обновление заметок wiki (zqwy)..."
         node "$PROJECT_DIR/scripts/build_wiki_notes.mjs"
     else
-        echo "Пропуск заметок wiki: нет $PROJECT_DIR/src/notes (используются готовые dev/wiki/zqwy и dev/data/wiki-notes.json)."
+        echo "Пропуск заметок wiki: нет $PROJECT_DIR/src/notes (используются готовые dev/modules/wiki/zqwy и dev/data/wiki-notes.json)."
     fi
 fi
 
@@ -159,7 +159,7 @@ wait_background
 echo
 
 # После заметок TiddlyWiki, проверка графа и поисковый индекс независимы:
-#   - TiddlyWiki пишет dev/wiki/tiddlywiki/;
+#   - TiddlyWiki пишет dev/modules/wiki/tiddlywiki/;
 #   - verify_graph читает dev/data/note-graph.json;
 #   - search_index читает dev/data/wiki-notes.json и music-catalog.json.
 if [[ -f "$PROJECT_DIR/scripts/build_tiddlywiki.mjs" && "${SKIP_TIDDLYWIKI:-0}" != "1" ]]; then
@@ -209,6 +209,21 @@ fi
 
 echo "Копирование исходных файлов..."
 cp -a -- "$SRC_DIR"/. "$DIST_DIR"/
+
+# Модули лежат в dev/modules/<name>/, а публичные адреса остаются прежними:
+# /links/, /music/, /radio/, /wiki/, /game/. Поэтому каждый каталог модуля
+# переносим в корень dist/, а служебный dist/modules убираем.
+if [[ -d "$DIST_DIR/modules" ]]; then
+    echo "Раскладка модулей в корень сборки..."
+    for module_dir in "$DIST_DIR"/modules/*; do
+        [[ -d "$module_dir" ]] || continue
+        module="$(basename "$module_dir")"
+        echo "  $module/"
+        rm -rf -- "$DIST_DIR/$module"
+        mv -- "$module_dir" "$DIST_DIR/$module"
+    done
+    rmdir -- "$DIST_DIR/modules"
+fi
 
 # Редактор заметок живёт только в scripts/devtools/ и подключается dev-сервером на лету.
 # Fail-closed: если его файлы/теги случайно окажутся в dev/, сборка должна

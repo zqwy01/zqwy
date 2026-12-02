@@ -16,7 +16,7 @@ docker compose up
 
 - правки через ✎ «Редактировать» попадают прямо в хост-файлы
   `src/notes/<en|et|de|ru>/...`;
-- после сохранения dev-сервер пересобирает хостовые `dev/wiki/zqwy/`,
+- после сохранения dev-сервер пересобирает хостовые `dev/modules/wiki/zqwy/`,
   `dev/data/note-graph.json` и поисковый индекс;
 - `npm ci` и `npm run build` не нужны — dev-сервер использует только Node.
 

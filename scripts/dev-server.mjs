@@ -5,6 +5,8 @@
  * В отличие от `python3 -m http.server`, он:
  *   - отдаёт те же статические файлы от корня проекта (адреса /dev/... и
  *     /src/... остаются прежними);
+ *   - раскрывает публичные адреса /dev/<module>/... в исходники
+ *     dev/modules/<module>/..., чтобы страницы жили по старым URL;
  *   - на страницы /dev/wiki/zqwy/ *на лету* добавляет CSS/JS редактора;
  *   - даёт API для чтения markdown, предпросмотра, создания, записи и удаления
  *     исходных .md с последующей перегенерацией страниц, графа и индекса.
@@ -40,6 +42,7 @@ const EDITOR_DIR = path.join(HERE, "devtools", "notes-editor");
 const PORT = Number(process.env.PORT || 8080);
 const HOST = process.env.HOST || "0.0.0.0";
 const MAX_BODY = 8 * 1024 * 1024;
+const MODULE_NAMES = new Set(["links", "music", "radio", "wiki", "game"]);
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -77,6 +80,22 @@ export function safeResolve(urlPath) {
   const full = path.resolve(PROJECT_ROOT, relative);
   if (full !== PROJECT_ROOT && !full.startsWith(`${PROJECT_ROOT}${path.sep}`)) return null;
   return full;
+}
+
+/**
+ * Публичные адреса модулей остаются в корне /dev/: страница /dev/music/
+ * читает dev/modules/music/index.html. Прямые /dev/modules/... не трогаем,
+ * чтобы исходники можно было открыть и по фактическому пути.
+ */
+export function moduleResolve(urlPath) {
+  let decoded;
+  try { decoded = decodeURIComponent(String(urlPath || "").split(/[?#]/)[0]); }
+  catch { return String(urlPath || ""); }
+  const parts = decoded.replace(/^\/+/, "").split("/");
+  if (parts[0] === "dev" && MODULE_NAMES.has(parts[1])) {
+    return `/${["dev", "modules", ...parts.slice(1)].join("/")}`;
+  }
+  return urlPath;
 }
 
 /** slug → запись с путём к исходному .md (тот же slug, что у генератора). */
@@ -151,7 +170,7 @@ export function noteFilesForDeletion(entry) {
       if (fs.existsSync(file) && !isPrivateNote(file) && !files.includes(file)) files.push(file);
     }
   }
-  const page = path.join(PROJECT_ROOT, "dev", "wiki", "zqwy", `${entry.slug}.html`);
+  const page = path.join(PROJECT_ROOT, "dev", "modules", "wiki", "zqwy", `${entry.slug}.html`);
   return { files, page };
 }
 
@@ -400,7 +419,7 @@ function parseRange(rangeHeader, size) {
 }
 
 async function serveStatic(req, res, url) {
-  let file = safeResolve(url.pathname);
+  let file = safeResolve(moduleResolve(url.pathname));
   if (!file) return sendText(res, 403, "Forbidden");
   let stat;
   try { stat = await fsp.stat(file); }
@@ -416,7 +435,9 @@ async function serveStatic(req, res, url) {
   const type = MIME[ext] || "application/octet-stream";
   const cacheControl = isCacheableStatic(file) ? "no-cache" : "no-store";
 
-  if ((ext === ".html" || ext === ".htm") && decodeURIComponent(url.pathname).startsWith("/dev/wiki/zqwy/")) {
+  const isNotesPage = decodeURIComponent(url.pathname).startsWith("/dev/wiki/zqwy/")
+    || decodeURIComponent(url.pathname).startsWith("/dev/modules/wiki/zqwy/");
+  if ((ext === ".html" || ext === ".htm") && isNotesPage) {
     let data = await fsp.readFile(file);
     data = Buffer.from(injectEditor(data.toString("utf8")), "utf8");
     return sendText(res, 200, data, type, { "Cache-Control": cacheControl });
@@ -477,7 +498,7 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPat
 if (isMain) {
   createServer().listen(PORT, HOST, () => {
     console.log(`zqwy dev-сервер с редактором заметок: http://localhost:${PORT}/dev/`);
-    console.log("Правки пишутся в src/notes/<en|et|de|myv|ru>/ и пересобирают dev/wiki/zqwy + dev/data.");
+    console.log("Правки пишутся в src/notes/<en|et|de|myv|ru>/ и пересобирают dev/modules/wiki/zqwy + dev/data.");
     console.log("Собранная версия (npm run build) редактор не содержит.");
   });
 }

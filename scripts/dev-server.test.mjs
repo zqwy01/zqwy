@@ -11,6 +11,7 @@ import {
   PROJECT_ROOT,
   buildNoteIndex,
   injectEditor,
+  moduleResolve,
   newNoteSpec,
   normalizeSection,
   noteFilesForDeletion,
@@ -39,7 +40,14 @@ function notesWithoutTranslation(lang) {
 test("safeResolve допускает только корень проекта", () => {
   assert.equal(safeResolve("/../etc/passwd"), null);
   assert.equal(safeResolve("/%2e%2e/%2e%2e/etc/passwd"), null);
-  assert.equal(safeResolve("/dev/wiki/zqwy/index.html"), path.join(PROJECT_ROOT, "dev/wiki/zqwy/index.html"));
+  assert.equal(safeResolve("/dev/modules/wiki/zqwy/index.html"), path.join(PROJECT_ROOT, "dev/modules/wiki/zqwy/index.html"));
+});
+
+test("moduleResolve сохраняет публичные адреса модулей", () => {
+  assert.equal(moduleResolve("/dev/music/"), "/dev/modules/music/");
+  assert.equal(moduleResolve("/dev/wiki/graph/index.html"), "/dev/modules/wiki/graph/index.html");
+  assert.equal(moduleResolve("/dev/modules/wiki/graph/index.html"), "/dev/modules/wiki/graph/index.html");
+  assert.equal(moduleResolve("/dev/scripts/menu.js"), "/dev/scripts/menu.js");
 });
 
 test("renderNotePreview убирает заголовок файла и рендерит markdown", () => {
@@ -133,5 +141,5 @@ test("удаление собирает RU-исходник и существу�
     if (isPrivateNote(file)) continue;
     assert.ok(files.includes(file), `исходник ${lang} должен попасть в удаление`);
   }
-  assert.equal(page, path.join(PROJECT_ROOT, "dev", "wiki", "zqwy", `${entry.slug}.html`));
+  assert.equal(page, path.join(PROJECT_ROOT, "dev", "modules", "wiki", "zqwy", `${entry.slug}.html`));
 });

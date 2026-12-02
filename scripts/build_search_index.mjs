@@ -3,8 +3,8 @@
  * Собирает единый индекс поиска для site-поиска.
  *
  * Источники:
- *   dev/links/index.html        — карточки ссылок (соцсети и площадки)
- *   dev/game/index.html         — карточки игр и игровых проектов
+ *   dev/modules/links/index.html — карточки ссылок (соцсети и площадки)
+ *   dev/modules/game/index.html  — карточки игр и игровых проектов
  *   dev/data/music-catalog.json — релизы и треки (создаётся build_music_catalog.mjs)
  *   dev/data/wiki-notes.json  — заметки из src/notes/ (build_wiki_notes.mjs)
  *   dev/data/search-synonyms.json — пары слов RU/EN/ET для поиска «tiktok = тикток»
@@ -23,8 +23,8 @@ import { writeFileSafe } from "./lib/write-file-smb-safe.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT = path.resolve(HERE, "..");
 const DEV = path.join(PROJECT, "dev");
-const LINKS_FILE = path.join(DEV, "links", "index.html");
-const GAMES_FILE = path.join(DEV, "game", "index.html");
+const LINKS_FILE = path.join(DEV, "modules", "links", "index.html");
+const GAMES_FILE = path.join(DEV, "modules", "game", "index.html");
 const CATALOG_FILE = path.join(DEV, "data", "music-catalog.json");
 const NOTES_FILE = path.join(DEV, "data", "wiki-notes.json");
 const SYNONYMS_FILE = path.join(DEV, "data", "search-synonyms.json");

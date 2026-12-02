@@ -7,8 +7,8 @@
  *          src/notes/et/**\/*.md           (optional Estonian variants)
  *          src/notes/de/**\/*.md           (optional German variants)
  *          src/notes/i18n.json            (short title/section labels)
- * Output:  dev/wiki/zqwy/index.html        (notes landing, SPA-compatible)
- *          dev/wiki/zqwy/<slug>.html       (one page per note)
+ * Output:  dev/modules/wiki/zqwy/index.html        (notes landing, SPA-compatible)
+ *          dev/modules/wiki/zqwy/<slug>.html       (one page per note)
  *          dev/data/wiki-notes.json        (metadata for build_search_index.mjs)
  *          dev/data/note-graph.json        (nodes/links for the graph page)
  *
@@ -43,7 +43,7 @@ import {
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT = path.resolve(HERE, "..");
-const OUT_DIR = path.join(PROJECT, "dev", "wiki", "zqwy");
+const OUT_DIR = path.join(PROJECT, "dev", "modules", "wiki", "zqwy");
 const META_FILE = path.join(PROJECT, "dev", "data", "wiki-notes.json");
 const GRAPH_FILE = path.join(PROJECT, "dev", "data", "note-graph.json");
 const DICT_FILE = path.join(PROJECT, "dev", "data", "wiki-dictionary.json");
@@ -69,8 +69,8 @@ function shell({ title, description, body, depth, isIndex = false, titleKey = ""
   <link rel="stylesheet" href="${base}styles/menu/menu_logo.css">
   <link rel="stylesheet" href="${base}styles/base.css">
   <link rel="stylesheet" href="${base}styles/home.css">
-  <link rel="stylesheet" href="${base}styles/notes.css">
-  <link rel="stylesheet" href="${base}styles/player.css">
+  <link rel="stylesheet" href="${base}wiki/styles/notes.css">
+  <link rel="stylesheet" href="${base}music/styles/player.css">
   <script>
     (function () {
       try {
@@ -126,7 +126,7 @@ ${body}
   </main>
   <script src="${base}scripts/transition.js" type="module"></script>
   <script src="${base}scripts/menu.js" type="module"></script>
-  <script src="${base}scripts/player.js" type="module"></script>
+  <script src="${base}music/scripts/player.js" type="module"></script>
 </body>
 </html>
 `;

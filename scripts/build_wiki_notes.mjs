@@ -306,14 +306,16 @@ const treeHtml = notes.length
   ? `        <nav class="notes-tree" aria-label="Заметки">\n${renderTree(tree, 5)}        </nav>`
   : `        <p class="notes-empty" data-i18n="notesEmpty">Заметки пока не добавлены. Положите .md-файлы в src/notes/ru/.</p>`;
 
-const previewsHtml = orderedNotes.map((note) => `        <section class="note-preview" id="note-${escapeHtml(note.slug)}">
-          <p class="note-preview-section" data-i18n="noteSection.${escapeHtml(sectionKey(note.section))}">${escapeHtml(sectionLabel(note.section))}</p>
-          <p class="note-preview-date">${escapeHtml(note.date)}</p>
-          <h2 data-i18n="noteTitle.${escapeHtml(note.slug)}">${escapeHtml(note.title)}</h2>
-          <div class="note-i18n-body" data-i18n-html="noteBody.${escapeHtml(note.slug)}">
+const previewsHtml = orderedNotes.map((note) => `          <article class="note-preview" id="note-${escapeHtml(note.slug)}">
+            <header class="note-preview-head">
+              <p class="note-preview-section" data-i18n="noteSection.${escapeHtml(sectionKey(note.section))}">${escapeHtml(sectionLabel(note.section))}</p>
+              <p class="note-preview-date"><time datetime="${escapeHtml(note.date)}">${escapeHtml(note.date)}</time></p>
+            </header>
+            <h2 data-i18n="noteTitle.${escapeHtml(note.slug)}">${escapeHtml(note.title)}</h2>
+            <div class="note-i18n-body" data-i18n-html="noteBody.${escapeHtml(note.slug)}">
 ${indentLines(note.variants.ru.html, 10)}
-          </div>
-        </section>`).join("\n");
+            </div>
+          </article>`).join("\n");
 
 const blogHeadingHtml = notes.length
   ? `        <header class="blog-head">
@@ -321,8 +323,11 @@ const blogHeadingHtml = notes.length
           <p class="home-heading blog-hint dim" data-i18n="blogHint">Записи расположены по датам — от новых к старым.</p>
         </header>`
   : "";
+const blogFeedHtml = previewsHtml
+  ? `        <div class="blog-feed">\n${previewsHtml}\n        </div>`
+  : "";
 
-const indexBody = `${treeHtml}\n${blogHeadingHtml}\n${previewsHtml}`.trim();
+const indexBody = `${treeHtml}\n${blogHeadingHtml}\n${blogFeedHtml}`.trim();
 
 writeFileSafe(path.join(OUT_DIR, "index.html"), shell({
   title: "notes",

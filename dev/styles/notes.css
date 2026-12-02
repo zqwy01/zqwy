@@ -132,7 +132,35 @@
 .note-header .note-section,
 .note-preview-section { margin: 0 0 4px; color: var(--muted); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.04em; }
 .note-preview-date { margin: 0 0 4px; color: var(--muted); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
-.note-preview + .note-preview { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--border); }
+/* The dated feed is a stack of independent cards: every entry reads as a
+   separate post instead of a section of one long article. */
+.blog-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.note-preview {
+  margin: 0;
+  padding: clamp(14px, 1.4vw, 22px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-elevated-2);
+  transition: border-color .18s ease, background-color .18s ease;
+}
+.note-preview:hover,
+.note-preview:focus-within { border-color: var(--focus-border); }
+.note-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0 0 8px;
+}
+.note-preview-head .note-preview-section,
+.note-preview-head .note-preview-date { margin: 0; }
+.note-preview > :last-child,
+.note-preview .note-i18n-body > :last-child { margin-bottom: 0; }
 .notes-article h3 { margin: 18px 0 8px; font-size: var(--fs-lg); }
 .notes-article h4,
 .notes-article h5 { margin: 14px 0 6px; font-size: var(--fs-md); }
@@ -167,3 +195,8 @@
 }
 .notes-article pre code { padding: 0; background: none; }
 .notes-article a { color: var(--text); }
+/* Blog cards sit on the elevated-2 surface, so code blocks and table headers
+   use the base surface to remain visually distinct inside a post. */
+.note-preview code,
+.note-preview pre,
+.note-preview .live-table th { background: var(--bg); }

@@ -101,7 +101,8 @@ export function install(P) {
 
   function dockRowToPanel() {
     const row = P.els.container;
-    const host = P.els.panel?.querySelector(".site-menu-content") || P.els.panel;
+    const host = P.els.panel;
+    const content = host?.querySelector(".site-menu-content") || host;
     if (!row || !host || row.parentElement === host) return;
 
     // The logo sits inside the row's padding; the docked container starts at
@@ -119,7 +120,10 @@ export function install(P) {
       P.rowHome.insertBefore(placeholder, row);
       P.rowPlaceholder = placeholder;
     }
-    host.insertBefore(row, host.firstChild);
+    // Keep the row as a sibling of .site-menu-content, not a child: the
+    // catalog background/reveal lives on a separate layer and the row must
+    // never inherit its mask.
+    host.insertBefore(row, content);
   }
 
   function dockRowToPage() {

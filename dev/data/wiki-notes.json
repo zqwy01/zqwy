@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-03T16:56:44.372Z",
-  "count": 121,
+  "generatedAt": "2026-12-03T19:15:15.044Z",
+  "count": 123,
   "notes": [
     {
       "title": "folk",
@@ -77,6 +77,84 @@
         "animals-birds-индийский-бегунок",
         "animals",
         "birds"
+      ]
+    },
+    {
+      "title": "fox",
+      "titleI18n": {
+        "en": "fox",
+        "et": "fox",
+        "de": "fox",
+        "myv": "fox",
+        "ru": "fox"
+      },
+      "path": "./modules/wiki/zqwy/animals-fox-fox.html",
+      "section": "animals/fox",
+      "sectionI18n": {
+        "en": "animals / fox",
+        "et": "animals / fox",
+        "de": "animals / fox",
+        "myv": "animals / fox",
+        "ru": "animals / fox"
+      },
+      "relative": "animals/fox/fox.md",
+      "text": "сегодня гулял с собакой и встретил лиса такого вот рыже-бордового, совсем было не смешно на самом то деле..... повезло что был забор и лис оказался пугливым что хорошо, поэтому он и сбежал от меня в страхе а это ведь даже ещё зима не началась, чувствуется скоро придётся стать друидом 03.12.2026",
+      "textI18n": {
+        "en": "сегодня гулял с собакой и встретил лиса такого вот рыже-бордового, совсем было не смешно на самом то деле..... повезло что был забор и лис оказался пугливым что хорошо, поэтому он и сбежал от меня в страхе а это ведь даже ещё зима не началась, чувствуется скоро придётся стать друидом 03.12.2026",
+        "et": "сегодня гулял с собакой и встретил лиса такого вот рыже-бордового, совсем было не смешно на самом то деле..... повезло что был забор и лис оказался пугливым что хорошо, поэтому он и сбежал от меня в страхе а это ведь даже ещё зима не началась, чувствуется скоро придётся стать друидом 03.12.2026",
+        "de": "сегодня гулял с собакой и встретил лиса такого вот рыже-бордового, совсем было не смешно на самом то деле..... повезло что был забор и лис оказался пугливым что хорошо, поэтому он и сбежал от меня в страхе а это ведь даже ещё зима не началась, чувствуется скоро придётся стать друидом 03.12.2026",
+        "myv": "сегодня гулял с собакой и встретил лиса такого вот рыже-бордового, совсем было не смешно на самом то деле..... повезло что был забор и лис оказался пугливым что хорошо, поэтому он и сбежал от меня в страхе а это ведь даже ещё зима не началась, чувствуется скоро придётся стать друидом 03.12.2026",
+        "ru": "сегодня гулял с собакой и встретил лиса такого вот рыже-бордового, совсем было не смешно на самом то деле..... повезло что был забор и лис оказался пугливым что хорошо, поэтому он и сбежал от меня в страхе а это ведь даже ещё зима не началась, чувствуется скоро придётся стать друидом 03.12.2026"
+      },
+      "category": "Заметки / animals / fox",
+      "type": "note",
+      "keywords": [
+        "zqwy",
+        "заметки",
+        "notes",
+        "markdown",
+        "animals-fox-fox",
+        "animals",
+        "fox"
+      ]
+    },
+    {
+      "title": "dna_services",
+      "titleI18n": {
+        "en": "dna_services",
+        "et": "dna_services",
+        "de": "dna_services",
+        "myv": "dna_services",
+        "ru": "dna_services"
+      },
+      "path": "./modules/wiki/zqwy/bio-dna-dna-services.html",
+      "section": "bio/dna",
+      "sectionI18n": {
+        "en": "bio / dna",
+        "et": "bio / dna",
+        "de": "bio / dna",
+        "myv": "bio / dna",
+        "ru": "bio / dna"
+      },
+      "relative": "bio/dna/dna_services.md",
+      "text": "https://www.yourdnaportal.com https://illustrativedna.com/",
+      "textI18n": {
+        "en": "https://www.yourdnaportal.com https://illustrativedna.com/",
+        "et": "https://www.yourdnaportal.com https://illustrativedna.com/",
+        "de": "https://www.yourdnaportal.com https://illustrativedna.com/",
+        "myv": "https://www.yourdnaportal.com https://illustrativedna.com/",
+        "ru": "https://www.yourdnaportal.com https://illustrativedna.com/"
+      },
+      "category": "Заметки / bio / dna",
+      "type": "note",
+      "keywords": [
+        "zqwy",
+        "заметки",
+        "notes",
+        "markdown",
+        "bio-dna-dna-services",
+        "bio",
+        "dna"
       ]
     },
     {

@@ -278,14 +278,15 @@ body.menu-is-open #menuButtonContainer .menu-trigger-row {
   height: var(--menu-logo-size);
 }
 
-/* The header is empty: the permanent logo row stays in the page, above the
-   overlay, so the header must not reserve any space in the catalog. */
+/* The header is empty: the logo row is docked as the first child of the panel
+   scroll container (see menu/ui.js), so the header must not reserve any space
+   in the catalog. */
 .site-menu-header {
   display: none;
 }
-/* Catalog content begins exactly where the unchanged logo row ends. The row
-   is no longer inserted into this scroll container, so its height has to be
-   reserved here instead. */
+/* Without the docked row this padding would reserve its height at the top of
+   the catalog. While the row is docked, home.css drops the top padding instead
+   so the content starts right after the row. */
 .site-menu-content {
   width: 100%;
   max-width: var(--max-width);
@@ -317,8 +318,8 @@ body.menu-is-open #menuButtonContainer::before {
 /* The copied stylesheet fades the overlay and translates/scales the whole
    panel. The fade was already neutralised, and the transform used to drag the
    logo down and shrink it while opening. Both are dropped now: the catalog
-   unfolds from the logo with a circular mask instead, and the panel itself
-   never changes position or size. */
+   background unfolds from the logo with a circular mask on a separate,
+   non-scrolling layer, and the panel itself never changes position or size. */
 .site-menu-overlay,
 .site-menu-overlay.is-open,
 .site-menu-overlay.is-closing,
@@ -343,31 +344,43 @@ body.menu-is-open #menuButtonContainer::before {
 }
 .site-menu-overlay .site-menu {
   transform: none !important;
-  /* The circular reveal is a mask, not a clip-path. While a clip-path is
-     animating, Chrome does not hit-test inside the element at all (the whole
-     panel behaves as if clipped away), so every click during the ~0.95s open
-     animation landed on the backdrop and closed the catalog instead of
-     pressing the button that was already appearing. A mask only affects paint,
-     leaving the buttons interactive from the first frame. */
+  /* The catalog background is painted by .site-menu-surface instead of the
+     scroll container. That layer does not scroll, so the reveal stays anchored
+     to the logo even when the catalog is scrolled, and — most importantly — the
+     mask never touches the docked logo/search row. */
+  background: transparent !important;
+  /* menu.css asks for `will-change: opacity, transform`, but base.css pins both
+     properties, and a permanent `will-change` promoted the whole scroll
+     container to its own composited layer. On Android Chrome the part that
+     appears later — e.g. the settings panel growing after a tap — could stay
+     unpainted and read as a black block over the form. Let the engine repaint
+     normally. */
+  will-change: auto;
+}
+/* The circular reveal is a mask, not a clip-path. While a clip-path is
+   animating, Chrome does not hit-test inside the element at all (the whole
+   panel behaves as if clipped away), so every click during the ~0.95s open
+   animation landed on the backdrop and closed the catalog instead of pressing
+   the button that was already appearing. A mask only affects paint, leaving
+   the buttons interactive from the first frame. */
+.site-menu-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--menu-background);
+  pointer-events: none;
   --menu-reveal-radius: 0px;
   -webkit-mask-image: radial-gradient(circle var(--menu-reveal-radius) at var(--menu-origin-x, 50%) var(--menu-origin-y, 88px), #000 99.5%, transparent 100%);
   mask-image: radial-gradient(circle var(--menu-reveal-radius) at var(--menu-origin-x, 50%) var(--menu-origin-y, 88px), #000 99.5%, transparent 100%);
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   transition: --menu-reveal-radius var(--menu-close-duration) var(--menu-reveal-ease);
-  /* menu.css asks for `will-change: opacity, transform`, but base.css pins both
-     properties, and a permanent `will-change` promoted the whole scroll
-     container to its own composited layer. On Android Chrome the part that
-     appears later — e.g. the settings panel growing after a tap — could stay
-     unpainted and read as a black block over the form. Let the engine repaint
-     normally; the mask itself still animates. */
-  will-change: auto;
 }
-.site-menu-overlay.is-open .site-menu {
+.site-menu-overlay.is-open .site-menu-surface {
   --menu-reveal-radius: 200vmax;
   transition: --menu-reveal-radius var(--menu-open-duration) var(--menu-reveal-ease);
 }
-.site-menu-overlay.is-closing .site-menu {
+.site-menu-overlay.is-closing .site-menu-surface {
   --menu-reveal-radius: 0px;
   transition: --menu-reveal-radius var(--menu-close-duration) var(--menu-reveal-ease);
 }
@@ -690,8 +703,8 @@ body.menu-is-open {
 }
 
 /* Catalog items rise into place after the reveal passes over them (--i is set
-   by menu.js). On close they leave quietly towards the logo — no stagger, no
-   downward slide — so the catalog collapses back into the button it came from. */
+   by menu.js). On close they leave in reverse order, bottom-up, so the catalog
+   collapses back into the button it came from block by block. */
 .site-menu-overlay .site-menu-item {
   transform: translateY(12px);
   transition: opacity 0.42s ease, transform 0.62s var(--menu-reveal-ease);
@@ -703,11 +716,15 @@ body.menu-is-open {
 .site-menu-overlay.is-closing .site-menu-item {
   opacity: 0;
   transform: translateY(-6px);
-  transition: opacity 0.18s ease, transform 0.24s ease;
-  transition-delay: 0s !important;
+  transition: opacity 0.22s ease, transform 0.28s var(--menu-reveal-ease);
 }
 .site-menu-overlay.is-open .menu-catalog > .site-menu-item {
   transition-delay: calc(0.16s + var(--i, 0) * 0.085s);
+}
+/* --i-rev is set next to --i by menu/init.js: the last catalog block leaves
+   first, the first one last. */
+.site-menu-overlay.is-closing .menu-catalog > .site-menu-item {
+  transition-delay: calc(var(--i-rev, 0) * 0.045s);
 }
 /* menu.css hardcodes delays for the first three items; keep the slower,
    index-based stagger authoritative here. */
@@ -1374,9 +1391,9 @@ html.zqwy-motion .page-content.page-entering .music-track {
   html.zqwy-motion .page-content.page-entering > :not(#menuButtonContainer),
   html.zqwy-motion.page-leaving .page-content > :not(#menuButtonContainer) { animation-duration: 0.2s; }
   /* keep the reveal, but make it short instead of removing it entirely */
-  .site-menu-overlay .site-menu,
-  .site-menu-overlay.is-open .site-menu,
-  .site-menu-overlay.is-closing .site-menu {
+  .site-menu-surface,
+  .site-menu-overlay.is-open .site-menu-surface,
+  .site-menu-overlay.is-closing .site-menu-surface {
     transition: --menu-reveal-radius 0.2s linear;
   }
   .site-menu-overlay.is-open .site-menu-backdrop,
@@ -1391,5 +1408,9 @@ html.zqwy-motion .page-content.page-entering .music-track {
   .site-menu-overlay.is-closing .site-menu-item {
     transition: opacity 0.12s linear, transform 0.12s linear;
     transform: none;
+  }
+  .site-menu-overlay.is-open .menu-catalog > .site-menu-item,
+  .site-menu-overlay.is-closing .menu-catalog > .site-menu-item {
+    transition-delay: 0s;
   }
 }

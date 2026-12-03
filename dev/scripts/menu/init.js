@@ -19,8 +19,11 @@ export function install(P) {
     P.syncThemeColorMeta?.();
     P.loadBuildInfo();
 
-    document.querySelectorAll(".menu-catalog > .site-menu-item").forEach((el, i) => {
+    const catalogItems = Array.from(document.querySelectorAll(".menu-catalog > .site-menu-item"));
+    catalogItems.forEach((el, i) => {
       el.style.setProperty("--i", String(i));
+      // Closing plays the same stagger backwards, so keep the mirrored index.
+      el.style.setProperty("--i-rev", String(catalogItems.length - 1 - i));
     });
 
     P.updateSearchLayout();

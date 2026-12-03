@@ -1,8 +1,8 @@
-/* The logo/search row is an ordinary in-flow element on every page — like
-   the catalog buttons — exactly where it is declared in the document. It
-   scrolls with the page, never becomes a floating header and never covers
-   content. It only rises above the catalog overlay while that is open.
-   Linked after base.css from every page template, so base.css is untouched. */
+/* The logo/search row is an ordinary in-flow element in the page. While the
+   catalog is open, menu/ui.js docks it as the first child of the panel scroll
+   container so it scrolls with the catalog, then returns it to the page on
+   close. Linked after base.css from every page template, so base.css is
+   untouched. */
 
 #menuButtonContainer,
 body.menu-is-open #menuButtonContainer {
@@ -22,9 +22,9 @@ body.menu-is-open #menuButtonContainer::before {
   background: transparent !important;
 }
 
-/* While the catalog is open the row is moved into its scroll container by
-   menu/ui.js. The panel must fill the viewport, and its content must not
-   reserve the row's height a second time. */
+/* While the catalog is open the row is moved into the panel's scroll container
+   by menu/ui.js, but stays outside the masked background layer. The content
+   starts right after the row, so it must not reserve the row's height again. */
 .site-menu-content {
   padding-top: 0 !important;
 }
@@ -32,15 +32,14 @@ body.menu-is-open #menuButtonContainer::before {
    the docked padding keeps the logo/search at the same coordinates, so opening
    the catalog never nudges them. */
 body.menu-is-open #menuButtonContainer {
-  /* .site-menu-content already applies the side padding. */
-  padding: var(--menu-row-open-top, calc(var(--page-top-padding) + 12px)) 0 12px !important;
+  /* Match the page row's horizontal inset; the logo stays centred. */
+  padding: var(--menu-row-open-top, calc(var(--page-top-padding) + 12px)) var(--menu-side-padding) 12px !important;
 }
 /* The row stays docked in the panel for the whole closing animation (see
-   menu/ui.js), so it can collapse together with the catalog instead of being
-   pulled out a frame before the clip starts. Keep the docked padding and
-   clickability while the overlay is in its closing state. */
+   menu/ui.js), so the catalog keeps its height while the blocks leave. Keep
+   the docked padding and clickability in the closing state too. */
 .site-menu-overlay.is-closing #menuButtonContainer {
-  padding: var(--menu-row-open-top, calc(var(--page-top-padding) + 12px)) 0 12px !important;
+  padding: var(--menu-row-open-top, calc(var(--page-top-padding) + 12px)) var(--menu-side-padding) 12px !important;
   pointer-events: auto;
 }
 /* The row leaves the page while docked. An empty slot of the same height keeps

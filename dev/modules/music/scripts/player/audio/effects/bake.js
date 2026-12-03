@@ -119,7 +119,7 @@ export function install(P) {
       // If we are currently on a baked source but effects no longer warrant baking,
       // switch back to original for faster/cleaner playback.
       const track = P.state.current;
-      if (track && P.isTrackRendered(track)) {
+      if (track && P.usesRenderedSource(track)) {
         const wasPlaying = !P.audio.paused;
         const position = P.audio.currentTime || 0;
         P.loadCurrent({ autoplay: wasPlaying, startTime: position, fadeIn: false });
@@ -178,6 +178,14 @@ export function install(P) {
     P.notify("settings");
   }
 
+  function setFxChainEnabled(enabled) {
+    P.state.fxChainEnabled = enabled !== false;
+    P.applyFxState();
+    P.syncSettingsUI();
+    P.saveState();
+    P.notify("settings");
+  }
+
   function applyFxSetting(key, raw) {
     const range = P.FX_RANGES[key];
     if (!range) return;
@@ -188,5 +196,5 @@ export function install(P) {
     P.saveState();
     P.notify("settings");
   }
-  Object.assign(P, { renderTrackToWav, rememberRenderedTrack, ensureRenderedTrack, fxStatusText, setFxRendering, startFxCountdown, stopFxCountdown, requestFxRender, applyFxState, applyBakeDelay, setFxEnabled, applyFxSetting });
+  Object.assign(P, { renderTrackToWav, rememberRenderedTrack, ensureRenderedTrack, fxStatusText, setFxRendering, startFxCountdown, stopFxCountdown, requestFxRender, applyFxState, applyBakeDelay, setFxEnabled, setFxChainEnabled, applyFxSetting });
 }

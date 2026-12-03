@@ -304,6 +304,7 @@ export function install(P) {
   function syncFxVisual() {
     P.bindFxCanvasInteractions();
     P.drawFxVisuals();
+    P.syncFxChainToggle();
     document.querySelectorAll("#playerDistortionSummary").forEach((el) => {
       el.textContent = `${P.fxPercent(P.state.distortionDrive)} / ${P.fxPercent(P.state.distortionTone)}`;
     });

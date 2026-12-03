@@ -131,7 +131,7 @@ export function install(P) {
     // If the current track is already a fully baked render, limiter/EQ/FX are baked in;
     // applying master limiter again would double-process.
     const bakedActive = !!P.state.current && P.anyFxEnabled() && P.isTrackRendered(P.state.current);
-    if (P.limiterEnabled && !bakedActive) {
+    if (P.fxChainEnabled() && P.limiterEnabled && !bakedActive) {
       const input = P.ensureLimiter();
       if (input && P.limiterOutputNode) {
         try { P.limiterOutputNode.disconnect(); } catch {}
@@ -166,7 +166,8 @@ export function install(P) {
     }
     const fxInput = P.liveFxActive() ? P.ensureLiveFx() : null;
     if (!fxInput) P.stopLiveFx();
-    const target = fxInput || (P.state.eqEnabled && P.eqInputNode ? P.eqInputNode : P.outputDestination());
+    const eqInput = P.fxChainEnabled() && P.state.eqEnabled ? P.eqInputNode : null;
+    const target = fxInput || eqInput || P.outputDestination();
     try { P.mainGainNode.connect(target); } catch {}
   }
   Object.assign(P, { makeLimiterCurve, stopLimiterChain, ensureLimiter, rebuildLimiter, setLimiterMode, ensureLimiterMeter, ensureMasterOutput, wireMasterOutput, outputDestination, connectMainOutput });

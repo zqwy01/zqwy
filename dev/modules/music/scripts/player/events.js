@@ -68,6 +68,10 @@ export function bindEvents(P) {
     P.schedulePreload();
   });
 
+  P.$("playerFxToggle")?.addEventListener("click", () => {
+    P.setFxChainEnabled(!P.fxChainEnabled());
+  });
+
   P.settingsToggle.addEventListener("click", () => {
     P.settingsPanel.hidden ? P.openSettings() : P.closeSettings();
   });

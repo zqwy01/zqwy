@@ -75,6 +75,7 @@ export function initContext(P) {
       shuffleOn: "Перемешивание включено", shuffleOff: "Перемешивание выключено",
       repeatOff: "Повтор: выключен", repeatAll: "Повтор: весь релиз", repeatOne: "Повтор: один трек",
       muteOn: "Включить звук", muteOff: "Выключить звук",
+      fxChainEnable: "Включить обработку эффектов", fxChainDisable: "Выключить обработку эффектов",
       settings: "Настройки плеера", closeSettings: "Закрыть настройки",
       share: "Поделиться настройками",
       shareHint: "Ссылка откроет плеер с вашими настройками: движок, формат, скорость, эквалайзер и эффекты.",
@@ -195,6 +196,7 @@ export function initContext(P) {
       shuffleOn: "Shuffle on", shuffleOff: "Shuffle off",
       repeatOff: "Repeat: off", repeatAll: "Repeat: album", repeatOne: "Repeat: one track",
       muteOn: "Unmute", muteOff: "Mute",
+      fxChainEnable: "Enable effects processing", fxChainDisable: "Disable effects processing",
       settings: "Player settings", closeSettings: "Close settings",
       share: "Share settings",
       shareHint: "The link opens the player with your settings: engine, format, speed, equalizer and effects.",
@@ -315,6 +317,7 @@ export function initContext(P) {
       shuffleOn: "Juhuslik esitus sees", shuffleOff: "Juhuslik esitus väljas",
       repeatOff: "Kordamine: välja", repeatAll: "Kordamine: kogu album", repeatOne: "Kordamine: üks lugu",
       muteOn: "Lülita heli sisse", muteOff: "Lülita heli välja",
+      fxChainEnable: "Lülita efektitöötlus sisse", fxChainDisable: "Lülita efektitöötlus välja",
       settings: "Pleieri seaded", closeSettings: "Sulge seaded",
       share: "Jaga seadeid",
       shareHint: "Link avab pleieri sinu seadetega: mootor, vorming, kiirus, ekvalisaator ja efektid.",
@@ -435,6 +438,7 @@ export function initContext(P) {
       shuffleOn: "Zufallswiedergabe an", shuffleOff: "Zufallswiedergabe aus",
       repeatOff: "Wiederholung: aus", repeatAll: "Wiederholung: ganzes Album", repeatOne: "Wiederholung: ein Titel",
       muteOn: "Ton einschalten", muteOff: "Ton ausschalten",
+      fxChainEnable: "Effektverarbeitung aktivieren", fxChainDisable: "Effektverarbeitung deaktivieren",
       settings: "Player-Einstellungen", closeSettings: "Einstellungen schließen",
       share: "Einstellungen teilen",
       shareHint: "Der Link öffnet den Player mit deinen Einstellungen: Engine, Format, Geschwindigkeit, Equalizer und Effekte.",
@@ -664,6 +668,9 @@ export function initContext(P) {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
         <span class="player-repeat-one" aria-hidden="true">1</span>
       </button>
+      <button class="player-btn player-fx-toggle" id="playerFxToggle" type="button" aria-label="${P.pt("fxChainDisable")}" aria-pressed="true" title="${P.pt("fxChainDisable")}" data-player-i18n-aria-label="fxChainDisable" data-player-i18n-title="fxChainDisable">
+        <span class="player-fx-label" aria-hidden="true">fx</span>
+      </button>
       <button class="player-btn player-mute" id="playerMute" type="button" aria-label="${P.pt("muteOff")}" data-player-i18n-aria-label="muteOff">
         <svg class="icon-volume" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 1-2.5 4v-8a4.5 4.5 0 0 1 2.5 4z"/></svg>
         <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.6 1.1 1.4-1.4 4.4 4.4-1.4 1.4-4.4-4.4zm5.8 0-4.4 4.4-1.4-1.4 4.4-4.4 1.4 1.4z"/></svg>
@@ -780,7 +787,7 @@ export function initContext(P) {
     "fadeOutMs", "fadeInMs", "fadeOutEnabled", "fadeInEnabled",
     "skipIntro", "silenceDb", "introMaxSec",
     "playbackRate", "playbackMode", "pitchMode",
-    "eqEnabled", "eqFilters", "limiterEnabled", "limiterMode", "fxBakeDelayMs",
+    "fxChainEnabled", "eqEnabled", "eqFilters", "limiterEnabled", "limiterMode", "fxBakeDelayMs",
     ...P.FX_KINDS.map((kind) => `${kind}Enabled`),
     ...Object.keys(P.FX_RANGES),
   ];
@@ -811,6 +818,7 @@ export function initContext(P) {
     preservePitch: true,
     playbackMode: "normal",
     pitchMode: "preserve",
+    fxChainEnabled: true,
     eqEnabled: false,
     eqFilters: P.DEFAULT_EQ_FILTERS.map((f) => ({ ...f })),
     limiterEnabled: true,

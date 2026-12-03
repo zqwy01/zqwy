@@ -378,6 +378,19 @@
 .player-settings-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
 .player-toggle { position: relative; }
 .player-toggle[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--bg); }
+/* Master bypass of the whole processing chain: EQ + effects + limiter. */
+.player-fx-toggle {
+  width: auto;
+  min-width: 36px;
+  padding: 0 6px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+}
+.player-fx-toggle[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--bg); }
+.player-fx-toggle.is-off { color: var(--muted); }
+.player-fx-label { line-height: 1; }
 .player-repeat-one {
   position: absolute; right: 3px; bottom: 1px; display: none;
   padding: 0 2px; font-size: var(--fs-2xs); font-weight: 700; line-height: 1;
@@ -830,7 +843,8 @@ body.has-player.has-waveform #playerSettings .player-settings-mount {
   }
   .player-now { justify-self: start; }
   .player-tools { justify-self: end; }
-  .player-volume { width: 120px; }
+  .player-volume { width: 90px; }
+  .player-fx-toggle { width: 34px; min-width: 34px; padding: 0; }
   /* The seek row is above the tools row in the compact grid. */
   .player-loading { bottom: 44px; }
   body.has-player .page-content { padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
@@ -844,6 +858,7 @@ body.has-player.has-waveform #playerSettings .player-settings-mount {
 @media (max-width: 520px) {
   .player-btn { width: 34px; height: 34px; }
   .player-play { width: 40px; height: 40px; }
+  .player-volume { width: 70px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

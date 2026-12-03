@@ -62,6 +62,9 @@ export function install(P) {
     P.syncIntroVisual();
     P.syncPlaybackVisual();
     P.syncEqVisual();
+    // The mini-player toggle is eager; keep it in sync even while the settings
+    // panel (and the lazy FX visualization module) has never been opened.
+    P.syncFxChainToggle();
     P.syncFxVisual();
   }
 

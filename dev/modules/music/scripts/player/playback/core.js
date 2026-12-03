@@ -86,6 +86,21 @@ export function install(P) {
     return !!P.renderedEntry(track);
   }
 
+  // True while the shared <audio> element is actually playing a baked render,
+  // even if the current settings signature no longer matches. Bypassing the FX
+  // chain (or disabling the last baked effect) must switch back to the original
+  // file instead of leaving an old baked blob audible.
+  function usesRenderedSource(track) {
+    const source = P.sourceUrl(track);
+    if (!source) return false;
+    const src = P.audio?.currentSrc || P.audio?.src || "";
+    if (!src) return false;
+    for (const entry of P.renderedTrackCache.values()) {
+      if (entry.source === source && entry.url === src) return true;
+    }
+    return false;
+  }
+
   function resolveTrackPath(track) {
     const source = P.sourceTrackPath(track);
     if (!source || !P.anyFxEnabled()) return source;
@@ -134,6 +149,7 @@ export function install(P) {
       formats: P.trackFormats(P.state.current),
       queue: P.getQueue(),
       programLocked: P.programLocked,
+      fxChainEnabled: P.fxChainEnabled(),
     };
   }
 
@@ -494,5 +510,5 @@ export function install(P) {
     P.saveState();
     P.notify("stop");
   }
-  Object.assign(P, { assetUrl, sourceUrl, playableUrl, basePrefix, cssVar, formatTime, trackFormats, sourceTrackPath, renderKey, renderedEntry, isTrackRendered, resolveTrackPath, setFormat, notify, getState, setProgramLock, seekProgram, attemptPlay, pauseAudio, loadCurrent, renderMetadata, updateMediaSessionState, playTrack, setContext, selectByIndex, next, previous, handleEnded, setTime, toggle, stop });
+  Object.assign(P, { assetUrl, sourceUrl, playableUrl, basePrefix, cssVar, formatTime, trackFormats, sourceTrackPath, renderKey, renderedEntry, isTrackRendered, usesRenderedSource, resolveTrackPath, setFormat, notify, getState, setProgramLock, seekProgram, attemptPlay, pauseAudio, loadCurrent, renderMetadata, updateMediaSessionState, playTrack, setContext, selectByIndex, next, previous, handleEnded, setTime, toggle, stop });
 }

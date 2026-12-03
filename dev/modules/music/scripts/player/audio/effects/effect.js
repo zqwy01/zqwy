@@ -14,16 +14,24 @@ export function install(P) {
    * a plain WAV blob used as the track source. Playback itself is just audio.
    */
 
+  // Master bypass for the whole processing chain (EQ, effects and limiter).
+  // The individual switches keep their values, so turning the chain back on
+  // restores exactly the same sound.
+  function fxChainEnabled() {
+    return P.state.fxChainEnabled !== false;
+  }
+
   function anyFxEnabled() {
-    return P.state.eqEnabled || P.state.limiterEnabled
-      || P.FX_KINDS.some((kind) => !!P.state[`${kind}Enabled`]);
+    return P.fxChainEnabled() && (P.state.eqEnabled || P.state.limiterEnabled
+      || P.FX_KINDS.some((kind) => !!P.state[`${kind}Enabled`]));
   }
 
   // Auto-bake is expensive (full decode + offline render + WAV encode). For
   // playback, live WebAudio processing is enough for limiter/EQ; bake only when
   // user-enabled DSP effects are present or when explicitly requested (remix).
   function bakeWorthyFxEnabled() {
-    return P.state.eqEnabled || P.FX_KINDS.some((kind) => !!P.state[`${kind}Enabled`]);
+    return P.fxChainEnabled()
+      && (P.state.eqEnabled || P.FX_KINDS.some((kind) => !!P.state[`${kind}Enabled`]));
   }
 
   function fxSnapshot() {
@@ -137,5 +145,5 @@ export function install(P) {
     else P.stopLiveFx();
     P.connectMainOutput();
   }
-  Object.assign(P, { anyFxEnabled, bakeWorthyFxEnabled, fxSnapshot, fxSettingsKey, getDecodeContext, decodeTrack, liveFxActive, stopLiveFxOscillators, stopLiveFx, normalizeBakeDelay, bakeDelayMs, wireLiveFxOutput, ensureLiveFx, syncLiveFx });
+  Object.assign(P, { fxChainEnabled, anyFxEnabled, bakeWorthyFxEnabled, fxSnapshot, fxSettingsKey, getDecodeContext, decodeTrack, liveFxActive, stopLiveFxOscillators, stopLiveFx, normalizeBakeDelay, bakeDelayMs, wireLiveFxOutput, ensureLiveFx, syncLiveFx });
 }

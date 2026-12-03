@@ -40,6 +40,7 @@ export function install(P) {
         fadeOutEnabled: P.state.fadeOutEnabled, fadeInEnabled: P.state.fadeInEnabled,
         skipIntro: P.state.skipIntro, silenceDb: P.state.silenceDb, introMaxSec: P.state.introMaxSec,
         playbackRate: P.state.playbackRate, preservePitch: P.state.preservePitch, playbackMode: P.state.playbackMode, pitchMode: P.state.pitchMode,
+        fxChainEnabled: P.state.fxChainEnabled !== false,
         eqEnabled: P.state.eqEnabled, eqFilters: P.state.eqFilters,
         limiterEnabled: P.state.limiterEnabled !== false, limiterMode: P.state.limiterMode,
         fxBakeDelayMs: P.state.fxBakeDelayMs, remixFormat: P.state.remixFormat,

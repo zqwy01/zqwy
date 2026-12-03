@@ -245,6 +245,23 @@ export function install(P) {
     P.notify("playstate");
   }
 
+  // Master bypass of the whole processing chain (EQ + effects + limiter).
+  // Kept in this eagerly-loaded module so the mini-player button reflects the
+  // saved state at boot, before the settings panel (and its lazy FX canvases)
+  // has ever been opened.
+  function syncFxChainToggle() {
+    const button = P.$("playerFxToggle");
+    if (!button) return;
+    const enabled = P.fxChainEnabled();
+    const labelKey = enabled ? "fxChainDisable" : "fxChainEnable";
+    button.setAttribute("aria-pressed", String(enabled));
+    button.dataset.playerI18nAriaLabel = labelKey;
+    button.dataset.playerI18nTitle = labelKey;
+    button.setAttribute("aria-label", P.pt(labelKey));
+    button.setAttribute("title", P.pt(labelKey));
+    button.classList.toggle("is-off", !enabled);
+  }
+
   function updateMuteState() {
     const muted = P.audio.muted || P.state.volume === 0;
     P.bar.classList.toggle("is-muted", muted);
@@ -274,5 +291,5 @@ export function install(P) {
       off: P.pt("repeatOff"), all: P.pt("repeatAll"), one: P.pt("repeatOne"),
     }[P.state.repeat]);
   }
-  Object.assign(P, { setWaveMode, setLoadingProgress, setLoadingPhase, setLoading, finishLoading, usesNativeProgress, bufferedPercent, syncProgramLockUi, waveformColors, showWaveMode, hideWaveMode, handleWaveDoubleClick, showBar, hideBar, pulseElement, captureTrackSwap, playTrackSwap, updatePlayState, updateMuteState, updateTime, applyShuffle, applyRepeat });
+  Object.assign(P, { setWaveMode, setLoadingProgress, setLoadingPhase, setLoading, finishLoading, usesNativeProgress, bufferedPercent, syncProgramLockUi, syncFxChainToggle, waveformColors, showWaveMode, hideWaveMode, handleWaveDoubleClick, showBar, hideBar, pulseElement, captureTrackSwap, playTrackSwap, updatePlayState, updateMuteState, updateTime, applyShuffle, applyRepeat });
 }

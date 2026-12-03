@@ -56,6 +56,7 @@ export function install(P) {
     if (matchMode && P.state.playbackMode === "custom") P.state.playbackMode = matchMode.id;
     P.state.preservePitch = P.state.pitchMode !== "vinyl";
 
+    P.state.fxChainEnabled = saved.fxChainEnabled !== false;
     P.state.eqEnabled = saved.eqEnabled === true;
     P.state.limiterEnabled = saved.limiterEnabled !== false;
     P.state.limiterMode = P.LIMITER_MODES.includes(saved.limiterMode) ? saved.limiterMode : "dbfs";

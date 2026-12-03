@@ -22,7 +22,7 @@
 | `dev/data/search-synonyms.json` | пары RU/EN/ET слов для поиска (`tiktok` = `тикток`) | **да, при новых словах** |
 | `dev/manifest.webmanifest` | PWA-манифест (название, иконки, `standalone`) | **да, при смене иконок/названия** |
 | `dev/scripts/pwa.js` | регистрация service worker’а, обновление ссылок и уведомление о новой версии | **да, здесь** |
-| `dev/assets/icons/icon-*.png`, `apple-touch-icon.png` | PWA-иконки, генерируются из `favicon.ico` (`npm run icons`) | **нет, генерируются** |
+| `src/icons/icon-*.png`, `apple-touch-icon.png` | PWA-иконки, генерируются из `favicon.ico` (`npm run icons`) | **нет, генерируются** |
 | `scripts/build_pwa.mjs` | генератор `dist/sw.js` и PWA-тегов в HTML после минификации | — |
 | `scripts/build_pwa_icons.py` | генератор иконок 192/512/maskable из `favicon.ico` | — |
 | `dev/modules/` | страницы и их локальные скрипты/стили: `links`, `music`, `radio`, `wiki`, `game` | **да, здесь** |
@@ -32,9 +32,9 @@
 | `dev/modules/game/` | каталог игр и статические игровые приложения | **да, здесь** |
 | `dev/scripts/` | общий первокод сайта: меню, поиск, SPA-переходы, hover-glow, PWA | **да, здесь** |
 | `dev/scripts/vendor/` | локальные закреплённые библиотеки плеера и графа, подгружаются лениво | **нет, библиотеки** |
-| `dev/assets/icons/links.svg` | локальный спрайт SVG-логотипов для карточек `/modules/links/` | **да, при новых ссылках** |
-| `dev/assets/icons/favicon.ico` | рантайм-иконка сайта (favicon) | **да, при замене логотипа** |
-| `src/icons/` | исходная/утилитарная графика-мастер; не рантайм-иконки ссылок | **нет, исходники** |
+| `src/icons/links.svg` | локальный спрайт SVG-логотипов для карточек `/modules/links/` | **да, при новых ссылках** |
+| `src/icons/favicon.ico` | рантайм-иконка сайта (favicon), источник PWA-иконок | **да, при замене логотипа** |
+| `src/icons/` | first-party иконки сайта и исходная/утилитарная графика; публикуется в `dist/src/icons/` | **да, при замене логотипа/новых ссылках** |
 | `dev/scripts/vendor/wavesurfer.min.js` | локальная копия WaveSurfer.js для одного из движков плеера | **нет, библиотека** |
 | `dev/scripts/vendor/peaks.min.js` | локальная копия Peaks.js для одного из движков плеера | **нет, библиотека** |
 | `dev/scripts/vendor/howler.min.js` | локальная копия Howler.js 2.2.4 (движок аудио) | **нет, библиотека** |
@@ -61,9 +61,10 @@
 минифицировать, а в `dev/scripts/vendor/` — закреплённые копии сторонних
 библиотек для движков плеера. Они загружаются лениво только при выборе соответствующего движка и
 никогда не заменяются CDN: SMB-раздел не любит symlink, а локальные копии
-гарантируют офлайн-работу. Аналогично `dev/assets/icons/` — это first-party
-рантайм-иконки сайта (favicon и логотипы ссылок), а `src/icons/` остаётся
-каталогом исходной/утилитарной графики; новые логотипы ссылок туда не кладутся.
+гарантируют офлайн-работу. Аналогично `src/icons/` — единый каталог
+first-party-иконок сайта (favicon, PWA-иконки и логотипы ссылок). Он
+публикуется в `dist/src/icons/` вместе с остальными данными `src/`, поэтому
+дублировать его внутри `dev/` не нужно.
 
 ## Сборка
 
@@ -463,7 +464,7 @@ EN/ET/DE/MYV/RU; подписи заданы в `dev/scripts/menu/context.js`.
   открытии. Строка `.menu-button-container` зафиксирована у верхней границы
   на всех экранах и всех страницах. `html/body` используют `overflow-x: clip`,
   чтобы избежать горизонтальной прокрутки.
-- `dev/assets/icons/favicon.ico` подключён как favicon сайта
+- `src/icons/favicon.ico` подключён как favicon сайта
   (`rel="icon"`).
 - Содержимое меню выровнено по той же ширине, что и блок логотип + поиск.
 - Пустой заголовок меню не занимает места, текст «Меню» в оверлее
@@ -593,11 +594,11 @@ Kick, Trovo, DLive, Rumble, стоковые и инструментальные
 с лёгкой ступенчатой анимацией (отключается через `prefers-reduced-motion`).
 
 Все 39 карточек используют локальные SVG-логотипы вместо эмодзи: разметка
-`<svg><use href="../assets/icons/links.svg#…"></use></svg>` берёт символы из
-`dev/assets/icons/links.svg` (38 символов: локальные simple-icons пути плюс
+`<svg><use href="../../src/icons/links.svg#…"></use></svg>` берёт символы из
+`src/icons/links.svg` (38 символов: локальные simple-icons пути плюс
 монограммы-заглушки для недостающих брендов). Иконки наследуют `currentColor`,
-поэтому работают в обеих темах; это first-party рантайм-ассеты, а не
-`src/icons/`.
+поэтому работают в обеих темах; это first-party рантайм-ассеты, которые
+публикуются в `dist/src/icons/`.
 
 ### Реакция карточек на курсор
 
@@ -1128,10 +1129,10 @@ lossless без сглаживания; остальные — lossy WebP qualit
   `window.zqwyPlayer`. Остальные страничные скрипты тоже разбиты на ES-модули;
   `transition.js` сохраняет `type="module"` при SPA-загрузке.
 - `modules/links/index.html` — страница со всеми ссылками; эмодзи заменены на
-  `<svg><use href="../assets/icons/links.svg#…"></use></svg>`.
+  `<svg><use href="../../src/icons/links.svg#…"></use></svg>`.
 - `styles/links.css` — стили страницы ссылок, встроенные SVG-иконки
   (`fill: currentColor`), отступ подзаголовка и ступенчатая анимация появления.
-- `assets/icons/links.svg` — локальный спрайт из 53 символов для 55 логотипов
+- `src/icons/links.svg` — локальный спрайт из 53 символов для 55 логотипов
   ссылок (недостающие бренды — монограммы), используется только в рантайме.
 - `modules/game/index.html` — каталог перенесённых игр с лендингом ZEMIC наверху;
   сами игры лежат в подпапках `modules/game/` и не минифицируются при сборке.
@@ -1179,7 +1180,7 @@ lossless без сглаживания; остальные — lossy WebP qualit
   `scripts/vendor/jplayer.blue.monday.min.css`, `scripts/vendor/image/jplayer.blue.monday.*`
   — стили и изображения для видимых интерфейсов APlayer, MediaElement.js и
   jPlayer.
-- `assets/icons/favicon.ico` — иконка/логотип кнопки.
+- `src/icons/favicon.ico` — иконка/логотип кнопки.
 - `data/search-index.json` — сгенерированный индекс поиска
   (создаётся `npm run index` / `npm run build`).
 - `data/search-synonyms.json` — группы синонимов RU/EN/ET для поиска.
@@ -1257,6 +1258,8 @@ npm run serve:dist        # собранная версия (после npm run 
 HTML-ответы dev-сервера. В `dist/`, Docker-образе и `.deb` кнопок, скрипта и API
 нет: `build_dist.sh` дополнительно проверяет сборку на отсутствие этих меток.
 Старый статический режим без редактора доступен как `npm run serve:dev:static`.
+Он отдаёт файлы как есть и не переписывает `/dev/src/...` в `/src/...`, поэтому
+музыку, обложки и общие иконки корректно отдаёт только `npm run serve:dev`.
 
 Обе команды поднимают `http://localhost:8080/`.
 

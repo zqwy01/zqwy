@@ -4,7 +4,7 @@
 const appBase = new URL("../", import.meta.url);
 const swUrl = new URL("sw.js", appBase).href;
 const manifestUrl = new URL("manifest.webmanifest", appBase).href;
-const appleIconUrl = new URL("assets/icons/apple-touch-icon.png", appBase).href;
+const appleIconUrl = new URL("src/icons/apple-touch-icon.png", appBase).href;
 
 // Head при SPA-переходах не меняется, поэтому относительные ссылки из
 // исходной страницы могут указывать не туда. Приводим их к корню приложения.

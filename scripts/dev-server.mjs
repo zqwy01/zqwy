@@ -4,7 +4,7 @@
  *
  * В отличие от `python3 -m http.server`, он:
  *   - отдаёт те же статические файлы от корня проекта (адреса /dev/... и
- *     /src/... остаются прежними);
+ *     /src/... остаются прежними, а /dev/src/... ведёт в общий src/);
  *   - перенаправляет старые адреса /dev/<module>/... на /dev/modules/<module>/...,
  *     чтобы страницы жили по тем же путям, что и в собранном dist/;
  *   - на страницы /dev/modules/wiki/zqwy/ *на лету* добавляет CSS/JS редактора;
@@ -100,11 +100,27 @@ export function legacyModulePath(urlPath) {
 }
 
 /**
+ * Общие ассеты (иконки, шрифты, музыка, обложки) лежат в src/ и в собранной
+ * версии доступны по /src/... . Из dev-страниц на них ссылаются относительно
+ * dev/, поэтому dev-сервер отдаёт /dev/src/... из того же каталога src/.
+ */
+export function sharedSourcePath(urlPath) {
+  let decoded;
+  try { decoded = decodeURIComponent(String(urlPath || "").split(/[?#]/)[0]); }
+  catch { return null; }
+  const parts = decoded.replace(/^\/+/, "").split("/");
+  if (parts[0] === "dev" && parts[1] === "src") {
+    return `/${["src", ...parts.slice(2)].join("/")}`;
+  }
+  return null;
+}
+
+/**
  * Оставлено для внутренних вызовов и обратной совместимости: канонические
  * /dev/modules/... возвращаются без изменений.
  */
 export function moduleResolve(urlPath) {
-  return legacyModulePath(urlPath) || urlPath;
+  return sharedSourcePath(urlPath) || legacyModulePath(urlPath) || urlPath;
 }
 
 /** slug → запись с путём к исходному .md (тот же slug, что у генератора). */

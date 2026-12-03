@@ -29,7 +29,7 @@ const REQUIRED_FILES = [
     "manifest.webmanifest",
     "sw.js",
     "data/build-info.json",
-    "assets/icons/icon-512.png",
+    "src/icons/icon-512.png",
 ];
 
 function normalizeRel(rel) {

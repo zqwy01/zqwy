@@ -213,7 +213,7 @@ function injectIntoHtml(file) {
     `<!-- ${MARKER} -->`,
     `<link rel="manifest" href="${prefix}manifest.webmanifest" ${MARKER}>`,
     `<meta name="theme-color" content="#000000" ${MARKER}>`,
-    `<link rel="apple-touch-icon" href="${prefix}assets/icons/apple-touch-icon.png" ${MARKER}>`,
+    `<link rel="apple-touch-icon" href="${prefix}src/icons/apple-touch-icon.png" ${MARKER}>`,
     `<script type="module" src="${prefix}scripts/pwa.js" ${MARKER}></script>`,
   ].join("\n  ");
 
@@ -246,10 +246,10 @@ const precache = files
 const critical = [
   "./index.html",
   "./manifest.webmanifest",
-  "./assets/icons/icon-192.png",
-  "./assets/icons/icon-512.png",
-  "./assets/icons/icon-maskable-512.png",
-  "./assets/icons/apple-touch-icon.png",
+  "./src/icons/icon-192.png",
+  "./src/icons/icon-512.png",
+  "./src/icons/icon-maskable-512.png",
+  "./src/icons/apple-touch-icon.png",
 ];
 
 fs.writeFileSync(path.join(DIST_DIR, "sw.js"), swSource(version, precache, critical));

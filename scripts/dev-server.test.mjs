@@ -20,6 +20,7 @@ import {
   renderNotePreview,
   resolveNoteSlug,
   safeResolve,
+  sharedSourcePath,
 } from "./dev-server.mjs";
 
 /** slug-ы берём из того же индекса, что и генератор: перенос папок не должен ломать тест. */
@@ -51,6 +52,13 @@ test("старые адреса модулей редиректят на /dev/mo
   assert.equal(legacyModulePath("/dev/scripts/menu.js"), null);
   assert.equal(moduleResolve("/dev/modules/wiki/graph/index.html"), "/dev/modules/wiki/graph/index.html");
   assert.equal(moduleResolve("/dev/scripts/menu.js"), "/dev/scripts/menu.js");
+});
+
+test("общие ассеты из dev/ читаются из src/", () => {
+  assert.equal(sharedSourcePath("/dev/src/icons/favicon.ico"), "/src/icons/favicon.ico");
+  assert.equal(sharedSourcePath("/dev/src/tracks/a.opus"), "/src/tracks/a.opus");
+  assert.equal(sharedSourcePath("/dev/modules/music/"), null);
+  assert.equal(moduleResolve("/dev/src/icons/favicon.ico"), "/src/icons/favicon.ico");
 });
 
 test("renderNotePreview убирает заголовок файла и рендерит markdown", () => {

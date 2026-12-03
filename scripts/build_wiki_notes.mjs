@@ -64,7 +64,7 @@ function shell({ title, description, body, depth, isIndex = false, titleKey = ""
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title${titleAttr}>zqwy — ${escapeHtml(title)}</title>
   <meta name="description"${descAttr} content="${escapeHtml(description)}">
-  <link rel="icon" href="${base}assets/icons/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="${base}src/icons/favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="${base}styles/menu/menu.css">
   <link rel="stylesheet" href="${base}styles/menu/menu_logo.css">
   <link rel="stylesheet" href="${base}styles/base.css">
@@ -106,7 +106,7 @@ function shell({ title, description, body, depth, isIndex = false, titleKey = ""
       <div class="container menu-button-container" id="menuButtonContainer">
         <div class="menu-trigger-row">
           <a class="menu-open-button" id="menuOpenButton" href="${base}" data-back aria-label="Назад" data-i18n-aria-label="back">
-            <img class="menu-open-image" src="${base}assets/icons/favicon.ico" alt="" aria-hidden="true">
+            <img class="menu-open-image" src="${base}src/icons/favicon.ico" alt="" aria-hidden="true">
           </a>
           <form class="site-search" id="siteSearch" role="search" aria-label="Поиск" data-i18n-aria-label="siteSearch">
             <label class="visually-hidden" for="siteSearchInput" data-i18n="siteSearchLabel">Общий поиск сайта</label>

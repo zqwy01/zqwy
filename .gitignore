@@ -93,18 +93,6 @@ src/notes/bio/job/
 src/notes/*/bio/job/
 dist/src/notes/*/bio/job/
 
-# Источники PWA: манифест, registration-модуль и иконки.
-!dev/assets/
-dev/assets/*
-!dev/assets/icons/
-dev/assets/icons/*
-!dev/assets/icons/favicon.ico
-!dev/assets/icons/links.svg
-!dev/assets/icons/icon-192.png
-!dev/assets/icons/icon-512.png
-!dev/assets/icons/icon-maskable-512.png
-!dev/assets/icons/apple-touch-icon.png
-
 *.log
 .env
 .env.*

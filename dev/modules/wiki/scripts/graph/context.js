@@ -3,13 +3,13 @@
 export const P = {};
 
 export function initContext(P) {
-  P.SITE_ROOT = new URL("../../../", import.meta.url).href;
-  P.DATA_URL = new URL("../../../data/note-graph.json", import.meta.url).href;
-  P.WORD_DATA_URL = new URL("../../../data/wiki-dictionary.json", import.meta.url).href;
+  P.SITE_ROOT = new URL("../../../../", import.meta.url).href;
+  P.DATA_URL = new URL("../../../../data/note-graph.json", import.meta.url).href;
+  P.WORD_DATA_URL = new URL("../../../../data/wiki-dictionary.json", import.meta.url).href;
   // Unified graph settings; legacy per-mode keys are migrated on load.
   P.SETTINGS_KEY = "zqwy.graph.settings.v1";
   P.LEGACY_SETTINGS_KEYS = ["zqwy.note-graph.settings.v1", "zqwy.word-graph.settings.v1"];
-  P.VENDOR_BASE = new URL("../../../scripts/vendor/", import.meta.url).href;
+  P.VENDOR_BASE = new URL("../../../../scripts/vendor/", import.meta.url).href;
 
   P.ENGINES = [
     { id: "canvas", mark: "◉", load: () => import("./engines/canvas-force.js") },

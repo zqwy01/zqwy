@@ -3,7 +3,7 @@
  * Marker: data-zqwy-dev-editor
  *
  * Lives in scripts/devtools/notes-editor/; served by scripts/dev-server.mjs
- * from /__dev/notes-editor.js and injected only into /dev/wiki/zqwy/ HTML
+ * from /__dev/notes-editor.js and injected only into /dev/modules/wiki/zqwy/ HTML
  * responses. It is never part of dist/.
  */
 const API = "/__dev/api";

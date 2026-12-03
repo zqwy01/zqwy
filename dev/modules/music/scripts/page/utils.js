@@ -14,7 +14,7 @@ export function install(P) {
     const tail = segments.map(encodeURIComponent).join("/");
     // Anchor to this module: document.baseURI changes on SPA navigation and
     // points at the server root on direct /music/ loads, losing a Pages subpath.
-    return new URL(`../../../${tail}`, import.meta.url).href;
+    return new URL(`../../../../${tail}`, import.meta.url).href;
   }
 
   function formatTime(seconds) {

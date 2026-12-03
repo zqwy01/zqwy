@@ -184,7 +184,7 @@ export function buildTiddlyWiki() {
     tags: "$:/tags/PageControls",
     caption: "← ZQWY",
     description: "Back to ZQWY",
-  }, '<a class="tc-btn-invisible zqwy-back-to-site" href="../../" title="Back to ZQWY" aria-label="Back to ZQWY">← ZQWY</a>');
+  }, '<a class="tc-btn-invisible zqwy-back-to-site" href="../../../" title="Back to ZQWY" aria-label="Back to ZQWY">← ZQWY</a>');
 
   writeTiddler("$__zqwy_Styles.tid", {
     title: "$:/zqwy/Styles",

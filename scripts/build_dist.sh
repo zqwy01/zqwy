@@ -210,20 +210,10 @@ fi
 echo "Копирование исходных файлов..."
 cp -a -- "$SRC_DIR"/. "$DIST_DIR"/
 
-# Модули лежат в dev/modules/<name>/, а публичные адреса остаются прежними:
-# /links/, /music/, /radio/, /wiki/, /game/. Поэтому каждый каталог модуля
-# переносим в корень dist/, а служебный dist/modules убираем.
-if [[ -d "$DIST_DIR/modules" ]]; then
-    echo "Раскладка модулей в корень сборки..."
-    for module_dir in "$DIST_DIR"/modules/*; do
-        [[ -d "$module_dir" ]] || continue
-        module="$(basename "$module_dir")"
-        echo "  $module/"
-        rm -rf -- "$DIST_DIR/$module"
-        mv -- "$module_dir" "$DIST_DIR/$module"
-    done
-    rmdir -- "$DIST_DIR/modules"
-fi
+# Структура dev/ повторяется в dist/ без изменений: модули остаются в
+# dist/modules/<name>/, как и в исходниках, поэтому публичные адреса имеют
+# вид /modules/music/, /modules/wiki/ и т.д. Так относительные пути внутри
+# страниц совпадают в dev и в собранной версии.
 
 # Редактор заметок живёт только в scripts/devtools/ и подключается dev-сервером на лету.
 # Fail-closed: если его файлы/теги случайно окажутся в dev/, сборка должна
@@ -261,14 +251,15 @@ done
 
 # Некоторые игры лежат во вложенных папках (the_remaining_one/beat) и ищут
 # музыку по ../../src/tracks. Для них дублируем архив треков жёсткими
-# ссылками внутри game/ — дополнительного места на диске это не занимает.
-if [[ -d "$DIST_DIR/game" && -d "$DIST_DIR/src/tracks" ]]; then
+# ссылками внутри modules/game/ — дополнительного места на диске это не
+# занимает.
+if [[ -d "$DIST_DIR/modules/game" && -d "$DIST_DIR/src/tracks" ]]; then
     echo "Публикация src/tracks для вложенных игр..."
-    mkdir -p -- "$DIST_DIR/game/src"
-    rm -rf -- "$DIST_DIR/game/src/tracks"
-    if ! cp -al -- "$DIST_DIR/src/tracks" "$DIST_DIR/game/src/tracks" 2>/dev/null; then
-        rm -rf -- "$DIST_DIR/game/src/tracks"
-        cp -a -- "$DIST_DIR/src/tracks" "$DIST_DIR/game/src/tracks"
+    mkdir -p -- "$DIST_DIR/modules/game/src"
+    rm -rf -- "$DIST_DIR/modules/game/src/tracks"
+    if ! cp -al -- "$DIST_DIR/src/tracks" "$DIST_DIR/modules/game/src/tracks" 2>/dev/null; then
+        rm -rf -- "$DIST_DIR/modules/game/src/tracks"
+        cp -a -- "$DIST_DIR/src/tracks" "$DIST_DIR/modules/game/src/tracks"
     fi
 fi
 
@@ -302,7 +293,7 @@ for file in "${files[@]}"; do
 
     # Игры — самостоятельные статические приложения. Минификация ломает
     # шаблонные строки, инлайн-скрипты и шейдеры, поэтому копируем их как есть.
-    if [[ "$relative_path" == game/* ]]; then
+    if [[ "$relative_path" == modules/game/* ]]; then
         echo "ПРОПУСК (игры): $relative_path"
         continue
     fi
@@ -310,7 +301,7 @@ for file in "${files[@]}"; do
     # TiddlyWiki — готовый одностраничник со встроенным JS и JSON-хранилищем
     # tiddlers. html-minifier-terser ломает его встроенные скрипты, поэтому
     # файл попадает в сборку без изменений.
-    if [[ "$relative_path" == wiki/tiddlywiki/* ]]; then
+    if [[ "$relative_path" == modules/wiki/tiddlywiki/* ]]; then
         echo "ПРОПУСК (TiddlyWiki): $relative_path"
         continue
     fi

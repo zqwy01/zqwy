@@ -16,7 +16,7 @@ export function install(P) {
       versionLink.className = "settings-build-link";
       const v = String(info.version);
       const short = v.replace(/^(\d+\.\d+)\.0$/, "$1");
-      versionLink.href = P.baseRelativeUrl(`wiki/zqwy/updates-${short.replace(/\./g, "-")}.html`);
+      versionLink.href = P.baseRelativeUrl(`modules/wiki/zqwy/updates-${short.replace(/\./g, "-")}.html`);
       versionLink.textContent = `v${short}`;
       versionLink.title = P.t("updateNote");
       element.appendChild(versionLink);

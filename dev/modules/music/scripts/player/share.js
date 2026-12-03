@@ -63,7 +63,7 @@ export function install(P) {
     P.SHARE_KEYS.forEach((key) => { payload[key] = P.state[key]; });
     // Always point at the music page: it is the only page that can select the
     // album/track from the catalog before handing the timecode to the player.
-    const url = P.SITE_ROOT ? new URL("music/", P.SITE_ROOT) : new URL(window.location.href);
+    const url = P.SITE_ROOT ? new URL("modules/music/", P.SITE_ROOT) : new URL(window.location.href);
     url.search = "";
     url.hash = "";
     const albumId = P.state.context?.albumId;

@@ -1,8 +1,8 @@
 /* Word dictionary page: reverse lookup "word → where it was used".
  * Uses the same generated JSON as the word graph and works after an SPA
  * transition (inline <head> scripts never run in that case). */
-const SITE_ROOT = new URL("../../", import.meta.url).href;
-const DATA_URL = new URL("../../data/wiki-dictionary.json", import.meta.url).href;
+const SITE_ROOT = new URL("../../../", import.meta.url).href;
+const DATA_URL = new URL("../../../data/wiki-dictionary.json", import.meta.url).href;
 const PAGE_SIZE = 150;
 const LANGUAGES = ["en", "et", "de", "myv", "ru"];
 
@@ -237,7 +237,7 @@ function renderDetails() {
     const item = document.createElement("li");
     const link = document.createElement("a");
     link.className = "dictionary-note-link";
-    link.href = new URL(note.path || `./wiki/zqwy/${use.id}.html`, SITE_ROOT).href;
+    link.href = new URL(note.path || `./modules/wiki/zqwy/${use.id}.html`, SITE_ROOT).href;
     link.textContent = localized(note.titleI18n, note.title || use.id);
     const meta = document.createElement("span");
     meta.className = "dictionary-note-meta";

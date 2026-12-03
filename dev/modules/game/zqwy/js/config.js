@@ -6,7 +6,7 @@
 
   /* Общий музыкальный архив сайта: files/src/tracks. Игра не хранит
      копию рядом с собой, а ссылается на архив относительным путём. */
-  const MUSIC_BASE = '../../src/tracks/';
+  const MUSIC_BASE = '../../../src/tracks/';
 
   const CONFIG = {
     title: 'Лабиринт сознаний',

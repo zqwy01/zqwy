@@ -13,7 +13,7 @@
        logo/search row in normal flow on every page -->
   <link rel="stylesheet" href="./styles/base.css">
   <link rel="stylesheet" href="./styles/home.css">
-  <link rel="stylesheet" href="./music/styles/player.css">
+  <link rel="stylesheet" href="./modules/music/styles/player.css">
   <script>
     // apply stored theme/palette before first paint (no flash)
     (function () {
@@ -97,21 +97,21 @@
                         </button>
                         <div class="collapsible-panel" id="cat-wiki-notes">
                           <div class="collapsible-inner">
-                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./wiki/zqwy/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="m8 8 3 4-3 4M12 16h4"/></svg></span><span>zqwy</span></a></div>
-                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./wiki/tiddlywiki/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4"/><path d="M9 12h7M9 16h7"/></svg></span><span>tiddlywiki</span></a></div>
-                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./wiki/obsidian/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M7 4h10l4 6-9 10L3 10z"/><path d="M3 10h18M8 4 6 10l6 10 6-10-2-6"/></svg></span><span>obsidian</span></a></div>
+                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/wiki/zqwy/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="m8 8 3 4-3 4M12 16h4"/></svg></span><span>zqwy</span></a></div>
+                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/wiki/tiddlywiki/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4"/><path d="M9 12h7M9 16h7"/></svg></span><span>tiddlywiki</span></a></div>
+                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/wiki/obsidian/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M7 4h10l4 6-9 10L3 10z"/><path d="M3 10h18M8 4 6 10l6 10 6-10-2-6"/></svg></span><span>obsidian</span></a></div>
                           </div>
                         </div>
                       </div>
-                      <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./wiki/graph/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="8" r="2"/><circle cx="12" cy="19" r="2"/><path d="m6.7 7 10.6.8M6.3 7.7l4.5 9.6M17.5 9.7l-4.4 7.6"/></svg></span><span data-i18n="notesGraphLink">граф</span></a></div>
+                      <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/wiki/graph/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="8" r="2"/><circle cx="12" cy="19" r="2"/><path d="m6.7 7 10.6.8M6.3 7.7l4.5 9.6M17.5 9.7l-4.4 7.6"/></svg></span><span data-i18n="notesGraphLink">граф</span></a></div>
                       <div class="site-menu-item nested">
                         <button class="site-menu-button catalog-toggle" type="button" data-toggle="cat-wiki-dictionary" aria-expanded="false" aria-controls="cat-wiki-dictionary">
                           <span class="site-menu-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg></span><span data-i18n="notesDictionaryLink">словарь</span><span class="menu-chevron" aria-hidden="true"></span>
                         </button>
                         <div class="collapsible-panel" id="cat-wiki-dictionary">
                           <div class="collapsible-inner">
-                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./wiki/dictionary/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span><span data-i18n="catalogDictionaryList">список слов</span></a></div>
-                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./wiki/dictionary/graph/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="8" r="2"/><circle cx="12" cy="19" r="2"/><path d="m6.7 7 10.6.8M6.3 7.7l4.5 9.6M17.5 9.7l-4.4 7.6"/></svg></span><span data-i18n="notesWordGraphLink">граф слов</span></a></div>
+                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/wiki/dictionary/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span><span data-i18n="catalogDictionaryList">список слов</span></a></div>
+                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/wiki/dictionary/graph/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="8" r="2"/><circle cx="12" cy="19" r="2"/><path d="m6.7 7 10.6.8M6.3 7.7l4.5 9.6M17.5 9.7l-4.4 7.6"/></svg></span><span data-i18n="notesWordGraphLink">граф слов</span></a></div>
                           </div>
                         </div>
                       </div>
@@ -119,7 +119,7 @@
                   </div>
                 </div>
 
-                <div class="site-menu-item"><a class="site-menu-button site-menu-link" href="./game/"><span class="site-menu-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.4 1.8L14 15h-4l-1.6 1.8A3 3 0 0 1 3 15v-3a4 4 0 0 1 4-4z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="16" cy="12" r="0.7"/><circle cx="18" cy="14" r="0.7"/></svg></span><span data-i18n="catalogGame">игры</span></a></div>
+                <div class="site-menu-item"><a class="site-menu-button site-menu-link" href="./modules/game/"><span class="site-menu-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.4 1.8L14 15h-4l-1.6 1.8A3 3 0 0 1 3 15v-3a4 4 0 0 1 4-4z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="16" cy="12" r="0.7"/><circle cx="18" cy="14" r="0.7"/></svg></span><span data-i18n="catalogGame">игры</span></a></div>
                 <div class="site-menu-item">
                   <button class="site-menu-button catalog-toggle" type="button" data-toggle="cat-music" aria-expanded="false" aria-controls="cat-music">
                     <span class="site-menu-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span data-i18n="catalogMusic">музыка</span><span class="menu-chevron" aria-hidden="true"></span>
@@ -127,13 +127,13 @@
                   <div class="collapsible-panel" id="cat-music">
                     <div class="collapsible-inner">
                       <p class="catalog-hint" data-i18n="musicHeading">Все релизы zqwy. Выберите альбом и слушайте.</p>
-                      <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./music/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M4 6h11v2H4zM4 11h11v2H4zM4 16h7v2H4zM17 8l5 4-5 4V8z"/></svg></span><span data-i18n="catalogMusicPlayer">плеер</span></a></div>
-                      <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./radio/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 16.2a6 6 0 0 0 0-8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 19.1a10 10 0 0 0 0-14.2"/></svg></span><span data-i18n="catalogMusicRadio">радио</span></a></div>
+                      <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/music/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M4 6h11v2H4zM4 11h11v2H4zM4 16h7v2H4zM17 8l5 4-5 4V8z"/></svg></span><span data-i18n="catalogMusicPlayer">плеер</span></a></div>
+                      <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/radio/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 16.2a6 6 0 0 0 0-8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 19.1a10 10 0 0 0 0-14.2"/></svg></span><span data-i18n="catalogMusicRadio">радио</span></a></div>
                     </div>
                   </div>
                 </div>
                 <div class="site-menu-item"><a class="site-menu-button site-menu-link" href="./photo/"><span class="site-menu-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg></span><span data-i18n="catalogPhoto">фото</span></a></div>
-                <div class="site-menu-item"><a class="site-menu-button site-menu-link" href="./links/"><span class="site-menu-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span><span data-i18n="catalogLinks">ссылки</span></a></div>
+                <div class="site-menu-item"><a class="site-menu-button site-menu-link" href="./modules/links/"><span class="site-menu-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span><span data-i18n="catalogLinks">ссылки</span></a></div>
 
                 <div class="site-menu-item">
                   <button class="site-menu-button catalog-toggle" type="button" data-toggle="cat-settings" aria-expanded="false" aria-controls="cat-settings">
@@ -243,6 +243,6 @@
 
   <script src="./scripts/transition.js" type="module"></script>
   <script src="./scripts/menu.js" type="module"></script>
-  <script src="./music/scripts/player.js" type="module"></script>
+  <script src="./modules/music/scripts/player.js" type="module"></script>
 </body>
 </html>

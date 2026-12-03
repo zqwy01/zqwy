@@ -4,8 +4,9 @@
 # -> проверка графа -> runtime.
 # Стадия упаковки .deb временно закомментирована (ПАУЗА ниже): чтобы вернуть
 # сборку пакета, снимите комментарии со стадии package и связанных строк.
-# dist, собранный в образе, отдаётся по умолчанию; bind-mount ./dist в
-# docker-compose.yaml можно включить, если нужна хостовая сборка.
+# docker-compose.yaml собирает стадию server (только serve) и монтирует
+# хостовый ./dist, который готовит сервис zqwy_build. Стадия runtime ниже
+# остаётся для автономного образа: в ней dist собирается внутри образа.
 
 FROM node:24-bookworm-slim AS deps
 
@@ -114,6 +115,23 @@ RUN --mount=type=cache,target=/root/.npm \
 #  && cp "$(find /src/artifacts -name '*.deb' -print -quit)" /out/ \
 #  && cp "$(find /src/artifacts -name 'manifest.json' -print -quit)" /out/ \
 #  && cd /out && sha256sum *.deb > SHA256SUMS
+
+
+# Лёгкий runtime для docker-compose: только `serve`, без встроенного dist.
+# Сборку dist делает сервис zqwy_build (bind-mount ./dist), поэтому образ
+# не дублирует генерацию и стартует быстрее. Автономный образ собирается из
+# стадии runtime ниже — она остаётся целью по умолчанию (`docker build .`).
+FROM node:24-bookworm-slim AS server
+
+WORKDIR /app
+
+RUN --mount=type=cache,target=/root/.npm \
+    npm install -g serve@14 --no-audit --no-fund
+
+ENV PORT=3000
+EXPOSE 3000
+
+CMD ["sh", "-c", "serve dist -l ${PORT} -n"]
 
 
 FROM node:24-bookworm-slim AS runtime

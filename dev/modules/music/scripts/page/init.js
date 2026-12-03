@@ -25,7 +25,7 @@ export function install(P) {
       P.ui.albumEmpty.textContent = P.t("musicCatalogLoading");
     }
     try {
-      const response = await fetch("../data/music-catalog.json", { cache: "no-store" });
+      const response = await fetch("../../data/music-catalog.json", { cache: "no-store" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       P.state.catalog = await response.json();
       if (!P.state.catalog || !Array.isArray(P.state.catalog.albums)) throw new Error("bad catalog");

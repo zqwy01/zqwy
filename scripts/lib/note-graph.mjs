@@ -253,7 +253,7 @@ export function buildNoteGraph(notes, options = {}) {
         lang,
         localized(lang, "title", note.title),
       ])),
-      path: `./wiki/zqwy/${note.slug}.html`,
+      path: `./modules/wiki/zqwy/${note.slug}.html`,
       section: note.section || "",
       sectionI18n: Object.fromEntries(["en", "et", "de", "myv", "ru"].map((lang) => [
         lang,

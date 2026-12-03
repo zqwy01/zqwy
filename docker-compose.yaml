@@ -19,6 +19,43 @@ services:
     command: ["node", "scripts/dev-server.mjs"]
     restart: always
 
+  # Сборка хостового dist/ перед статическим сайтом. Одноразовый контейнер:
+  # монтирует репозиторий, запускает тесты и build_dist.sh, после чего выходит.
+  # zqwy_web стартует только после успешного завершения (depends_on ниже).
+  # Поэтому `docker compose --profile static up` сам наполняет ./dist, и порт
+  # 3000 не зависит от того, запускали ли `npm run build` вручную.
+  zqwy_build:
+    profiles: ["static"]
+    image: node:24-bookworm-slim
+    container_name: zqwy_build
+    working_dir: /workspace
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      - TZ=Europe/Moscow
+      # Те же параметры, что раньше передавались в Dockerfile через
+      # --build-arg. Теперь их читает хостовый build_dist.sh.
+      - BUILD_NUMBER=${BUILD_NUMBER:-}
+      - BUILD_JOBS=${BUILD_JOBS:-0}
+      - MINIFY_CACHE=${MINIFY_CACHE:-1}
+      - MINIFY_CACHE_MAX_AGE_DAYS=${MINIFY_CACHE_MAX_AGE_DAYS:-30}
+      - TIDDLYWIKI_VERSION=${TIDDLYWIKI_VERSION:-latest}
+      - TIDDLYWIKI_CHECK_INTERVAL=${TIDDLYWIKI_CHECK_INTERVAL:-86400}
+      - TIDDLYWIKI_REFRESH=${TIDDLYWIKI_REFRESH:-}
+    volumes:
+      - .:/workspace
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        if [ ! -d node_modules ]; then
+          npm ci --no-audit --no-fund
+        fi
+        npm test
+        npm run build
+        node scripts/verify_graph.mjs dist
+    restart: "no"
+
   # Статическая собранная версия (та же, что уходит на GitHub Pages).
   # По умолчанию не стартует: включите профиль static, когда нужен именно
   # собранный dist без редактора.
@@ -27,6 +64,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      # Только serve: dist собирает zqwy_build на хосте и монтируется ниже.
+      # Полный автономный образ по-прежнему собирается из стадии runtime.
+      target: server
       # Параллельность минификации: 0 = по числу доступных ядер. TiddlyWiki по
       # умолчанию обновляется автоматически, но npm проверяется не чаще раза в
       # сутки; версию можно зафиксировать через TIDDLYWIKI_VERSION=5.4.1.
@@ -43,12 +83,13 @@ services:
     environment:
       - TZ=Europe/Moscow
       - PORT=3000
-    # По умолчанию отдаётся dist, собранный внутри образа при каждом build
-    # (включая генерацию заметок из src/notes). Bind-mount ./dist ниже
-    # переопределяет содержимое образа хостовым dist и нужен только если сборка
-    # делается локально (`npm run build`).
-    # volumes:
-    #   - ./dist:/app/dist:ro
+    # Порт 3000 отдаёт хостовый dist/: его наполняет zqwy_build, а контейнер
+    # только читает. Пустой dist/ означает, что сборка не запускалась.
+    volumes:
+      - ./dist:/app/dist:ro
+    depends_on:
+      zqwy_build:
+        condition: service_completed_successfully
     ports:
       - "3000:3000"
     # networks:

@@ -11,6 +11,7 @@ import {
   PROJECT_ROOT,
   buildNoteIndex,
   injectEditor,
+  legacyModulePath,
   moduleResolve,
   newNoteSpec,
   normalizeSection,
@@ -43,9 +44,11 @@ test("safeResolve допускает только корень проекта", 
   assert.equal(safeResolve("/dev/modules/wiki/zqwy/index.html"), path.join(PROJECT_ROOT, "dev/modules/wiki/zqwy/index.html"));
 });
 
-test("moduleResolve сохраняет публичные адреса модулей", () => {
-  assert.equal(moduleResolve("/dev/music/"), "/dev/modules/music/");
-  assert.equal(moduleResolve("/dev/wiki/graph/index.html"), "/dev/modules/wiki/graph/index.html");
+test("старые адреса модулей редиректят на /dev/modules/", () => {
+  assert.equal(legacyModulePath("/dev/music/"), "/dev/modules/music/");
+  assert.equal(legacyModulePath("/dev/wiki/graph/index.html"), "/dev/modules/wiki/graph/index.html");
+  assert.equal(legacyModulePath("/dev/modules/wiki/graph/index.html"), null);
+  assert.equal(legacyModulePath("/dev/scripts/menu.js"), null);
   assert.equal(moduleResolve("/dev/modules/wiki/graph/index.html"), "/dev/modules/wiki/graph/index.html");
   assert.equal(moduleResolve("/dev/scripts/menu.js"), "/dev/scripts/menu.js");
 });

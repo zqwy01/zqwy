@@ -202,7 +202,7 @@ function musicKeywords(text) {
   return [...result].filter(Boolean);
 }
 
-/* ---------- ссылки со страницы /links/ ---------- */
+/* ---------- ссылки со страницы /modules/links/ ---------- */
 
 function collectLinks() {
   const html = fs.readFileSync(LINKS_FILE, "utf8");
@@ -238,7 +238,7 @@ function collectLinks() {
   return items;
 }
 
-/* ---------- игры со страницы /game/ ---------- */
+/* ---------- игры со страницы /modules/game/ ---------- */
 
 function collectGames() {
   if (!fs.existsSync(GAMES_FILE)) return [];
@@ -255,11 +255,11 @@ function collectGames() {
     let card;
     while ((card = cardRe.exec(sectionBody))) {
       const href = decodeAttr(card[1]);
-      // href is relative to /game/, but search results are opened from the
+      // href is relative to /modules/game/, but search results are opened from the
       // root, so make the path root-relative for the whole site.
       const rootPath = /^(?:https?:|mailto:|\/)/i.test(href)
         ? href
-        : `./game/${href.replace(/^\.\//, "")}`;
+        : `./modules/game/${href.replace(/^\.\//, "")}`;
       const body = card[2];
       const titleMatch = body.match(/<span class="game-card-title"[^>]*>([\s\S]*?)<\/span>/);
       const descMatch = body.match(/<span class="game-card-desc"[^>]*>([\s\S]*?)<\/span>/);
@@ -289,7 +289,7 @@ function collectTracks() {
     // сам релиз тоже должен находиться по названию
     items.push({
       title: album.title,
-      path: `./music/#${encodeURIComponent(album.id)}`,
+      path: `./modules/music/#${encodeURIComponent(album.id)}`,
       text: `Релиз ${album.title} ${album.id}. ${album.tracks.length} треков.`,
       tags: ["музыка", "альбом", "релиз"],
       category: "Музыка",
@@ -299,7 +299,7 @@ function collectTracks() {
     album.tracks.forEach((track, index) => {
       items.push({
         title: track.title,
-        path: `./music/?album=${encodeURIComponent(album.id)}&track=${index}#${encodeURIComponent(album.id)}`,
+        path: `./modules/music/?album=${encodeURIComponent(album.id)}&track=${index}#${encodeURIComponent(album.id)}`,
         text: `${track.title} — ${album.title} (zqwy)`,
         tags: ["музыка", "трек", "песня", album.title],
         category: "Музыка",
@@ -343,19 +343,19 @@ function collectNotes() {
 
 const PAGES = [
   { title: "zqwy — поиск", path: "./", text: "Поиск по моим данным, каталог, настройки", tags: ["главная", "поиск"], keywords: ["zqwy поиск", "zqwy search", "home", "главная", "поиск", "search"] },
-  { title: "zqwy — музыка", path: "./music/", text: "Музыкальный плеер zqwy: релизы, эффекты, эквалайзер и запекание ремиксов", tags: ["музыка", "плеер"], keywords: ["zqwy музыка", "zqwy music", "music", "музыка", "плеер", "player", "альбомы", "треки", "ремикс", "эффекты"] },
-  { title: "zqwy — радио", path: "./radio/", text: "Круглосуточный музыкальный эфир zqwy: треки идут строго по фиксированной программе", tags: ["радио", "музыка", "эфир"], keywords: ["zqwy радио", "zqwy radio", "radio", "радио", "эфир", "broadcast", "music", "программа"] },
-  { title: "zqwy — ссылки", path: "./links/", text: "Все ссылки zqwy: соцсети, музыкальные площадки", tags: ["ссылки", "контакты"], keywords: ["zqwy ссылки", "zqwy links", "links", "ссылки", "соцсети", "платформы"] },
-  { title: "zqwy — wiki", path: "./wiki/tiddlywiki/", text: "Текстовая информация в формате markdown", tags: ["вики", "текст"], keywords: ["zqwy wiki", "zqwy вики", "wiki", "вики", "markdown", "tiddlywiki"] },
-  { title: "zqwy — заметки", path: "./wiki/zqwy/", text: "Заметки zqwy в формате markdown из src/notes/", tags: ["заметки", "вики"], keywords: ["zqwy заметки", "zqwy notes", "zqwy", "заметки", "notes", "markdown"] },
-  { title: "zqwy — граф заметок", path: "./wiki/graph/", text: "Интерактивный граф связей между заметками: несколько движков, поиск, фильтры и прогулка по заметкам", tags: ["граф", "заметки"], keywords: ["zqwy граф", "zqwy notes graph", "graph", "граф", "заметки", "notes", "связи", "констелляция", "визуализация", "движки"] },
-  { title: "TiddlyWiki", path: "./wiki/tiddlywiki/", text: "База знаний TiddlyWiki", tags: ["вики"], keywords: ["tiddlywiki", "тиддливики"] },
-  { title: "zqwy — obsidian", path: "./wiki/obsidian/", text: "Заметки в стиле Obsidian: дерево разделов, предпросмотр, обратные ссылки и граф", tags: ["вики", "заметки"], keywords: ["zqwy obsidian", "obsidian", "обсидиан", "заметки", "backlinks"] },
-  { title: "zqwy — словарь", path: "./wiki/dictionary/", text: "Все уникальные слова из заметок: частота и все места использования каждого слова", tags: ["вики", "словарь"], keywords: ["zqwy словарь", "zqwy dictionary", "dictionary", "словарь", "слова", "частотность", "words"] },
-  { title: "zqwy — граф заметок", path: "./wiki/graph/", text: "Единый граф заметок и слов: связи, поиск, фильтры, разделы и движки визуализации", tags: ["граф", "заметки", "слова"], keywords: ["zqwy граф", "zqwy notes graph", "graph", "граф", "заметки", "notes", "слова", "words", "связи", "визуализация"] },
-  { title: "Logseq", path: "./wiki/logseq/", text: "База знаний Logseq", tags: ["вики"], keywords: ["logseq", "логсек"] },
-  { title: "Quartz", path: "./wiki/quartz/", text: "База знаний Quartz", tags: ["вики"], keywords: ["quartz", "кварц"] },
-  { title: "zqwy — игры", path: "./game/", text: "Игры и игровые проекты zqwy", tags: ["игры"], keywords: ["zqwy игры", "zqwy games", "game", "игры", "игра"] },
+  { title: "zqwy — музыка", path: "./modules/music/", text: "Музыкальный плеер zqwy: релизы, эффекты, эквалайзер и запекание ремиксов", tags: ["музыка", "плеер"], keywords: ["zqwy музыка", "zqwy music", "music", "музыка", "плеер", "player", "альбомы", "треки", "ремикс", "эффекты"] },
+  { title: "zqwy — радио", path: "./modules/radio/", text: "Круглосуточный музыкальный эфир zqwy: треки идут строго по фиксированной программе", tags: ["радио", "музыка", "эфир"], keywords: ["zqwy радио", "zqwy radio", "radio", "радио", "эфир", "broadcast", "music", "программа"] },
+  { title: "zqwy — ссылки", path: "./modules/links/", text: "Все ссылки zqwy: соцсети, музыкальные площадки", tags: ["ссылки", "контакты"], keywords: ["zqwy ссылки", "zqwy links", "links", "ссылки", "соцсети", "платформы"] },
+  { title: "zqwy — wiki", path: "./modules/wiki/tiddlywiki/", text: "Текстовая информация в формате markdown", tags: ["вики", "текст"], keywords: ["zqwy wiki", "zqwy вики", "wiki", "вики", "markdown", "tiddlywiki"] },
+  { title: "zqwy — заметки", path: "./modules/wiki/zqwy/", text: "Заметки zqwy в формате markdown из src/notes/", tags: ["заметки", "вики"], keywords: ["zqwy заметки", "zqwy notes", "zqwy", "заметки", "notes", "markdown"] },
+  { title: "zqwy — граф заметок", path: "./modules/wiki/graph/", text: "Интерактивный граф связей между заметками: несколько движков, поиск, фильтры и прогулка по заметкам", tags: ["граф", "заметки"], keywords: ["zqwy граф", "zqwy notes graph", "graph", "граф", "заметки", "notes", "связи", "констелляция", "визуализация", "движки"] },
+  { title: "TiddlyWiki", path: "./modules/wiki/tiddlywiki/", text: "База знаний TiddlyWiki", tags: ["вики"], keywords: ["tiddlywiki", "тиддливики"] },
+  { title: "zqwy — obsidian", path: "./modules/wiki/obsidian/", text: "Заметки в стиле Obsidian: дерево разделов, предпросмотр, обратные ссылки и граф", tags: ["вики", "заметки"], keywords: ["zqwy obsidian", "obsidian", "обсидиан", "заметки", "backlinks"] },
+  { title: "zqwy — словарь", path: "./modules/wiki/dictionary/", text: "Все уникальные слова из заметок: частота и все места использования каждого слова", tags: ["вики", "словарь"], keywords: ["zqwy словарь", "zqwy dictionary", "dictionary", "словарь", "слова", "частотность", "words"] },
+  { title: "zqwy — граф заметок", path: "./modules/wiki/graph/", text: "Единый граф заметок и слов: связи, поиск, фильтры, разделы и движки визуализации", tags: ["граф", "заметки", "слова"], keywords: ["zqwy граф", "zqwy notes graph", "graph", "граф", "заметки", "notes", "слова", "words", "связи", "визуализация"] },
+  { title: "Logseq", path: "./modules/wiki/logseq/", text: "База знаний Logseq", tags: ["вики"], keywords: ["logseq", "логсек"] },
+  { title: "Quartz", path: "./modules/wiki/quartz/", text: "База знаний Quartz", tags: ["вики"], keywords: ["quartz", "кварц"] },
+  { title: "zqwy — игры", path: "./modules/game/", text: "Игры и игровые проекты zqwy", tags: ["игры"], keywords: ["zqwy игры", "zqwy games", "game", "игры", "игра"] },
   { title: "Photo", path: "./photo/", text: "Фотографии", tags: ["фото"], keywords: ["photo", "фото", "фотографии"] },
 ];
 

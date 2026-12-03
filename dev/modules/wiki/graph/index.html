@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title data-i18n="pageTitleGraph">zqwy — граф заметок</title>
   <meta name="description" data-i18n-content="metaDescGraph" content="Интерактивный граф связей между заметками: несколько движков, фильтры и прогулка по заметкам">
-  <link rel="icon" href="../../assets/icons/favicon.ico" type="image/x-icon">
-  <link rel="stylesheet" href="../../styles/menu/menu.css">
-  <link rel="stylesheet" href="../../styles/menu/menu_logo.css">
-  <link rel="stylesheet" href="../../styles/base.css">
-  <link rel="stylesheet" href="../../styles/home.css">
+  <link rel="icon" href="../../../assets/icons/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="../../../styles/menu/menu.css">
+  <link rel="stylesheet" href="../../../styles/menu/menu_logo.css">
+  <link rel="stylesheet" href="../../../styles/base.css">
+  <link rel="stylesheet" href="../../../styles/home.css">
   <link rel="stylesheet" href="../styles/notes.css">
   <link rel="stylesheet" href="../styles/graph.css">
   <link rel="stylesheet" href="../../music/styles/player.css">
@@ -27,8 +27,8 @@
         });
       }
       window.__zqwyGraphDataPromise = Promise.all([
-        fetchJson("../../data/note-graph.json"),
-        fetchJson("../../data/wiki-dictionary.json")
+        fetchJson("../../../data/note-graph.json"),
+        fetchJson("../../../data/wiki-dictionary.json")
       ]).then(function (arr) {
         window.clearTimeout(dataTimer);
         return { __merged: true, note: arr[0], dict: arr[1] };
@@ -73,7 +73,7 @@
             var preload = document.createElement("link");
             preload.rel = "preload";
             preload.as = "script";
-            preload.href = "../../scripts/vendor/" + file;
+            preload.href = "../../../scripts/vendor/" + file;
             document.head.appendChild(preload);
           });
       }
@@ -112,8 +112,8 @@
     <div class="page-content graph-page">
       <div class="container menu-button-container" id="menuButtonContainer">
         <div class="menu-trigger-row">
-          <a class="menu-open-button" id="menuOpenButton" href="../../" data-back aria-label="Назад" data-i18n-aria-label="back">
-            <img class="menu-open-image" src="../../assets/icons/favicon.ico" alt="" aria-hidden="true">
+          <a class="menu-open-button" id="menuOpenButton" href="../../../" data-back aria-label="Назад" data-i18n-aria-label="back">
+            <img class="menu-open-image" src="../../../assets/icons/favicon.ico" alt="" aria-hidden="true">
           </a>
           <form class="site-search" id="siteSearch" role="search" aria-label="Поиск" data-i18n-aria-label="siteSearch">
             <label class="visually-hidden" for="siteSearchInput" data-i18n="siteSearchLabel">Общий поиск сайта</label>
@@ -377,8 +377,8 @@
       
     </div>
   </main>
-  <script src="../../scripts/transition.js" type="module"></script>
-  <script src="../../scripts/menu.js" type="module"></script>
+  <script src="../../../scripts/transition.js" type="module"></script>
+  <script src="../../../scripts/menu.js" type="module"></script>
   <script src="../../music/scripts/player.js" type="module"></script>
   <script src="../scripts/graph.js" type="module" async></script>
 </body>

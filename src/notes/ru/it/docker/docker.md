@@ -8,7 +8,7 @@
 
 ```bash
 docker compose up
-# http://localhost:3001/dev/wiki/zqwy/
+# http://localhost:3001/dev/modules/wiki/zqwy/
 ```
 
 Сервис `zqwy_dev` запускает `node scripts/dev-server.mjs` в образе
@@ -25,14 +25,19 @@ docker compose up
 ### 2. Статическая собранная версия (как на GitHub Pages)
 
 ```bash
-docker compose --profile static up zqwy_web
+docker compose --profile static up -d
 # http://localhost:3000/
 ```
 
-Сервис `zqwy_web` включён в профиль `static` и сам по себе не стартует. Он
-собирает `Dockerfile` и отдаёт `dist/` через `serve`. Редактора в нём нет.
+Сервис `zqwy_build` (одноразовый контейнер) монтирует репозиторий и выполняет
+`npm test` → `npm run build` → `verify_graph`, то есть собирает **хостовый**
+`dist/`. После успешного завершения стартует `zqwy_web`: он включён в профиль
+`static`, собирается из стадии `server` (только `serve`) и читает `./dist`
+через bind-mount. Поэтому порт 3000 показывает свежую хостовую сборку, а
+отдельный `npm run build` перед `up` не нужен. Если сборка упала, `zqwy_web`
+не стартует. Редактора в нём нет.
 
-## `Dockerfile` (multi-stage) — только для статического режима
+## `Dockerfile` (multi-stage)
 
 1. **`deps`** — `npm ci` с `package.json` и `package-lock.json`.
 2. **`test`** — `npm test` (чистый слой данных заметок и графа).
@@ -41,22 +46,31 @@ docker compose --profile static up zqwy_web
    node scripts/verify_graph.mjs dist`. Внутри генераторы работают параллельно:
    каталог музыки и версия — вместе с заметками, затем TiddlyWiki, граф и
    поисковый индекс — одновременно.
-4. **`runtime`** — `serve dist -l ${PORT} -n`, по умолчанию `PORT=3000`.
+4. **`server`** — лёгкий образ только с `serve`; его использует
+   `docker-compose.yaml`, а `dist` приходит из bind-mount.
+5. **`runtime`** — автономный образ: копирует `dist` из `build` и запускает
+   `serve dist -l ${PORT} -n` (по умолчанию `PORT=3000`). Это цель по
+   умолчанию для `docker build .`.
 
-Весь `src/` копируется в образ: `src/notes` — источник заметок и графа,
-`src/tracks` — аудио для плеера. Поэтому каталог музыки, граф, версия и поисковый
-индекс пересоздаются при каждой сборке. `BUILD_NUMBER` можно передать снаружи
-(без `--build-arg` переменная не задаётся и используется файл-счётчик
-`scripts/.build-number`):
+В режиме compose весь `src/` доступен сервису `zqwy_build` через bind-mount:
+`src/notes` — источник заметок и графа, `src/tracks` — аудио для плеера.
+Поэтому каталог музыки, граф, версия и поисковый индекс пересоздаются при
+каждом `up`. Параметры сборки передаются переменными окружения (они попадают
+в `zqwy_build`), например:
 
 ```bash
-docker compose --profile static build --build-arg BUILD_NUMBER=42 zqwy_web
+BUILD_NUMBER=42 docker compose --profile static up -d
 ```
+
+Без `BUILD_NUMBER` используется файл-счётчик `scripts/.build-number`.
 
 ## Ускорение сборки: BuildKit, кэши, параллельность
 
-Статический образ собирается через **BuildKit**. Buildx установлен как
-пользовательский плагин Docker CLI:
+Ниже — про автономный образ (`docker build .`, стадия `runtime`). Compose
+собирает только стадию `server`, поэтому BuildKit-кэши минификации и
+TiddlyWiki к ней не применяются: хостовый `zqwy_build` использует `.cache/`
+на хосте. Для автономного образа статический образ собирается через
+**BuildKit**. Buildx установлен как пользовательский плагин Docker CLI:
 
 - `~/.docker/cli-plugins/docker-buildx` — buildx `v0.39.1`;
 - BuildKit демона — `v0.32.2`;
@@ -113,16 +127,17 @@ docker buildx version
 Проверить обновление принудительно:
 
 ```bash
-docker compose --profile static build \
-  --build-arg TIDDLYWIKI_CHECK_INTERVAL=0 zqwy_web
+TIDDLYWIKI_CHECK_INTERVAL=0 docker compose --profile static up -d
 ```
 
 Зафиксировать конкретную версию (воспроизводимая сборка):
 
 ```bash
-docker compose --profile static build \
-  --build-arg TIDDLYWIKI_VERSION=5.4.1 zqwy_web
+TIDDLYWIKI_VERSION=5.4.1 docker compose --profile static up -d
 ```
+
+Для автономного образа те же параметры передаются как `--build-arg`
+(`docker build --target runtime --build-arg TIDDLYWIKI_VERSION=5.4.1 .`).
 
 ### Параллельная сборка
 
@@ -141,9 +156,9 @@ docker compose --profile static build \
 машине это 16 процессов terser/clean-css. Ограничить на слабой машине:
 
 ```bash
-BUILD_JOBS=4 docker compose --profile static build zqwy_web
-# или
-docker compose --profile static build --build-arg BUILD_JOBS=4 zqwy_web
+BUILD_JOBS=4 docker compose --profile static up -d
+# или локально
+BUILD_JOBS=4 npm run build
 ```
 
 ### Кэш минификации по хэшу файлов
@@ -165,8 +180,8 @@ docker compose --profile static build --build-arg BUILD_JOBS=4 zqwy_web
 Отключить или изменить срок хранения:
 
 ```bash
-MINIFY_CACHE=0 docker compose --profile static build zqwy_web
-MINIFY_CACHE_MAX_AGE_DAYS=90 docker compose --profile static build zqwy_web
+MINIFY_CACHE=0 docker compose --profile static up -d
+MINIFY_CACHE_MAX_AGE_DAYS=90 docker compose --profile static up -d
 ```
 
 ## Ежедневная уборка Docker
@@ -225,6 +240,7 @@ tail -n 50 ~/.local/state/zqwy/docker-cleanup.log
 docker compose --profile static up -d --build zqwy_web
 ```
 
-Если включить bind-mount `./dist:/app/dist:ro`, сборка должна делаться на хосте
-(`npm run build`), иначе контейнер будет отдавать устаревший `dist`. Каталог
-`dist/` очищается, но не удаляется — иначе bind mount ломается.
+Каталог `./dist` смонтирован в контейнер (`./dist:/app/dist:ro`). Его наполняет
+`zqwy_build` при `docker compose --profile static up`; вручную `npm run build`
+тоже работает и полезен для локальной проверки. Каталог `dist/` очищается
+сборкой, но не удаляется — иначе bind mount ломается.

@@ -776,7 +776,7 @@ export function install(P) {
     if (openLink) {
       const isWord = node.kind === "word";
       if (isWord) {
-        const url = new URL("wiki/dictionary/", P.SITE_ROOT);
+        const url = new URL("modules/wiki/dictionary/", P.SITE_ROOT);
         url.searchParams.set("word", node.id.replace(/^w:/, ""));
         openLink.href = url.href;
       } else {

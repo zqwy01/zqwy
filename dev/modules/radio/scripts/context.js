@@ -9,7 +9,7 @@ export function initContext(P) {
   // Anchor site data to this module, not document.baseURI: SPA navigation and
   // direct loads of /radio/ would otherwise resolve ../../data/ to the server
   // root instead of the site root (and break on GitHub Pages subpaths).
-  P.SITE_ROOT = new URL("../../", import.meta.url).href;
+  P.SITE_ROOT = new URL("../../../", import.meta.url).href;
   P.CATALOG_URL = new URL("data/music-catalog.json", P.SITE_ROOT).href;
   P.STORAGE_ACTIVE = "zqwy.radio.active.v1";
   P.STORAGE_SETTINGS = "zqwy.radio.settings.v1";

@@ -524,25 +524,25 @@ export const MUSIC_MAP = {
   tablet: {
     id: 'tablet',
     title: { ru: 'Скрижаль', en: 'Tablet' },
-    src: '/music/tablet',
+    src: '/modules/music/tablet',
     volume: 0.32,
   },
   labyrinth: {
     id: 'labyrinth',
     title: { ru: 'Лабиринт', en: 'Labyrinth' },
-    src: '/music/labyrinth',
+    src: '/modules/music/labyrinth',
     volume: 0.28,
   },
   trial: {
     id: 'trial',
     title: { ru: 'Дрожащий свет', en: 'Shivering light' },
-    src: '/music/trial',
+    src: '/modules/music/trial',
     volume: 0.36,
   },
   deep: {
     id: 'deep',
     title: { ru: 'Глубже', en: 'Deeper' },
-    src: '/music/deep',
+    src: '/modules/music/deep',
     volume: 0.26,
   },
 };

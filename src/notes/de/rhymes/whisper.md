@@ -2,7 +2,7 @@
 
 date: 2026-11-25
 
-Kurze Sätze für das Spiel «Öhrchen» (`/game/whisper/`). Der Ton ist freundlich und leise, ohne Mikrofon und ohne Text von Nutzern.
+Kurze Sätze für das Spiel «Öhrchen» (`/modules/game/whisper/`). Der Ton ist freundlich und leise, ohne Mikrofon und ohne Text von Nutzern.
 
 Leiser. Öhrchen atmet schon ruhiger.
 

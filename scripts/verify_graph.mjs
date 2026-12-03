@@ -11,8 +11,8 @@ import path from "node:path";
 const target = process.argv[2] === "dist" ? "dist" : "dev";
 const root = path.resolve(process.argv[3] || process.cwd());
 const base = path.join(root, target);
-// В dev исходники лежат в модуле, в dist сборка раскладывает его в корень.
-const wiki = target === "dist" ? "wiki/" : "modules/wiki/";
+// В dev и dist модуль wiki лежит по одному и тому же пути modules/wiki/.
+const wiki = "modules/wiki/";
 const problems = [];
 
 function readJson(relative) {
@@ -227,18 +227,18 @@ if (fs.existsSync(homePage)) {
 
   const notesGroup = menuText.indexOf('data-toggle="cat-wiki-notes"');
   const dictionaryGroup = menuText.indexOf('data-toggle="cat-wiki-dictionary"');
-  const dictionaryLink = menuText.indexOf('href="./wiki/dictionary/"');
-  const wordGraphLink = menuText.indexOf('href="./wiki/dictionary/graph/"');
+  const dictionaryLink = menuText.indexOf('href="./modules/wiki/dictionary/"');
+  const wordGraphLink = menuText.indexOf('href="./modules/wiki/dictionary/graph/"');
   if (
     notesGroup < 0 || dictionaryGroup < 0 || dictionaryLink < 0 || wordGraphLink < 0 ||
     notesGroup > dictionaryGroup || dictionaryGroup > dictionaryLink || dictionaryLink > wordGraphLink
   ) {
     problems.push("каталог должен содержать заметки, словарь и вложенный в него граф слов");
   }
-  for (const href of ["./wiki/zqwy/", "./wiki/tiddlywiki/", "./wiki/obsidian/", "./wiki/graph/"]) {
+  for (const href of ["./modules/wiki/zqwy/", "./modules/wiki/tiddlywiki/", "./modules/wiki/obsidian/", "./modules/wiki/graph/"]) {
     if (!menuText.includes(`href="${href}"`)) problems.push(`пункт ${href} отсутствует в каталоге`);
   }
-  for (const href of ["./wiki/logseq/", "./wiki/quartz/"]) {
+  for (const href of ["./modules/wiki/logseq/", "./modules/wiki/quartz/"]) {
     if (menuText.includes(`href="${href}"`)) problems.push(`нерабочий пункт ${href} остался в каталоге`);
   }
 }
@@ -246,7 +246,7 @@ if (fs.existsSync(homePage)) {
 if (target === "dist") {
   const index = readJson("data/search-index.json");
   const items = Array.isArray(index?.items) ? index.items : [];
-  if (!items.some((item) => item.path === "./wiki/graph/")) {
+  if (!items.some((item) => item.path === "./modules/wiki/graph/")) {
     problems.push("страница графа отсутствует в поисковом индексе");
   }
 }

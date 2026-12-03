@@ -1,9 +1,9 @@
 /* Obsidian-style note browser: tree, preview and backlinks.
  * Built from the generated wiki-notes.json / note-graph.json, so it stays in
  * sync with the zqwy notes editor and works after an SPA transition. */
-const SITE_ROOT = new URL("../../", import.meta.url).href;
-const NOTES_URL = new URL("../../data/wiki-notes.json", import.meta.url).href;
-const GRAPH_URL = new URL("../../data/note-graph.json", import.meta.url).href;
+const SITE_ROOT = new URL("../../../", import.meta.url).href;
+const NOTES_URL = new URL("../../../data/wiki-notes.json", import.meta.url).href;
+const GRAPH_URL = new URL("../../../data/note-graph.json", import.meta.url).href;
 const LANGUAGES = ["en", "et", "de", "myv", "ru"];
 
 const TEXT = {
@@ -140,7 +140,7 @@ function renderNote(note) {
   }
   e.open.href = new URL(note.path, SITE_ROOT).href;
   if (e.graph) {
-    const url = new URL("wiki/graph/", SITE_ROOT);
+    const url = new URL("modules/wiki/graph/", SITE_ROOT);
     url.searchParams.set("note", slug);
     e.graph.href = url.href;
   }

@@ -5,9 +5,9 @@
  * В отличие от `python3 -m http.server`, он:
  *   - отдаёт те же статические файлы от корня проекта (адреса /dev/... и
  *     /src/... остаются прежними);
- *   - раскрывает публичные адреса /dev/<module>/... в исходники
- *     dev/modules/<module>/..., чтобы страницы жили по старым URL;
- *   - на страницы /dev/wiki/zqwy/ *на лету* добавляет CSS/JS редактора;
+ *   - перенаправляет старые адреса /dev/<module>/... на /dev/modules/<module>/...,
+ *     чтобы страницы жили по тем же путям, что и в собранном dist/;
+ *   - на страницы /dev/modules/wiki/zqwy/ *на лету* добавляет CSS/JS редактора;
  *   - даёт API для чтения markdown, предпросмотра, создания, записи и удаления
  *     исходных .md с последующей перегенерацией страниц, графа и индекса.
  *
@@ -83,19 +83,28 @@ export function safeResolve(urlPath) {
 }
 
 /**
- * Публичные адреса модулей остаются в корне /dev/: страница /dev/music/
- * читает dev/modules/music/index.html. Прямые /dev/modules/... не трогаем,
- * чтобы исходники можно было открыть и по фактическому пути.
+ * Новый путь модуля: /dev/music/... → /dev/modules/music/.... Возвращает
+ * null, если путь уже канонический. Внешний редирект важен: относительные
+ * ссылки внутри страницы считаются от адресной строки, поэтому молчаливая
+ * подмена файла на старом URL ломала бы CSS/JS после переезда.
  */
-export function moduleResolve(urlPath) {
+export function legacyModulePath(urlPath) {
   let decoded;
   try { decoded = decodeURIComponent(String(urlPath || "").split(/[?#]/)[0]); }
-  catch { return String(urlPath || ""); }
+  catch { return null; }
   const parts = decoded.replace(/^\/+/, "").split("/");
   if (parts[0] === "dev" && MODULE_NAMES.has(parts[1])) {
     return `/${["dev", "modules", ...parts.slice(1)].join("/")}`;
   }
-  return urlPath;
+  return null;
+}
+
+/**
+ * Оставлено для внутренних вызовов и обратной совместимости: канонические
+ * /dev/modules/... возвращаются без изменений.
+ */
+export function moduleResolve(urlPath) {
+  return legacyModulePath(urlPath) || urlPath;
 }
 
 /** slug → запись с путём к исходному .md (тот же slug, что у генератора). */
@@ -483,6 +492,11 @@ async function requestHandler(req, res) {
     if (url.pathname.startsWith("/__dev/api/")) return await handleApi(req, res, url);
     if (url.pathname === "/__dev/notes-editor.js" || url.pathname === "/__dev/notes-editor.css") {
       return await serveEditorAsset(res, url.pathname);
+    }
+    const legacy = legacyModulePath(url.pathname);
+    if (legacy && legacy !== url.pathname) {
+      res.writeHead(301, { Location: `${legacy}${url.search}` });
+      return res.end();
     }
     return await serveStatic(req, res, url);
   } catch (error) {

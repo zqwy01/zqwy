@@ -66,7 +66,7 @@ function noteMeta(note) {
     titleI18n: i18nOf(Object.fromEntries(LANGUAGES.map((lang) => [
       lang, note.variants?.[lang]?.title || note.title,
     ]))),
-    path: `./wiki/zqwy/${note.slug}.html`,
+    path: `./modules/wiki/zqwy/${note.slug}.html`,
     section: note.section || "",
     sectionI18n: i18nOf(note.sectionI18n, note.section || ""),
   };
@@ -174,7 +174,7 @@ export function buildNoteDictionary(notes, options = {}) {
       titleI18n: i18nOf(Object.fromEntries(LANGUAGES.map((lang) => [
         lang, note.variants?.[lang]?.title || note.title,
       ]))),
-      path: `./wiki/zqwy/${note.slug}.html`,
+      path: `./modules/wiki/zqwy/${note.slug}.html`,
       section: note.section || "",
       sectionI18n,
       category: "note",

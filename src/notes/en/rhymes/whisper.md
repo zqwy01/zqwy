@@ -2,7 +2,7 @@
 
 date: 2026-11-25
 
-Short phrases for the game «Little Ear» (`/game/whisper/`). The tone is gentle and quiet, with no microphone and no user-supplied text.
+Short phrases for the game «Little Ear» (`/modules/game/whisper/`). The tone is gentle and quiet, with no microphone and no user-supplied text.
 
 Quieter. Little Ear is already breathing more calmly.
 

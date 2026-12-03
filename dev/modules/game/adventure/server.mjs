@@ -178,8 +178,8 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (pathname.startsWith('/music/')) {
-    const id = pathname.slice('/music/'.length);
+  if (pathname.startsWith('/modules/music/')) {
+    const id = pathname.slice('/modules/music/'.length);
     if (!Object.prototype.hasOwnProperty.call(MUSIC_FILES, id)) {
       json(res, 404, { error: 'unknown_music_id' });
       return;

@@ -7,10 +7,10 @@
      node scripts/tools/sync-tracks.js --source /path/to/src/tracks
      node scripts/tools/sync-tracks.js --no-catalog
 
-   По умолчанию исходники ищутся в ../../src/tracks относительно игры
+   По умолчанию исходники ищутся в ../../../src/tracks относительно игры
    (в рабочей копии путь можно передать явно). Сканер ничего не копирует:
    каталог js/tracks.generated.js хранит относительные ссылки вида
-   ../../src/tracks/<album>/<track>.opus, поэтому музыка живёт только
+   ../../../src/tracks/<album>/<track>.opus, поэтому музыка живёт только
    в общем архиве src/tracks и не дублируется рядом с игрой. */
 'use strict';
 
@@ -18,10 +18,10 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DEFAULT_SOURCE = path.resolve(ROOT, '..', '..', 'src', 'tracks');
+const DEFAULT_SOURCE = path.resolve(ROOT, '..', '..', '..', 'src', 'tracks');
 /* URL-база относительно index.html: игра лежит в files/games/zqwy,
    а общий музыкальный архив — в files/src/tracks. */
-const MUSIC_BASE = '../../src/tracks/';
+const MUSIC_BASE = '../../../src/tracks/';
 const CATALOG_PATH = path.join(ROOT, 'js', 'tracks.generated.js');
 
 const EXCLUDED_DIRS = new Set([

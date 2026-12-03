@@ -13,10 +13,10 @@ const ROOT = process.env.ZQWY_DIST_DIR
     ? path.resolve(process.env.ZQWY_DIST_DIR)
     : path.join(process.resourcesPath, "dist");
 
-// build_dist.sh дублирует треки в game/src/tracks для вложенных игр. В .deb
+// build_dist.sh дублирует треки в modules/game/src/tracks для вложенных игр. В .deb
 // этот дубль исключён из ресурсов (иначе +545 МБ), поэтому сервер перенаправляет
 // такие запросы на основной каталог треков.
-const NESTED_TRACKS = "/game/src/tracks/";
+const NESTED_TRACKS = "/modules/game/src/tracks/";
 
 const MIME = {
     ".html": "text/html; charset=utf-8",

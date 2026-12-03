@@ -178,12 +178,12 @@ async function buildDeb({ info, profile, arch }) {
     fs.mkdirSync(logsDir, { recursive: true });
 
     // Дубль треков для вложенных игр в пакет не кладём: main.js перенаправляет
-    // /game/src/tracks/ → /src/tracks/. Оригинальный dist/ при этом не меняется.
+    // /modules/game/src/tracks/ → /src/tracks/. Оригинальный dist/ при этом не меняется.
     const payloadDir = path.join(resourcesDir, "dist");
     const payload = preparePayload({
         profile,
         outDir: payloadDir,
-        extraExcludes: ["game/src/tracks"],
+        extraExcludes: ["modules/game/src/tracks"],
     });
 
     const stagedIcon = writeStage(stageDir, info.version, iconFile);

@@ -69,8 +69,8 @@ function shell({ title, description, body, depth, isIndex = false, titleKey = ""
   <link rel="stylesheet" href="${base}styles/menu/menu_logo.css">
   <link rel="stylesheet" href="${base}styles/base.css">
   <link rel="stylesheet" href="${base}styles/home.css">
-  <link rel="stylesheet" href="${base}wiki/styles/notes.css">
-  <link rel="stylesheet" href="${base}music/styles/player.css">
+  <link rel="stylesheet" href="${base}modules/wiki/styles/notes.css">
+  <link rel="stylesheet" href="${base}modules/music/styles/player.css">
   <script>
     (function () {
       try {
@@ -117,7 +117,7 @@ function shell({ title, description, body, depth, isIndex = false, titleKey = ""
       <header class="home-head notes-head">
         <h1 class="home-title" data-i18n="notesPageTitle">zqwy — заметки</h1>
         <p class="home-heading" data-i18n="notesHeading">Заметки в формате markdown, собранные из src/notes/ru/.</p>
-${isIndex ? "" : `        <a class="notes-back" href="${base}wiki/zqwy/"><span aria-hidden="true">←</span> <span data-i18n="notesBack">Назад к заметкам</span></a>\n`}
+${isIndex ? "" : `        <a class="notes-back" href="${base}modules/wiki/zqwy/"><span aria-hidden="true">←</span> <span data-i18n="notesBack">Назад к заметкам</span></a>\n`}
       </header>
       <article class="notes-article">
 ${body}
@@ -126,7 +126,7 @@ ${body}
   </main>
   <script src="${base}scripts/transition.js" type="module"></script>
   <script src="${base}scripts/menu.js" type="module"></script>
-  <script src="${base}music/scripts/player.js" type="module"></script>
+  <script src="${base}modules/music/scripts/player.js" type="module"></script>
 </body>
 </html>
 `;
@@ -333,7 +333,7 @@ writeFileSafe(path.join(OUT_DIR, "index.html"), shell({
   title: "notes",
   description: "Заметки zqwy в формате markdown",
   body: indexBody,
-  depth: 2,
+  depth: 3,
   isIndex: true,
   titleKey: "notesPageTitle",
   descKey: "notesPageDesc",
@@ -349,7 +349,7 @@ for (const note of notes) {
         <div class="note-i18n-body" data-i18n-html="noteBody.${escapeHtml(note.slug)}">
 ${indentLines(note.variants.ru.html, 8)}
         </div>`,
-    depth: 2,
+    depth: 3,
     titleKey: `notePageTitle.${note.slug}`,
     descKey: `noteDesc.${note.slug}`,
     i18n: pickI18n(noteI18nKeys(note)),
@@ -363,7 +363,7 @@ writeFileSafe(META_FILE, `${JSON.stringify({
   notes: notes.map((note) => ({
     title: note.title,
     titleI18n: Object.fromEntries(NOTE_LANGUAGES.map((lang) => [lang, variantFor(note.variants, lang).title])),
-    path: `./wiki/zqwy/${note.slug}.html`,
+    path: `./modules/wiki/zqwy/${note.slug}.html`,
     section: note.section,
     sectionI18n: Object.fromEntries(NOTE_LANGUAGES.map((lang) => [lang, translatedSectionLabel(note.section, lang, translationIndex)])),
     relative: note.relative,

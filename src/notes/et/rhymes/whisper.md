@@ -2,7 +2,7 @@
 
 date: 2026-11-25
 
-Lühifraasid mängule „Väike Kõrv" (`/game/whisper/`). Toon on õrn ja vaikne, ilma mikrofonita ja ilma kasutaja sisestatud tekstita.
+Lühifraasid mängule „Väike Kõrv" (`/modules/game/whisper/`). Toon on õrn ja vaikne, ilma mikrofonita ja ilma kasutaja sisestatud tekstita.
 
 Vaiksemalt. Väike Kõrv hingab juba rahulikumalt.
 

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T12:25:25.165Z",
+  "generatedAt": "2026-12-02T21:14:42.042Z",
   "count": 120,
   "notes": [
     {
@@ -11,7 +11,7 @@
         "myv": "Эстетика: инди-фолк",
         "ru": "folk"
       },
-      "path": "./wiki/zqwy/aesthics-folk.html",
+      "path": "./modules/wiki/zqwy/aesthics-folk.html",
       "section": "aesthics",
       "sectionI18n": {
         "en": "Aesthetics",
@@ -49,7 +49,7 @@
         "myv": "Индийский бегунок",
         "ru": "Индийский бегунок"
       },
-      "path": "./wiki/zqwy/animals-birds-индийский-бегунок.html",
+      "path": "./modules/wiki/zqwy/animals-birds-индийский-бегунок.html",
       "section": "animals/birds",
       "sectionI18n": {
         "en": "animals / birds",
@@ -88,7 +88,7 @@
         "myv": "Лисьмапря: [нардазь]",
         "ru": "Исходник: [удалено]."
       },
-      "path": "./wiki/zqwy/bio-whoami.html",
+      "path": "./modules/wiki/zqwy/bio-whoami.html",
       "section": "bio",
       "sectionI18n": {
         "en": "Bio",
@@ -126,7 +126,7 @@
         "myv": "cline",
         "ru": "cline"
       },
-      "path": "./wiki/zqwy/it-dev-cline.html",
+      "path": "./modules/wiki/zqwy/it-dev-cline.html",
       "section": "it/dev",
       "sectionI18n": {
         "en": "it / dev",
@@ -165,7 +165,7 @@
         "myv": "opencode",
         "ru": "opencode"
       },
-      "path": "./wiki/zqwy/it-dev-opencode.html",
+      "path": "./modules/wiki/zqwy/it-dev-opencode.html",
       "section": "it/dev",
       "sectionI18n": {
         "en": "it / dev",
@@ -204,7 +204,7 @@
         "myv": "Docker",
         "ru": "Docker"
       },
-      "path": "./wiki/zqwy/it-docker-docker.html",
+      "path": "./modules/wiki/zqwy/it-docker-docker.html",
       "section": "it/docker",
       "sectionI18n": {
         "en": "it / docker",
@@ -214,13 +214,13 @@
         "ru": "it / docker"
       },
       "relative": "it/docker/docker.md",
-      "text": "Кратко о том, как в проекте собирается и запускается сайт. Два режима в docker-compose.yaml 1. Локальный режим с редактором по умолчанию bash docker compose up http://localhost:3001/dev/wiki/zqwy/ Сервис zqwy_dev запускает node scripts/dev-server.mjs в образе node:24-bookworm-slim . Корень проекта смонтирован в /workspace , поэтому: - правки через ✎ «Редактировать» попадают прямо в хост-файлы src/notes/<en|et|de|ru /... ; - после сохранения dev-сервер пересобирает хостовые dev/modules/wiki/zqwy/ , dev/data/note-graph.json и поисковый индекс; - npm ci и npm run build не нужны — dev-сервер использует только Node. Контейнер работает от UID:GID хоста, чтобы новые файлы не были root-овыми. 2. Статическая собранная версия как на GitHub Pages bash docker compose --profile static up zqwy_web http://localhost:3000/ Сервис zqwy_web включён в профиль static и сам по себе не стартует. Он собирает Dockerfile и отдаёт dist/ через serve . Редактора в нём нет. Dockerfile multi-stage — только для статического режима 1. deps — npm ci с package.json и package-lock.json . 2. test — npm test чистый слой данных заметок и графа . 3. build — COPY --link dev , COPY --link src scripts/ , включая упаковку, уже скопированы на стадии test , затем npm run build && node scripts/verify_graph.mjs dist . Внутри генераторы работают параллельно: каталог музыки и версия — вместе с заметками, затем TiddlyWiki, граф и поисковый индекс — одновременно. 4. runtime — serve dist -l ${PORT} -n , по умолчанию PORT=3000 . Весь src/ копируется в образ: src/notes — источник заметок и графа, src/tracks — аудио для плеера. Поэтому каталог музыки, граф, версия и поисковый индекс пересоздаются при каждой сборке. BUILD_NUMBER можно передать снаружи без --build-arg переменная не задаётся и используется файл-счётчик scripts/.build-number : bash docker compose --profile static build --build-arg BUILD_NUMBER=42 zqwy_web Ускорение сборки: BuildKit, кэши, параллельность Статический образ собирается через BuildKit . Buildx установлен как пользовательский плагин Docker CLI: - ~/.docker/cli-plugins/docker-buildx — buildx v0.39.1 ; - BuildKit демона — v0.32.2 ; - после установки плагина docker build использует buildx, а не legacy builder. Проверка: bash docker buildx version docker buildx ls Legacy builder отправлял в демон весь контекст ~655 МБ, включая src/tracks на каждую сборку. BuildKit передаёт только изменившиеся файлы: при попадании в кэш это ~150 КБ вместо 655 МБ. Кэши Dockerfile - RUN --mount=type=cache,target=/root/.npm — npm-кэш для npm ci и npm install -g serve ; - RUN --mount=type=cache,target=/src/.cache — TiddlyWiki, кэш минификации и кэши electron-builder; - COPY --link — переиспользование слоёв и параллельное копирование; - npm ci --no-audit --no-fund --prefer-offline — меньше сетевых запросов. Cache mounts не попадают в итоговый образ. Их можно очистить командой docker builder prune или ежедневным скриптом ниже . Если плагин buildx потеряется переустановка Docker CLI , его можно поставить локально без sudo: bash mkdir -p ~/.docker/cli-plugins curl -fsSL -o ~/.docker/cli-plugins/docker-buildx \\ https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.linux-amd64 chmod +x ~/.docker/cli-plugins/docker-buildx docker buildx version TiddlyWiki: новая версия подхватывается автоматически По умолчанию TIDDLYWIKI_VERSION=latest . Проверка npm выполняется не чаще раза в 24 часа TIDDLYWIKI_CHECK_INTERVAL=86400 . Это значит: - новая версия TiddlyWiki подхватится при первой сборке после истечения интервала; - повторные обычные сборки в течение суток не ходят в сеть и используют движок из /src/.cache/tiddlywiki ; - если сети нет, используется уже скачанная версия. --no-cache отключает и cache mounts, поэтому в этом режиме отметка о проверке не переиспользуется и TiddlyWiki скачивается заново при каждой такой сборке. Проверить обновление принудительно: bash docker compose --profile static build \\ --build-arg TIDDLYWIKI_CHECK_INTERVAL=0 zqwy_web Зафиксировать конкретную версию воспроизводимая сборка : bash docker compose --profile static build \\ --build-arg TIDDLYWIKI_VERSION=5.4.1 zqwy_web Параллельная сборка scripts/build_dist.sh запускает независимые генераторы параллельно: каталог музыки ─┬─ параллельно с заметками версия сборки ──┘ заметки → TiddlyWiki ─┐ → граф ─┼─ параллельно → индекс ─┘ минификация: xargs -P BUILD_JOBS BUILD_JOBS=0 по умолчанию означает «по числу доступных ядер»; на этой машине это 16 процессов terser/clean-css. Ограничить на слабой машине: bash BUILD_JOBS=4 docker compose --profile static build zqwy_web или docker compose --profile static build --build-arg BUILD_JOBS=4 zqwy_web Кэш минификации по хэшу файлов Минификация terser , clean-css , html-minifier-terser кэшируется в .cache/minify/<подпись /<js|css|html /<sha256 .<ext . Ключ — SHA-256 содержимого конкретного файла, поэтому: - изменился один JS/CSS/HTML — пересобирается только он; - остальные файлы берутся из кэша КЭШ JS: scripts/menu.js в логе ; - подпись кэша включает package-lock.json , версию Node и MINIFY_CACHE_VERSION , поэтому после обновления минификаторов старые результаты не используются; - записи, не использовавшиеся 30 дней, удаляются автоматически. В Docker .cache смонтирован как BuildKit cache mount: кэш переживает пересборку слоя при обычной сборке, но не попадает в образ. --no-cache отключает и cache mounts, поэтому там кэш минификации не используется. Отключить или изменить срок хранения: bash MINIFY_CACHE=0 docker compose --profile static build zqwy_web MINIFY_CACHE_MAX_AGE_DAYS=90 docker compose --profile static build zqwy_web Ежедневная уборка Docker Скрипт scripts/docker-cleanup.sh : - удаляет dangling-образы <none :<none ; - удаляет старые образы проекта zqwy , которые не использует ни один контейнер, старше 24 часов; - чистит build cache старше 7 дней. Образы других проектов и базовые образы node:24-bookworm-slim не затрагиваются. Образы, используемые контейнерами включая остановленные , тоже сохраняются. Ручной запуск и проверка без удаления: bash scripts/docker-cleanup.sh ZQWY_DRY_RUN=1 scripts/docker-cleanup.sh Настройки: | Переменная | По умолчанию | Смысл | |---|---:|---| | ZQWY_IMAGE_PREFIX | zqwy | префикс имён образов проекта | | ZQWY_IMAGE_MAX_AGE_HOURS | 24 | возраст образа для удаления | | ZQWY_BUILD_CACHE_MAX_AGE_HOURS | 168 | возраст build cache; 0 — не чистить | | ZQWY_DRY_RUN | 0 | 1 — только показать действия | Уборка запускается cron-задачей пользователя раз в сутки 04:17 и пишет лог в ~/.local/state/zqwy/docker-cleanup.log . Проверить: bash crontab -l | grep docker-cleanup tail -n 50 ~/.local/state/zqwy/docker-cleanup.log .dockerignore Исключает .git , node_modules , dist , .cache , artifacts , scripts/devtools , логи и .env . scripts/devtools/ не должен попадать в образ: редактор существует только в локальном dev-режиме и на GitHub Pages не выкладывается. src/tracks ~560 МБ сознательно остаётся в контексте: это конечная сборка со всем аудио, и так удобнее собирать одним docker compose build . На тёплых сборках BuildKit не передаёт эти файлы повторно. Полезное Пересоздать статический контейнер после изменения Dockerfile : bash docker compose --profile static up -d --build zqwy_web Если включить bind-mount ./dist:/app/dist:ro , сборка должна делаться на хосте npm run build , иначе контейнер будет отдавать устаревший dist . Каталог dist/ очищается, но не удаляется — иначе bind mount ломается.",
+      "text": "Кратко о том, как в проекте собирается и запускается сайт. Два режима в docker-compose.yaml 1. Локальный режим с редактором по умолчанию bash docker compose up http://localhost:3001/dev/modules/wiki/zqwy/ Сервис zqwy_dev запускает node scripts/dev-server.mjs в образе node:24-bookworm-slim . Корень проекта смонтирован в /workspace , поэтому: - правки через ✎ «Редактировать» попадают прямо в хост-файлы src/notes/<en|et|de|ru /... ; - после сохранения dev-сервер пересобирает хостовые dev/modules/wiki/zqwy/ , dev/data/note-graph.json и поисковый индекс; - npm ci и npm run build не нужны — dev-сервер использует только Node. Контейнер работает от UID:GID хоста, чтобы новые файлы не были root-овыми. 2. Статическая собранная версия как на GitHub Pages bash docker compose --profile static up -d http://localhost:3000/ Сервис zqwy_build одноразовый контейнер монтирует репозиторий и выполняет npm test → npm run build → verify_graph , то есть собирает хостовый dist/ . После успешного завершения стартует zqwy_web : он включён в профиль static , собирается из стадии server только serve и читает ./dist через bind-mount. Поэтому порт 3000 показывает свежую хостовую сборку, а отдельный npm run build перед up не нужен. Если сборка упала, zqwy_web не стартует. Редактора в нём нет. Dockerfile multi-stage 1. deps — npm ci с package.json и package-lock.json . 2. test — npm test чистый слой данных заметок и графа . 3. build — COPY --link dev , COPY --link src scripts/ , включая упаковку, уже скопированы на стадии test , затем npm run build && node scripts/verify_graph.mjs dist . Внутри генераторы работают параллельно: каталог музыки и версия — вместе с заметками, затем TiddlyWiki, граф и поисковый индекс — одновременно. 4. server — лёгкий образ только с serve ; его использует docker-compose.yaml , а dist приходит из bind-mount. 5. runtime — автономный образ: копирует dist из build и запускает serve dist -l ${PORT} -n по умолчанию PORT=3000 . Это цель по умолчанию для docker build . . В режиме compose весь src/ доступен сервису zqwy_build через bind-mount: src/notes — источник заметок и графа, src/tracks — аудио для плеера. Поэтому каталог музыки, граф, версия и поисковый индекс пересоздаются при каждом up . Параметры сборки передаются переменными окружения они попадают в zqwy_build , например: bash BUILD_NUMBER=42 docker compose --profile static up -d Без BUILD_NUMBER используется файл-счётчик scripts/.build-number . Ускорение сборки: BuildKit, кэши, параллельность Ниже — про автономный образ docker build . , стадия runtime . Compose собирает только стадию server , поэтому BuildKit-кэши минификации и TiddlyWiki к ней не применяются: хостовый zqwy_build использует .cache/ на хосте. Для автономного образа статический образ собирается через BuildKit . Buildx установлен как пользовательский плагин Docker CLI: - ~/.docker/cli-plugins/docker-buildx — buildx v0.39.1 ; - BuildKit демона — v0.32.2 ; - после установки плагина docker build использует buildx, а не legacy builder. Проверка: bash docker buildx version docker buildx ls Legacy builder отправлял в демон весь контекст ~655 МБ, включая src/tracks на каждую сборку. BuildKit передаёт только изменившиеся файлы: при попадании в кэш это ~150 КБ вместо 655 МБ. Кэши Dockerfile - RUN --mount=type=cache,target=/root/.npm — npm-кэш для npm ci и npm install -g serve ; - RUN --mount=type=cache,target=/src/.cache — TiddlyWiki, кэш минификации и кэши electron-builder; - COPY --link — переиспользование слоёв и параллельное копирование; - npm ci --no-audit --no-fund --prefer-offline — меньше сетевых запросов. Cache mounts не попадают в итоговый образ. Их можно очистить командой docker builder prune или ежедневным скриптом ниже . Если плагин buildx потеряется переустановка Docker CLI , его можно поставить локально без sudo: bash mkdir -p ~/.docker/cli-plugins curl -fsSL -o ~/.docker/cli-plugins/docker-buildx \\ https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.linux-amd64 chmod +x ~/.docker/cli-plugins/docker-buildx docker buildx version TiddlyWiki: новая версия подхватывается автоматически По умолчанию TIDDLYWIKI_VERSION=latest . Проверка npm выполняется не чаще раза в 24 часа TIDDLYWIKI_CHECK_INTERVAL=86400 . Это значит: - новая версия TiddlyWiki подхватится при первой сборке после истечения интервала; - повторные обычные сборки в течение суток не ходят в сеть и используют движок из /src/.cache/tiddlywiki ; - если сети нет, используется уже скачанная версия. --no-cache отключает и cache mounts, поэтому в этом режиме отметка о проверке не переиспользуется и TiddlyWiki скачивается заново при каждой такой сборке. Проверить обновление принудительно: bash TIDDLYWIKI_CHECK_INTERVAL=0 docker compose --profile static up -d Зафиксировать конкретную версию воспроизводимая сборка : bash TIDDLYWIKI_VERSION=5.4.1 docker compose --profile static up -d Для автономного образа те же параметры передаются как --build-arg docker build --target runtime --build-arg TIDDLYWIKI_VERSION=5.4.1 . . Параллельная сборка scripts/build_dist.sh запускает независимые генераторы параллельно: каталог музыки ─┬─ параллельно с заметками версия сборки ──┘ заметки → TiddlyWiki ─┐ → граф ─┼─ параллельно → индекс ─┘ минификация: xargs -P BUILD_JOBS BUILD_JOBS=0 по умолчанию означает «по числу доступных ядер»; на этой машине это 16 процессов terser/clean-css. Ограничить на слабой машине: bash BUILD_JOBS=4 docker compose --profile static up -d или локально BUILD_JOBS=4 npm run build Кэш минификации по хэшу файлов Минификация terser , clean-css , html-minifier-terser кэшируется в .cache/minify/<подпись /<js|css|html /<sha256 .<ext . Ключ — SHA-256 содержимого конкретного файла, поэтому: - изменился один JS/CSS/HTML — пересобирается только он; - остальные файлы берутся из кэша КЭШ JS: scripts/menu.js в логе ; - подпись кэша включает package-lock.json , версию Node и MINIFY_CACHE_VERSION , поэтому после обновления минификаторов старые результаты не используются; - записи, не использовавшиеся 30 дней, удаляются автоматически. В Docker .cache смонтирован как BuildKit cache mount: кэш переживает пересборку слоя при обычной сборке, но не попадает в образ. --no-cache отключает и cache mounts, поэтому там кэш минификации не используется. Отключить или изменить срок хранения: bash MINIFY_CACHE=0 docker compose --profile static up -d MINIFY_CACHE_MAX_AGE_DAYS=90 docker compose --profile static up -d Ежедневная уборка Docker Скрипт scripts/docker-cleanup.sh : - удаляет dangling-образы <none :<none ; - удаляет старые образы проекта zqwy , которые не использует ни один контейнер, старше 24 часов; - чистит build cache старше 7 дней. Образы других проектов и базовые образы node:24-bookworm-slim не затрагиваются. Образы, используемые контейнерами включая остановленные , тоже сохраняются. Ручной запуск и проверка без удаления: bash scripts/docker-cleanup.sh ZQWY_DRY_RUN=1 scripts/docker-cleanup.sh Настройки: | Переменная | По умолчанию | Смысл | |---|---:|---| | ZQWY_IMAGE_PREFIX | zqwy | префикс имён образов проекта | | ZQWY_IMAGE_MAX_AGE_HOURS | 24 | возраст образа для удаления | | ZQWY_BUILD_CACHE_MAX_AGE_HOURS | 168 | возраст build cache; 0 — не чистить | | ZQWY_DRY_RUN | 0 | 1 — только показать действия | Уборка запускается cron-задачей пользователя раз в сутки 04:17 и пишет лог в ~/.local/state/zqwy/docker-cleanup.log . Проверить: bash crontab -l | grep docker-cleanup tail -n 50 ~/.local/state/zqwy/docker-cleanup.log .dockerignore Исключает .git , node_modules , dist , .cache , artifacts , scripts/devtools , логи и .env . scripts/devtools/ не должен попадать в образ: редактор существует только в локальном dev-режиме и на GitHub Pages не выкладывается. src/tracks ~560 МБ сознательно остаётся в контексте: это конечная сборка со всем аудио, и так удобнее собирать одним docker compose build . На тёплых сборках BuildKit не передаёт эти файлы повторно. Полезное Пересоздать статический контейнер после изменения Dockerfile : bash docker compose --profile static up -d --build zqwy_web Каталог ./dist смонтирован в контейнер ./dist:/app/dist:ro . Его наполняет zqwy_build при docker compose --profile static up ; вручную npm run build тоже работает и полезен для локальной проверки. Каталог dist/ очищается сборкой, но не удаляется — иначе bind mount ломается.",
       "textI18n": {
-        "en": "Кратко о том, как в проекте собирается и запускается сайт. Два режима в docker-compose.yaml 1. Локальный режим с редактором по умолчанию bash docker compose up http://localhost:3001/dev/wiki/zqwy/ Сервис zqwy_dev запускает node scripts/dev-server.mjs в образе node:24-bookworm-slim . Корень проекта смонтирован в /workspace , поэтому: - правки через ✎ «Редактировать» попадают прямо в хост-файлы src/notes/<en|et|de|ru /... ; - после сохранения dev-сервер пересобирает хостовые dev/modules/wiki/zqwy/ , dev/data/note-graph.json и поисковый индекс; - npm ci и npm run build не нужны — dev-сервер использует только Node. Контейнер работает от UID:GID хоста, чтобы новые файлы не были root-овыми. 2. Статическая собранная версия как на GitHub Pages bash docker compose --profile static up zqwy_web http://localhost:3000/ Сервис zqwy_web включён в профиль static и сам по себе не стартует. Он собирает Dockerfile и отдаёт dist/ через serve . Редактора в нём нет. Dockerfile multi-stage — только для статического режима 1. deps — npm ci с package.json и package-lock.json . 2. test — npm test чистый слой данных заметок и графа . 3. build — COPY --link dev , COPY --link src scripts/ , включая упаковку, уже скопированы на стадии test , затем npm run build && node scripts/verify_graph.mjs dist . Внутри генераторы работают параллельно: каталог музыки и версия — вместе с заметками, затем TiddlyWiki, граф и поисковый индекс — одновременно. 4. runtime — serve dist -l ${PORT} -n , по умолчанию PORT=3000 . Весь src/ копируется в образ: src/notes — источник заметок и графа, src/tracks — аудио для плеера. Поэтому каталог музыки, граф, версия и поисковый индекс пересоздаются при каждой сборке. BUILD_NUMBER можно передать снаружи без --build-arg переменная не задаётся и используется файл-счётчик scripts/.build-number : bash docker compose --profile static build --build-arg BUILD_NUMBER=42 zqwy_web Ускорение сборки: BuildKit, кэши, параллельность Статический образ собирается через BuildKit . Buildx установлен как пользовательский плагин Docker CLI: - ~/.docker/cli-plugins/docker-buildx — buildx v0.39.1 ; - BuildKit демона — v0.32.2 ; - после установки плагина docker build использует buildx, а не legacy builder. Проверка: bash docker buildx version docker buildx ls Legacy builder отправлял в демон весь контекст ~655 МБ, включая src/tracks на каждую сборку. BuildKit передаёт только изменившиеся файлы: при попадании в кэш это ~150 КБ вместо 655 МБ. Кэши Dockerfile - RUN --mount=type=cache,target=/root/.npm — npm-кэш для npm ci и npm install -g serve ; - RUN --mount=type=cache,target=/src/.cache — TiddlyWiki, кэш минификации и кэши electron-builder; - COPY --link — переиспользование слоёв и параллельное копирование; - npm ci --no-audit --no-fund --prefer-offline — меньше сетевых запросов. Cache mounts не попадают в итоговый образ. Их можно очистить командой docker builder prune или ежедневным скриптом ниже . Если плагин buildx потеряется переустановка Docker CLI , его можно поставить локально без sudo: bash mkdir -p ~/.docker/cli-plugins curl -fsSL -o ~/.docker/cli-plugins/docker-buildx \\ https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.linux-amd64 chmod +x ~/.docker/cli-plugins/docker-buildx docker buildx version TiddlyWiki: новая версия подхватывается автоматически По умолчанию TIDDLYWIKI_VERSION=latest . Проверка npm выполняется не чаще раза в 24 часа TIDDLYWIKI_CHECK_INTERVAL=86400 . Это значит: - новая версия TiddlyWiki подхватится при первой сборке после истечения интервала; - повторные обычные сборки в течение суток не ходят в сеть и используют движок из /src/.cache/tiddlywiki ; - если сети нет, используется уже скачанная версия. --no-cache отключает и cache mounts, поэтому в этом режиме отметка о проверке не переиспользуется и TiddlyWiki скачивается заново при каждой такой сборке. Проверить обновление принудительно: bash docker compose --profile static build \\ --build-arg TIDDLYWIKI_CHECK_INTERVAL=0 zqwy_web Зафиксировать конкретную версию воспроизводимая сборка : bash docker compose --profile static build \\ --build-arg TIDDLYWIKI_VERSION=5.4.1 zqwy_web Параллельная сборка scripts/build_dist.sh запускает независимые генераторы параллельно: каталог музыки ─┬─ параллельно с заметками версия сборки ──┘ заметки → TiddlyWiki ─┐ → граф ─┼─ параллельно → индекс ─┘ минификация: xargs -P BUILD_JOBS BUILD_JOBS=0 по умолчанию означает «по числу доступных ядер»; на этой машине это 16 процессов terser/clean-css. Ограничить на слабой машине: bash BUILD_JOBS=4 docker compose --profile static build zqwy_web или docker compose --profile static build --build-arg BUILD_JOBS=4 zqwy_web Кэш минификации по хэшу файлов Минификация terser , clean-css , html-minifier-terser кэшируется в .cache/minify/<подпись /<js|css|html /<sha256 .<ext . Ключ — SHA-256 содержимого конкретного файла, поэтому: - изменился один JS/CSS/HTML — пересобирается только он; - остальные файлы берутся из кэша КЭШ JS: scripts/menu.js в логе ; - подпись кэша включает package-lock.json , версию Node и MINIFY_CACHE_VERSION , поэтому после обновления минификаторов старые результаты не используются; - записи, не использовавшиеся 30 дней, удаляются автоматически. В Docker .cache смонтирован как BuildKit cache mount: кэш переживает пересборку слоя при обычной сборке, но не попадает в образ. --no-cache отключает и cache mounts, поэтому там кэш минификации не используется. Отключить или изменить срок хранения: bash MINIFY_CACHE=0 docker compose --profile static build zqwy_web MINIFY_CACHE_MAX_AGE_DAYS=90 docker compose --profile static build zqwy_web Ежедневная уборка Docker Скрипт scripts/docker-cleanup.sh : - удаляет dangling-образы <none :<none ; - удаляет старые образы проекта zqwy , которые не использует ни один контейнер, старше 24 часов; - чистит build cache старше 7 дней. Образы других проектов и базовые образы node:24-bookworm-slim не затрагиваются. Образы, используемые контейнерами включая остановленные , тоже сохраняются. Ручной запуск и проверка без удаления: bash scripts/docker-cleanup.sh ZQWY_DRY_RUN=1 scripts/docker-cleanup.sh Настройки: | Переменная | По умолчанию | Смысл | |---|---:|---| | ZQWY_IMAGE_PREFIX | zqwy | префикс имён образов проекта | | ZQWY_IMAGE_MAX_AGE_HOURS | 24 | возраст образа для удаления | | ZQWY_BUILD_CACHE_MAX_AGE_HOURS | 168 | возраст build cache; 0 — не чистить | | ZQWY_DRY_RUN | 0 | 1 — только показать действия | Уборка запускается cron-задачей пользователя раз в сутки 04:17 и пишет лог в ~/.local/state/zqwy/docker-cleanup.log . Проверить: bash crontab -l | grep docker-cleanup tail -n 50 ~/.local/state/zqwy/docker-cleanup.log .dockerignore Исключает .git , node_modules , dist , .cache , artifacts , scripts/devtools , логи и .env . scripts/devtools/ не должен попадать в образ: редактор существует только в локальном dev-режиме и на GitHub Pages не выкладывается. src/tracks ~560 МБ сознательно остаётся в контексте: это конечная сборка со всем аудио, и так удобнее собирать одним docker compose build . На тёплых сборках BuildKit не передаёт эти файлы повторно. Полезное Пересоздать статический контейнер после изменения Dockerfile : bash docker compose --profile static up -d --build zqwy_web Если включить bind-mount ./dist:/app/dist:ro , сборка должна делаться на хосте npm run build , иначе контейнер будет отдавать устаревший dist . Каталог dist/ очищается, но не удаляется — иначе bind mount ломается.",
-        "et": "Кратко о том, как в проекте собирается и запускается сайт. Два режима в docker-compose.yaml 1. Локальный режим с редактором по умолчанию bash docker compose up http://localhost:3001/dev/wiki/zqwy/ Сервис zqwy_dev запускает node scripts/dev-server.mjs в образе node:24-bookworm-slim . Корень проекта смонтирован в /workspace , поэтому: - правки через ✎ «Редактировать» попадают прямо в хост-файлы src/notes/<en|et|de|ru /... ; - после сохранения dev-сервер пересобирает хостовые dev/modules/wiki/zqwy/ , dev/data/note-graph.json и поисковый индекс; - npm ci и npm run build не нужны — dev-сервер использует только Node. Контейнер работает от UID:GID хоста, чтобы новые файлы не были root-овыми. 2. Статическая собранная версия как на GitHub Pages bash docker compose --profile static up zqwy_web http://localhost:3000/ Сервис zqwy_web включён в профиль static и сам по себе не стартует. Он собирает Dockerfile и отдаёт dist/ через serve . Редактора в нём нет. Dockerfile multi-stage — только для статического режима 1. deps — npm ci с package.json и package-lock.json . 2. test — npm test чистый слой данных заметок и графа . 3. build — COPY --link dev , COPY --link src scripts/ , включая упаковку, уже скопированы на стадии test , затем npm run build && node scripts/verify_graph.mjs dist . Внутри генераторы работают параллельно: каталог музыки и версия — вместе с заметками, затем TiddlyWiki, граф и поисковый индекс — одновременно. 4. runtime — serve dist -l ${PORT} -n , по умолчанию PORT=3000 . Весь src/ копируется в образ: src/notes — источник заметок и графа, src/tracks — аудио для плеера. Поэтому каталог музыки, граф, версия и поисковый индекс пересоздаются при каждой сборке. BUILD_NUMBER можно передать снаружи без --build-arg переменная не задаётся и используется файл-счётчик scripts/.build-number : bash docker compose --profile static build --build-arg BUILD_NUMBER=42 zqwy_web Ускорение сборки: BuildKit, кэши, параллельность Статический образ собирается через BuildKit . Buildx установлен как пользовательский плагин Docker CLI: - ~/.docker/cli-plugins/docker-buildx — buildx v0.39.1 ; - BuildKit демона — v0.32.2 ; - после установки плагина docker build использует buildx, а не legacy builder. Проверка: bash docker buildx version docker buildx ls Legacy builder отправлял в демон весь контекст ~655 МБ, включая src/tracks на каждую сборку. BuildKit передаёт только изменившиеся файлы: при попадании в кэш это ~150 КБ вместо 655 МБ. Кэши Dockerfile - RUN --mount=type=cache,target=/root/.npm — npm-кэш для npm ci и npm install -g serve ; - RUN --mount=type=cache,target=/src/.cache — TiddlyWiki, кэш минификации и кэши electron-builder; - COPY --link — переиспользование слоёв и параллельное копирование; - npm ci --no-audit --no-fund --prefer-offline — меньше сетевых запросов. Cache mounts не попадают в итоговый образ. Их можно очистить командой docker builder prune или ежедневным скриптом ниже . Если плагин buildx потеряется переустановка Docker CLI , его можно поставить локально без sudo: bash mkdir -p ~/.docker/cli-plugins curl -fsSL -o ~/.docker/cli-plugins/docker-buildx \\ https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.linux-amd64 chmod +x ~/.docker/cli-plugins/docker-buildx docker buildx version TiddlyWiki: новая версия подхватывается автоматически По умолчанию TIDDLYWIKI_VERSION=latest . Проверка npm выполняется не чаще раза в 24 часа TIDDLYWIKI_CHECK_INTERVAL=86400 . Это значит: - новая версия TiddlyWiki подхватится при первой сборке после истечения интервала; - повторные обычные сборки в течение суток не ходят в сеть и используют движок из /src/.cache/tiddlywiki ; - если сети нет, используется уже скачанная версия. --no-cache отключает и cache mounts, поэтому в этом режиме отметка о проверке не переиспользуется и TiddlyWiki скачивается заново при каждой такой сборке. Проверить обновление принудительно: bash docker compose --profile static build \\ --build-arg TIDDLYWIKI_CHECK_INTERVAL=0 zqwy_web Зафиксировать конкретную версию воспроизводимая сборка : bash docker compose --profile static build \\ --build-arg TIDDLYWIKI_VERSION=5.4.1 zqwy_web Параллельная сборка scripts/build_dist.sh запускает независимые генераторы параллельно: каталог музыки ─┬─ параллельно с заметками версия сборки ──┘ заметки → TiddlyWiki ─┐ → граф ─┼─ параллельно → индекс ─┘ минификация: xargs -P BUILD_JOBS BUILD_JOBS=0 по умолчанию означает «по числу доступных ядер»; на этой машине это 16 процессов terser/clean-css. Ограничить на слабой машине: bash BUILD_JOBS=4 docker compose --profile static build zqwy_web или docker compose --profile static build --build-arg BUILD_JOBS=4 zqwy_web Кэш минификации по хэшу файлов Минификация terser , clean-css , html-minifier-terser кэшируется в .cache/minify/<подпись /<js|css|html /<sha256 .<ext . Ключ — SHA-256 содержимого конкретного файла, поэтому: - изменился один JS/CSS/HTML — пересобирается только он; - остальные файлы берутся из кэша КЭШ JS: scripts/menu.js в логе ; - подпись кэша включает package-lock.json , версию Node и MINIFY_CACHE_VERSION , поэтому после обновления минификаторов старые результаты не используются; - записи, не использовавшиеся 30 дней, удаляются автоматически. В Docker .cache смонтирован как BuildKit cache mount: кэш переживает пересборку слоя при обычной сборке, но не попадает в образ. --no-cache отключает и cache mounts, поэтому там кэш минификации не используется. Отключить или изменить срок хранения: bash MINIFY_CACHE=0 docker compose --profile static build zqwy_web MINIFY_CACHE_MAX_AGE_DAYS=90 docker compose --profile static build zqwy_web Ежедневная уборка Docker Скрипт scripts/docker-cleanup.sh : - удаляет dangling-образы <none :<none ; - удаляет старые образы проекта zqwy , которые не использует ни один контейнер, старше 24 часов; - чистит build cache старше 7 дней. Образы других проектов и базовые образы node:24-bookworm-slim не затрагиваются. Образы, используемые контейнерами включая остановленные , тоже сохраняются. Ручной запуск и проверка без удаления: bash scripts/docker-cleanup.sh ZQWY_DRY_RUN=1 scripts/docker-cleanup.sh Настройки: | Переменная | По умолчанию | Смысл | |---|---:|---| | ZQWY_IMAGE_PREFIX | zqwy | префикс имён образов проекта | | ZQWY_IMAGE_MAX_AGE_HOURS | 24 | возраст образа для удаления | | ZQWY_BUILD_CACHE_MAX_AGE_HOURS | 168 | возраст build cache; 0 — не чистить | | ZQWY_DRY_RUN | 0 | 1 — только показать действия | Уборка запускается cron-задачей пользователя раз в сутки 04:17 и пишет лог в ~/.local/state/zqwy/docker-cleanup.log . Проверить: bash crontab -l | grep docker-cleanup tail -n 50 ~/.local/state/zqwy/docker-cleanup.log .dockerignore Исключает .git , node_modules , dist , .cache , artifacts , scripts/devtools , логи и .env . scripts/devtools/ не должен попадать в образ: редактор существует только в локальном dev-режиме и на GitHub Pages не выкладывается. src/tracks ~560 МБ сознательно остаётся в контексте: это конечная сборка со всем аудио, и так удобнее собирать одним docker compose build . На тёплых сборках BuildKit не передаёт эти файлы повторно. Полезное Пересоздать статический контейнер после изменения Dockerfile : bash docker compose --profile static up -d --build zqwy_web Если включить bind-mount ./dist:/app/dist:ro , сборка должна делаться на хосте npm run build , иначе контейнер будет отдавать устаревший dist . Каталог dist/ очищается, но не удаляется — иначе bind mount ломается.",
-        "de": "Кратко о том, как в проекте собирается и запускается сайт. Два режима в docker-compose.yaml 1. Локальный режим с редактором по умолчанию bash docker compose up http://localhost:3001/dev/wiki/zqwy/ Сервис zqwy_dev запускает node scripts/dev-server.mjs в образе node:24-bookworm-slim . Корень проекта смонтирован в /workspace , поэтому: - правки через ✎ «Редактировать» попадают прямо в хост-файлы src/notes/<en|et|de|ru /... ; - после сохранения dev-сервер пересобирает хостовые dev/modules/wiki/zqwy/ , dev/data/note-graph.json и поисковый индекс; - npm ci и npm run build не нужны — dev-сервер использует только Node. Контейнер работает от UID:GID хоста, чтобы новые файлы не были root-овыми. 2. Статическая собранная версия как на GitHub Pages bash docker compose --profile static up zqwy_web http://localhost:3000/ Сервис zqwy_web включён в профиль static и сам по себе не стартует. Он собирает Dockerfile и отдаёт dist/ через serve . Редактора в нём нет. Dockerfile multi-stage — только для статического режима 1. deps — npm ci с package.json и package-lock.json . 2. test — npm test чистый слой данных заметок и графа . 3. build — COPY --link dev , COPY --link src scripts/ , включая упаковку, уже скопированы на стадии test , затем npm run build && node scripts/verify_graph.mjs dist . Внутри генераторы работают параллельно: каталог музыки и версия — вместе с заметками, затем TiddlyWiki, граф и поисковый индекс — одновременно. 4. runtime — serve dist -l ${PORT} -n , по умолчанию PORT=3000 . Весь src/ копируется в образ: src/notes — источник заметок и графа, src/tracks — аудио для плеера. Поэтому каталог музыки, граф, версия и поисковый индекс пересоздаются при каждой сборке. BUILD_NUMBER можно передать снаружи без --build-arg переменная не задаётся и используется файл-счётчик scripts/.build-number : bash docker compose --profile static build --build-arg BUILD_NUMBER=42 zqwy_web Ускорение сборки: BuildKit, кэши, параллельность Статический образ собирается через BuildKit . Buildx установлен как пользовательский плагин Docker CLI: - ~/.docker/cli-plugins/docker-buildx — buildx v0.39.1 ; - BuildKit демона — v0.32.2 ; - после установки плагина docker build использует buildx, а не legacy builder. Проверка: bash docker buildx version docker buildx ls Legacy builder отправлял в демон весь контекст ~655 МБ, включая src/tracks на каждую сборку. BuildKit передаёт только изменившиеся файлы: при попадании в кэш это ~150 КБ вместо 655 МБ. Кэши Dockerfile - RUN --mount=type=cache,target=/root/.npm — npm-кэш для npm ci и npm install -g serve ; - RUN --mount=type=cache,target=/src/.cache — TiddlyWiki, кэш минификации и кэши electron-builder; - COPY --link — переиспользование слоёв и параллельное копирование; - npm ci --no-audit --no-fund --prefer-offline — меньше сетевых запросов. Cache mounts не попадают в итоговый образ. Их можно очистить командой docker builder prune или ежедневным скриптом ниже . Если плагин buildx потеряется переустановка Docker CLI , его можно поставить локально без sudo: bash mkdir -p ~/.docker/cli-plugins curl -fsSL -o ~/.docker/cli-plugins/docker-buildx \\ https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.linux-amd64 chmod +x ~/.docker/cli-plugins/docker-buildx docker buildx version TiddlyWiki: новая версия подхватывается автоматически По умолчанию TIDDLYWIKI_VERSION=latest . Проверка npm выполняется не чаще раза в 24 часа TIDDLYWIKI_CHECK_INTERVAL=86400 . Это значит: - новая версия TiddlyWiki подхватится при первой сборке после истечения интервала; - повторные обычные сборки в течение суток не ходят в сеть и используют движок из /src/.cache/tiddlywiki ; - если сети нет, используется уже скачанная версия. --no-cache отключает и cache mounts, поэтому в этом режиме отметка о проверке не переиспользуется и TiddlyWiki скачивается заново при каждой такой сборке. Проверить обновление принудительно: bash docker compose --profile static build \\ --build-arg TIDDLYWIKI_CHECK_INTERVAL=0 zqwy_web Зафиксировать конкретную версию воспроизводимая сборка : bash docker compose --profile static build \\ --build-arg TIDDLYWIKI_VERSION=5.4.1 zqwy_web Параллельная сборка scripts/build_dist.sh запускает независимые генераторы параллельно: каталог музыки ─┬─ параллельно с заметками версия сборки ──┘ заметки → TiddlyWiki ─┐ → граф ─┼─ параллельно → индекс ─┘ минификация: xargs -P BUILD_JOBS BUILD_JOBS=0 по умолчанию означает «по числу доступных ядер»; на этой машине это 16 процессов terser/clean-css. Ограничить на слабой машине: bash BUILD_JOBS=4 docker compose --profile static build zqwy_web или docker compose --profile static build --build-arg BUILD_JOBS=4 zqwy_web Кэш минификации по хэшу файлов Минификация terser , clean-css , html-minifier-terser кэшируется в .cache/minify/<подпись /<js|css|html /<sha256 .<ext . Ключ — SHA-256 содержимого конкретного файла, поэтому: - изменился один JS/CSS/HTML — пересобирается только он; - остальные файлы берутся из кэша КЭШ JS: scripts/menu.js в логе ; - подпись кэша включает package-lock.json , версию Node и MINIFY_CACHE_VERSION , поэтому после обновления минификаторов старые результаты не используются; - записи, не использовавшиеся 30 дней, удаляются автоматически. В Docker .cache смонтирован как BuildKit cache mount: кэш переживает пересборку слоя при обычной сборке, но не попадает в образ. --no-cache отключает и cache mounts, поэтому там кэш минификации не используется. Отключить или изменить срок хранения: bash MINIFY_CACHE=0 docker compose --profile static build zqwy_web MINIFY_CACHE_MAX_AGE_DAYS=90 docker compose --profile static build zqwy_web Ежедневная уборка Docker Скрипт scripts/docker-cleanup.sh : - удаляет dangling-образы <none :<none ; - удаляет старые образы проекта zqwy , которые не использует ни один контейнер, старше 24 часов; - чистит build cache старше 7 дней. Образы других проектов и базовые образы node:24-bookworm-slim не затрагиваются. Образы, используемые контейнерами включая остановленные , тоже сохраняются. Ручной запуск и проверка без удаления: bash scripts/docker-cleanup.sh ZQWY_DRY_RUN=1 scripts/docker-cleanup.sh Настройки: | Переменная | По умолчанию | Смысл | |---|---:|---| | ZQWY_IMAGE_PREFIX | zqwy | префикс имён образов проекта | | ZQWY_IMAGE_MAX_AGE_HOURS | 24 | возраст образа для удаления | | ZQWY_BUILD_CACHE_MAX_AGE_HOURS | 168 | возраст build cache; 0 — не чистить | | ZQWY_DRY_RUN | 0 | 1 — только показать действия | Уборка запускается cron-задачей пользователя раз в сутки 04:17 и пишет лог в ~/.local/state/zqwy/docker-cleanup.log . Проверить: bash crontab -l | grep docker-cleanup tail -n 50 ~/.local/state/zqwy/docker-cleanup.log .dockerignore Исключает .git , node_modules , dist , .cache , artifacts , scripts/devtools , логи и .env . scripts/devtools/ не должен попадать в образ: редактор существует только в локальном dev-режиме и на GitHub Pages не выкладывается. src/tracks ~560 МБ сознательно остаётся в контексте: это конечная сборка со всем аудио, и так удобнее собирать одним docker compose build . На тёплых сборках BuildKit не передаёт эти файлы повторно. Полезное Пересоздать статический контейнер после изменения Dockerfile : bash docker compose --profile static up -d --build zqwy_web Если включить bind-mount ./dist:/app/dist:ro , сборка должна делаться на хосте npm run build , иначе контейнер будет отдавать устаревший dist . Каталог dist/ очищается, но не удаляется — иначе bind mount ломается.",
-        "myv": "Кратко о том, как в проекте собирается и запускается сайт. Два режима в docker-compose.yaml 1. Локальный режим с редактором по умолчанию bash docker compose up http://localhost:3001/dev/wiki/zqwy/ Сервис zqwy_dev запускает node scripts/dev-server.mjs в образе node:24-bookworm-slim . Корень проекта смонтирован в /workspace , поэтому: - правки через ✎ «Редактировать» попадают прямо в хост-файлы src/notes/<en|et|de|ru /... ; - после сохранения dev-сервер пересобирает хостовые dev/modules/wiki/zqwy/ , dev/data/note-graph.json и поисковый индекс; - npm ci и npm run build не нужны — dev-сервер использует только Node. Контейнер работает от UID:GID хоста, чтобы новые файлы не были root-овыми. 2. Статическая собранная версия как на GitHub Pages bash docker compose --profile static up zqwy_web http://localhost:3000/ Сервис zqwy_web включён в профиль static и сам по себе не стартует. Он собирает Dockerfile и отдаёт dist/ через serve . Редактора в нём нет. Dockerfile multi-stage — только для статического режима 1. deps — npm ci с package.json и package-lock.json . 2. test — npm test чистый слой данных заметок и графа . 3. build — COPY --link dev , COPY --link src scripts/ , включая упаковку, уже скопированы на стадии test , затем npm run build && node scripts/verify_graph.mjs dist . Внутри генераторы работают параллельно: каталог музыки и версия — вместе с заметками, затем TiddlyWiki, граф и поисковый индекс — одновременно. 4. runtime — serve dist -l ${PORT} -n , по умолчанию PORT=3000 . Весь src/ копируется в образ: src/notes — источник заметок и графа, src/tracks — аудио для плеера. Поэтому каталог музыки, граф, версия и поисковый индекс пересоздаются при каждой сборке. BUILD_NUMBER можно передать снаружи без --build-arg переменная не задаётся и используется файл-счётчик scripts/.build-number : bash docker compose --profile static build --build-arg BUILD_NUMBER=42 zqwy_web Ускорение сборки: BuildKit, кэши, параллельность Статический образ собирается через BuildKit . Buildx установлен как пользовательский плагин Docker CLI: - ~/.docker/cli-plugins/docker-buildx — buildx v0.39.1 ; - BuildKit демона — v0.32.2 ; - после установки плагина docker build использует buildx, а не legacy builder. Проверка: bash docker buildx version docker buildx ls Legacy builder отправлял в демон весь контекст ~655 МБ, включая src/tracks на каждую сборку. BuildKit передаёт только изменившиеся файлы: при попадании в кэш это ~150 КБ вместо 655 МБ. Кэши Dockerfile - RUN --mount=type=cache,target=/root/.npm — npm-кэш для npm ci и npm install -g serve ; - RUN --mount=type=cache,target=/src/.cache — TiddlyWiki, кэш минификации и кэши electron-builder; - COPY --link — переиспользование слоёв и параллельное копирование; - npm ci --no-audit --no-fund --prefer-offline — меньше сетевых запросов. Cache mounts не попадают в итоговый образ. Их можно очистить командой docker builder prune или ежедневным скриптом ниже . Если плагин buildx потеряется переустановка Docker CLI , его можно поставить локально без sudo: bash mkdir -p ~/.docker/cli-plugins curl -fsSL -o ~/.docker/cli-plugins/docker-buildx \\ https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.linux-amd64 chmod +x ~/.docker/cli-plugins/docker-buildx docker buildx version TiddlyWiki: новая версия подхватывается автоматически По умолчанию TIDDLYWIKI_VERSION=latest . Проверка npm выполняется не чаще раза в 24 часа TIDDLYWIKI_CHECK_INTERVAL=86400 . Это значит: - новая версия TiddlyWiki подхватится при первой сборке после истечения интервала; - повторные обычные сборки в течение суток не ходят в сеть и используют движок из /src/.cache/tiddlywiki ; - если сети нет, используется уже скачанная версия. --no-cache отключает и cache mounts, поэтому в этом режиме отметка о проверке не переиспользуется и TiddlyWiki скачивается заново при каждой такой сборке. Проверить обновление принудительно: bash docker compose --profile static build \\ --build-arg TIDDLYWIKI_CHECK_INTERVAL=0 zqwy_web Зафиксировать конкретную версию воспроизводимая сборка : bash docker compose --profile static build \\ --build-arg TIDDLYWIKI_VERSION=5.4.1 zqwy_web Параллельная сборка scripts/build_dist.sh запускает независимые генераторы параллельно: каталог музыки ─┬─ параллельно с заметками версия сборки ──┘ заметки → TiddlyWiki ─┐ → граф ─┼─ параллельно → индекс ─┘ минификация: xargs -P BUILD_JOBS BUILD_JOBS=0 по умолчанию означает «по числу доступных ядер»; на этой машине это 16 процессов terser/clean-css. Ограничить на слабой машине: bash BUILD_JOBS=4 docker compose --profile static build zqwy_web или docker compose --profile static build --build-arg BUILD_JOBS=4 zqwy_web Кэш минификации по хэшу файлов Минификация terser , clean-css , html-minifier-terser кэшируется в .cache/minify/<подпись /<js|css|html /<sha256 .<ext . Ключ — SHA-256 содержимого конкретного файла, поэтому: - изменился один JS/CSS/HTML — пересобирается только он; - остальные файлы берутся из кэша КЭШ JS: scripts/menu.js в логе ; - подпись кэша включает package-lock.json , версию Node и MINIFY_CACHE_VERSION , поэтому после обновления минификаторов старые результаты не используются; - записи, не использовавшиеся 30 дней, удаляются автоматически. В Docker .cache смонтирован как BuildKit cache mount: кэш переживает пересборку слоя при обычной сборке, но не попадает в образ. --no-cache отключает и cache mounts, поэтому там кэш минификации не используется. Отключить или изменить срок хранения: bash MINIFY_CACHE=0 docker compose --profile static build zqwy_web MINIFY_CACHE_MAX_AGE_DAYS=90 docker compose --profile static build zqwy_web Ежедневная уборка Docker Скрипт scripts/docker-cleanup.sh : - удаляет dangling-образы <none :<none ; - удаляет старые образы проекта zqwy , которые не использует ни один контейнер, старше 24 часов; - чистит build cache старше 7 дней. Образы других проектов и базовые образы node:24-bookworm-slim не затрагиваются. Образы, используемые контейнерами включая остановленные , тоже сохраняются. Ручной запуск и проверка без удаления: bash scripts/docker-cleanup.sh ZQWY_DRY_RUN=1 scripts/docker-cleanup.sh Настройки: | Переменная | По умолчанию | Смысл | |---|---:|---| | ZQWY_IMAGE_PREFIX | zqwy | префикс имён образов проекта | | ZQWY_IMAGE_MAX_AGE_HOURS | 24 | возраст образа для удаления | | ZQWY_BUILD_CACHE_MAX_AGE_HOURS | 168 | возраст build cache; 0 — не чистить | | ZQWY_DRY_RUN | 0 | 1 — только показать действия | Уборка запускается cron-задачей пользователя раз в сутки 04:17 и пишет лог в ~/.local/state/zqwy/docker-cleanup.log . Проверить: bash crontab -l | grep docker-cleanup tail -n 50 ~/.local/state/zqwy/docker-cleanup.log .dockerignore Исключает .git , node_modules , dist , .cache , artifacts , scripts/devtools , логи и .env . scripts/devtools/ не должен попадать в образ: редактор существует только в локальном dev-режиме и на GitHub Pages не выкладывается. src/tracks ~560 МБ сознательно остаётся в контексте: это конечная сборка со всем аудио, и так удобнее собирать одним docker compose build . На тёплых сборках BuildKit не передаёт эти файлы повторно. Полезное Пересоздать статический контейнер после изменения Dockerfile : bash docker compose --profile static up -d --build zqwy_web Если включить bind-mount ./dist:/app/dist:ro , сборка должна делаться на хосте npm run build , иначе контейнер будет отдавать устаревший dist . Каталог dist/ очищается, но не удаляется — иначе bind mount ломается.",
-        "ru": "Кратко о том, как в проекте собирается и запускается сайт. Два режима в docker-compose.yaml 1. Локальный режим с редактором по умолчанию bash docker compose up http://localhost:3001/dev/wiki/zqwy/ Сервис zqwy_dev запускает node scripts/dev-server.mjs в образе node:24-bookworm-slim . Корень проекта смонтирован в /workspace , поэтому: - правки через ✎ «Редактировать» попадают прямо в хост-файлы src/notes/<en|et|de|ru /... ; - после сохранения dev-сервер пересобирает хостовые dev/modules/wiki/zqwy/ , dev/data/note-graph.json и поисковый индекс; - npm ci и npm run build не нужны — dev-сервер использует только Node. Контейнер работает от UID:GID хоста, чтобы новые файлы не были root-овыми. 2. Статическая собранная версия как на GitHub Pages bash docker compose --profile static up zqwy_web http://localhost:3000/ Сервис zqwy_web включён в профиль static и сам по себе не стартует. Он собирает Dockerfile и отдаёт dist/ через serve . Редактора в нём нет. Dockerfile multi-stage — только для статического режима 1. deps — npm ci с package.json и package-lock.json . 2. test — npm test чистый слой данных заметок и графа . 3. build — COPY --link dev , COPY --link src scripts/ , включая упаковку, уже скопированы на стадии test , затем npm run build && node scripts/verify_graph.mjs dist . Внутри генераторы работают параллельно: каталог музыки и версия — вместе с заметками, затем TiddlyWiki, граф и поисковый индекс — одновременно. 4. runtime — serve dist -l ${PORT} -n , по умолчанию PORT=3000 . Весь src/ копируется в образ: src/notes — источник заметок и графа, src/tracks — аудио для плеера. Поэтому каталог музыки, граф, версия и поисковый индекс пересоздаются при каждой сборке. BUILD_NUMBER можно передать снаружи без --build-arg переменная не задаётся и используется файл-счётчик scripts/.build-number : bash docker compose --profile static build --build-arg BUILD_NUMBER=42 zqwy_web Ускорение сборки: BuildKit, кэши, параллельность Статический образ собирается через BuildKit . Buildx установлен как пользовательский плагин Docker CLI: - ~/.docker/cli-plugins/docker-buildx — buildx v0.39.1 ; - BuildKit демона — v0.32.2 ; - после установки плагина docker build использует buildx, а не legacy builder. Проверка: bash docker buildx version docker buildx ls Legacy builder отправлял в демон весь контекст ~655 МБ, включая src/tracks на каждую сборку. BuildKit передаёт только изменившиеся файлы: при попадании в кэш это ~150 КБ вместо 655 МБ. Кэши Dockerfile - RUN --mount=type=cache,target=/root/.npm — npm-кэш для npm ci и npm install -g serve ; - RUN --mount=type=cache,target=/src/.cache — TiddlyWiki, кэш минификации и кэши electron-builder; - COPY --link — переиспользование слоёв и параллельное копирование; - npm ci --no-audit --no-fund --prefer-offline — меньше сетевых запросов. Cache mounts не попадают в итоговый образ. Их можно очистить командой docker builder prune или ежедневным скриптом ниже . Если плагин buildx потеряется переустановка Docker CLI , его можно поставить локально без sudo: bash mkdir -p ~/.docker/cli-plugins curl -fsSL -o ~/.docker/cli-plugins/docker-buildx \\ https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.linux-amd64 chmod +x ~/.docker/cli-plugins/docker-buildx docker buildx version TiddlyWiki: новая версия подхватывается автоматически По умолчанию TIDDLYWIKI_VERSION=latest . Проверка npm выполняется не чаще раза в 24 часа TIDDLYWIKI_CHECK_INTERVAL=86400 . Это значит: - новая версия TiddlyWiki подхватится при первой сборке после истечения интервала; - повторные обычные сборки в течение суток не ходят в сеть и используют движок из /src/.cache/tiddlywiki ; - если сети нет, используется уже скачанная версия. --no-cache отключает и cache mounts, поэтому в этом режиме отметка о проверке не переиспользуется и TiddlyWiki скачивается заново при каждой такой сборке. Проверить обновление принудительно: bash docker compose --profile static build \\ --build-arg TIDDLYWIKI_CHECK_INTERVAL=0 zqwy_web Зафиксировать конкретную версию воспроизводимая сборка : bash docker compose --profile static build \\ --build-arg TIDDLYWIKI_VERSION=5.4.1 zqwy_web Параллельная сборка scripts/build_dist.sh запускает независимые генераторы параллельно: каталог музыки ─┬─ параллельно с заметками версия сборки ──┘ заметки → TiddlyWiki ─┐ → граф ─┼─ параллельно → индекс ─┘ минификация: xargs -P BUILD_JOBS BUILD_JOBS=0 по умолчанию означает «по числу доступных ядер»; на этой машине это 16 процессов terser/clean-css. Ограничить на слабой машине: bash BUILD_JOBS=4 docker compose --profile static build zqwy_web или docker compose --profile static build --build-arg BUILD_JOBS=4 zqwy_web Кэш минификации по хэшу файлов Минификация terser , clean-css , html-minifier-terser кэшируется в .cache/minify/<подпись /<js|css|html /<sha256 .<ext . Ключ — SHA-256 содержимого конкретного файла, поэтому: - изменился один JS/CSS/HTML — пересобирается только он; - остальные файлы берутся из кэша КЭШ JS: scripts/menu.js в логе ; - подпись кэша включает package-lock.json , версию Node и MINIFY_CACHE_VERSION , поэтому после обновления минификаторов старые результаты не используются; - записи, не использовавшиеся 30 дней, удаляются автоматически. В Docker .cache смонтирован как BuildKit cache mount: кэш переживает пересборку слоя при обычной сборке, но не попадает в образ. --no-cache отключает и cache mounts, поэтому там кэш минификации не используется. Отключить или изменить срок хранения: bash MINIFY_CACHE=0 docker compose --profile static build zqwy_web MINIFY_CACHE_MAX_AGE_DAYS=90 docker compose --profile static build zqwy_web Ежедневная уборка Docker Скрипт scripts/docker-cleanup.sh : - удаляет dangling-образы <none :<none ; - удаляет старые образы проекта zqwy , которые не использует ни один контейнер, старше 24 часов; - чистит build cache старше 7 дней. Образы других проектов и базовые образы node:24-bookworm-slim не затрагиваются. Образы, используемые контейнерами включая остановленные , тоже сохраняются. Ручной запуск и проверка без удаления: bash scripts/docker-cleanup.sh ZQWY_DRY_RUN=1 scripts/docker-cleanup.sh Настройки: | Переменная | По умолчанию | Смысл | |---|---:|---| | ZQWY_IMAGE_PREFIX | zqwy | префикс имён образов проекта | | ZQWY_IMAGE_MAX_AGE_HOURS | 24 | возраст образа для удаления | | ZQWY_BUILD_CACHE_MAX_AGE_HOURS | 168 | возраст build cache; 0 — не чистить | | ZQWY_DRY_RUN | 0 | 1 — только показать действия | Уборка запускается cron-задачей пользователя раз в сутки 04:17 и пишет лог в ~/.local/state/zqwy/docker-cleanup.log . Проверить: bash crontab -l | grep docker-cleanup tail -n 50 ~/.local/state/zqwy/docker-cleanup.log .dockerignore Исключает .git , node_modules , dist , .cache , artifacts , scripts/devtools , логи и .env . scripts/devtools/ не должен попадать в образ: редактор существует только в локальном dev-режиме и на GitHub Pages не выкладывается. src/tracks ~560 МБ сознательно остаётся в контексте: это конечная сборка со всем аудио, и так удобнее собирать одним docker compose build . На тёплых сборках BuildKit не передаёт эти файлы повторно. Полезное Пересоздать статический контейнер после изменения Dockerfile : bash docker compose --profile static up -d --build zqwy_web Если включить bind-mount ./dist:/app/dist:ro , сборка должна делаться на хосте npm run build , иначе контейнер будет отдавать устаревший dist . Каталог dist/ очищается, но не удаляется — иначе bind mount ломается."
+        "en": "Кратко о том, как в проекте собирается и запускается сайт. Два режима в docker-compose.yaml 1. Локальный режим с редактором по умолчанию bash docker compose up http://localhost:3001/dev/modules/wiki/zqwy/ Сервис zqwy_dev запускает node scripts/dev-server.mjs в образе node:24-bookworm-slim . Корень проекта смонтирован в /workspace , поэтому: - правки через ✎ «Редактировать» попадают прямо в хост-файлы src/notes/<en|et|de|ru /... ; - после сохранения dev-сервер пересобирает хостовые dev/modules/wiki/zqwy/ , dev/data/note-graph.json и поисковый индекс; - npm ci и npm run build не нужны — dev-сервер использует только Node. Контейнер работает от UID:GID хоста, чтобы новые файлы не были root-овыми. 2. Статическая собранная версия как на GitHub Pages bash docker compose --profile static up -d http://localhost:3000/ Сервис zqwy_build одноразовый контейнер монтирует репозиторий и выполняет npm test → npm run build → verify_graph , то есть собирает хостовый dist/ . После успешного завершения стартует zqwy_web : он включён в профиль static , собирается из стадии server только serve и читает ./dist через bind-mount. Поэтому порт 3000 показывает свежую хостовую сборку, а отдельный npm run build перед up не нужен. Если сборка упала, zqwy_web не стартует. Редактора в нём нет. Dockerfile multi-stage 1. deps — npm ci с package.json и package-lock.json . 2. test — npm test чистый слой данных заметок и графа . 3. build — COPY --link dev , COPY --link src scripts/ , включая упаковку, уже скопированы на стадии test , затем npm run build && node scripts/verify_graph.mjs dist . Внутри генераторы работают параллельно: каталог музыки и версия — вместе с заметками, затем TiddlyWiki, граф и поисковый индекс — одновременно. 4. server — лёгкий образ только с serve ; его использует docker-compose.yaml , а dist приходит из bind-mount. 5. runtime — автономный образ: копирует dist из build и запускает serve dist -l ${PORT} -n по умолчанию PORT=3000 . Это цель по умолчанию для docker build . . В режиме compose весь src/ доступен сервису zqwy_build через bind-mount: src/notes — источник заметок и графа, src/tracks — аудио для плеера. Поэтому каталог музыки, граф, версия и поисковый индекс пересоздаются при каждом up . Параметры сборки передаются переменными окружения они попадают в zqwy_build , например: bash BUILD_NUMBER=42 docker compose --profile static up -d Без BUILD_NUMBER используется файл-счётчик scripts/.build-number . Ускорение сборки: BuildKit, кэши, параллельность Ниже — про автономный образ docker build . , стадия runtime . Compose собирает только стадию server , поэтому BuildKit-кэши минификации и TiddlyWiki к ней не применяются: хостовый zqwy_build использует .cache/ на хосте. Для автономного образа статический образ собирается через BuildKit . Buildx установлен как пользовательский плагин Docker CLI: - ~/.docker/cli-plugins/docker-buildx — buildx v0.39.1 ; - BuildKit демона — v0.32.2 ; - после установки плагина docker build использует buildx, а не legacy builder. Проверка: bash docker buildx version docker buildx ls Legacy builder отправлял в демон весь контекст ~655 МБ, включая src/tracks на каждую сборку. BuildKit передаёт только изменившиеся файлы: при попадании в кэш это ~150 КБ вместо 655 МБ. Кэши Dockerfile - RUN --mount=type=cache,target=/root/.npm — npm-кэш для npm ci и npm install -g serve ; - RUN --mount=type=cache,target=/src/.cache — TiddlyWiki, кэш минификации и кэши electron-builder; - COPY --link — переиспользование слоёв и параллельное копирование; - npm ci --no-audit --no-fund --prefer-offline — меньше сетевых запросов. Cache mounts не попадают в итоговый образ. Их можно очистить командой docker builder prune или ежедневным скриптом ниже . Если плагин buildx потеряется переустановка Docker CLI , его можно поставить локально без sudo: bash mkdir -p ~/.docker/cli-plugins curl -fsSL -o ~/.docker/cli-plugins/docker-buildx \\ https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.linux-amd64 chmod +x ~/.docker/cli-plugins/docker-buildx docker buildx version TiddlyWiki: новая версия подхватывается автоматически По умолчанию TIDDLYWIKI_VERSION=latest . Проверка npm выполняется не чаще раза в 24 часа TIDDLYWIKI_CHECK_INTERVAL=86400 . Это значит: - новая версия TiddlyWiki подхватится при первой сборке после истечения интервала; - повторные обычные сборки в течение суток не ходят в сеть и используют движок из /src/.cache/tiddlywiki ; - если сети нет, используется уже скачанная версия. --no-cache отключает и cache mounts, поэтому в этом режиме отметка о проверке не переиспользуется и TiddlyWiki скачивается заново при каждой такой сборке. Проверить обновление принудительно: bash TIDDLYWIKI_CHECK_INTERVAL=0 docker compose --profile static up -d Зафиксировать конкретную версию воспроизводимая сборка : bash TIDDLYWIKI_VERSION=5.4.1 docker compose --profile static up -d Для автономного образа те же параметры передаются как --build-arg docker build --target runtime --build-arg TIDDLYWIKI_VERSION=5.4.1 . . Параллельная сборка scripts/build_dist.sh запускает независимые генераторы параллельно: каталог музыки ─┬─ параллельно с заметками версия сборки ──┘ заметки → TiddlyWiki ─┐ → граф ─┼─ параллельно → индекс ─┘ минификация: xargs -P BUILD_JOBS BUILD_JOBS=0 по умолчанию означает «по числу доступных ядер»; на этой машине это 16 процессов terser/clean-css. Ограничить на слабой машине: bash BUILD_JOBS=4 docker compose --profile static up -d или локально BUILD_JOBS=4 npm run build Кэш минификации по хэшу файлов Минификация terser , clean-css , html-minifier-terser кэшируется в .cache/minify/<подпись /<js|css|html /<sha256 .<ext . Ключ — SHA-256 содержимого конкретного файла, поэтому: - изменился один JS/CSS/HTML — пересобирается только он; - остальные файлы берутся из кэша КЭШ JS: scripts/menu.js в логе ; - подпись кэша включает package-lock.json , версию Node и MINIFY_CACHE_VERSION , поэтому после обновления минификаторов старые результаты не используются; - записи, не использовавшиеся 30 дней, удаляются автоматически. В Docker .cache смонтирован как BuildKit cache mount: кэш переживает пересборку слоя при обычной сборке, но не попадает в образ. --no-cache отключает и cache mounts, поэтому там кэш минификации не используется. Отключить или изменить срок хранения: bash MINIFY_CACHE=0 docker compose --profile static up -d MINIFY_CACHE_MAX_AGE_DAYS=90 docker compose --profile static up -d Ежедневная уборка Docker Скрипт scripts/docker-cleanup.sh : - удаляет dangling-образы <none :<none ; - удаляет старые образы проекта zqwy , которые не использует ни один контейнер, старше 24 часов; - чистит build cache старше 7 дней. Образы других проектов и базовые образы node:24-bookworm-slim не затрагиваются. Образы, используемые контейнерами включая остановленные , тоже сохраняются. Ручной запуск и проверка без удаления: bash scripts/docker-cleanup.sh ZQWY_DRY_RUN=1 scripts/docker-cleanup.sh Настройки: | Переменная | По умолчанию | Смысл | |---|---:|---| | ZQWY_IMAGE_PREFIX | zqwy | префикс имён образов проекта | | ZQWY_IMAGE_MAX_AGE_HOURS | 24 | возраст образа для удаления | | ZQWY_BUILD_CACHE_MAX_AGE_HOURS | 168 | возраст build cache; 0 — не чистить | | ZQWY_DRY_RUN | 0 | 1 — только показать действия | Уборка запускается cron-задачей пользователя раз в сутки 04:17 и пишет лог в ~/.local/state/zqwy/docker-cleanup.log . Проверить: bash crontab -l | grep docker-cleanup tail -n 50 ~/.local/state/zqwy/docker-cleanup.log .dockerignore Исключает .git , node_modules , dist , .cache , artifacts , scripts/devtools , логи и .env . scripts/devtools/ не должен попадать в образ: редактор существует только в локальном dev-режиме и на GitHub Pages не выкладывается. src/tracks ~560 МБ сознательно остаётся в контексте: это конечная сборка со всем аудио, и так удобнее собирать одним docker compose build . На тёплых сборках BuildKit не передаёт эти файлы повторно. Полезное Пересоздать статический контейнер после изменения Dockerfile : bash docker compose --profile static up -d --build zqwy_web Каталог ./dist смонтирован в контейнер ./dist:/app/dist:ro . Его наполняет zqwy_build при docker compose --profile static up ; вручную npm run build тоже работает и полезен для локальной проверки. Каталог dist/ очищается сборкой, но не удаляется — иначе bind mount ломается.",
+        "et": "Кратко о том, как в проекте собирается и запускается сайт. Два режима в docker-compose.yaml 1. Локальный режим с редактором по умолчанию bash docker compose up http://localhost:3001/dev/modules/wiki/zqwy/ Сервис zqwy_dev запускает node scripts/dev-server.mjs в образе node:24-bookworm-slim . Корень проекта смонтирован в /workspace , поэтому: - правки через ✎ «Редактировать» попадают прямо в хост-файлы src/notes/<en|et|de|ru /... ; - после сохранения dev-сервер пересобирает хостовые dev/modules/wiki/zqwy/ , dev/data/note-graph.json и поисковый индекс; - npm ci и npm run build не нужны — dev-сервер использует только Node. Контейнер работает от UID:GID хоста, чтобы новые файлы не были root-овыми. 2. Статическая собранная версия как на GitHub Pages bash docker compose --profile static up -d http://localhost:3000/ Сервис zqwy_build одноразовый контейнер монтирует репозиторий и выполняет npm test → npm run build → verify_graph , то есть собирает хостовый dist/ . После успешного завершения стартует zqwy_web : он включён в профиль static , собирается из стадии server только serve и читает ./dist через bind-mount. Поэтому порт 3000 показывает свежую хостовую сборку, а отдельный npm run build перед up не нужен. Если сборка упала, zqwy_web не стартует. Редактора в нём нет. Dockerfile multi-stage 1. deps — npm ci с package.json и package-lock.json . 2. test — npm test чистый слой данных заметок и графа . 3. build — COPY --link dev , COPY --link src scripts/ , включая упаковку, уже скопированы на стадии test , затем npm run build && node scripts/verify_graph.mjs dist . Внутри генераторы работают параллельно: каталог музыки и версия — вместе с заметками, затем TiddlyWiki, граф и поисковый индекс — одновременно. 4. server — лёгкий образ только с serve ; его использует docker-compose.yaml , а dist приходит из bind-mount. 5. runtime — автономный образ: копирует dist из build и запускает serve dist -l ${PORT} -n по умолчанию PORT=3000 . Это цель по умолчанию для docker build . . В режиме compose весь src/ доступен сервису zqwy_build через bind-mount: src/notes — источник заметок и графа, src/tracks — аудио для плеера. Поэтому каталог музыки, граф, версия и поисковый индекс пересоздаются при каждом up . Параметры сборки передаются переменными окружения они попадают в zqwy_build , например: bash BUILD_NUMBER=42 docker compose --profile static up -d Без BUILD_NUMBER используется файл-счётчик scripts/.build-number . Ускорение сборки: BuildKit, кэши, параллельность Ниже — про автономный образ docker build . , стадия runtime . Compose собирает только стадию server , поэтому BuildKit-кэши минификации и TiddlyWiki к ней не применяются: хостовый zqwy_build использует .cache/ на хосте. Для автономного образа статический образ собирается через BuildKit . Buildx установлен как пользовательский плагин Docker CLI: - ~/.docker/cli-plugins/docker-buildx — buildx v0.39.1 ; - BuildKit демона — v0.32.2 ; - после установки плагина docker build использует buildx, а не legacy builder. Проверка: bash docker buildx version docker buildx ls Legacy builder отправлял в демон весь контекст ~655 МБ, включая src/tracks на каждую сборку. BuildKit передаёт только изменившиеся файлы: при попадании в кэш это ~150 КБ вместо 655 МБ. Кэши Dockerfile - RUN --mount=type=cache,target=/root/.npm — npm-кэш для npm ci и npm install -g serve ; - RUN --mount=type=cache,target=/src/.cache — TiddlyWiki, кэш минификации и кэши electron-builder; - COPY --link — переиспользование слоёв и параллельное копирование; - npm ci --no-audit --no-fund --prefer-offline — меньше сетевых запросов. Cache mounts не попадают в итоговый образ. Их можно очистить командой docker builder prune или ежедневным скриптом ниже . Если плагин buildx потеряется переустановка Docker CLI , его можно поставить локально без sudo: bash mkdir -p ~/.docker/cli-plugins curl -fsSL -o ~/.docker/cli-plugins/docker-buildx \\ https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.linux-amd64 chmod +x ~/.docker/cli-plugins/docker-buildx docker buildx version TiddlyWiki: новая версия подхватывается автоматически По умолчанию TIDDLYWIKI_VERSION=latest . Проверка npm выполняется не чаще раза в 24 часа TIDDLYWIKI_CHECK_INTERVAL=86400 . Это значит: - новая версия TiddlyWiki подхватится при первой сборке после истечения интервала; - повторные обычные сборки в течение суток не ходят в сеть и используют движок из /src/.cache/tiddlywiki ; - если сети нет, используется уже скачанная версия. --no-cache отключает и cache mounts, поэтому в этом режиме отметка о проверке не переиспользуется и TiddlyWiki скачивается заново при каждой такой сборке. Проверить обновление принудительно: bash TIDDLYWIKI_CHECK_INTERVAL=0 docker compose --profile static up -d Зафиксировать конкретную версию воспроизводимая сборка : bash TIDDLYWIKI_VERSION=5.4.1 docker compose --profile static up -d Для автономного образа те же параметры передаются как --build-arg docker build --target runtime --build-arg TIDDLYWIKI_VERSION=5.4.1 . . Параллельная сборка scripts/build_dist.sh запускает независимые генераторы параллельно: каталог музыки ─┬─ параллельно с заметками версия сборки ──┘ заметки → TiddlyWiki ─┐ → граф ─┼─ параллельно → индекс ─┘ минификация: xargs -P BUILD_JOBS BUILD_JOBS=0 по умолчанию означает «по числу доступных ядер»; на этой машине это 16 процессов terser/clean-css. Ограничить на слабой машине: bash BUILD_JOBS=4 docker compose --profile static up -d или локально BUILD_JOBS=4 npm run build Кэш минификации по хэшу файлов Минификация terser , clean-css , html-minifier-terser кэшируется в .cache/minify/<подпись /<js|css|html /<sha256 .<ext . Ключ — SHA-256 содержимого конкретного файла, поэтому: - изменился один JS/CSS/HTML — пересобирается только он; - остальные файлы берутся из кэша КЭШ JS: scripts/menu.js в логе ; - подпись кэша включает package-lock.json , версию Node и MINIFY_CACHE_VERSION , поэтому после обновления минификаторов старые результаты не используются; - записи, не использовавшиеся 30 дней, удаляются автоматически. В Docker .cache смонтирован как BuildKit cache mount: кэш переживает пересборку слоя при обычной сборке, но не попадает в образ. --no-cache отключает и cache mounts, поэтому там кэш минификации не используется. Отключить или изменить срок хранения: bash MINIFY_CACHE=0 docker compose --profile static up -d MINIFY_CACHE_MAX_AGE_DAYS=90 docker compose --profile static up -d Ежедневная уборка Docker Скрипт scripts/docker-cleanup.sh : - удаляет dangling-образы <none :<none ; - удаляет старые образы проекта zqwy , которые не использует ни один контейнер, старше 24 часов; - чистит build cache старше 7 дней. Образы других проектов и базовые образы node:24-bookworm-slim не затрагиваются. Образы, используемые контейнерами включая остановленные , тоже сохраняются. Ручной запуск и проверка без удаления: bash scripts/docker-cleanup.sh ZQWY_DRY_RUN=1 scripts/docker-cleanup.sh Настройки: | Переменная | По умолчанию | Смысл | |---|---:|---| | ZQWY_IMAGE_PREFIX | zqwy | префикс имён образов проекта | | ZQWY_IMAGE_MAX_AGE_HOURS | 24 | возраст образа для удаления | | ZQWY_BUILD_CACHE_MAX_AGE_HOURS | 168 | возраст build cache; 0 — не чистить | | ZQWY_DRY_RUN | 0 | 1 — только показать действия | Уборка запускается cron-задачей пользователя раз в сутки 04:17 и пишет лог в ~/.local/state/zqwy/docker-cleanup.log . Проверить: bash crontab -l | grep docker-cleanup tail -n 50 ~/.local/state/zqwy/docker-cleanup.log .dockerignore Исключает .git , node_modules , dist , .cache , artifacts , scripts/devtools , логи и .env . scripts/devtools/ не должен попадать в образ: редактор существует только в локальном dev-режиме и на GitHub Pages не выкладывается. src/tracks ~560 МБ сознательно остаётся в контексте: это конечная сборка со всем аудио, и так удобнее собирать одним docker compose build . На тёплых сборках BuildKit не передаёт эти файлы повторно. Полезное Пересоздать статический контейнер после изменения Dockerfile : bash docker compose --profile static up -d --build zqwy_web Каталог ./dist смонтирован в контейнер ./dist:/app/dist:ro . Его наполняет zqwy_build при docker compose --profile static up ; вручную npm run build тоже работает и полезен для локальной проверки. Каталог dist/ очищается сборкой, но не удаляется — иначе bind mount ломается.",
+        "de": "Кратко о том, как в проекте собирается и запускается сайт. Два режима в docker-compose.yaml 1. Локальный режим с редактором по умолчанию bash docker compose up http://localhost:3001/dev/modules/wiki/zqwy/ Сервис zqwy_dev запускает node scripts/dev-server.mjs в образе node:24-bookworm-slim . Корень проекта смонтирован в /workspace , поэтому: - правки через ✎ «Редактировать» попадают прямо в хост-файлы src/notes/<en|et|de|ru /... ; - после сохранения dev-сервер пересобирает хостовые dev/modules/wiki/zqwy/ , dev/data/note-graph.json и поисковый индекс; - npm ci и npm run build не нужны — dev-сервер использует только Node. Контейнер работает от UID:GID хоста, чтобы новые файлы не были root-овыми. 2. Статическая собранная версия как на GitHub Pages bash docker compose --profile static up -d http://localhost:3000/ Сервис zqwy_build одноразовый контейнер монтирует репозиторий и выполняет npm test → npm run build → verify_graph , то есть собирает хостовый dist/ . После успешного завершения стартует zqwy_web : он включён в профиль static , собирается из стадии server только serve и читает ./dist через bind-mount. Поэтому порт 3000 показывает свежую хостовую сборку, а отдельный npm run build перед up не нужен. Если сборка упала, zqwy_web не стартует. Редактора в нём нет. Dockerfile multi-stage 1. deps — npm ci с package.json и package-lock.json . 2. test — npm test чистый слой данных заметок и графа . 3. build — COPY --link dev , COPY --link src scripts/ , включая упаковку, уже скопированы на стадии test , затем npm run build && node scripts/verify_graph.mjs dist . Внутри генераторы работают параллельно: каталог музыки и версия — вместе с заметками, затем TiddlyWiki, граф и поисковый индекс — одновременно. 4. server — лёгкий образ только с serve ; его использует docker-compose.yaml , а dist приходит из bind-mount. 5. runtime — автономный образ: копирует dist из build и запускает serve dist -l ${PORT} -n по умолчанию PORT=3000 . Это цель по умолчанию для docker build . . В режиме compose весь src/ доступен сервису zqwy_build через bind-mount: src/notes — источник заметок и графа, src/tracks — аудио для плеера. Поэтому каталог музыки, граф, версия и поисковый индекс пересоздаются при каждом up . Параметры сборки передаются переменными окружения они попадают в zqwy_build , например: bash BUILD_NUMBER=42 docker compose --profile static up -d Без BUILD_NUMBER используется файл-счётчик scripts/.build-number . Ускорение сборки: BuildKit, кэши, параллельность Ниже — про автономный образ docker build . , стадия runtime . Compose собирает только стадию server , поэтому BuildKit-кэши минификации и TiddlyWiki к ней не применяются: хостовый zqwy_build использует .cache/ на хосте. Для автономного образа статический образ собирается через BuildKit . Buildx установлен как пользовательский плагин Docker CLI: - ~/.docker/cli-plugins/docker-buildx — buildx v0.39.1 ; - BuildKit демона — v0.32.2 ; - после установки плагина docker build использует buildx, а не legacy builder. Проверка: bash docker buildx version docker buildx ls Legacy builder отправлял в демон весь контекст ~655 МБ, включая src/tracks на каждую сборку. BuildKit передаёт только изменившиеся файлы: при попадании в кэш это ~150 КБ вместо 655 МБ. Кэши Dockerfile - RUN --mount=type=cache,target=/root/.npm — npm-кэш для npm ci и npm install -g serve ; - RUN --mount=type=cache,target=/src/.cache — TiddlyWiki, кэш минификации и кэши electron-builder; - COPY --link — переиспользование слоёв и параллельное копирование; - npm ci --no-audit --no-fund --prefer-offline — меньше сетевых запросов. Cache mounts не попадают в итоговый образ. Их можно очистить командой docker builder prune или ежедневным скриптом ниже . Если плагин buildx потеряется переустановка Docker CLI , его можно поставить локально без sudo: bash mkdir -p ~/.docker/cli-plugins curl -fsSL -o ~/.docker/cli-plugins/docker-buildx \\ https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.linux-amd64 chmod +x ~/.docker/cli-plugins/docker-buildx docker buildx version TiddlyWiki: новая версия подхватывается автоматически По умолчанию TIDDLYWIKI_VERSION=latest . Проверка npm выполняется не чаще раза в 24 часа TIDDLYWIKI_CHECK_INTERVAL=86400 . Это значит: - новая версия TiddlyWiki подхватится при первой сборке после истечения интервала; - повторные обычные сборки в течение суток не ходят в сеть и используют движок из /src/.cache/tiddlywiki ; - если сети нет, используется уже скачанная версия. --no-cache отключает и cache mounts, поэтому в этом режиме отметка о проверке не переиспользуется и TiddlyWiki скачивается заново при каждой такой сборке. Проверить обновление принудительно: bash TIDDLYWIKI_CHECK_INTERVAL=0 docker compose --profile static up -d Зафиксировать конкретную версию воспроизводимая сборка : bash TIDDLYWIKI_VERSION=5.4.1 docker compose --profile static up -d Для автономного образа те же параметры передаются как --build-arg docker build --target runtime --build-arg TIDDLYWIKI_VERSION=5.4.1 . . Параллельная сборка scripts/build_dist.sh запускает независимые генераторы параллельно: каталог музыки ─┬─ параллельно с заметками версия сборки ──┘ заметки → TiddlyWiki ─┐ → граф ─┼─ параллельно → индекс ─┘ минификация: xargs -P BUILD_JOBS BUILD_JOBS=0 по умолчанию означает «по числу доступных ядер»; на этой машине это 16 процессов terser/clean-css. Ограничить на слабой машине: bash BUILD_JOBS=4 docker compose --profile static up -d или локально BUILD_JOBS=4 npm run build Кэш минификации по хэшу файлов Минификация terser , clean-css , html-minifier-terser кэшируется в .cache/minify/<подпись /<js|css|html /<sha256 .<ext . Ключ — SHA-256 содержимого конкретного файла, поэтому: - изменился один JS/CSS/HTML — пересобирается только он; - остальные файлы берутся из кэша КЭШ JS: scripts/menu.js в логе ; - подпись кэша включает package-lock.json , версию Node и MINIFY_CACHE_VERSION , поэтому после обновления минификаторов старые результаты не используются; - записи, не использовавшиеся 30 дней, удаляются автоматически. В Docker .cache смонтирован как BuildKit cache mount: кэш переживает пересборку слоя при обычной сборке, но не попадает в образ. --no-cache отключает и cache mounts, поэтому там кэш минификации не используется. Отключить или изменить срок хранения: bash MINIFY_CACHE=0 docker compose --profile static up -d MINIFY_CACHE_MAX_AGE_DAYS=90 docker compose --profile static up -d Ежедневная уборка Docker Скрипт scripts/docker-cleanup.sh : - удаляет dangling-образы <none :<none ; - удаляет старые образы проекта zqwy , которые не использует ни один контейнер, старше 24 часов; - чистит build cache старше 7 дней. Образы других проектов и базовые образы node:24-bookworm-slim не затрагиваются. Образы, используемые контейнерами включая остановленные , тоже сохраняются. Ручной запуск и проверка без удаления: bash scripts/docker-cleanup.sh ZQWY_DRY_RUN=1 scripts/docker-cleanup.sh Настройки: | Переменная | По умолчанию | Смысл | |---|---:|---| | ZQWY_IMAGE_PREFIX | zqwy | префикс имён образов проекта | | ZQWY_IMAGE_MAX_AGE_HOURS | 24 | возраст образа для удаления | | ZQWY_BUILD_CACHE_MAX_AGE_HOURS | 168 | возраст build cache; 0 — не чистить | | ZQWY_DRY_RUN | 0 | 1 — только показать действия | Уборка запускается cron-задачей пользователя раз в сутки 04:17 и пишет лог в ~/.local/state/zqwy/docker-cleanup.log . Проверить: bash crontab -l | grep docker-cleanup tail -n 50 ~/.local/state/zqwy/docker-cleanup.log .dockerignore Исключает .git , node_modules , dist , .cache , artifacts , scripts/devtools , логи и .env . scripts/devtools/ не должен попадать в образ: редактор существует только в локальном dev-режиме и на GitHub Pages не выкладывается. src/tracks ~560 МБ сознательно остаётся в контексте: это конечная сборка со всем аудио, и так удобнее собирать одним docker compose build . На тёплых сборках BuildKit не передаёт эти файлы повторно. Полезное Пересоздать статический контейнер после изменения Dockerfile : bash docker compose --profile static up -d --build zqwy_web Каталог ./dist смонтирован в контейнер ./dist:/app/dist:ro . Его наполняет zqwy_build при docker compose --profile static up ; вручную npm run build тоже работает и полезен для локальной проверки. Каталог dist/ очищается сборкой, но не удаляется — иначе bind mount ломается.",
+        "myv": "Кратко о том, как в проекте собирается и запускается сайт. Два режима в docker-compose.yaml 1. Локальный режим с редактором по умолчанию bash docker compose up http://localhost:3001/dev/modules/wiki/zqwy/ Сервис zqwy_dev запускает node scripts/dev-server.mjs в образе node:24-bookworm-slim . Корень проекта смонтирован в /workspace , поэтому: - правки через ✎ «Редактировать» попадают прямо в хост-файлы src/notes/<en|et|de|ru /... ; - после сохранения dev-сервер пересобирает хостовые dev/modules/wiki/zqwy/ , dev/data/note-graph.json и поисковый индекс; - npm ci и npm run build не нужны — dev-сервер использует только Node. Контейнер работает от UID:GID хоста, чтобы новые файлы не были root-овыми. 2. Статическая собранная версия как на GitHub Pages bash docker compose --profile static up -d http://localhost:3000/ Сервис zqwy_build одноразовый контейнер монтирует репозиторий и выполняет npm test → npm run build → verify_graph , то есть собирает хостовый dist/ . После успешного завершения стартует zqwy_web : он включён в профиль static , собирается из стадии server только serve и читает ./dist через bind-mount. Поэтому порт 3000 показывает свежую хостовую сборку, а отдельный npm run build перед up не нужен. Если сборка упала, zqwy_web не стартует. Редактора в нём нет. Dockerfile multi-stage 1. deps — npm ci с package.json и package-lock.json . 2. test — npm test чистый слой данных заметок и графа . 3. build — COPY --link dev , COPY --link src scripts/ , включая упаковку, уже скопированы на стадии test , затем npm run build && node scripts/verify_graph.mjs dist . Внутри генераторы работают параллельно: каталог музыки и версия — вместе с заметками, затем TiddlyWiki, граф и поисковый индекс — одновременно. 4. server — лёгкий образ только с serve ; его использует docker-compose.yaml , а dist приходит из bind-mount. 5. runtime — автономный образ: копирует dist из build и запускает serve dist -l ${PORT} -n по умолчанию PORT=3000 . Это цель по умолчанию для docker build . . В режиме compose весь src/ доступен сервису zqwy_build через bind-mount: src/notes — источник заметок и графа, src/tracks — аудио для плеера. Поэтому каталог музыки, граф, версия и поисковый индекс пересоздаются при каждом up . Параметры сборки передаются переменными окружения они попадают в zqwy_build , например: bash BUILD_NUMBER=42 docker compose --profile static up -d Без BUILD_NUMBER используется файл-счётчик scripts/.build-number . Ускорение сборки: BuildKit, кэши, параллельность Ниже — про автономный образ docker build . , стадия runtime . Compose собирает только стадию server , поэтому BuildKit-кэши минификации и TiddlyWiki к ней не применяются: хостовый zqwy_build использует .cache/ на хосте. Для автономного образа статический образ собирается через BuildKit . Buildx установлен как пользовательский плагин Docker CLI: - ~/.docker/cli-plugins/docker-buildx — buildx v0.39.1 ; - BuildKit демона — v0.32.2 ; - после установки плагина docker build использует buildx, а не legacy builder. Проверка: bash docker buildx version docker buildx ls Legacy builder отправлял в демон весь контекст ~655 МБ, включая src/tracks на каждую сборку. BuildKit передаёт только изменившиеся файлы: при попадании в кэш это ~150 КБ вместо 655 МБ. Кэши Dockerfile - RUN --mount=type=cache,target=/root/.npm — npm-кэш для npm ci и npm install -g serve ; - RUN --mount=type=cache,target=/src/.cache — TiddlyWiki, кэш минификации и кэши electron-builder; - COPY --link — переиспользование слоёв и параллельное копирование; - npm ci --no-audit --no-fund --prefer-offline — меньше сетевых запросов. Cache mounts не попадают в итоговый образ. Их можно очистить командой docker builder prune или ежедневным скриптом ниже . Если плагин buildx потеряется переустановка Docker CLI , его можно поставить локально без sudo: bash mkdir -p ~/.docker/cli-plugins curl -fsSL -o ~/.docker/cli-plugins/docker-buildx \\ https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.linux-amd64 chmod +x ~/.docker/cli-plugins/docker-buildx docker buildx version TiddlyWiki: новая версия подхватывается автоматически По умолчанию TIDDLYWIKI_VERSION=latest . Проверка npm выполняется не чаще раза в 24 часа TIDDLYWIKI_CHECK_INTERVAL=86400 . Это значит: - новая версия TiddlyWiki подхватится при первой сборке после истечения интервала; - повторные обычные сборки в течение суток не ходят в сеть и используют движок из /src/.cache/tiddlywiki ; - если сети нет, используется уже скачанная версия. --no-cache отключает и cache mounts, поэтому в этом режиме отметка о проверке не переиспользуется и TiddlyWiki скачивается заново при каждой такой сборке. Проверить обновление принудительно: bash TIDDLYWIKI_CHECK_INTERVAL=0 docker compose --profile static up -d Зафиксировать конкретную версию воспроизводимая сборка : bash TIDDLYWIKI_VERSION=5.4.1 docker compose --profile static up -d Для автономного образа те же параметры передаются как --build-arg docker build --target runtime --build-arg TIDDLYWIKI_VERSION=5.4.1 . . Параллельная сборка scripts/build_dist.sh запускает независимые генераторы параллельно: каталог музыки ─┬─ параллельно с заметками версия сборки ──┘ заметки → TiddlyWiki ─┐ → граф ─┼─ параллельно → индекс ─┘ минификация: xargs -P BUILD_JOBS BUILD_JOBS=0 по умолчанию означает «по числу доступных ядер»; на этой машине это 16 процессов terser/clean-css. Ограничить на слабой машине: bash BUILD_JOBS=4 docker compose --profile static up -d или локально BUILD_JOBS=4 npm run build Кэш минификации по хэшу файлов Минификация terser , clean-css , html-minifier-terser кэшируется в .cache/minify/<подпись /<js|css|html /<sha256 .<ext . Ключ — SHA-256 содержимого конкретного файла, поэтому: - изменился один JS/CSS/HTML — пересобирается только он; - остальные файлы берутся из кэша КЭШ JS: scripts/menu.js в логе ; - подпись кэша включает package-lock.json , версию Node и MINIFY_CACHE_VERSION , поэтому после обновления минификаторов старые результаты не используются; - записи, не использовавшиеся 30 дней, удаляются автоматически. В Docker .cache смонтирован как BuildKit cache mount: кэш переживает пересборку слоя при обычной сборке, но не попадает в образ. --no-cache отключает и cache mounts, поэтому там кэш минификации не используется. Отключить или изменить срок хранения: bash MINIFY_CACHE=0 docker compose --profile static up -d MINIFY_CACHE_MAX_AGE_DAYS=90 docker compose --profile static up -d Ежедневная уборка Docker Скрипт scripts/docker-cleanup.sh : - удаляет dangling-образы <none :<none ; - удаляет старые образы проекта zqwy , которые не использует ни один контейнер, старше 24 часов; - чистит build cache старше 7 дней. Образы других проектов и базовые образы node:24-bookworm-slim не затрагиваются. Образы, используемые контейнерами включая остановленные , тоже сохраняются. Ручной запуск и проверка без удаления: bash scripts/docker-cleanup.sh ZQWY_DRY_RUN=1 scripts/docker-cleanup.sh Настройки: | Переменная | По умолчанию | Смысл | |---|---:|---| | ZQWY_IMAGE_PREFIX | zqwy | префикс имён образов проекта | | ZQWY_IMAGE_MAX_AGE_HOURS | 24 | возраст образа для удаления | | ZQWY_BUILD_CACHE_MAX_AGE_HOURS | 168 | возраст build cache; 0 — не чистить | | ZQWY_DRY_RUN | 0 | 1 — только показать действия | Уборка запускается cron-задачей пользователя раз в сутки 04:17 и пишет лог в ~/.local/state/zqwy/docker-cleanup.log . Проверить: bash crontab -l | grep docker-cleanup tail -n 50 ~/.local/state/zqwy/docker-cleanup.log .dockerignore Исключает .git , node_modules , dist , .cache , artifacts , scripts/devtools , логи и .env . scripts/devtools/ не должен попадать в образ: редактор существует только в локальном dev-режиме и на GitHub Pages не выкладывается. src/tracks ~560 МБ сознательно остаётся в контексте: это конечная сборка со всем аудио, и так удобнее собирать одним docker compose build . На тёплых сборках BuildKit не передаёт эти файлы повторно. Полезное Пересоздать статический контейнер после изменения Dockerfile : bash docker compose --profile static up -d --build zqwy_web Каталог ./dist смонтирован в контейнер ./dist:/app/dist:ro . Его наполняет zqwy_build при docker compose --profile static up ; вручную npm run build тоже работает и полезен для локальной проверки. Каталог dist/ очищается сборкой, но не удаляется — иначе bind mount ломается.",
+        "ru": "Кратко о том, как в проекте собирается и запускается сайт. Два режима в docker-compose.yaml 1. Локальный режим с редактором по умолчанию bash docker compose up http://localhost:3001/dev/modules/wiki/zqwy/ Сервис zqwy_dev запускает node scripts/dev-server.mjs в образе node:24-bookworm-slim . Корень проекта смонтирован в /workspace , поэтому: - правки через ✎ «Редактировать» попадают прямо в хост-файлы src/notes/<en|et|de|ru /... ; - после сохранения dev-сервер пересобирает хостовые dev/modules/wiki/zqwy/ , dev/data/note-graph.json и поисковый индекс; - npm ci и npm run build не нужны — dev-сервер использует только Node. Контейнер работает от UID:GID хоста, чтобы новые файлы не были root-овыми. 2. Статическая собранная версия как на GitHub Pages bash docker compose --profile static up -d http://localhost:3000/ Сервис zqwy_build одноразовый контейнер монтирует репозиторий и выполняет npm test → npm run build → verify_graph , то есть собирает хостовый dist/ . После успешного завершения стартует zqwy_web : он включён в профиль static , собирается из стадии server только serve и читает ./dist через bind-mount. Поэтому порт 3000 показывает свежую хостовую сборку, а отдельный npm run build перед up не нужен. Если сборка упала, zqwy_web не стартует. Редактора в нём нет. Dockerfile multi-stage 1. deps — npm ci с package.json и package-lock.json . 2. test — npm test чистый слой данных заметок и графа . 3. build — COPY --link dev , COPY --link src scripts/ , включая упаковку, уже скопированы на стадии test , затем npm run build && node scripts/verify_graph.mjs dist . Внутри генераторы работают параллельно: каталог музыки и версия — вместе с заметками, затем TiddlyWiki, граф и поисковый индекс — одновременно. 4. server — лёгкий образ только с serve ; его использует docker-compose.yaml , а dist приходит из bind-mount. 5. runtime — автономный образ: копирует dist из build и запускает serve dist -l ${PORT} -n по умолчанию PORT=3000 . Это цель по умолчанию для docker build . . В режиме compose весь src/ доступен сервису zqwy_build через bind-mount: src/notes — источник заметок и графа, src/tracks — аудио для плеера. Поэтому каталог музыки, граф, версия и поисковый индекс пересоздаются при каждом up . Параметры сборки передаются переменными окружения они попадают в zqwy_build , например: bash BUILD_NUMBER=42 docker compose --profile static up -d Без BUILD_NUMBER используется файл-счётчик scripts/.build-number . Ускорение сборки: BuildKit, кэши, параллельность Ниже — про автономный образ docker build . , стадия runtime . Compose собирает только стадию server , поэтому BuildKit-кэши минификации и TiddlyWiki к ней не применяются: хостовый zqwy_build использует .cache/ на хосте. Для автономного образа статический образ собирается через BuildKit . Buildx установлен как пользовательский плагин Docker CLI: - ~/.docker/cli-plugins/docker-buildx — buildx v0.39.1 ; - BuildKit демона — v0.32.2 ; - после установки плагина docker build использует buildx, а не legacy builder. Проверка: bash docker buildx version docker buildx ls Legacy builder отправлял в демон весь контекст ~655 МБ, включая src/tracks на каждую сборку. BuildKit передаёт только изменившиеся файлы: при попадании в кэш это ~150 КБ вместо 655 МБ. Кэши Dockerfile - RUN --mount=type=cache,target=/root/.npm — npm-кэш для npm ci и npm install -g serve ; - RUN --mount=type=cache,target=/src/.cache — TiddlyWiki, кэш минификации и кэши electron-builder; - COPY --link — переиспользование слоёв и параллельное копирование; - npm ci --no-audit --no-fund --prefer-offline — меньше сетевых запросов. Cache mounts не попадают в итоговый образ. Их можно очистить командой docker builder prune или ежедневным скриптом ниже . Если плагин buildx потеряется переустановка Docker CLI , его можно поставить локально без sudo: bash mkdir -p ~/.docker/cli-plugins curl -fsSL -o ~/.docker/cli-plugins/docker-buildx \\ https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.linux-amd64 chmod +x ~/.docker/cli-plugins/docker-buildx docker buildx version TiddlyWiki: новая версия подхватывается автоматически По умолчанию TIDDLYWIKI_VERSION=latest . Проверка npm выполняется не чаще раза в 24 часа TIDDLYWIKI_CHECK_INTERVAL=86400 . Это значит: - новая версия TiddlyWiki подхватится при первой сборке после истечения интервала; - повторные обычные сборки в течение суток не ходят в сеть и используют движок из /src/.cache/tiddlywiki ; - если сети нет, используется уже скачанная версия. --no-cache отключает и cache mounts, поэтому в этом режиме отметка о проверке не переиспользуется и TiddlyWiki скачивается заново при каждой такой сборке. Проверить обновление принудительно: bash TIDDLYWIKI_CHECK_INTERVAL=0 docker compose --profile static up -d Зафиксировать конкретную версию воспроизводимая сборка : bash TIDDLYWIKI_VERSION=5.4.1 docker compose --profile static up -d Для автономного образа те же параметры передаются как --build-arg docker build --target runtime --build-arg TIDDLYWIKI_VERSION=5.4.1 . . Параллельная сборка scripts/build_dist.sh запускает независимые генераторы параллельно: каталог музыки ─┬─ параллельно с заметками версия сборки ──┘ заметки → TiddlyWiki ─┐ → граф ─┼─ параллельно → индекс ─┘ минификация: xargs -P BUILD_JOBS BUILD_JOBS=0 по умолчанию означает «по числу доступных ядер»; на этой машине это 16 процессов terser/clean-css. Ограничить на слабой машине: bash BUILD_JOBS=4 docker compose --profile static up -d или локально BUILD_JOBS=4 npm run build Кэш минификации по хэшу файлов Минификация terser , clean-css , html-minifier-terser кэшируется в .cache/minify/<подпись /<js|css|html /<sha256 .<ext . Ключ — SHA-256 содержимого конкретного файла, поэтому: - изменился один JS/CSS/HTML — пересобирается только он; - остальные файлы берутся из кэша КЭШ JS: scripts/menu.js в логе ; - подпись кэша включает package-lock.json , версию Node и MINIFY_CACHE_VERSION , поэтому после обновления минификаторов старые результаты не используются; - записи, не использовавшиеся 30 дней, удаляются автоматически. В Docker .cache смонтирован как BuildKit cache mount: кэш переживает пересборку слоя при обычной сборке, но не попадает в образ. --no-cache отключает и cache mounts, поэтому там кэш минификации не используется. Отключить или изменить срок хранения: bash MINIFY_CACHE=0 docker compose --profile static up -d MINIFY_CACHE_MAX_AGE_DAYS=90 docker compose --profile static up -d Ежедневная уборка Docker Скрипт scripts/docker-cleanup.sh : - удаляет dangling-образы <none :<none ; - удаляет старые образы проекта zqwy , которые не использует ни один контейнер, старше 24 часов; - чистит build cache старше 7 дней. Образы других проектов и базовые образы node:24-bookworm-slim не затрагиваются. Образы, используемые контейнерами включая остановленные , тоже сохраняются. Ручной запуск и проверка без удаления: bash scripts/docker-cleanup.sh ZQWY_DRY_RUN=1 scripts/docker-cleanup.sh Настройки: | Переменная | По умолчанию | Смысл | |---|---:|---| | ZQWY_IMAGE_PREFIX | zqwy | префикс имён образов проекта | | ZQWY_IMAGE_MAX_AGE_HOURS | 24 | возраст образа для удаления | | ZQWY_BUILD_CACHE_MAX_AGE_HOURS | 168 | возраст build cache; 0 — не чистить | | ZQWY_DRY_RUN | 0 | 1 — только показать действия | Уборка запускается cron-задачей пользователя раз в сутки 04:17 и пишет лог в ~/.local/state/zqwy/docker-cleanup.log . Проверить: bash crontab -l | grep docker-cleanup tail -n 50 ~/.local/state/zqwy/docker-cleanup.log .dockerignore Исключает .git , node_modules , dist , .cache , artifacts , scripts/devtools , логи и .env . scripts/devtools/ не должен попадать в образ: редактор существует только в локальном dev-режиме и на GitHub Pages не выкладывается. src/tracks ~560 МБ сознательно остаётся в контексте: это конечная сборка со всем аудио, и так удобнее собирать одним docker compose build . На тёплых сборках BuildKit не передаёт эти файлы повторно. Полезное Пересоздать статический контейнер после изменения Dockerfile : bash docker compose --profile static up -d --build zqwy_web Каталог ./dist смонтирован в контейнер ./dist:/app/dist:ro . Его наполняет zqwy_build при docker compose --profile static up ; вручную npm run build тоже работает и полезен для локальной проверки. Каталог dist/ очищается сборкой, но не удаляется — иначе bind mount ломается."
       },
       "category": "Заметки / it / docker",
       "type": "note",
@@ -243,7 +243,7 @@
         "myv": "Ubuntu Studio",
         "ru": "ubuntu_studio"
       },
-      "path": "./wiki/zqwy/it-linux-ubuntu-studio.html",
+      "path": "./modules/wiki/zqwy/it-linux-ubuntu-studio.html",
       "section": "it/linux",
       "sectionI18n": {
         "en": "it / linux",
@@ -282,7 +282,7 @@
         "myv": "sel4",
         "ru": "sel4"
       },
-      "path": "./wiki/zqwy/it-os-sel4.html",
+      "path": "./modules/wiki/zqwy/it-os-sel4.html",
       "section": "it/os",
       "sectionI18n": {
         "en": "it / os",
@@ -321,7 +321,7 @@
         "myv": "opendaw",
         "ru": "opendaw"
       },
-      "path": "./wiki/zqwy/it-software-daw-opendaw.html",
+      "path": "./modules/wiki/zqwy/it-software-daw-opendaw.html",
       "section": "it/software/daw",
       "sectionI18n": {
         "en": "it / software / daw",
@@ -361,7 +361,7 @@
         "myv": "Delta Chat",
         "ru": "deltachat"
       },
-      "path": "./wiki/zqwy/it-software-messangers-deltachat.html",
+      "path": "./modules/wiki/zqwy/it-software-messangers-deltachat.html",
       "section": "it/software/messangers",
       "sectionI18n": {
         "en": "it / software / messangers",
@@ -401,7 +401,7 @@
         "myv": "discord",
         "ru": "discord"
       },
-      "path": "./wiki/zqwy/it-software-messangers-discord.html",
+      "path": "./modules/wiki/zqwy/it-software-messangers-discord.html",
       "section": "it/software/messangers",
       "sectionI18n": {
         "en": "it / software / messangers",
@@ -441,7 +441,7 @@
         "myv": "jabber",
         "ru": "jabber"
       },
-      "path": "./wiki/zqwy/it-software-messangers-jabber.html",
+      "path": "./modules/wiki/zqwy/it-software-messangers-jabber.html",
       "section": "it/software/messangers",
       "sectionI18n": {
         "en": "it / software / messangers",
@@ -481,7 +481,7 @@
         "myv": "matrix",
         "ru": "matrix"
       },
-      "path": "./wiki/zqwy/it-software-messangers-matrix.html",
+      "path": "./modules/wiki/zqwy/it-software-messangers-matrix.html",
       "section": "it/software/messangers",
       "sectionI18n": {
         "en": "it / software / messangers",
@@ -521,7 +521,7 @@
         "myv": "simplex",
         "ru": "simplex"
       },
-      "path": "./wiki/zqwy/it-software-messangers-simplex.html",
+      "path": "./modules/wiki/zqwy/it-software-messangers-simplex.html",
       "section": "it/software/messangers",
       "sectionI18n": {
         "en": "it / software / messangers",
@@ -561,7 +561,7 @@
         "myv": "skype",
         "ru": "skype"
       },
-      "path": "./wiki/zqwy/it-software-messangers-skype.html",
+      "path": "./modules/wiki/zqwy/it-software-messangers-skype.html",
       "section": "it/software/messangers",
       "sectionI18n": {
         "en": "it / software / messangers",
@@ -601,7 +601,7 @@
         "myv": "summary",
         "ru": "summary"
       },
-      "path": "./wiki/zqwy/it-software-messangers-summary.html",
+      "path": "./modules/wiki/zqwy/it-software-messangers-summary.html",
       "section": "it/software/messangers",
       "sectionI18n": {
         "en": "it / software / messangers",
@@ -641,7 +641,7 @@
         "myv": "talk",
         "ru": "talk"
       },
-      "path": "./wiki/zqwy/it-software-messangers-talk.html",
+      "path": "./modules/wiki/zqwy/it-software-messangers-talk.html",
       "section": "it/software/messangers",
       "sectionI18n": {
         "en": "it / software / messangers",
@@ -681,7 +681,7 @@
         "myv": "teamspeak",
         "ru": "teamspeak"
       },
-      "path": "./wiki/zqwy/it-software-messangers-teamspeak.html",
+      "path": "./modules/wiki/zqwy/it-software-messangers-teamspeak.html",
       "section": "it/software/messangers",
       "sectionI18n": {
         "en": "it / software / messangers",
@@ -721,7 +721,7 @@
         "myv": "telegram",
         "ru": "telegram"
       },
-      "path": "./wiki/zqwy/it-software-messangers-telegram.html",
+      "path": "./modules/wiki/zqwy/it-software-messangers-telegram.html",
       "section": "it/software/messangers",
       "sectionI18n": {
         "en": "it / software / messangers",
@@ -761,7 +761,7 @@
         "myv": "Музыкань эффекттнэнь лув",
         "ru": "Список музыкальных эффектов"
       },
-      "path": "./wiki/zqwy/music-effects.html",
+      "path": "./modules/wiki/zqwy/music-effects.html",
       "section": "music",
       "sectionI18n": {
         "en": "Music",
@@ -799,7 +799,7 @@
         "myv": "Авантгард",
         "ru": "Авантгард"
       },
-      "path": "./wiki/zqwy/music-genres-авантгард.html",
+      "path": "./modules/wiki/zqwy/music-genres-авантгард.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -838,7 +838,7 @@
         "myv": "Басс",
         "ru": "Басс"
       },
-      "path": "./wiki/zqwy/music-genres-басс.html",
+      "path": "./modules/wiki/zqwy/music-genres-басс.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -877,7 +877,7 @@
         "myv": "Бит",
         "ru": "Бит"
       },
-      "path": "./wiki/zqwy/music-genres-бит.html",
+      "path": "./modules/wiki/zqwy/music-genres-бит.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -916,7 +916,7 @@
         "myv": "Брейкбит",
         "ru": "Брейкбит"
       },
-      "path": "./wiki/zqwy/music-genres-брейкбит.html",
+      "path": "./modules/wiki/zqwy/music-genres-брейкбит.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -955,7 +955,7 @@
         "myv": "Бумбэп",
         "ru": "Бумбэп"
       },
-      "path": "./wiki/zqwy/music-genres-бумбэп.html",
+      "path": "./modules/wiki/zqwy/music-genres-бумбэп.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -994,7 +994,7 @@
         "myv": "Вэйв",
         "ru": "Вэйв"
       },
-      "path": "./wiki/zqwy/music-genres-вэйв.html",
+      "path": "./modules/wiki/zqwy/music-genres-вэйв.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1033,7 +1033,7 @@
         "myv": "Гиперпоп",
         "ru": "Гиперпоп"
       },
-      "path": "./wiki/zqwy/music-genres-гиперпоп.html",
+      "path": "./modules/wiki/zqwy/music-genres-гиперпоп.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1072,7 +1072,7 @@
         "myv": "Гитара",
         "ru": "Гитара"
       },
-      "path": "./wiki/zqwy/music-genres-гитара.html",
+      "path": "./modules/wiki/zqwy/music-genres-гитара.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1111,7 +1111,7 @@
         "myv": "Грайм",
         "ru": "Грайм"
       },
-      "path": "./wiki/zqwy/music-genres-грайм.html",
+      "path": "./modules/wiki/zqwy/music-genres-грайм.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1150,7 +1150,7 @@
         "myv": "Даб",
         "ru": "Даб"
       },
-      "path": "./wiki/zqwy/music-genres-даб.html",
+      "path": "./modules/wiki/zqwy/music-genres-даб.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1189,7 +1189,7 @@
         "myv": "Дабстеп",
         "ru": "Дабстеп"
       },
-      "path": "./wiki/zqwy/music-genres-дабстеп.html",
+      "path": "./modules/wiki/zqwy/music-genres-дабстеп.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1228,7 +1228,7 @@
         "myv": "Джаз",
         "ru": "Джаз"
       },
-      "path": "./wiki/zqwy/music-genres-джаз.html",
+      "path": "./modules/wiki/zqwy/music-genres-джаз.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1267,7 +1267,7 @@
         "myv": "Днб",
         "ru": "Днб"
       },
-      "path": "./wiki/zqwy/music-genres-днб.html",
+      "path": "./modules/wiki/zqwy/music-genres-днб.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1306,7 +1306,7 @@
         "myv": "Дрилл",
         "ru": "Дрилл"
       },
-      "path": "./wiki/zqwy/music-genres-дрилл.html",
+      "path": "./modules/wiki/zqwy/music-genres-дрилл.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1345,7 +1345,7 @@
         "myv": "Дроун",
         "ru": "Дроун"
       },
-      "path": "./wiki/zqwy/music-genres-дроун.html",
+      "path": "./modules/wiki/zqwy/music-genres-дроун.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1384,7 +1384,7 @@
         "myv": "Едм",
         "ru": "Едм"
       },
-      "path": "./wiki/zqwy/music-genres-едм.html",
+      "path": "./modules/wiki/zqwy/music-genres-едм.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1423,7 +1423,7 @@
         "myv": "Идм",
         "ru": "Идм"
       },
-      "path": "./wiki/zqwy/music-genres-идм.html",
+      "path": "./modules/wiki/zqwy/music-genres-идм.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1462,7 +1462,7 @@
         "myv": "Индастриал",
         "ru": "Индастриал"
       },
-      "path": "./wiki/zqwy/music-genres-индастриал.html",
+      "path": "./modules/wiki/zqwy/music-genres-индастриал.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1501,7 +1501,7 @@
         "myv": "Инди",
         "ru": "Инди"
       },
-      "path": "./wiki/zqwy/music-genres-инди.html",
+      "path": "./modules/wiki/zqwy/music-genres-инди.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1540,7 +1540,7 @@
         "myv": "Классическая музыка",
         "ru": "Классическая музыка"
       },
-      "path": "./wiki/zqwy/music-genres-классическая.html",
+      "path": "./modules/wiki/zqwy/music-genres-классическая.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1579,7 +1579,7 @@
         "myv": "Лофи",
         "ru": "Лофи"
       },
-      "path": "./wiki/zqwy/music-genres-лофи.html",
+      "path": "./modules/wiki/zqwy/music-genres-лофи.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1618,7 +1618,7 @@
         "myv": "Метал",
         "ru": "Метал"
       },
-      "path": "./wiki/zqwy/music-genres-метал.html",
+      "path": "./modules/wiki/zqwy/music-genres-метал.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1657,7 +1657,7 @@
         "myv": "Мидтемпо",
         "ru": "Мидтемпо"
       },
-      "path": "./wiki/zqwy/music-genres-мидтемпо.html",
+      "path": "./modules/wiki/zqwy/music-genres-мидтемпо.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1696,7 +1696,7 @@
         "myv": "Неоклассическая музыка",
         "ru": "Неоклассическая музыка"
       },
-      "path": "./wiki/zqwy/music-genres-неоклассическая.html",
+      "path": "./modules/wiki/zqwy/music-genres-неоклассическая.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1735,7 +1735,7 @@
         "myv": "Нойз",
         "ru": "Нойз"
       },
-      "path": "./wiki/zqwy/music-genres-нойз.html",
+      "path": "./modules/wiki/zqwy/music-genres-нойз.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1774,7 +1774,7 @@
         "myv": "Оркестровая музыка",
         "ru": "Оркестровая музыка"
       },
-      "path": "./wiki/zqwy/music-genres-оркестровая.html",
+      "path": "./modules/wiki/zqwy/music-genres-оркестровая.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1813,7 +1813,7 @@
         "myv": "Панк",
         "ru": "Панк"
       },
-      "path": "./wiki/zqwy/music-genres-панк.html",
+      "path": "./modules/wiki/zqwy/music-genres-панк.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1852,7 +1852,7 @@
         "myv": "Пиано",
         "ru": "Пиано"
       },
-      "path": "./wiki/zqwy/music-genres-пиано.html",
+      "path": "./modules/wiki/zqwy/music-genres-пиано.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1891,7 +1891,7 @@
         "myv": "РнБ",
         "ru": "РнБ"
       },
-      "path": "./wiki/zqwy/music-genres-рнб.html",
+      "path": "./modules/wiki/zqwy/music-genres-рнб.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1930,7 +1930,7 @@
         "myv": "Рок",
         "ru": "Рок"
       },
-      "path": "./wiki/zqwy/music-genres-рок.html",
+      "path": "./modules/wiki/zqwy/music-genres-рок.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -1969,7 +1969,7 @@
         "myv": "Рэйв",
         "ru": "Рэйв"
       },
-      "path": "./wiki/zqwy/music-genres-рэйв.html",
+      "path": "./modules/wiki/zqwy/music-genres-рэйв.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -2008,7 +2008,7 @@
         "myv": "Синт",
         "ru": "Синт"
       },
-      "path": "./wiki/zqwy/music-genres-синт.html",
+      "path": "./modules/wiki/zqwy/music-genres-синт.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -2047,7 +2047,7 @@
         "myv": "Синтпоп",
         "ru": "Синтпоп"
       },
-      "path": "./wiki/zqwy/music-genres-синтпоп.html",
+      "path": "./modules/wiki/zqwy/music-genres-синтпоп.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -2086,7 +2086,7 @@
         "myv": "Техно",
         "ru": "Техно"
       },
-      "path": "./wiki/zqwy/music-genres-техно.html",
+      "path": "./modules/wiki/zqwy/music-genres-техно.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -2125,7 +2125,7 @@
         "myv": "Транс",
         "ru": "Транс"
       },
-      "path": "./wiki/zqwy/music-genres-транс.html",
+      "path": "./modules/wiki/zqwy/music-genres-транс.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -2164,7 +2164,7 @@
         "myv": "Трипхоп",
         "ru": "Трипхоп"
       },
-      "path": "./wiki/zqwy/music-genres-трипхоп.html",
+      "path": "./modules/wiki/zqwy/music-genres-трипхоп.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -2203,7 +2203,7 @@
         "myv": "Трэп",
         "ru": "Трэп"
       },
-      "path": "./wiki/zqwy/music-genres-трэп.html",
+      "path": "./modules/wiki/zqwy/music-genres-трэп.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -2242,7 +2242,7 @@
         "myv": "Фолк",
         "ru": "Фолк"
       },
-      "path": "./wiki/zqwy/music-genres-фолк.html",
+      "path": "./modules/wiki/zqwy/music-genres-фолк.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -2281,7 +2281,7 @@
         "myv": "Фолкотроника",
         "ru": "Фолкотроника"
       },
-      "path": "./wiki/zqwy/music-genres-фолкотроника.html",
+      "path": "./modules/wiki/zqwy/music-genres-фолкотроника.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -2320,7 +2320,7 @@
         "myv": "Фонк",
         "ru": "Фонк"
       },
-      "path": "./wiki/zqwy/music-genres-фонк.html",
+      "path": "./modules/wiki/zqwy/music-genres-фонк.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -2359,7 +2359,7 @@
         "myv": "Хардкор",
         "ru": "Хардкор"
       },
-      "path": "./wiki/zqwy/music-genres-хардкор.html",
+      "path": "./modules/wiki/zqwy/music-genres-хардкор.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -2398,7 +2398,7 @@
         "myv": "Харш",
         "ru": "Харш"
       },
-      "path": "./wiki/zqwy/music-genres-харш.html",
+      "path": "./modules/wiki/zqwy/music-genres-харш.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -2437,7 +2437,7 @@
         "myv": "Хаус",
         "ru": "Хаус"
       },
-      "path": "./wiki/zqwy/music-genres-хаус.html",
+      "path": "./modules/wiki/zqwy/music-genres-хаус.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -2476,7 +2476,7 @@
         "myv": "Электро",
         "ru": "Электро"
       },
-      "path": "./wiki/zqwy/music-genres-электро.html",
+      "path": "./modules/wiki/zqwy/music-genres-электро.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -2515,7 +2515,7 @@
         "myv": "Эмбиент",
         "ru": "Эмбиент"
       },
-      "path": "./wiki/zqwy/music-genres-эмбиент.html",
+      "path": "./modules/wiki/zqwy/music-genres-эмбиент.html",
       "section": "music/genres",
       "sectionI18n": {
         "en": "music / genres",
@@ -2554,7 +2554,7 @@
         "myv": "Музыкальные жанры",
         "ru": "Музыкальные жанры"
       },
-      "path": "./wiki/zqwy/music-музыкальные-жанры.html",
+      "path": "./modules/wiki/zqwy/music-музыкальные-жанры.html",
       "section": "music",
       "sectionI18n": {
         "en": "Music",
@@ -2592,7 +2592,7 @@
         "myv": "Мезекс а",
         "ru": "Why Not"
       },
-      "path": "./wiki/zqwy/music-albums-why-not.html",
+      "path": "./modules/wiki/zqwy/music-albums-why-not.html",
       "section": "music_albums",
       "sectionI18n": {
         "en": "Music Albums",
@@ -2630,7 +2630,7 @@
         "myv": "Кризист, апак учонь кавтолдомат, эмоциянь лисемат",
         "ru": "Кризисы, резкие всплески, эмциональные выпады. Смерть капитала не единственный резонный случай для подобного, это может быть и Death To Social и так далее. Суть в том, что это приводит к зрению в утопичное будущее dystopian future"
       },
-      "path": "./wiki/zqwy/music-albums-death-to-capital.html",
+      "path": "./modules/wiki/zqwy/music-albums-death-to-capital.html",
       "section": "music_albums",
       "sectionI18n": {
         "en": "Music Albums",
@@ -2668,7 +2668,7 @@
         "myv": "Авторонь правамо",
         "ru": "author"
       },
-      "path": "./wiki/zqwy/phi-author.html",
+      "path": "./modules/wiki/zqwy/phi-author.html",
       "section": "phi",
       "sectionI18n": {
         "en": "Philosophy",
@@ -2706,7 +2706,7 @@
         "myv": "ИИ-нь теема",
         "ru": "factory"
       },
-      "path": "./wiki/zqwy/phi-factory.html",
+      "path": "./modules/wiki/zqwy/phi-factory.html",
       "section": "phi",
       "sectionI18n": {
         "en": "Philosophy",
@@ -2744,7 +2744,7 @@
         "myv": "Онкология Рузонь масторсо",
         "ru": "oncology_in_russia"
       },
-      "path": "./wiki/zqwy/phi-oncology-in-russia.html",
+      "path": "./modules/wiki/zqwy/phi-oncology-in-russia.html",
       "section": "phi",
       "sectionI18n": {
         "en": "Philosophy",
@@ -2782,7 +2782,7 @@
         "myv": "Социализация",
         "ru": "soc"
       },
-      "path": "./wiki/zqwy/phi-soc.html",
+      "path": "./modules/wiki/zqwy/phi-soc.html",
       "section": "phi",
       "sectionI18n": {
         "en": "Philosophy",
@@ -2820,7 +2820,7 @@
         "myv": "Вайгель кода текст",
         "ru": "Звук как текст"
       },
-      "path": "./wiki/zqwy/phi-sound-but-text.html",
+      "path": "./modules/wiki/zqwy/phi-sound-but-text.html",
       "section": "phi",
       "sectionI18n": {
         "en": "Philosophy",
@@ -2858,7 +2858,7 @@
         "myv": "Кадовикс ломань",
         "ru": "bedolapa"
       },
-      "path": "./wiki/zqwy/rhymes-bedolapa.html",
+      "path": "./modules/wiki/zqwy/rhymes-bedolapa.html",
       "section": "rhymes",
       "sectionI18n": {
         "en": "Rhymes",
@@ -2896,7 +2896,7 @@
         "myv": "kudesno",
         "ru": "kudesno"
       },
-      "path": "./wiki/zqwy/rhymes-kudesno.html",
+      "path": "./modules/wiki/zqwy/rhymes-kudesno.html",
       "section": "rhymes",
       "sectionI18n": {
         "en": "Rhymes",
@@ -2934,7 +2934,7 @@
         "myv": "Шёпот пилес",
         "ru": "Шёпот для Ушка"
       },
-      "path": "./wiki/zqwy/rhymes-whisper.html",
+      "path": "./modules/wiki/zqwy/rhymes-whisper.html",
       "section": "rhymes",
       "sectionI18n": {
         "en": "Rhymes",
@@ -2944,13 +2944,13 @@
         "ru": "rhymes"
       },
       "relative": "rhymes/whisper.md",
-      "text": "date: 2026-11-25 Короткие фразы для игры «Ушко» /game/whisper/ . Тон — добрый, тихий, без микрофона и без пользовательского текста. Тише. Ушко уже дышит спокойнее. Слушай, как шерсть слушает голос. Я рядом. Я только шепчу. Левое ухо слышит дождь, правое — шаги. Не торопись. Ночь ещё не кончилась. Слово легло, как ладонь. Даже тишина здесь умеет слушать. Пусть громкое останется за стеной. Спи, Ушко. Я почитаю ещё чуть-чуть. Звук на то и звук: его нужно слушать, а не читать. Эстетика: инди-фолк. Слушать: Леонарда Коэна. Не кормят бедолагу, а снизу надпись: «Стоит по воли».",
+      "text": "date: 2026-11-25 Короткие фразы для игры «Ушко» /modules/game/whisper/ . Тон — добрый, тихий, без микрофона и без пользовательского текста. Тише. Ушко уже дышит спокойнее. Слушай, как шерсть слушает голос. Я рядом. Я только шепчу. Левое ухо слышит дождь, правое — шаги. Не торопись. Ночь ещё не кончилась. Слово легло, как ладонь. Даже тишина здесь умеет слушать. Пусть громкое останется за стеной. Спи, Ушко. Я почитаю ещё чуть-чуть. Звук на то и звук: его нужно слушать, а не читать. Эстетика: инди-фолк. Слушать: Леонарда Коэна. Не кормят бедолагу, а снизу надпись: «Стоит по воли».",
       "textI18n": {
-        "en": "date: 2026-11-25 Short phrases for the game «Little Ear» /game/whisper/ . The tone is gentle and quiet, with no microphone and no user-supplied text. Quieter. Little Ear is already breathing more calmly. Listen to how fur listens to a voice. I'm here. I'm only whispering. The left ear hears rain, the right one — footsteps. Don't hurry. The night isn't over yet. The word settled like a palm. Even silence here knows how to listen. Let the loud parts stay beyond the wall. Sleep, Little Ear. I'll read a little longer. A sound is a sound for a reason: it should be heard, not read. Aesthetic: indie folk. To listen to: Leonard Cohen. Nobody feeds the poor fellow, but the sign below reads: «He stands of his own free will».",
-        "et": "date: 2026-11-25 Lühifraasid mängule „Väike Kõrv\" /game/whisper/ . Toon on õrn ja vaikne, ilma mikrofonita ja ilma kasutaja sisestatud tekstita. Vaiksemalt. Väike Kõrv hingab juba rahulikumalt. Kuula, kuidas karv kuulab häält. Ma olen siin. Ma sosistan ainult. Vasak kõrv kuuleb vihma, parem — samme. Ära kiirusta. Öö pole veel läbi. Sõna asetus peopesana. Isegi vaikus teab siin kuulamist. Las valjud kohad jäävad seina taha. Magage, Väike Kõrv. Lugem veidi veel. Heli on heli põhjusega: seda tuleb kuulata, mitte lugeda. Esteetika: indie folk. Kuulata: Leonard Cohen. Vaest meest keegi ei toida, aga all olev silt ütleb: „Ta seisab omast vabadest tahtest\".",
-        "de": "date: 2026-11-25 Kurze Sätze für das Spiel «Öhrchen» /game/whisper/ . Der Ton ist freundlich und leise, ohne Mikrofon und ohne Text von Nutzern. Leiser. Öhrchen atmet schon ruhiger. Hör zu, wie das Fell der Stimme lauscht. Ich bin da. Ich flüstere nur. Das linke Ohr hört Regen, das rechte — Schritte. Beeil dich nicht. Die Nacht ist noch nicht vorbei. Das Wort legte sich wie eine Hand. Sogar die Stille kann hier zuhören. Lass das Laute hinter der Wand bleiben. Schlaf, Öhrchen. Ich lese noch ein bisschen weiter. Ein Klang ist zum Hören da, nicht zum Lesen. Ästhetik: Indie-Folk. Zum Hören: Leonard Cohen. Man füttert den Armen nicht, doch unten steht: «Er steht aus eigenem Willen».",
-        "myv": "date: 2026-11-25 Короткой фразат «Ушко» налксеманть туртов /game/whisper/ . Тон — вадря, чопода, микрофонтэме ды пользовательской текстэме. Седе чопода. Ушкось нейгак седе кеместэ лыки. Кунсолок, кода пулось кунсолы вайгеленть. Мон маласо. Мон ансяк пижнян. Керш пилесь мари пиземе, витьсэ — якомат. А кенерьгак. Весь зярс а прядовсь. Валось аравсь, кода кедень ладонь. Даже чоподась тесэ машты кунсоломс. Покш вайгелесь кадовозо стенадо томбале. Удок, Ушко. Мон ловнон зярс седе тов. Вайгелесь — те вайгель: сонзэ эряви кунсоломс, а а ловномс. Эстетика: инди-фолк. Кунсоломс: Леонард Коэн. А тонат бедолаганть, а ало сёрмадовкс: «Стоит по воле».",
-        "ru": "date: 2026-11-25 Короткие фразы для игры «Ушко» /game/whisper/ . Тон — добрый, тихий, без микрофона и без пользовательского текста. Тише. Ушко уже дышит спокойнее. Слушай, как шерсть слушает голос. Я рядом. Я только шепчу. Левое ухо слышит дождь, правое — шаги. Не торопись. Ночь ещё не кончилась. Слово легло, как ладонь. Даже тишина здесь умеет слушать. Пусть громкое останется за стеной. Спи, Ушко. Я почитаю ещё чуть-чуть. Звук на то и звук: его нужно слушать, а не читать. Эстетика: инди-фолк. Слушать: Леонарда Коэна. Не кормят бедолагу, а снизу надпись: «Стоит по воли»."
+        "en": "date: 2026-11-25 Short phrases for the game «Little Ear» /modules/game/whisper/ . The tone is gentle and quiet, with no microphone and no user-supplied text. Quieter. Little Ear is already breathing more calmly. Listen to how fur listens to a voice. I'm here. I'm only whispering. The left ear hears rain, the right one — footsteps. Don't hurry. The night isn't over yet. The word settled like a palm. Even silence here knows how to listen. Let the loud parts stay beyond the wall. Sleep, Little Ear. I'll read a little longer. A sound is a sound for a reason: it should be heard, not read. Aesthetic: indie folk. To listen to: Leonard Cohen. Nobody feeds the poor fellow, but the sign below reads: «He stands of his own free will».",
+        "et": "date: 2026-11-25 Lühifraasid mängule „Väike Kõrv\" /modules/game/whisper/ . Toon on õrn ja vaikne, ilma mikrofonita ja ilma kasutaja sisestatud tekstita. Vaiksemalt. Väike Kõrv hingab juba rahulikumalt. Kuula, kuidas karv kuulab häält. Ma olen siin. Ma sosistan ainult. Vasak kõrv kuuleb vihma, parem — samme. Ära kiirusta. Öö pole veel läbi. Sõna asetus peopesana. Isegi vaikus teab siin kuulamist. Las valjud kohad jäävad seina taha. Magage, Väike Kõrv. Lugem veidi veel. Heli on heli põhjusega: seda tuleb kuulata, mitte lugeda. Esteetika: indie folk. Kuulata: Leonard Cohen. Vaest meest keegi ei toida, aga all olev silt ütleb: „Ta seisab omast vabadest tahtest\".",
+        "de": "date: 2026-11-25 Kurze Sätze für das Spiel «Öhrchen» /modules/game/whisper/ . Der Ton ist freundlich und leise, ohne Mikrofon und ohne Text von Nutzern. Leiser. Öhrchen atmet schon ruhiger. Hör zu, wie das Fell der Stimme lauscht. Ich bin da. Ich flüstere nur. Das linke Ohr hört Regen, das rechte — Schritte. Beeil dich nicht. Die Nacht ist noch nicht vorbei. Das Wort legte sich wie eine Hand. Sogar die Stille kann hier zuhören. Lass das Laute hinter der Wand bleiben. Schlaf, Öhrchen. Ich lese noch ein bisschen weiter. Ein Klang ist zum Hören da, nicht zum Lesen. Ästhetik: Indie-Folk. Zum Hören: Leonard Cohen. Man füttert den Armen nicht, doch unten steht: «Er steht aus eigenem Willen».",
+        "myv": "date: 2026-11-25 Короткой фразат «Ушко» налксеманть туртов /modules/game/whisper/ . Тон — вадря, чопода, микрофонтэме ды пользовательской текстэме. Седе чопода. Ушкось нейгак седе кеместэ лыки. Кунсолок, кода пулось кунсолы вайгеленть. Мон маласо. Мон ансяк пижнян. Керш пилесь мари пиземе, витьсэ — якомат. А кенерьгак. Весь зярс а прядовсь. Валось аравсь, кода кедень ладонь. Даже чоподась тесэ машты кунсоломс. Покш вайгелесь кадовозо стенадо томбале. Удок, Ушко. Мон ловнон зярс седе тов. Вайгелесь — те вайгель: сонзэ эряви кунсоломс, а а ловномс. Эстетика: инди-фолк. Кунсоломс: Леонард Коэн. А тонат бедолаганть, а ало сёрмадовкс: «Стоит по воле».",
+        "ru": "date: 2026-11-25 Короткие фразы для игры «Ушко» /modules/game/whisper/ . Тон — добрый, тихий, без микрофона и без пользовательского текста. Тише. Ушко уже дышит спокойнее. Слушай, как шерсть слушает голос. Я рядом. Я только шепчу. Левое ухо слышит дождь, правое — шаги. Не торопись. Ночь ещё не кончилась. Слово легло, как ладонь. Даже тишина здесь умеет слушать. Пусть громкое останется за стеной. Спи, Ушко. Я почитаю ещё чуть-чуть. Звук на то и звук: его нужно слушать, а не читать. Эстетика: инди-фолк. Слушать: Леонарда Коэна. Не кормят бедолагу, а снизу надпись: «Стоит по воли»."
       },
       "category": "Заметки / rhymes",
       "type": "note",
@@ -2972,7 +2972,7 @@
         "myv": "Clap",
         "ru": "Clap"
       },
-      "path": "./wiki/zqwy/sound-design-engines-clap.html",
+      "path": "./modules/wiki/zqwy/sound-design-engines-clap.html",
       "section": "sound_design/engines",
       "sectionI18n": {
         "en": "sound_design / engines",
@@ -3011,7 +3011,7 @@
         "myv": "VST",
         "ru": "VST"
       },
-      "path": "./wiki/zqwy/sound-design-engines-vst.html",
+      "path": "./modules/wiki/zqwy/sound-design-engines-vst.html",
       "section": "sound_design/engines",
       "sectionI18n": {
         "en": "sound_design / engines",
@@ -3050,7 +3050,7 @@
         "myv": "VST2",
         "ru": "VST2"
       },
-      "path": "./wiki/zqwy/sound-design-engines-vst2.html",
+      "path": "./modules/wiki/zqwy/sound-design-engines-vst2.html",
       "section": "sound_design/engines",
       "sectionI18n": {
         "en": "sound_design / engines",
@@ -3089,7 +3089,7 @@
         "myv": "VST3",
         "ru": "VST3"
       },
-      "path": "./wiki/zqwy/sound-design-engines-vst3.html",
+      "path": "./modules/wiki/zqwy/sound-design-engines-vst3.html",
       "section": "sound_design/engines",
       "sectionI18n": {
         "en": "sound_design / engines",
@@ -3128,7 +3128,7 @@
         "myv": "VSTI",
         "ru": "VSTI"
       },
-      "path": "./wiki/zqwy/sound-design-engines-vsti.html",
+      "path": "./modules/wiki/zqwy/sound-design-engines-vsti.html",
       "section": "sound_design/engines",
       "sectionI18n": {
         "en": "sound_design / engines",
@@ -3167,7 +3167,7 @@
         "myv": "Vital",
         "ru": "Vital"
       },
-      "path": "./wiki/zqwy/sound-design-plugins-vital.html",
+      "path": "./modules/wiki/zqwy/sound-design-plugins-vital.html",
       "section": "sound_design/plugins",
       "sectionI18n": {
         "en": "sound_design / plugins",
@@ -3206,7 +3206,7 @@
         "myv": "Панорамировамо",
         "ru": "Панорамирование"
       },
-      "path": "./wiki/zqwy/sound-design-панорамирование.html",
+      "path": "./modules/wiki/zqwy/sound-design-панорамирование.html",
       "section": "sound_design",
       "sectionI18n": {
         "en": "Sound Design",
@@ -3244,7 +3244,7 @@
         "myv": "Bass Mitsva",
         "ru": "Bass Mitsva"
       },
-      "path": "./wiki/zqwy/tiddly-notes-bass-mitsva.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-bass-mitsva.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -3283,7 +3283,7 @@
         "myv": "Bertol'd auerbah",
         "ru": "Bertol'd auerbah"
       },
-      "path": "./wiki/zqwy/tiddly-notes-bertol-d-auerbah.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-bertol-d-auerbah.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -3322,7 +3322,7 @@
         "myv": "Beskonechnii Kollaps",
         "ru": "Beskonechnii Kollaps"
       },
-      "path": "./wiki/zqwy/tiddly-notes-beskonechnii-kollaps.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-beskonechnii-kollaps.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -3361,7 +3361,7 @@
         "myv": "Bezumie Na Vkuse",
         "ru": "Bezumie Na Vkuse"
       },
-      "path": "./wiki/zqwy/tiddly-notes-bezumie-na-vkuse.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-bezumie-na-vkuse.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -3400,7 +3400,7 @@
         "myv": "Biela",
         "ru": "Biela"
       },
-      "path": "./wiki/zqwy/tiddly-notes-biela.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-biela.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -3439,7 +3439,7 @@
         "myv": "Droun - Muzikal'nii ZHanr",
         "ru": "Droun - Muzikal'nii ZHanr"
       },
-      "path": "./wiki/zqwy/tiddly-notes-droun-muzikal-nii-zhanr.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-droun-muzikal-nii-zhanr.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -3478,7 +3478,7 @@
         "myv": "Ночная тревога - фонк, дарквейв и индустриальная пост‑роковая напряжённость.",
         "ru": "Ночная тревога - фонк, дарквейв и индустриальная пост‑роковая напряжённость."
       },
-      "path": "./wiki/zqwy/tiddly-notes-dzhoker.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-dzhoker.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -3517,7 +3517,7 @@
         "myv": "Embient - Muzikal'nii ZHanr",
         "ru": "Embient - Muzikal'nii ZHanr"
       },
-      "path": "./wiki/zqwy/tiddly-notes-embient-muzikal-nii-zhanr.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-embient-muzikal-nii-zhanr.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -3556,7 +3556,7 @@
         "myv": "Folk - Muzikal'nii ZHanr",
         "ru": "Folk - Muzikal'nii ZHanr"
       },
-      "path": "./wiki/zqwy/tiddly-notes-folk-muzikal-nii-zhanr.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-folk-muzikal-nii-zhanr.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -3595,7 +3595,7 @@
         "myv": "Glioma",
         "ru": "Glioma"
       },
-      "path": "./wiki/zqwy/tiddly-notes-glioma.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-glioma.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -3634,7 +3634,7 @@
         "myv": "Iom Kippur",
         "ru": "Iom Kippur"
       },
-      "path": "./wiki/zqwy/tiddly-notes-iom-kippur.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-iom-kippur.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -3673,7 +3673,7 @@
         "myv": "Iz Svoego",
         "ru": "Iz Svoego"
       },
-      "path": "./wiki/zqwy/tiddly-notes-iz-svoego.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-iz-svoego.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -3712,7 +3712,7 @@
         "myv": "Почему Windows 11, стало быть и здорово, однако печально?",
         "ru": "Почему Windows 11, стало быть и здорово, однако печально?"
       },
-      "path": "./wiki/zqwy/tiddly-notes-kakie-suschestvuyut-os.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-kakie-suschestvuyut-os.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -3751,7 +3751,7 @@
         "myv": "Kiber logos",
         "ru": "Kiber logos"
       },
-      "path": "./wiki/zqwy/tiddly-notes-kiber-logos.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-kiber-logos.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -3790,7 +3790,7 @@
         "myv": "Предпосылки",
         "ru": "Предпосылки"
       },
-      "path": "./wiki/zqwy/tiddly-notes-koadaptatsiya-zmei-predposilki-k-gipoteze.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-koadaptatsiya-zmei-predposilki-k-gipoteze.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -3829,7 +3829,7 @@
         "myv": "Какой я музыкант?",
         "ru": "Какой я музыкант?"
       },
-      "path": "./wiki/zqwy/tiddly-notes-kto-takoi-muzikant.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-kto-takoi-muzikant.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -3868,7 +3868,7 @@
         "myv": "Kuzya",
         "ru": "Kuzya"
       },
-      "path": "./wiki/zqwy/tiddly-notes-kuzya.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-kuzya.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -3907,7 +3907,7 @@
         "myv": "Manekeni",
         "ru": "Manekeni"
       },
-      "path": "./wiki/zqwy/tiddly-notes-manekeni.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-manekeni.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -3946,7 +3946,7 @@
         "myv": "Muzikal'nie zhanri",
         "ru": "Muzikal'nie zhanri"
       },
-      "path": "./wiki/zqwy/tiddly-notes-muzikal-nie-zhanri.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-muzikal-nie-zhanri.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -3985,7 +3985,7 @@
         "myv": "Nekto",
         "ru": "Nekto"
       },
-      "path": "./wiki/zqwy/tiddly-notes-nekto.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-nekto.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -4024,7 +4024,7 @@
         "myv": "Novaya skrizhal'",
         "ru": "Novaya skrizhal'"
       },
-      "path": "./wiki/zqwy/tiddly-notes-novaya-skrizhal.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-novaya-skrizhal.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -4063,7 +4063,7 @@
         "myv": "Пишу музыку, много-много разной музыки!",
         "ru": "Пишу музыку, много-много разной музыки!"
       },
-      "path": "./wiki/zqwy/tiddly-notes-pishu-muziku.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-pishu-muziku.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -4102,7 +4102,7 @@
         "myv": "Pochemu Net_",
         "ru": "Pochemu Net_"
       },
-      "path": "./wiki/zqwy/tiddly-notes-pochemu-net.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-pochemu-net.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -4141,7 +4141,7 @@
         "myv": "Что эти характеристики означают?",
         "ru": "Что эти характеристики означают?"
       },
-      "path": "./wiki/zqwy/tiddly-notes-postgres.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-postgres.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -4180,7 +4180,7 @@
         "myv": "Retsept Blyuda",
         "ru": "Retsept Blyuda"
       },
-      "path": "./wiki/zqwy/tiddly-notes-retsept-blyuda.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-retsept-blyuda.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -4219,7 +4219,7 @@
         "myv": "Skrizhal'",
         "ru": "Skrizhal'"
       },
-      "path": "./wiki/zqwy/tiddly-notes-skrizhal.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-skrizhal.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -4258,7 +4258,7 @@
         "myv": "Utopicheskoe buduschee",
         "ru": "Utopicheskoe buduschee"
       },
-      "path": "./wiki/zqwy/tiddly-notes-utopicheskoe-buduschee.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-utopicheskoe-buduschee.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -4297,7 +4297,7 @@
         "myv": "V lesu",
         "ru": "V lesu"
       },
-      "path": "./wiki/zqwy/tiddly-notes-v-lesu.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-v-lesu.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -4336,7 +4336,7 @@
         "myv": "aks",
         "ru": "aks"
       },
-      "path": "./wiki/zqwy/tiddly-notes-aks.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-aks.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -4375,7 +4375,7 @@
         "myv": "aksolotl",
         "ru": "aksolotl"
       },
-      "path": "./wiki/zqwy/tiddly-notes-aksolotl.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-aksolotl.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -4414,7 +4414,7 @@
         "myv": "Аксолотль попал в лабиринт",
         "ru": "Аксолотль попал в лабиринт"
       },
-      "path": "./wiki/zqwy/tiddly-notes-akt-1-glava-2-pervaya-vstrecha.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-akt-1-glava-2-pervaya-vstrecha.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -4453,7 +4453,7 @@
         "myv": "algiz",
         "ru": "algiz"
       },
-      "path": "./wiki/zqwy/tiddly-notes-algiz.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-algiz.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -4492,7 +4492,7 @@
         "myv": "[Cardinal](https://github.com/DISTRHO/Cardinal)",
         "ru": "[Cardinal](https://github.com/DISTRHO/Cardinal)"
       },
-      "path": "./wiki/zqwy/tiddly-notes-open-source-music-instruments.html",
+      "path": "./modules/wiki/zqwy/tiddly-notes-open-source-music-instruments.html",
       "section": "tiddly/notes",
       "sectionI18n": {
         "en": "tiddly / notes",
@@ -4531,7 +4531,7 @@
         "myv": "Одкстомтома 1.1",
         "ru": "Обновление 1.1"
       },
-      "path": "./wiki/zqwy/updates-1-1.html",
+      "path": "./modules/wiki/zqwy/updates-1-1.html",
       "section": "updates",
       "sectionI18n": {
         "en": "Updates",
@@ -4541,13 +4541,13 @@
         "ru": "updates"
       },
       "relative": "updates/1.1.md",
-      "text": "Сводка изменений, собранных после патча радио и плеера. Радио - Добавлена подсказка в эфире: если воспроизведение ушло по времени, можно синхронизировать его вручную или настроить автоподстройку в настройках радио. - Добавлен блок «Настройки радио» на странице /radio/ : ручная синхронизация, включение/выключение автосинхронизации, порог отставания и минимальный интервал проверки. - Ручная синхронизация перематывает текущий трек к расчётному времени эфира. Автоподстройка по-прежнему работает только при большом отставании и не отматывает назад. Плеер и эффекты - Дополнены аудиоэффекты из заметки об эффектах: сатурация, фейзер, тремоло, вибрато и ринг-модулятор. Новые эффекты работают в живом предпрослушивании и при запекании в WAV/ремикс. - В настройках эффектов добавлена ссылка на подробное описание в заметках: Эффекты /wiki/zqwy/music-effects.html . - Кнопки управления плеером получили анимации наведения/нажатия и аккуратное появление. - Очередь треков, открываемая кнопкой очереди в плеере, теперь отображается на весь экран. Музыка и сборка - Автоопределение длительности треков при сборке каталога теперь использует оригинальные файлы orig_ , если они есть рядом с треком; в каталоге при этом остаются опубликованные форматы. Прочее - Исправлен путь к логотипу Zemic в игре: используется ./zqwy/assets/zemic-logo.svg . - Версия проекта отмечена как 1.1; в настройках версия ведёт на эту заметку обновления.",
+      "text": "Сводка изменений, собранных после патча радио и плеера. Радио - Добавлена подсказка в эфире: если воспроизведение ушло по времени, можно синхронизировать его вручную или настроить автоподстройку в настройках радио. - Добавлен блок «Настройки радио» на странице /modules/radio/ : ручная синхронизация, включение/выключение автосинхронизации, порог отставания и минимальный интервал проверки. - Ручная синхронизация перематывает текущий трек к расчётному времени эфира. Автоподстройка по-прежнему работает только при большом отставании и не отматывает назад. Плеер и эффекты - Дополнены аудиоэффекты из заметки об эффектах: сатурация, фейзер, тремоло, вибрато и ринг-модулятор. Новые эффекты работают в живом предпрослушивании и при запекании в WAV/ремикс. - В настройках эффектов добавлена ссылка на подробное описание в заметках: Эффекты /modules/wiki/zqwy/music-effects.html . - Кнопки управления плеером получили анимации наведения/нажатия и аккуратное появление. - Очередь треков, открываемая кнопкой очереди в плеере, теперь отображается на весь экран. Музыка и сборка - Автоопределение длительности треков при сборке каталога теперь использует оригинальные файлы orig_ , если они есть рядом с треком; в каталоге при этом остаются опубликованные форматы. Прочее - Исправлен путь к логотипу Zemic в игре: используется ./zqwy/assets/zemic-logo.svg . - Версия проекта отмечена как 1.1; в настройках версия ведёт на эту заметку обновления.",
       "textI18n": {
-        "en": "A summary of changes collected after the radio and player patch. Radio - Added an in-stream hint: if playback has drifted from the broadcast time, you can sync it manually or enable auto-sync in the radio settings. - Added a «Radio Settings» section on the /radio/ page: manual sync, auto-sync on/off, lag threshold, and minimum check interval. - Manual sync seeks the current track to the estimated broadcast time. Auto-sync still only kicks in when the lag is large and never rewinds. Player and effects - Expanded the audio effects from the effects note: saturation, phaser, tremolo, vibrato, and ring modulator. The new effects work in live preview and when rendering to WAV/remix. - Added a link in the effects settings to the detailed description in the notes: Effects /wiki/zqwy/music-effects.html . - Player control buttons now have hover/press animations and a subtle entrance. - The track queue opened from the player's queue button is now shown full-screen. Music and build - Automatic track-duration detection during the catalog build now uses the original orig_ files when they sit next to the track; the catalog still lists the published formats. Misc - Fixed the path to the Zemic logo in the game: it now uses ./zqwy/assets/zemic-logo.svg . - The project version is marked as 1.1; in the settings the version links to this update note.",
-        "et": "Kokkuvõte muudatustest, mis koguti pärast raadio ja pleieri paikamist. Raadio - Lisatud vihje otse-eetris: kui esitus on saateajast ära liikunud, saad selle käsitsi sünkroniseerida või raadio seadetes sisse lülitada automaatse sünkroniseerimise. - Lehel /radio/ on uus jaotis „Raadio seaded\": käsitsi sünkroniseerimine, automaatse sünkroniseerimise sisse/välja lülitamine, viivituse lävi ja minimaalne kontrolliintervall. - Käsitsi sünkroniseerimine keerab praeguse loo arvutatud saateaja kohale. Automaatne sünkroniseerimine käivitub endiselt ainult suure viivituse korral ega kerigi kunagi tagasi. Pleier ja efektid - Heliefektide loendit laiendati märkme põhjal: küllastus, phaser, tremolo, vibrato ja ringmodulaator. Uued efektid töötavad nii otse-eelvaates kui ka WAV-iks/remiksiks renderdamisel. - Efektide seadetes on link märkme üksikasjaliku kirjeldusega: Efektid /wiki/zqwy/music-effects.html . - Pleieri juhtnupud said hõljutamis-/vajutusanimatsioonid ja peene ilmumisefekti. - Pleieri järjekorra nupust avatud lugude järjekord kuvatakse nüüd täisekraanil. Muusika ja ehitus - Loo kestuse automaatne tuvastamine kataloogi ehitamisel kasutab nüüd algseid orig_ faile, kui need asuvad loo kõrval; kataloog loetleb endiselt avaldatud vormingud. Muud - Parandati ZEMICu logo teed mängus: nüüd kasutatakse ./zqwy/assets/zemic-logo.svg . - Projekti versioon on märgitud kui 1.1; seadetes viib versioon selle uuendusmärkme juurde.",
-        "de": "Zusammenfassung der Änderungen nach dem Patch für Radio und Player. Radio - Ein Hinweis im laufenden Stream: Wenn die Wiedergabe zeitlich abweicht, kannst du sie manuell synchronisieren oder die automatische Synchronisierung in den Radio-Einstellungen aktivieren. - Ein Bereich «Radio-Einstellungen» auf der Seite /radio/ : manuelle Synchronisierung, automatische Synchronisierung an/aus, Verzögerungsschwelle und minimales Prüfintervall. - Bei der manuellen Synchronisierung wird der aktuelle Titel auf die geschätzte Sendezeit gespult. Die automatische Synchronisierung greift weiterhin nur bei großer Verzögerung und spult nie zurück. Player und Effekte - Die Audioeffekte aus der Effekt-Notiz ergänzt: Sättigung, Phaser, Tremolo, Vibrato und Ringmodulator. Die neuen Effekte funktionieren in der Live-Vorschau und beim Rendern in WAV/Remix. - In den Effekt-Einstellungen gibt es jetzt einen Link zur ausführlichen Beschreibung in den Notizen: Effekte /wiki/zqwy/music-effects.html . - Die Player-Steuerknöpfe haben jetzt Hover-/Klick-Animationen und ein dezentes Einblenden. - Die Track-Warteschlange, die über die Warteschlangen-Schaltfläche im Player geöffnet wird, erscheint jetzt bildschirmfüllend. Musik und Build - Die automatische Ermittlung der Tracklänge beim Katalog-Build nutzt jetzt die Originaldateien orig_ , sofern sie neben dem Track liegen; im Katalog bleiben weiterhin die veröffentlichten Formate. Sonstiges - Pfad zum Zemic-Logo im Spiel korrigiert: Es wird jetzt ./zqwy/assets/zemic-logo.svg verwendet. - Die Projektversion ist auf 1.1 gesetzt; in den Einstellungen verweist die Version auf diese Update-Notiz.",
-        "myv": "Патч радио ды плеер мейле пурназь полавтоматнень сводка. Радио - Эфирсэ валкс максозь: бути воспроизведениясь шкань коряс мольсь икелев, саты синхронизировать сонзэ кедьсэ эли ладямс автонастройка радионь ладямотнесэ. - «Радионь ладямот» блок максозь /radio/ лопас: кедьсэ синхронизация, автосинхронизациянь панжома/пекстамо, мельга молемань порог ды сех вишкине интервал проверка. - Кедьсэ синхронизациясь ютавты нейсэ трекэнть эфирэнь расчётной шкас. Автонастройкась нейгак важоди ансяк покш мельга молемасто ды а ютави мекев. Плеер ды эффектт - Эффекттнэде сёрмадовкстонть аудиоэффектт касозь: сатурация, фейзер, тремоло, вибрато ды ринг-модулятор. Од эффекттне важодить живой икелепелев ванномасо ды WAV/ремиксэс запеканиясо. - Эффекттнэнь ладямотнесэ максозь сюлмавкс подробной описанияс сёрмадовкстнэсэ: Эффектт /wiki/zqwy/music-effects.html . - Плеерэнь управлениянь кнопкатне саизь hover/press анимацият ды аккуратной появление. - Тректнэнь очередь, кона панжи плеерэнь очередь кнопкасо, ней невтеви весе экранс. Музыка ды сборка - Каталогонь сборкасо тректнэнь длительность автоматической определениясь ней тевс нолды оригинальной orig_ файлатнень, бути сынь аштить трекенть вакссо; каталогсо кадовить публикуемой форматтнэ. Лия - Zemic логотипонтень путь налксемасо исправлязь: ней тевс нолдави ./zqwy/assets/zemic-logo.svg . - Проектэнь версиясь тешкстазь 1.1-кс; ладямотнесэ версиясь вети те одкстомтомань сёрмадовксонтень.",
-        "ru": "Сводка изменений, собранных после патча радио и плеера. Радио - Добавлена подсказка в эфире: если воспроизведение ушло по времени, можно синхронизировать его вручную или настроить автоподстройку в настройках радио. - Добавлен блок «Настройки радио» на странице /radio/ : ручная синхронизация, включение/выключение автосинхронизации, порог отставания и минимальный интервал проверки. - Ручная синхронизация перематывает текущий трек к расчётному времени эфира. Автоподстройка по-прежнему работает только при большом отставании и не отматывает назад. Плеер и эффекты - Дополнены аудиоэффекты из заметки об эффектах: сатурация, фейзер, тремоло, вибрато и ринг-модулятор. Новые эффекты работают в живом предпрослушивании и при запекании в WAV/ремикс. - В настройках эффектов добавлена ссылка на подробное описание в заметках: Эффекты /wiki/zqwy/music-effects.html . - Кнопки управления плеером получили анимации наведения/нажатия и аккуратное появление. - Очередь треков, открываемая кнопкой очереди в плеере, теперь отображается на весь экран. Музыка и сборка - Автоопределение длительности треков при сборке каталога теперь использует оригинальные файлы orig_ , если они есть рядом с треком; в каталоге при этом остаются опубликованные форматы. Прочее - Исправлен путь к логотипу Zemic в игре: используется ./zqwy/assets/zemic-logo.svg . - Версия проекта отмечена как 1.1; в настройках версия ведёт на эту заметку обновления."
+        "en": "A summary of changes collected after the radio and player patch. Radio - Added an in-stream hint: if playback has drifted from the broadcast time, you can sync it manually or enable auto-sync in the radio settings. - Added a «Radio Settings» section on the /modules/radio/ page: manual sync, auto-sync on/off, lag threshold, and minimum check interval. - Manual sync seeks the current track to the estimated broadcast time. Auto-sync still only kicks in when the lag is large and never rewinds. Player and effects - Expanded the audio effects from the effects note: saturation, phaser, tremolo, vibrato, and ring modulator. The new effects work in live preview and when rendering to WAV/remix. - Added a link in the effects settings to the detailed description in the notes: Effects /modules/wiki/zqwy/music-effects.html . - Player control buttons now have hover/press animations and a subtle entrance. - The track queue opened from the player's queue button is now shown full-screen. Music and build - Automatic track-duration detection during the catalog build now uses the original orig_ files when they sit next to the track; the catalog still lists the published formats. Misc - Fixed the path to the Zemic logo in the game: it now uses ./zqwy/assets/zemic-logo.svg . - The project version is marked as 1.1; in the settings the version links to this update note.",
+        "et": "Kokkuvõte muudatustest, mis koguti pärast raadio ja pleieri paikamist. Raadio - Lisatud vihje otse-eetris: kui esitus on saateajast ära liikunud, saad selle käsitsi sünkroniseerida või raadio seadetes sisse lülitada automaatse sünkroniseerimise. - Lehel /modules/radio/ on uus jaotis „Raadio seaded\": käsitsi sünkroniseerimine, automaatse sünkroniseerimise sisse/välja lülitamine, viivituse lävi ja minimaalne kontrolliintervall. - Käsitsi sünkroniseerimine keerab praeguse loo arvutatud saateaja kohale. Automaatne sünkroniseerimine käivitub endiselt ainult suure viivituse korral ega kerigi kunagi tagasi. Pleier ja efektid - Heliefektide loendit laiendati märkme põhjal: küllastus, phaser, tremolo, vibrato ja ringmodulaator. Uued efektid töötavad nii otse-eelvaates kui ka WAV-iks/remiksiks renderdamisel. - Efektide seadetes on link märkme üksikasjaliku kirjeldusega: Efektid /modules/wiki/zqwy/music-effects.html . - Pleieri juhtnupud said hõljutamis-/vajutusanimatsioonid ja peene ilmumisefekti. - Pleieri järjekorra nupust avatud lugude järjekord kuvatakse nüüd täisekraanil. Muusika ja ehitus - Loo kestuse automaatne tuvastamine kataloogi ehitamisel kasutab nüüd algseid orig_ faile, kui need asuvad loo kõrval; kataloog loetleb endiselt avaldatud vormingud. Muud - Parandati ZEMICu logo teed mängus: nüüd kasutatakse ./zqwy/assets/zemic-logo.svg . - Projekti versioon on märgitud kui 1.1; seadetes viib versioon selle uuendusmärkme juurde.",
+        "de": "Zusammenfassung der Änderungen nach dem Patch für Radio und Player. Radio - Ein Hinweis im laufenden Stream: Wenn die Wiedergabe zeitlich abweicht, kannst du sie manuell synchronisieren oder die automatische Synchronisierung in den Radio-Einstellungen aktivieren. - Ein Bereich «Radio-Einstellungen» auf der Seite /modules/radio/ : manuelle Synchronisierung, automatische Synchronisierung an/aus, Verzögerungsschwelle und minimales Prüfintervall. - Bei der manuellen Synchronisierung wird der aktuelle Titel auf die geschätzte Sendezeit gespult. Die automatische Synchronisierung greift weiterhin nur bei großer Verzögerung und spult nie zurück. Player und Effekte - Die Audioeffekte aus der Effekt-Notiz ergänzt: Sättigung, Phaser, Tremolo, Vibrato und Ringmodulator. Die neuen Effekte funktionieren in der Live-Vorschau und beim Rendern in WAV/Remix. - In den Effekt-Einstellungen gibt es jetzt einen Link zur ausführlichen Beschreibung in den Notizen: Effekte /modules/wiki/zqwy/music-effects.html . - Die Player-Steuerknöpfe haben jetzt Hover-/Klick-Animationen und ein dezentes Einblenden. - Die Track-Warteschlange, die über die Warteschlangen-Schaltfläche im Player geöffnet wird, erscheint jetzt bildschirmfüllend. Musik und Build - Die automatische Ermittlung der Tracklänge beim Katalog-Build nutzt jetzt die Originaldateien orig_ , sofern sie neben dem Track liegen; im Katalog bleiben weiterhin die veröffentlichten Formate. Sonstiges - Pfad zum Zemic-Logo im Spiel korrigiert: Es wird jetzt ./zqwy/assets/zemic-logo.svg verwendet. - Die Projektversion ist auf 1.1 gesetzt; in den Einstellungen verweist die Version auf diese Update-Notiz.",
+        "myv": "Патч радио ды плеер мейле пурназь полавтоматнень сводка. Радио - Эфирсэ валкс максозь: бути воспроизведениясь шкань коряс мольсь икелев, саты синхронизировать сонзэ кедьсэ эли ладямс автонастройка радионь ладямотнесэ. - «Радионь ладямот» блок максозь /modules/radio/ лопас: кедьсэ синхронизация, автосинхронизациянь панжома/пекстамо, мельга молемань порог ды сех вишкине интервал проверка. - Кедьсэ синхронизациясь ютавты нейсэ трекэнть эфирэнь расчётной шкас. Автонастройкась нейгак важоди ансяк покш мельга молемасто ды а ютави мекев. Плеер ды эффектт - Эффекттнэде сёрмадовкстонть аудиоэффектт касозь: сатурация, фейзер, тремоло, вибрато ды ринг-модулятор. Од эффекттне важодить живой икелепелев ванномасо ды WAV/ремиксэс запеканиясо. - Эффекттнэнь ладямотнесэ максозь сюлмавкс подробной описанияс сёрмадовкстнэсэ: Эффектт /modules/wiki/zqwy/music-effects.html . - Плеерэнь управлениянь кнопкатне саизь hover/press анимацият ды аккуратной появление. - Тректнэнь очередь, кона панжи плеерэнь очередь кнопкасо, ней невтеви весе экранс. Музыка ды сборка - Каталогонь сборкасо тректнэнь длительность автоматической определениясь ней тевс нолды оригинальной orig_ файлатнень, бути сынь аштить трекенть вакссо; каталогсо кадовить публикуемой форматтнэ. Лия - Zemic логотипонтень путь налксемасо исправлязь: ней тевс нолдави ./zqwy/assets/zemic-logo.svg . - Проектэнь версиясь тешкстазь 1.1-кс; ладямотнесэ версиясь вети те одкстомтомань сёрмадовксонтень.",
+        "ru": "Сводка изменений, собранных после патча радио и плеера. Радио - Добавлена подсказка в эфире: если воспроизведение ушло по времени, можно синхронизировать его вручную или настроить автоподстройку в настройках радио. - Добавлен блок «Настройки радио» на странице /modules/radio/ : ручная синхронизация, включение/выключение автосинхронизации, порог отставания и минимальный интервал проверки. - Ручная синхронизация перематывает текущий трек к расчётному времени эфира. Автоподстройка по-прежнему работает только при большом отставании и не отматывает назад. Плеер и эффекты - Дополнены аудиоэффекты из заметки об эффектах: сатурация, фейзер, тремоло, вибрато и ринг-модулятор. Новые эффекты работают в живом предпрослушивании и при запекании в WAV/ремикс. - В настройках эффектов добавлена ссылка на подробное описание в заметках: Эффекты /modules/wiki/zqwy/music-effects.html . - Кнопки управления плеером получили анимации наведения/нажатия и аккуратное появление. - Очередь треков, открываемая кнопкой очереди в плеере, теперь отображается на весь экран. Музыка и сборка - Автоопределение длительности треков при сборке каталога теперь использует оригинальные файлы orig_ , если они есть рядом с треком; в каталоге при этом остаются опубликованные форматы. Прочее - Исправлен путь к логотипу Zemic в игре: используется ./zqwy/assets/zemic-logo.svg . - Версия проекта отмечена как 1.1; в настройках версия ведёт на эту заметку обновления."
       },
       "category": "Заметки / updates",
       "type": "note",
@@ -4569,7 +4569,7 @@
         "myv": "Лабиринтэнь тарка",
         "ru": "Ветвь Лабиринта"
       },
-      "path": "./wiki/zqwy/zemic-00-ветвь-лабиринта.html",
+      "path": "./modules/wiki/zqwy/zemic-00-ветвь-лабиринта.html",
       "section": "zemic",
       "sectionI18n": {
         "en": "Zemic",
@@ -4607,7 +4607,7 @@
         "myv": "Скрижаль вакссо",
         "ru": "У Скрижали"
       },
-      "path": "./wiki/zqwy/zemic-01-1-пробуждение-у-скрижали.html",
+      "path": "./modules/wiki/zqwy/zemic-01-1-пробуждение-у-скрижали.html",
       "section": "zemic",
       "sectionI18n": {
         "en": "Zemic",
@@ -4645,7 +4645,7 @@
         "myv": "Скрижаль",
         "ru": "Скрижаль"
       },
-      "path": "./wiki/zqwy/zemic-01-2-скрижаль.html",
+      "path": "./modules/wiki/zqwy/zemic-01-2-скрижаль.html",
       "section": "zemic",
       "sectionI18n": {
         "en": "Zemic",

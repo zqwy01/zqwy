@@ -57,12 +57,12 @@ test('server serves the prototype, preserves the old game and enforces whitelist
   assert.equal(css.status, 200);
   assert.match(css.headers.get('content-type') || '', /text\/css/);
 
-  const tablet = await fetch(`${base}/music/tablet`, { headers: { Range: 'bytes=0-15' } });
+  const tablet = await fetch(`${base}/modules/music/tablet`, { headers: { Range: 'bytes=0-15' } });
   assert.equal(tablet.status, 206);
   assert.match(tablet.headers.get('content-type') || '', /audio\/ogg/);
   assert.match(tablet.headers.get('content-range') || '', /^bytes 0-15\//);
 
-  const unknownTrack = await fetch(`${base}/music/server.mjs`);
+  const unknownTrack = await fetch(`${base}/modules/music/server.mjs`);
   assert.equal(unknownTrack.status, 404);
   assert.equal((await unknownTrack.json()).error, 'unknown_music_id');
 

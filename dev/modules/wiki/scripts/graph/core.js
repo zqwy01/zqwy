@@ -476,7 +476,7 @@ export function install(P) {
     if (!node) return;
     const link = document.createElement("a");
     if (node.kind === "word" || node.id.startsWith("w:")) {
-      const url = new URL("wiki/dictionary/", P.SITE_ROOT);
+      const url = new URL("modules/wiki/dictionary/", P.SITE_ROOT);
       url.searchParams.set("word", node.id.replace(/^w:/, ""));
       link.href = url.href;
     } else if (node.path) {

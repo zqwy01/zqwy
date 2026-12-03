@@ -19,7 +19,7 @@ const MEDIA_EXTENSIONS = new Set([
   ".opus", ".mp3", ".wav", ".ogg", ".oga", ".m4a", ".aac", ".flac",
 ]);
 // Оставляем TiddlyWiki в покое: это готовый одностраничник со встроенным JS.
-const SKIP_INJECTION = new Set(["wiki/tiddlywiki/index.html"]);
+const SKIP_INJECTION = new Set(["modules/wiki/tiddlywiki/index.html"]);
 const MARKER = "data-zqwy-pwa";
 
 if (!fs.existsSync(DIST_DIR)) {
@@ -233,7 +233,7 @@ const version = readVersion();
 const precache = files
   .filter((file) => file.relative !== "sw.js")
   .filter((file) => !file.relative.startsWith("src/tracks/"))
-  .filter((file) => !file.relative.startsWith("game/src/"))
+  .filter((file) => !file.relative.startsWith("modules/game/src/"))
   .filter((file) => {
     const ext = path.extname(file.relative).toLowerCase();
     return !MEDIA_EXTENSIONS.has(ext)

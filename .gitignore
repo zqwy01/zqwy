@@ -1,6 +1,9 @@
 node_modules/
 # Пакеты под платформы — результат упаковки, пересоздаются из dist/.
 artifacts/
+# dist/ — результат сборки (npm run build / Docker build), в git не хранится.
+# Свежий checkout получает его заново из dev/ и src/.
+dist/
 # Временные каталоги, которые build_dist.sh выносит из dist/ на SMB.
 .dist-stale-*
 # Ключи подписи не должны попадать ни в git, ни в artifacts/.

@@ -31,11 +31,11 @@
   var TRACKS = [
     {
       title: 'Winter dream · zqwy',
-      url: '../../src/tracks/backers/15_zqwy_winter_dream/15_zqwy_winter_dream.opus'
+      url: '../../../src/tracks/backers/15_zqwy_winter_dream/15_zqwy_winter_dream.opus'
     },
     {
       title: 'Night · everyday',
-      url: '../../src/tracks/everyday/4_zqwy_night/4_zqwy_night.opus'
+      url: '../../../src/tracks/everyday/4_zqwy_night/4_zqwy_night.opus'
     }
   ];
 

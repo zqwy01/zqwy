@@ -13,6 +13,6 @@
 | `init.js` | загрузка каталога и первичный рендер |
 | `events.js` | обработчики кликов, лайтбокса, `hashchange`, `zqwy:playerstate` |
 
-`assetUrl()` считает пути от `import.meta.url` этого модуля (`../../../src/...`),
+`assetUrl()` считает пути от `import.meta.url` этого модуля (`../../../../src/...`),
 а не от `document.baseURI`. Это сохраняет корректные URL обложек и треков и при
-SPA-переходах, и при прямом открытии `/music/`, и на GitHub Pages с подпутью.
+SPA-переходах, и при прямом открытии `/modules/music/`, и на GitHub Pages с подпутью.

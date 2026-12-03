@@ -21,7 +21,7 @@ const PROFILES = {
     // Полная копия сайта, включая src/tracks/ и дубль треков для вложенных игр.
     full: [],
     // Легковесный вариант для APK/CI: музыка подтягивается с удалённого сайта.
-    lite: ["src/tracks", "game/src/tracks"],
+    lite: ["src/tracks", "modules/game/src/tracks"],
 };
 
 const REQUIRED_FILES = [

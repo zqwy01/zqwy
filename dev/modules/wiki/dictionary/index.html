@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title data-i18n="pageTitleDictionary">zqwy — словарь</title>
   <meta name="description" data-i18n-content="metaDescDictionary" content="Все уникальные слова из заметок: частота, заметки-источники и граф связей через слова">
-  <link rel="icon" href="../../assets/icons/favicon.ico" type="image/x-icon">
-  <link rel="stylesheet" href="../../styles/menu/menu.css">
-  <link rel="stylesheet" href="../../styles/menu/menu_logo.css">
-  <link rel="stylesheet" href="../../styles/base.css">
-  <link rel="stylesheet" href="../../styles/home.css">
+  <link rel="icon" href="../../../assets/icons/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="../../../styles/menu/menu.css">
+  <link rel="stylesheet" href="../../../styles/menu/menu_logo.css">
+  <link rel="stylesheet" href="../../../styles/base.css">
+  <link rel="stylesheet" href="../../../styles/home.css">
   <link rel="stylesheet" href="../styles/notes.css">
   <link rel="stylesheet" href="../styles/wiki-dictionary.css">
   <link rel="stylesheet" href="../../music/styles/player.css">
@@ -18,7 +18,7 @@
     (function () {
       var controller = new AbortController();
       var timer = window.setTimeout(function () { controller.abort(); }, 15000);
-      window.__zqwyDictionaryDataPromise = fetch("../../data/wiki-dictionary.json", {
+      window.__zqwyDictionaryDataPromise = fetch("../../../data/wiki-dictionary.json", {
         cache: "no-cache", signal: controller.signal,
       }).then(function (response) { window.clearTimeout(timer); return response; },
         function (error) { window.clearTimeout(timer); throw error; });
@@ -58,8 +58,8 @@
     <div class="page-content dictionary-page" data-dictionary-page>
       <div class="container menu-button-container" id="menuButtonContainer">
         <div class="menu-trigger-row">
-          <a class="menu-open-button" id="menuOpenButton" href="../../" data-back aria-label="Назад" data-i18n-aria-label="back">
-            <img class="menu-open-image" src="../../assets/icons/favicon.ico" alt="" aria-hidden="true">
+          <a class="menu-open-button" id="menuOpenButton" href="../../../" data-back aria-label="Назад" data-i18n-aria-label="back">
+            <img class="menu-open-image" src="../../../assets/icons/favicon.ico" alt="" aria-hidden="true">
           </a>
           <form class="site-search" id="siteSearch" role="search" aria-label="Поиск" data-i18n-aria-label="siteSearch">
             <label class="visually-hidden" for="siteSearchInput" data-i18n="siteSearchLabel">Общий поиск сайта</label>
@@ -115,8 +115,8 @@
       <noscript><p class="dictionary-status">Для словаря нужен JavaScript. / JavaScript is required. / Für das Wörterbuch wird JavaScript benötigt.</p></noscript>
     </div>
   </main>
-  <script src="../../scripts/transition.js" type="module"></script>
-  <script src="../../scripts/menu.js" type="module"></script>
+  <script src="../../../scripts/transition.js" type="module"></script>
+  <script src="../../../scripts/menu.js" type="module"></script>
   <script src="../../music/scripts/player.js" type="module"></script>
   <script src="../scripts/wiki-dictionary.js" type="module"></script>
 </body>

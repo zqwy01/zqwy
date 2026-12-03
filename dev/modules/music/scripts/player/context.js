@@ -9,8 +9,8 @@ export const P = {};
 export function initContext(P) {
   // Derived from this module's URL: document.currentScript is null in modules.
   const MODULE_URL = import.meta.url;
-  P.VENDOR_BASE = new URL("../../../scripts/vendor/", MODULE_URL).href;
-  P.SITE_ROOT = new URL("../../../", MODULE_URL).href;
+  P.VENDOR_BASE = new URL("../../../../scripts/vendor/", MODULE_URL).href;
+  P.SITE_ROOT = new URL("../../../../", MODULE_URL).href;
 
 
   P.STORAGE_STATE = "zqwy.player.state.v1";
@@ -774,7 +774,7 @@ export function initContext(P) {
     "distortion", "saturation", "phaser", "tremolo", "vibrato", "ringmod",
     "chorus", "flanger", "delay", "reverb",
   ];
-  P.FX_NOTES_URL = P.SITE_ROOT ? new URL("wiki/zqwy/music-effects.html", P.SITE_ROOT).href : "../wiki/zqwy/music-effects.html";
+  P.FX_NOTES_URL = P.SITE_ROOT ? new URL("modules/wiki/zqwy/music-effects.html", P.SITE_ROOT).href : "../wiki/zqwy/music-effects.html";
   P.SHARE_KEYS = [
     "engine", "format", "autoNext", "rememberPosition", "crossfade",
     "fadeOutMs", "fadeInMs", "fadeOutEnabled", "fadeInEnabled",

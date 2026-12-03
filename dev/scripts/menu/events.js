@@ -304,4 +304,11 @@ export function bindEvents(P) {
 
   P.initPage();
   window.addEventListener("resize", P.updateSearchLayout);
-  window.addEventListener("zqwy:pagechange", P.initPage);}
+  window.addEventListener("zqwy:pagechange", P.initPage);
+  // transition.js opens the catalog when a module page's "back" logo returns
+  // home. The catalog was already open there, so show it open right away
+  // instead of animating the reveal again.
+  window.addEventListener("zqwy:menuopen", (event) => {
+    if (!P.els.hasMenu || P.els.menu.classList.contains("is-open")) return;
+    P.openMenu({ instant: event.detail?.instant === true });
+  });}

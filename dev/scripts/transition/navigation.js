@@ -88,11 +88,14 @@ export function install(P) {
       }));
 
       // A `data-back` logo lands on the home page with the catalog already
-      // open. The home logo is a real button, so let menu.js handle the click
-      // through its normal delegated listener (after its pagechange refresh).
+      // open. menu.js still owns the open sequence; it receives this event
+      // after `zqwy:pagechange` has refreshed its elements. The instant flag
+      // skips the reveal, because the visitor left the catalog open and it
+      // should be open on arrival instead of closing and reopening itself.
       if (options.openMenu) {
-        const logo = document.getElementById("menuOpenButton");
-        if (logo && logo.tagName === "BUTTON") logo.click();
+        window.dispatchEvent(new CustomEvent("zqwy:menuopen", {
+          detail: { instant: true },
+        }));
       }
     } catch (error) {
       if (timedOut) return;

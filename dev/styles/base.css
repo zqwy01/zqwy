@@ -770,6 +770,19 @@ body.menu-is-open {
 .site-menu-overlay.is-open .menu-catalog > .site-menu-item:nth-child(-n+3) {
   transition-delay: calc(0.16s + var(--i, 0) * 0.085s);
 }
+/* A return from a module page lands with the catalog already open (the
+   "back" logo in graph/notes pages). menu/ui.js adds this class for the first
+   painted frame, so the finished state appears at once instead of replaying
+   the reveal: the visitor left the catalog open, and it must not look like it
+   closes and reopens on the way back. */
+.site-menu-overlay.is-instant-open .site-menu-surface,
+.site-menu-overlay.is-instant-open .site-menu-backdrop,
+.site-menu-overlay.is-instant-open .site-menu-item,
+.site-menu-overlay.is-instant-open .site-menu-section-title {
+  transition: none !important;
+  transition-delay: 0s !important;
+  animation: none !important;
+}
 
 /* chevron on collapsible catalog buttons */
 .menu-chevron {

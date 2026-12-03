@@ -148,8 +148,9 @@ export function install(P) {
     P.lastFocus = null;
   }
 
-  function openMenu() {
+  function openMenu(options = {}) {
     if (!P.els.hasMenu || P.els.menu.classList.contains("is-open")) return;
+    const instant = options?.instant === true;
     // A second click on the logo during the closing animation must reopen the
     // catalog immediately instead of being swallowed by the `closing` guard.
     if (P.closing) {
@@ -157,6 +158,11 @@ export function install(P) {
       P.closing = false;
       P.els.menu.classList.remove("is-closing");
     }
+    // Returning from a module page must land with the catalog already open:
+    // the visitor never closed it, so replaying the reveal would look like the
+    // catalog closing and opening itself again. Suppress the transitions for
+    // the first painted frame, then restore them for the next close.
+    if (instant) P.els.menu.classList.add("is-instant-open");
     P.lastFocus = document.activeElement;
     P.prevOverflow = document.body.style.overflow;
     // Freeze the reveal origin from the logo's closed position, before the row
@@ -175,6 +181,14 @@ export function install(P) {
     document.body.classList.add("menu-is-open");
     document.body.style.overflow = "hidden";
     P.els.panel.scrollTop = 0;
+    if (instant) {
+      // Double rAF: the first callback runs before the open state is painted,
+      // the second after. Removing the class then cannot animate anything,
+      // because every value already sits at its open target.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        P.els.menu?.classList.remove("is-instant-open");
+      }));
+    }
   }
 
   function closeMenu() {

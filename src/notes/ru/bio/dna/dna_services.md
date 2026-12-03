@@ -1,4 +1,4 @@
 
 services
-https://www.yourdnaportal.com
-https://illustrativedna.com/
+https://www.yourdnaportal.com - free and nonfree
+https://illustrativedna.com/ - nonfree

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T20:57:02.393Z",
+  "generatedAt": "2026-12-03T21:35:59.051Z",
   "count": 123,
   "notes": [
     {
@@ -137,13 +137,13 @@
         "ru": "bio / dna"
       },
       "relative": "bio/dna/dna_services.md",
-      "text": "services https://www.yourdnaportal.com https://illustrativedna.com/",
+      "text": "services https://www.yourdnaportal.com - free and nonfree https://illustrativedna.com/ - nonfree",
       "textI18n": {
-        "en": "services https://www.yourdnaportal.com https://illustrativedna.com/",
-        "et": "services https://www.yourdnaportal.com https://illustrativedna.com/",
-        "de": "services https://www.yourdnaportal.com https://illustrativedna.com/",
-        "myv": "services https://www.yourdnaportal.com https://illustrativedna.com/",
-        "ru": "services https://www.yourdnaportal.com https://illustrativedna.com/"
+        "en": "services https://www.yourdnaportal.com - free and nonfree https://illustrativedna.com/ - nonfree",
+        "et": "services https://www.yourdnaportal.com - free and nonfree https://illustrativedna.com/ - nonfree",
+        "de": "services https://www.yourdnaportal.com - free and nonfree https://illustrativedna.com/ - nonfree",
+        "myv": "services https://www.yourdnaportal.com - free and nonfree https://illustrativedna.com/ - nonfree",
+        "ru": "services https://www.yourdnaportal.com - free and nonfree https://illustrativedna.com/ - nonfree"
       },
       "category": "Заметки / bio / dna",
       "type": "note",

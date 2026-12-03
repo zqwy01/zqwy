@@ -57,6 +57,11 @@
   --menu-open-duration: 0.95s;
   --menu-close-duration: 0.62s;
   --menu-reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Opening uses a gentler curve than closing. The old ease-out reached the
+     far edge of the screen in ~50 ms, so the page text was wiped out in a
+     blink. This one starts slowly and only covers the text after ~0.2 s,
+     which gives the content fade below time to be seen. */
+  --menu-open-ease: cubic-bezier(0.7, 0, 0.25, 1);
   /* Transparent by default so the theme switch can interpolate a soft halo
      around the text. Zero blur/alpha means no visual change at rest. */
   text-shadow: 0 0 0 rgba(0, 0, 0, 0);
@@ -378,7 +383,7 @@ body.menu-is-open #menuButtonContainer::before {
 }
 .site-menu-overlay.is-open .site-menu-surface {
   --menu-reveal-radius: 200vmax;
-  transition: --menu-reveal-radius var(--menu-open-duration) var(--menu-reveal-ease);
+  transition: --menu-reveal-radius var(--menu-open-duration) var(--menu-open-ease);
 }
 .site-menu-overlay.is-closing .site-menu-surface {
   --menu-reveal-radius: 0px;
@@ -387,7 +392,7 @@ body.menu-is-open #menuButtonContainer::before {
 /* The backdrop follows the same slower rhythm (menu.css still has 0.42s). */
 .site-menu-backdrop,
 .site-menu-overlay.is-closing .site-menu-backdrop { transition: opacity var(--menu-close-duration) var(--menu-reveal-ease); }
-.site-menu-overlay.is-open .site-menu-backdrop { transition: opacity var(--menu-open-duration) var(--menu-reveal-ease); }
+.site-menu-overlay.is-open .site-menu-backdrop { transition: opacity var(--menu-open-duration) var(--menu-open-ease); }
 
 /* The copied menu.css locks the page with `touch-action: none` while the
    catalog is open. On touch devices that also blocks panning INSIDE the
@@ -1416,9 +1421,25 @@ html.zqwy-motion .page-content.page-entering .music-filter,
 html.zqwy-motion .page-content.page-entering .music-track {
   animation: none;
 }
+/* The reveal used to wipe the page text away before the eye could follow it.
+   Fade the page behind the catalog at the same time, so the headings dissolve
+   into the background instead of being cut off by the growing circle. The
+   logo row and the overlay itself are excluded: the row must stay sharp, and
+   the overlay runs its own animations. Declared after the page-transition
+   rules so it wins on a page that still carries .page-entering. */
+@keyframes menu-page-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+body.menu-is-open .page-content > :not(#menuButtonContainer):not(.site-menu-overlay) {
+  animation: menu-page-out 0.24s ease both;
+}
 @media (prefers-reduced-motion: reduce) {
   html.zqwy-motion .page-content.page-entering > :not(#menuButtonContainer),
   html.zqwy-motion.page-leaving .page-content > :not(#menuButtonContainer) { animation-duration: 0.2s; }
+  body.menu-is-open .page-content > :not(#menuButtonContainer):not(.site-menu-overlay) {
+    animation-duration: 0.2s;
+  }
   /* keep the reveal, but make it short instead of removing it entirely */
   .site-menu-surface,
   .site-menu-overlay.is-open .site-menu-surface,

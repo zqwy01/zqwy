@@ -42,6 +42,13 @@ body.menu-is-open #menuButtonContainer {
   padding: var(--menu-row-open-top, calc(var(--page-top-padding) + 12px)) var(--menu-side-padding) 12px !important;
   pointer-events: auto;
 }
+/* The row is the first flex item of the catalog's column. When a tall panel
+   (settings) expands, the column would shrink the row from its real height to
+   min-height, which pulled the logo/search up by ~10px. Keep the row at its
+   natural height; the catalog around it is already scrollable. */
+.site-menu > #menuButtonContainer {
+  flex: 0 0 auto;
+}
 /* The row leaves the page while docked. An empty slot of the same height keeps
    the headings below it from jumping up under the logo during the reveal. */
 .menu-row-placeholder {

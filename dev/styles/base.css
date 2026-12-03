@@ -406,6 +406,11 @@ body.menu-is-open {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   touch-action: pan-y;
+  /* Reserve the scrollbar on both sides. Without it, a long panel (settings)
+     makes the scrollbar appear and narrows the content by its width, which
+     shifted the centred logo/search sideways. Symmetric gutters keep the
+     centre at the same pixel whether the catalog scrolls or not. */
+  scrollbar-gutter: stable both-edges;
 }
 
 /* search input themed for both modes */

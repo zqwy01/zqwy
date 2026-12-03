@@ -116,7 +116,16 @@ export function bindEvents(P) {
           window.clearTimeout(state.timer);
           if (!panel.classList.contains("is-open")) return;
           panel.style.maxHeight = "none";
-          panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          // Only nudge compact panels into view. A panel taller than the
+          // catalog (settings) would align its top to the scroll container and
+          // drag the docked logo/search off-screen right after the click.
+          // Leave the scroll position alone instead; the visitor can scroll the
+          // form, and the row still scrolls with the catalog when they do.
+          const menu = panel.closest(".site-menu");
+          const menuHeight = menu?.clientHeight || 0;
+          if (!menuHeight || panel.scrollHeight <= menuHeight) {
+            panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          }
         };
         state.onEnd = (event) => {
           if (event.propertyName === "max-height") settle();

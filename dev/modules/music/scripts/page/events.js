@@ -53,6 +53,13 @@ export function bindEvents(P) {
       return;
     }
 
+    const downloadButton = target.closest(".music-track-download");
+    if (downloadButton && P.ui.trackList?.contains(downloadButton) && P.state.album) {
+      const track = P.state.album.tracks[Number(downloadButton.dataset.index)];
+      if (track) P.downloadTrack(track);
+      return;
+    }
+
     // Both the number button and the title button start/pause the track.
     const trackButton = target.closest(".music-track-button, .music-track-info");
     if (trackButton && P.ui.trackList?.contains(trackButton)) {

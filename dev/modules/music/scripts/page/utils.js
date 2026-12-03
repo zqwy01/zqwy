@@ -1,6 +1,6 @@
 /* music/utils.js — модуль скрипта music.js. */
 export function install(P) {
-  Object.assign(P, { player, assetUrl, formatTime, plural, trackWord });
+  Object.assign(P, { player, assetUrl, downloadTrack, formatTime, plural, trackWord });
 
 
   function player() {
@@ -15,6 +15,24 @@ export function install(P) {
     // Anchor to this module: document.baseURI changes on SPA navigation and
     // points at the server root on direct /music/ loads, losing a Pages subpath.
     return new URL(`../../../../${tail}`, import.meta.url).href;
+  }
+
+  // Save the track exactly as it is streamed by the player. The catalog's
+  // `path` is the preferred existing format (normally .opus); the title is
+  // sanitized because it becomes the downloaded file name.
+  function downloadTrack(track) {
+    if (!track?.path) return;
+    const path = String(track.path);
+    const extension = path.match(/\.[a-z0-9]+$/i)?.[0] || ".opus";
+    const name = String(track.title || "track")
+      .replace(/[\\/:*?"<>|]+/g, "_")
+      .trim() || "track";
+    const anchor = document.createElement("a");
+    anchor.href = assetUrl(path);
+    anchor.download = `${name}${extension}`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
   }
 
   function formatTime(seconds) {

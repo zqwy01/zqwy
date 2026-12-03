@@ -230,7 +230,17 @@ export function install(P) {
       add.setAttribute("title", P.t("musicAddToQueue"));
       add.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11v2H4zM4 11h11v2H4zM4 16h7v2H4zM18 9h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/></svg>';
 
-      controls.append(play, add);
+      // The download control mirrors the queue button but saves the source
+      // audio file instead of touching the play queue.
+      const download = document.createElement("button");
+      download.type = "button";
+      download.className = "music-track-download";
+      download.dataset.index = String(index);
+      download.setAttribute("aria-label", P.t("musicDownloadTrack", { title: track.title }));
+      download.setAttribute("title", P.t("musicDownload"));
+      download.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v9.17l3.59-3.58L18 10l-6 6-6-6 1.41-1.41L11 12.17V3zM5 19h14v2H5z"/></svg>';
+
+      controls.append(play, add, download);
 
       // A separate info button keeps the whole title clickable without making
       // the queue control a child of another button.

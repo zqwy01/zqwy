@@ -716,15 +716,44 @@ body.menu-is-open {
 .site-menu-overlay.is-closing .site-menu-item {
   opacity: 0;
   transform: translateY(-6px);
-  transition: opacity 0.22s ease, transform 0.28s var(--menu-reveal-ease);
+  /* Slower than the old 0.22s: the labels now dissolve instead of snapping
+     off, and still finish before the 0.62s background reveal completes. */
+  transition: opacity 0.32s ease, transform 0.36s var(--menu-reveal-ease);
 }
 .site-menu-overlay.is-open .menu-catalog > .site-menu-item {
   transition-delay: calc(0.16s + var(--i, 0) * 0.085s);
 }
 /* --i-rev is set next to --i by menu/init.js: the last catalog block leaves
-   first, the first one last. */
-.site-menu-overlay.is-closing .menu-catalog > .site-menu-item {
+   first, the first one last. Nested rows inherit the value from their
+   top-level item, so an expanded panel fades as one piece instead of the inner
+   links vanishing before the block that contains them. */
+.site-menu-overlay.is-closing .site-menu-item {
   transition-delay: calc(var(--i-rev, 0) * 0.045s);
+}
+/* The top-level item already moves up; nested rows must not add a second
+   translate on top of it. */
+.site-menu-overlay.is-closing .site-menu-item.nested {
+  transform: translateY(0);
+}
+/* The section heading is not a .site-menu-item, so it needs its own rhythm.
+   Without it the heading stayed fully visible until the overlay was hidden and
+   then disappeared in one frame. It is the topmost element, so it leaves last,
+   right after the first catalog block. */
+.site-menu-overlay .site-menu-section-title {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.42s ease, transform 0.62s var(--menu-reveal-ease);
+}
+.site-menu-overlay.is-open .site-menu-section-title {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.16s;
+}
+.site-menu-overlay.is-closing .site-menu-section-title {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.3s ease, transform 0.32s var(--menu-reveal-ease);
+  transition-delay: 0.3s;
 }
 /* menu.css hardcodes delays for the first three items; keep the slower,
    index-based stagger authoritative here. */
@@ -1405,12 +1434,16 @@ html.zqwy-motion .page-content.page-entering .music-track {
   .menu-view-btn.is-switching,
   .site-menu-content.is-switching .menu-catalog > .site-menu-item { animation: none; }
   .site-menu-overlay .site-menu-item,
-  .site-menu-overlay.is-closing .site-menu-item {
+  .site-menu-overlay.is-closing .site-menu-item,
+  .site-menu-overlay .site-menu-section-title,
+  .site-menu-overlay.is-closing .site-menu-section-title {
     transition: opacity 0.12s linear, transform 0.12s linear;
     transform: none;
   }
   .site-menu-overlay.is-open .menu-catalog > .site-menu-item,
-  .site-menu-overlay.is-closing .menu-catalog > .site-menu-item {
+  .site-menu-overlay.is-closing .menu-catalog > .site-menu-item,
+  .site-menu-overlay.is-open .site-menu-section-title,
+  .site-menu-overlay.is-closing .site-menu-section-title {
     transition-delay: 0s;
   }
 }

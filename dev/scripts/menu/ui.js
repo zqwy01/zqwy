@@ -1,12 +1,24 @@
 /* menu/ui.js — модуль скрипта menu.js. */
 export function install(P) {
-  Object.assign(P, { refresh, updateMenuOrigin, finishClose, openMenu, closeMenu, updateSearchLayout });
+  Object.assign(P, { refresh, updateMenuOrigin, finishClose, openMenu, closeMenu, updateSearchLayout, clearReturnReveal });
 
+
+  /* Returning from a module page must not paint the closed home page while the
+     catalog starts opening. The page content stays hidden for the whole time
+     the catalog is open (body.menu-returning in base.css), while the catalog
+     itself runs its ordinary open animation: the mask grows from the logo and
+     the items appear one after another. The loader fades out on top of those
+     first frames, so the visitor sees the catalog unfolding rather than a
+     blank page. */
+  function clearReturnReveal() {
+    document.body.classList.remove("menu-returning");
+  }
 
   function refresh() {
     // A SPA page swap throws away the old DOM; drop marks and counters that
     // belonged to it before wiring the fresh elements.
     P.clearWordHighlights();
+    P.clearReturnReveal();
     const container = document.querySelector("#menuButtonContainer");
     const menu = document.querySelector("#siteMenu");
 
@@ -150,7 +162,7 @@ export function install(P) {
 
   function openMenu(options = {}) {
     if (!P.els.hasMenu || P.els.menu.classList.contains("is-open")) return;
-    const instant = options?.instant === true;
+    const returning = options.returning === true;
     // A second click on the logo during the closing animation must reopen the
     // catalog immediately instead of being swallowed by the `closing` guard.
     if (P.closing) {
@@ -158,11 +170,13 @@ export function install(P) {
       P.closing = false;
       P.els.menu.classList.remove("is-closing");
     }
-    // Returning from a module page must land with the catalog already open:
-    // the visitor never closed it, so replaying the reveal would look like the
-    // catalog closing and opening itself again. Suppress the transitions for
-    // the first painted frame, then restore them for the next close.
-    if (instant) P.els.menu.classList.add("is-instant-open");
+    P.clearReturnReveal();
+    if (returning) {
+      // Hide the incoming home page at once. The catalog then animates from
+      // its closed state exactly like a manual open, so there is no flash of
+      // the closed page before the reveal.
+      document.body.classList.add("menu-returning");
+    }
     P.lastFocus = document.activeElement;
     P.prevOverflow = document.body.style.overflow;
     // Freeze the reveal origin from the logo's closed position, before the row
@@ -181,18 +195,11 @@ export function install(P) {
     document.body.classList.add("menu-is-open");
     document.body.style.overflow = "hidden";
     P.els.panel.scrollTop = 0;
-    if (instant) {
-      // Double rAF: the first callback runs before the open state is painted,
-      // the second after. Removing the class then cannot animate anything,
-      // because every value already sits at its open target.
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        P.els.menu?.classList.remove("is-instant-open");
-      }));
-    }
   }
 
   function closeMenu() {
     if (!P.els.hasMenu || !P.els.menu.classList.contains("is-open") || P.closing) return;
+    P.clearReturnReveal();
     P.closing = true;
     // Keep the row docked inside the panel until finishClose(). Moving it back
     // immediately removes its height from the scroll container, so every

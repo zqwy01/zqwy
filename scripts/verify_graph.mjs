@@ -187,7 +187,7 @@ requireText(`${wiki}scripts/graph/shared.js`, "tweenView", "плавного д�
 requireText(`${wiki}scripts/graph/shared.js`, "withTimeout", "таймаутов сетевых операций графа");
 requireText("scripts/menu/search.js", "indexPromise", "одного запроса индекса поиска");
 requireText("scripts/menu/context.js", "catalogNotesGroup", "переводов группы заметок");
-requireText("scripts/menu/context.js", "catalogDictionaryList", "переводов списка слов");
+
 requireText("scripts/transition/navigation.js", "AbortController", "отмены зависшего перехода");
 requireText(`${wiki}scripts/graph/core.js`, "switching", "анимации автоматических переходов");
 requireText(`${wiki}scripts/graph/core.js`, "engineDisabled", "автоотключения движков");
@@ -226,14 +226,12 @@ if (fs.existsSync(homePage)) {
   if (!firstGroup.includes('name="language"')) problems.push("язык не является первой настройкой сайта");
 
   const notesGroup = menuText.indexOf('data-toggle="cat-wiki-notes"');
-  const dictionaryGroup = menuText.indexOf('data-toggle="cat-wiki-dictionary"');
-  const dictionaryLink = menuText.indexOf('href="./modules/wiki/dictionary/"');
-  const wordGraphLink = menuText.indexOf('href="./modules/wiki/dictionary/graph/"');
-  if (
-    notesGroup < 0 || dictionaryGroup < 0 || dictionaryLink < 0 || wordGraphLink < 0 ||
-    notesGroup > dictionaryGroup || dictionaryGroup > dictionaryLink || dictionaryLink > wordGraphLink
-  ) {
-    problems.push("каталог должен содержать заметки, словарь и вложенный в него граф слов");
+  const notesGraphLink = menuText.indexOf('href="./modules/wiki/graph/"');
+  if (notesGroup < 0 || notesGraphLink < 0 || notesGroup > notesGraphLink) {
+    problems.push("каталог должен содержать заметки и граф заметок");
+  }
+  for (const href of ['./modules/wiki/dictionary/', './modules/wiki/dictionary/graph/']) {
+    if (menuText.includes(`href="${href}"`)) problems.push(`пункт ${href} не должен оставаться в каталоге`);
   }
   for (const href of ["./modules/wiki/zqwy/", "./modules/wiki/tiddlywiki/", "./modules/wiki/obsidian/", "./modules/wiki/graph/"]) {
     if (!menuText.includes(`href="${href}"`)) problems.push(`пункт ${href} отсутствует в каталоге`);

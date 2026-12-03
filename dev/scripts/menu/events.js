@@ -306,9 +306,9 @@ export function bindEvents(P) {
   window.addEventListener("resize", P.updateSearchLayout);
   window.addEventListener("zqwy:pagechange", P.initPage);
   // transition.js opens the catalog when a module page's "back" logo returns
-  // home. The catalog was already open there, so show it open right away
-  // instead of animating the reveal again.
+  // home. menu.js hides the incoming page content, so the ordinary reveal can
+  // play without flashing the closed home page first.
   window.addEventListener("zqwy:menuopen", (event) => {
     if (!P.els.hasMenu || P.els.menu.classList.contains("is-open")) return;
-    P.openMenu({ instant: event.detail?.instant === true });
+    P.openMenu({ returning: event.detail?.returning === true });
   });}

@@ -79,23 +79,28 @@ export function install(P) {
       P.root.classList.remove("page-leaving");
       window.scrollTo(0, 0);
 
-      // Hide the loading cover before the entrance animation, otherwise the
-      // new page fades in behind an opaque overlay and the motion is invisible.
-      P.hideLoader();
+      // Hide the loading cover before the normal entrance animation, otherwise
+      // the new page fades in behind an opaque overlay and the motion is
+      // invisible. On a `data-back` return the cover is kept for one more
+      // moment: the catalog's reveal starts underneath it, and the fader then
+      // crossfades into the opening catalog instead of a blank page.
+      if (!options.openMenu) P.hideLoader();
       P.playPageEnter(next);
       window.dispatchEvent(new CustomEvent("zqwy:pagechange", {
         detail: { href: url.href, path: url.pathname, document: doc },
       }));
 
-      // A `data-back` logo lands on the home page with the catalog already
-      // open. menu.js still owns the open sequence; it receives this event
-      // after `zqwy:pagechange` has refreshed its elements. The instant flag
-      // skips the reveal, because the visitor left the catalog open and it
-      // should be open on arrival instead of closing and reopening itself.
+      // A `data-back` logo returns to the home page and opens its catalog.
+      // menu.js still owns the open sequence; it receives this event after
+      // `zqwy:pagechange` has refreshed its elements, in the same task, so the
+      // catalog's normal reveal starts before the first paint. menu.js also
+      // hides the incoming page content until the catalog covers it, which
+      // prevents a frame of the closed home page showing through.
       if (options.openMenu) {
         window.dispatchEvent(new CustomEvent("zqwy:menuopen", {
-          detail: { instant: true },
+          detail: { returning: true },
         }));
+        P.hideLoader();
       }
     } catch (error) {
       if (timedOut) return;

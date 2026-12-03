@@ -71,22 +71,22 @@ export function install(P) {
      instead of scrolling with the catalog. Two details keep that move invisible:
 
      1. An empty placeholder holds the row's old slot in the page. Without it
-        the headings jump up under the logo while the clip-path reveal is still
+        the headings jump up under the logo while the mask reveal is still
         growing, which looks like text landing on the logo for one frame.
      2. --menu-row-open-top stores the row's closed viewport top. home.css uses
         it as the docked padding, so the logo and search keep the exact same
         coordinates instead of shifting by the padding difference.
 
      These variables are the centre of the logo button in viewport pixels and
-     are used by base.css as the origin of the clip-path reveal. */
+     are used by base.css as the origin of the mask reveal. */
   function updateMenuOrigin(force = false) {
     if (!P.els.menu || !P.els.logo) return;
     // While the catalog is open the row is docked inside the scroll container.
     // Scrolling moves the logo off-screen, and Android Chrome fires `resize`
     // when the URL bar hides/shows — recomputing from an off-screen logo would
-    // push the clip-path origin above the viewport and expose the backdrop as a
+    // push the mask origin above the viewport and expose the backdrop as a
     // rounded "panel" at the bottom. The origin must stay fixed for the whole
-    // open/close cycle; 200% covers the panel regardless, but the closing
+    // open/close cycle; 200vmax covers the panel regardless, but the closing
     // animation needs the same origin it opened with.
     if (!force && (P.closing || P.els.menu.classList.contains("is-open"))) return;
     const rect = P.els.logo.getBoundingClientRect();
@@ -160,8 +160,8 @@ export function install(P) {
     // scrolled-away logo. It must not change again until the catalog closes.
     P.updateMenuOrigin(true);
     dockRowToPanel();
-    // Compute the closed clip-path before the overlay becomes visible. Without
-    // this flush some engines paint one frame with the fully open clip and the
+    // Compute the closed mask before the overlay becomes visible. Without
+    // this flush some engines paint one frame with the fully open mask and the
     // catalog buttons flash over the logo.
     if (P.els.panel) void P.els.panel.offsetWidth;
     P.els.menu.classList.add("is-open");
@@ -178,7 +178,7 @@ export function install(P) {
     P.closing = true;
     // Keep the row docked inside the panel until finishClose(). Moving it back
     // immediately removes its height from the scroll container, so every
-    // catalog item jumps up by one row before the circular clip even starts.
+    // catalog item jumps up by one row before the circular mask even starts.
     // Staying docked lets the panel collapse around the logo as one piece.
     P.els.menu.classList.remove("is-open");
     P.els.menu.classList.add("is-closing");

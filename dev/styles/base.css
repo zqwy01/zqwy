@@ -62,6 +62,15 @@
   text-shadow: 0 0 0 rgba(0, 0, 0, 0);
 }
 
+/* Mask radius for the catalog's circular open/close reveal. It must be a
+   registered property: an unregistered custom property is not interpolable,
+   so the reveal would jump instead of unfolding. */
+@property --menu-reveal-radius {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 *,
 *::before,
 *::after { box-sizing: border-box; }
@@ -308,7 +317,7 @@ body.menu-is-open #menuButtonContainer::before {
 /* The copied stylesheet fades the overlay and translates/scales the whole
    panel. The fade was already neutralised, and the transform used to drag the
    logo down and shrink it while opening. Both are dropped now: the catalog
-   unfolds from the logo with a circular clip instead, and the panel itself
+   unfolds from the logo with a circular mask instead, and the panel itself
    never changes position or size. */
 .site-menu-overlay,
 .site-menu-overlay.is-open,
@@ -334,23 +343,33 @@ body.menu-is-open #menuButtonContainer::before {
 }
 .site-menu-overlay .site-menu {
   transform: none !important;
-  clip-path: circle(0px at var(--menu-origin-x, 50%) var(--menu-origin-y, 88px));
-  transition: clip-path var(--menu-close-duration) var(--menu-reveal-ease);
+  /* The circular reveal is a mask, not a clip-path. While a clip-path is
+     animating, Chrome does not hit-test inside the element at all (the whole
+     panel behaves as if clipped away), so every click during the ~0.95s open
+     animation landed on the backdrop and closed the catalog instead of
+     pressing the button that was already appearing. A mask only affects paint,
+     leaving the buttons interactive from the first frame. */
+  --menu-reveal-radius: 0px;
+  -webkit-mask-image: radial-gradient(circle var(--menu-reveal-radius) at var(--menu-origin-x, 50%) var(--menu-origin-y, 88px), #000 99.5%, transparent 100%);
+  mask-image: radial-gradient(circle var(--menu-reveal-radius) at var(--menu-origin-x, 50%) var(--menu-origin-y, 88px), #000 99.5%, transparent 100%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transition: --menu-reveal-radius var(--menu-close-duration) var(--menu-reveal-ease);
   /* menu.css asks for `will-change: opacity, transform`, but base.css pins both
-     properties, and a permanent `will-change: clip-path` promoted the whole
-     scroll container to its own composited layer. On Android Chrome the part
-     that appears later — e.g. the settings panel growing after a tap — could
-     stay unpainted and read as a black block over the form. Let the engine
-     repaint normally; the clip itself still animates. */
+     properties, and a permanent `will-change` promoted the whole scroll
+     container to its own composited layer. On Android Chrome the part that
+     appears later — e.g. the settings panel growing after a tap — could stay
+     unpainted and read as a black block over the form. Let the engine repaint
+     normally; the mask itself still animates. */
   will-change: auto;
 }
 .site-menu-overlay.is-open .site-menu {
-  clip-path: circle(200% at var(--menu-origin-x, 50%) var(--menu-origin-y, 88px));
-  transition: clip-path var(--menu-open-duration) var(--menu-reveal-ease);
+  --menu-reveal-radius: 200vmax;
+  transition: --menu-reveal-radius var(--menu-open-duration) var(--menu-reveal-ease);
 }
 .site-menu-overlay.is-closing .site-menu {
-  clip-path: circle(0px at var(--menu-origin-x, 50%) var(--menu-origin-y, 88px));
-  transition: clip-path var(--menu-close-duration) var(--menu-reveal-ease);
+  --menu-reveal-radius: 0px;
+  transition: --menu-reveal-radius var(--menu-close-duration) var(--menu-reveal-ease);
 }
 /* The backdrop follows the same slower rhythm (menu.css still has 0.42s). */
 .site-menu-backdrop,
@@ -1358,7 +1377,7 @@ html.zqwy-motion .page-content.page-entering .music-track {
   .site-menu-overlay .site-menu,
   .site-menu-overlay.is-open .site-menu,
   .site-menu-overlay.is-closing .site-menu {
-    transition: clip-path 0.2s linear;
+    transition: --menu-reveal-radius 0.2s linear;
   }
   .site-menu-overlay.is-open .site-menu-backdrop,
   .site-menu-overlay.is-closing .site-menu-backdrop { transition: opacity 0.2s linear; }

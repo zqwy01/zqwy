@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const TRACK_BASE = '../../src/tracks/the_remaining_one/tracks/';
+  const TRACK_BASE = '../../../../src/tracks/the_remaining_one/tracks/';
 
   // LUFS values come from scripts/backend/analyzer/loudness.json.
   // The audio engine uses them to keep the nine tracks at a similar level.

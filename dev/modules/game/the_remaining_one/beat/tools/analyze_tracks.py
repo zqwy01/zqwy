@@ -2,7 +2,7 @@
 """Build rhythm charts and atmosphere envelopes from the album.
 
 The game does not ship the music: it reads the original Opus files from
-../../src/tracks/the_remaining_one/tracks/. This script only extracts timing
+../../../../src/tracks/the_remaining_one/tracks/. This script only extracts timing
 data (onsets, spectral centroid and a coarse energy envelope) and writes it to
 js/charts.js.
 
@@ -199,7 +199,7 @@ def main() -> int:
         data.update({
             "slug": slug,
             "key": key,
-            "file": f"../../src/tracks/the_remaining_one/tracks/{folder}/{base}.opus",
+            "file": f"../../../../src/tracks/the_remaining_one/tracks/{folder}/{base}.opus",
         })
         result[slug] = data
         print(

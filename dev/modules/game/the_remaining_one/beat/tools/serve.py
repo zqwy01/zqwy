@@ -2,7 +2,7 @@
 """Small static server for ОСТАВШИЙСЯ.
 
 Serves the TiddlyWiki `files/` root so the game can stream the original album
-tracks from `../../src/tracks/the_remaining_one/tracks/` without copying them.
+tracks from `../../../../src/tracks/the_remaining_one/tracks/` without copying them.
 
 Unlike `python -m http.server`, this supports HTTP Range requests, which
 Chrome/Firefox need to seek inside an <audio> element.

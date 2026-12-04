@@ -263,19 +263,8 @@ for private_dir in "$DIST_DIR"/src/notes/*/bio/job; do
     fi
 done
 
-# Некоторые игры лежат во вложенных папках (the_remaining_one/beat) и ищут
-# музыку по ../../src/tracks. Для них дублируем архив треков жёсткими
-# ссылками внутри modules/game/ — дополнительного места на диске это не
-# занимает.
-if [[ -d "$DIST_DIR/modules/game" && -d "$DIST_DIR/src/tracks" ]]; then
-    echo "Публикация src/tracks для вложенных игр..."
-    mkdir -p -- "$DIST_DIR/modules/game/src"
-    rm -rf -- "$DIST_DIR/modules/game/src/tracks"
-    if ! cp -al -- "$DIST_DIR/src/tracks" "$DIST_DIR/modules/game/src/tracks" 2>/dev/null; then
-        rm -rf -- "$DIST_DIR/modules/game/src/tracks"
-        cp -a -- "$DIST_DIR/src/tracks" "$DIST_DIR/modules/game/src/tracks"
-    fi
-fi
+# Tracks are served from dist/src/tracks (and /dev/src/tracks in dev-server).
+# Nested games reference them with enough ../ segments to reach site-root src/.
 
 
 echo

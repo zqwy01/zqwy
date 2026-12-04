@@ -9,6 +9,16 @@ export function install(P) {
 
   function settingsFormHtml() {
     const uid = `player-format-${++P.settingsFormUid}`;
+    const fxUid = `fx-${++P.settingsFormUid}`;
+    const fxBodyId = (kind) => `playerFxBody-${fxUid}-${kind}`;
+    const fxIsOpen = (kind) => !!(P.fxExpanded && P.fxExpanded.has(kind));
+    const fxBodyAttrs = (kind) =>
+      `id="${fxBodyId(kind)}"${fxIsOpen(kind) ? "" : " hidden"}`;
+    const fxCollapseButton = (kind) => {
+      const open = fxIsOpen(kind);
+      const label = P.pt(open ? "fxCollapse" : "fxExpand");
+      return `<button class="fx-collapse-toggle" type="button" data-fx-collapse aria-expanded="${open}" aria-controls="${fxBodyId(kind)}" aria-label="${label}" title="${label}"><span class="fx-chevron" aria-hidden="true"></span></button>`;
+    };
     return `
 <div class="player-settings-body">
   <p class="player-settings-hint" data-player-i18n="settingsHint">${P.pt("settingsHint")}</p>
@@ -131,7 +141,15 @@ export function install(P) {
     </div>
     <p class="player-settings-hint" data-player-i18n="fadeHint">${P.pt("fadeHint")}</p>
   </div>
-  <h3 class="settings-section-title fx-intro" data-player-i18n="effects">${P.pt("effects")}</h3>
+  <div class="fx-section-head fx-intro">
+    <h3 class="settings-section-title" data-player-i18n="effects">${P.pt("effects")}</h3>
+    <span class="fx-master-control">
+      <span class="fx-master-label" data-player-i18n="fxChainLabel">${P.pt("fxChainLabel")}</span>
+      <button class="player-btn player-fx-toggle" type="button" data-fx-chain-toggle aria-label="${P.pt("fxChainDisable")}" aria-pressed="true" title="${P.pt("fxChainDisable")}">
+        <span class="player-fx-label" aria-hidden="true">fx</span>
+      </button>
+    </span>
+  </div>
   <p class="player-settings-hint fx-intro" data-player-i18n="effectsHint">${P.pt("effectsHint")}</p>
   <p class="fx-docs-line fx-intro"><a class="player-queue-text-btn fx-docs-link" href="${P.FX_NOTES_URL}" target="_blank" rel="noopener noreferrer" data-player-i18n="fxDocs">${P.pt("fxDocs")}</a></p>
   <div class="settings-field fx-bake-setting fx-intro" data-fx-bake-setting>
@@ -143,141 +161,171 @@ export function install(P) {
     <div class="fx-head">
       <label class="eq-toggle"><input type="checkbox" data-player-setting="distortionEnabled"><span data-player-i18n="distortionEnable">${P.pt("distortionEnable")}</span></label>
       <span class="fx-value" id="playerDistortionSummary"></span>
+      ${fxCollapseButton("distortion")}
     </div>
-    <p class="player-settings-hint" data-player-i18n="distortionHint">${P.pt("distortionHint")}</p>
-    <canvas class="fx-visual" id="playerDistortionCanvas" width="640" height="120" aria-label="Distortion curve"></canvas>
-    <div class="fx-controls">
-      <label class="fx-control"><span data-player-i18n="drive">${P.pt("drive")}</span><input class="fx-range" type="range" min="0" max="1" step="0.01" data-player-setting="distortionDrive"></label>
-      <label class="fx-control"><span data-player-i18n="tone">${P.pt("tone")}</span><input class="fx-range" type="range" min="0" max="1" step="0.01" data-player-setting="distortionTone"></label>
-      <label class="fx-control"><span data-player-i18n="mix">${P.pt("mix")}</span><input class="fx-range" type="range" min="0" max="1" step="0.01" data-player-setting="distortionMix"></label>
+    <div class="fx-body" ${fxBodyAttrs("distortion")}>
+      <p class="player-settings-hint" data-player-i18n="distortionHint">${P.pt("distortionHint")}</p>
+      <canvas class="fx-visual" id="playerDistortionCanvas" width="640" height="120" aria-label="Distortion curve"></canvas>
+      <div class="fx-controls">
+        <label class="fx-control"><span data-player-i18n="drive">${P.pt("drive")}</span><input class="fx-range" type="range" min="0" max="1" step="0.01" data-player-setting="distortionDrive"></label>
+        <label class="fx-control"><span data-player-i18n="tone">${P.pt("tone")}</span><input class="fx-range" type="range" min="0" max="1" step="0.01" data-player-setting="distortionTone"></label>
+        <label class="fx-control"><span data-player-i18n="mix">${P.pt("mix")}</span><input class="fx-range" type="range" min="0" max="1" step="0.01" data-player-setting="distortionMix"></label>
+      </div>
+      <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasDistortionHint">${P.pt("fxCanvasDistortionHint")}</p>
     </div>
-    <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasDistortionHint">${P.pt("fxCanvasDistortionHint")}</p>
   </div>
   <div class="fx-setting" data-fx-setting="saturation">
     <div class="fx-head">
       <label class="eq-toggle"><input type="checkbox" data-player-setting="saturationEnabled"><span data-player-i18n="saturationEnable">${P.pt("saturationEnable")}</span></label>
       <span class="fx-value" id="playerSaturationSummary"></span>
+      ${fxCollapseButton("saturation")}
     </div>
-    <p class="player-settings-hint" data-player-i18n="saturationHint">${P.pt("saturationHint")}</p>
-    <canvas class="fx-visual" id="playerSaturationCanvas" width="640" height="120" aria-label="Saturation curve"></canvas>
-    <div class="fx-controls">
-      <label class="fx-control"><span data-player-i18n="drive">${P.pt("drive")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.saturationDrive.min}" max="${P.FX_RANGES.saturationDrive.max}" step="${P.FX_RANGES.saturationDrive.step}" data-player-setting="saturationDrive"></label>
-      <label class="fx-control"><span data-player-i18n="tone">${P.pt("tone")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.saturationTone.min}" max="${P.FX_RANGES.saturationTone.max}" step="${P.FX_RANGES.saturationTone.step}" data-player-setting="saturationTone"></label>
-      <label class="fx-control"><span data-player-i18n="mix">${P.pt("mix")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.saturationMix.min}" max="${P.FX_RANGES.saturationMix.max}" step="${P.FX_RANGES.saturationMix.step}" data-player-setting="saturationMix"></label>
+    <div class="fx-body" ${fxBodyAttrs("saturation")}>
+      <p class="player-settings-hint" data-player-i18n="saturationHint">${P.pt("saturationHint")}</p>
+      <canvas class="fx-visual" id="playerSaturationCanvas" width="640" height="120" aria-label="Saturation curve"></canvas>
+      <div class="fx-controls">
+        <label class="fx-control"><span data-player-i18n="drive">${P.pt("drive")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.saturationDrive.min}" max="${P.FX_RANGES.saturationDrive.max}" step="${P.FX_RANGES.saturationDrive.step}" data-player-setting="saturationDrive"></label>
+        <label class="fx-control"><span data-player-i18n="tone">${P.pt("tone")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.saturationTone.min}" max="${P.FX_RANGES.saturationTone.max}" step="${P.FX_RANGES.saturationTone.step}" data-player-setting="saturationTone"></label>
+        <label class="fx-control"><span data-player-i18n="mix">${P.pt("mix")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.saturationMix.min}" max="${P.FX_RANGES.saturationMix.max}" step="${P.FX_RANGES.saturationMix.step}" data-player-setting="saturationMix"></label>
+      </div>
+      <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasSaturationHint">${P.pt("fxCanvasSaturationHint")}</p>
     </div>
-    <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasSaturationHint">${P.pt("fxCanvasSaturationHint")}</p>
   </div>
   <div class="fx-setting" data-fx-setting="phaser">
     <div class="fx-head">
       <label class="eq-toggle"><input type="checkbox" data-player-setting="phaserEnabled"><span data-player-i18n="phaserEnable">${P.pt("phaserEnable")}</span></label>
       <span class="fx-value" id="playerPhaserSummary"></span>
+      ${fxCollapseButton("phaser")}
     </div>
-    <p class="player-settings-hint" data-player-i18n="phaserHint">${P.pt("phaserHint")}</p>
-    <canvas class="fx-visual" id="playerPhaserCanvas" width="640" height="120" aria-label="Phaser sweep"></canvas>
-    <div class="fx-controls">
-      <label class="fx-control"><span data-player-i18n="rateHz">${P.pt("rateHz")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.phaserRate.min}" max="${P.FX_RANGES.phaserRate.max}" step="${P.FX_RANGES.phaserRate.step}" data-player-setting="phaserRate"></label>
-      <label class="fx-control"><span data-player-i18n="depth">${P.pt("depth")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.phaserDepth.min}" max="${P.FX_RANGES.phaserDepth.max}" step="${P.FX_RANGES.phaserDepth.step}" data-player-setting="phaserDepth"></label>
-      <label class="fx-control"><span data-player-i18n="feedback">${P.pt("feedback")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.phaserFeedback.min}" max="${P.FX_RANGES.phaserFeedback.max}" step="${P.FX_RANGES.phaserFeedback.step}" data-player-setting="phaserFeedback"></label>
-      <label class="fx-control"><span data-player-i18n="mix">${P.pt("mix")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.phaserMix.min}" max="${P.FX_RANGES.phaserMix.max}" step="${P.FX_RANGES.phaserMix.step}" data-player-setting="phaserMix"></label>
+    <div class="fx-body" ${fxBodyAttrs("phaser")}>
+      <p class="player-settings-hint" data-player-i18n="phaserHint">${P.pt("phaserHint")}</p>
+      <canvas class="fx-visual" id="playerPhaserCanvas" width="640" height="120" aria-label="Phaser sweep"></canvas>
+      <div class="fx-controls">
+        <label class="fx-control"><span data-player-i18n="rateHz">${P.pt("rateHz")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.phaserRate.min}" max="${P.FX_RANGES.phaserRate.max}" step="${P.FX_RANGES.phaserRate.step}" data-player-setting="phaserRate"></label>
+        <label class="fx-control"><span data-player-i18n="depth">${P.pt("depth")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.phaserDepth.min}" max="${P.FX_RANGES.phaserDepth.max}" step="${P.FX_RANGES.phaserDepth.step}" data-player-setting="phaserDepth"></label>
+        <label class="fx-control"><span data-player-i18n="feedback">${P.pt("feedback")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.phaserFeedback.min}" max="${P.FX_RANGES.phaserFeedback.max}" step="${P.FX_RANGES.phaserFeedback.step}" data-player-setting="phaserFeedback"></label>
+        <label class="fx-control"><span data-player-i18n="mix">${P.pt("mix")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.phaserMix.min}" max="${P.FX_RANGES.phaserMix.max}" step="${P.FX_RANGES.phaserMix.step}" data-player-setting="phaserMix"></label>
+      </div>
+      <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasPhaserHint">${P.pt("fxCanvasPhaserHint")}</p>
     </div>
-    <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasPhaserHint">${P.pt("fxCanvasPhaserHint")}</p>
   </div>
   <div class="fx-setting" data-fx-setting="tremolo">
     <div class="fx-head">
       <label class="eq-toggle"><input type="checkbox" data-player-setting="tremoloEnabled"><span data-player-i18n="tremoloEnable">${P.pt("tremoloEnable")}</span></label>
       <span class="fx-value" id="playerTremoloSummary"></span>
+      ${fxCollapseButton("tremolo")}
     </div>
-    <p class="player-settings-hint" data-player-i18n="tremoloHint">${P.pt("tremoloHint")}</p>
-    <canvas class="fx-visual" id="playerTremoloCanvas" width="640" height="120" aria-label="Tremolo amplitude"></canvas>
-    <div class="fx-controls">
-      <label class="fx-control"><span data-player-i18n="rateHz">${P.pt("rateHz")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.tremoloRate.min}" max="${P.FX_RANGES.tremoloRate.max}" step="${P.FX_RANGES.tremoloRate.step}" data-player-setting="tremoloRate"></label>
-      <label class="fx-control"><span data-player-i18n="depth">${P.pt("depth")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.tremoloDepth.min}" max="${P.FX_RANGES.tremoloDepth.max}" step="${P.FX_RANGES.tremoloDepth.step}" data-player-setting="tremoloDepth"></label>
-      <label class="fx-control"><span data-player-i18n="mix">${P.pt("mix")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.tremoloMix.min}" max="${P.FX_RANGES.tremoloMix.max}" step="${P.FX_RANGES.tremoloMix.step}" data-player-setting="tremoloMix"></label>
+    <div class="fx-body" ${fxBodyAttrs("tremolo")}>
+      <p class="player-settings-hint" data-player-i18n="tremoloHint">${P.pt("tremoloHint")}</p>
+      <canvas class="fx-visual" id="playerTremoloCanvas" width="640" height="120" aria-label="Tremolo amplitude"></canvas>
+      <div class="fx-controls">
+        <label class="fx-control"><span data-player-i18n="rateHz">${P.pt("rateHz")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.tremoloRate.min}" max="${P.FX_RANGES.tremoloRate.max}" step="${P.FX_RANGES.tremoloRate.step}" data-player-setting="tremoloRate"></label>
+        <label class="fx-control"><span data-player-i18n="depth">${P.pt("depth")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.tremoloDepth.min}" max="${P.FX_RANGES.tremoloDepth.max}" step="${P.FX_RANGES.tremoloDepth.step}" data-player-setting="tremoloDepth"></label>
+        <label class="fx-control"><span data-player-i18n="mix">${P.pt("mix")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.tremoloMix.min}" max="${P.FX_RANGES.tremoloMix.max}" step="${P.FX_RANGES.tremoloMix.step}" data-player-setting="tremoloMix"></label>
+      </div>
+      <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasTremoloHint">${P.pt("fxCanvasTremoloHint")}</p>
     </div>
-    <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasTremoloHint">${P.pt("fxCanvasTremoloHint")}</p>
   </div>
   <div class="fx-setting" data-fx-setting="vibrato">
     <div class="fx-head">
       <label class="eq-toggle"><input type="checkbox" data-player-setting="vibratoEnabled"><span data-player-i18n="vibratoEnable">${P.pt("vibratoEnable")}</span></label>
       <span class="fx-value" id="playerVibratoSummary"></span>
+      ${fxCollapseButton("vibrato")}
     </div>
-    <p class="player-settings-hint" data-player-i18n="vibratoHint">${P.pt("vibratoHint")}</p>
-    <canvas class="fx-visual" id="playerVibratoCanvas" width="640" height="120" aria-label="Vibrato pitch modulation"></canvas>
-    <div class="fx-controls">
-      <label class="fx-control"><span data-player-i18n="rateHz">${P.pt("rateHz")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.vibratoRate.min}" max="${P.FX_RANGES.vibratoRate.max}" step="${P.FX_RANGES.vibratoRate.step}" data-player-setting="vibratoRate"></label>
-      <label class="fx-control"><span data-player-i18n="depth">${P.pt("depth")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.vibratoDepth.min}" max="${P.FX_RANGES.vibratoDepth.max}" step="${P.FX_RANGES.vibratoDepth.step}" data-player-setting="vibratoDepth"></label>
-      <label class="fx-control"><span data-player-i18n="mix">${P.pt("mix")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.vibratoMix.min}" max="${P.FX_RANGES.vibratoMix.max}" step="${P.FX_RANGES.vibratoMix.step}" data-player-setting="vibratoMix"></label>
+    <div class="fx-body" ${fxBodyAttrs("vibrato")}>
+      <p class="player-settings-hint" data-player-i18n="vibratoHint">${P.pt("vibratoHint")}</p>
+      <canvas class="fx-visual" id="playerVibratoCanvas" width="640" height="120" aria-label="Vibrato pitch modulation"></canvas>
+      <div class="fx-controls">
+        <label class="fx-control"><span data-player-i18n="rateHz">${P.pt("rateHz")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.vibratoRate.min}" max="${P.FX_RANGES.vibratoRate.max}" step="${P.FX_RANGES.vibratoRate.step}" data-player-setting="vibratoRate"></label>
+        <label class="fx-control"><span data-player-i18n="depth">${P.pt("depth")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.vibratoDepth.min}" max="${P.FX_RANGES.vibratoDepth.max}" step="${P.FX_RANGES.vibratoDepth.step}" data-player-setting="vibratoDepth"></label>
+        <label class="fx-control"><span data-player-i18n="mix">${P.pt("mix")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.vibratoMix.min}" max="${P.FX_RANGES.vibratoMix.max}" step="${P.FX_RANGES.vibratoMix.step}" data-player-setting="vibratoMix"></label>
+      </div>
+      <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasVibratoHint">${P.pt("fxCanvasVibratoHint")}</p>
     </div>
-    <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasVibratoHint">${P.pt("fxCanvasVibratoHint")}</p>
   </div>
   <div class="fx-setting" data-fx-setting="ringmod">
     <div class="fx-head">
       <label class="eq-toggle"><input type="checkbox" data-player-setting="ringmodEnabled"><span data-player-i18n="ringmodEnable">${P.pt("ringmodEnable")}</span></label>
       <span class="fx-value" id="playerRingmodSummary"></span>
+      ${fxCollapseButton("ringmod")}
     </div>
-    <p class="player-settings-hint" data-player-i18n="ringmodHint">${P.pt("ringmodHint")}</p>
-    <canvas class="fx-visual" id="playerRingmodCanvas" width="640" height="120" aria-label="Ring modulator carrier"></canvas>
-    <div class="fx-controls">
-      <label class="fx-control"><span data-player-i18n="carrierFreq">${P.pt("carrierFreq")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.ringmodFreq.min}" max="${P.FX_RANGES.ringmodFreq.max}" step="${P.FX_RANGES.ringmodFreq.step}" data-player-setting="ringmodFreq"></label>
-      <label class="fx-control"><span data-player-i18n="depth">${P.pt("depth")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.ringmodDepth.min}" max="${P.FX_RANGES.ringmodDepth.max}" step="${P.FX_RANGES.ringmodDepth.step}" data-player-setting="ringmodDepth"></label>
-      <label class="fx-control"><span data-player-i18n="mix">${P.pt("mix")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.ringmodMix.min}" max="${P.FX_RANGES.ringmodMix.max}" step="${P.FX_RANGES.ringmodMix.step}" data-player-setting="ringmodMix"></label>
+    <div class="fx-body" ${fxBodyAttrs("ringmod")}>
+      <p class="player-settings-hint" data-player-i18n="ringmodHint">${P.pt("ringmodHint")}</p>
+      <canvas class="fx-visual" id="playerRingmodCanvas" width="640" height="120" aria-label="Ring modulator carrier"></canvas>
+      <div class="fx-controls">
+        <label class="fx-control"><span data-player-i18n="carrierFreq">${P.pt("carrierFreq")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.ringmodFreq.min}" max="${P.FX_RANGES.ringmodFreq.max}" step="${P.FX_RANGES.ringmodFreq.step}" data-player-setting="ringmodFreq"></label>
+        <label class="fx-control"><span data-player-i18n="depth">${P.pt("depth")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.ringmodDepth.min}" max="${P.FX_RANGES.ringmodDepth.max}" step="${P.FX_RANGES.ringmodDepth.step}" data-player-setting="ringmodDepth"></label>
+        <label class="fx-control"><span data-player-i18n="mix">${P.pt("mix")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.ringmodMix.min}" max="${P.FX_RANGES.ringmodMix.max}" step="${P.FX_RANGES.ringmodMix.step}" data-player-setting="ringmodMix"></label>
+      </div>
+      <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasRingmodHint">${P.pt("fxCanvasRingmodHint")}</p>
     </div>
-    <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasRingmodHint">${P.pt("fxCanvasRingmodHint")}</p>
   </div>
   <div class="fx-setting" data-fx-setting="chorus">
     <div class="fx-head">
       <label class="eq-toggle"><input type="checkbox" data-player-setting="chorusEnabled"><span data-player-i18n="chorusEnable">${P.pt("chorusEnable")}</span></label>
       <span class="fx-value" id="playerChorusSummary"></span>
+      ${fxCollapseButton("chorus")}
     </div>
-    <p class="player-settings-hint" data-player-i18n="chorusHint">${P.pt("chorusHint")}</p>
-    <canvas class="fx-visual" id="playerChorusCanvas" width="640" height="120" aria-label="Chorus modulation"></canvas>
-    <div class="fx-controls">
-      <label class="fx-control"><span data-player-i18n="rate">${P.pt("rate")}</span><input class="fx-range" type="range" min="0.1" max="5" step="0.05" data-player-setting="chorusRate"></label>
-      <label class="fx-control"><span data-player-i18n="depth">${P.pt("depth")}</span><input class="fx-range" type="range" min="0" max="1" step="0.01" data-player-setting="chorusDepth"></label>
-      <label class="fx-control"><span data-player-i18n="mix">${P.pt("mix")}</span><input class="fx-range" type="range" min="0" max="1" step="0.01" data-player-setting="chorusMix"></label>
+    <div class="fx-body" ${fxBodyAttrs("chorus")}>
+      <p class="player-settings-hint" data-player-i18n="chorusHint">${P.pt("chorusHint")}</p>
+      <canvas class="fx-visual" id="playerChorusCanvas" width="640" height="120" aria-label="Chorus modulation"></canvas>
+      <div class="fx-controls">
+        <label class="fx-control"><span data-player-i18n="rate">${P.pt("rate")}</span><input class="fx-range" type="range" min="0.1" max="5" step="0.05" data-player-setting="chorusRate"></label>
+        <label class="fx-control"><span data-player-i18n="depth">${P.pt("depth")}</span><input class="fx-range" type="range" min="0" max="1" step="0.01" data-player-setting="chorusDepth"></label>
+        <label class="fx-control"><span data-player-i18n="mix">${P.pt("mix")}</span><input class="fx-range" type="range" min="0" max="1" step="0.01" data-player-setting="chorusMix"></label>
+      </div>
+      <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasChorusHint">${P.pt("fxCanvasChorusHint")}</p>
     </div>
-    <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasChorusHint">${P.pt("fxCanvasChorusHint")}</p>
   </div>
   <div class="fx-setting" data-fx-setting="reverb">
     <div class="fx-head">
       <label class="eq-toggle"><input type="checkbox" data-player-setting="reverbEnabled"><span data-player-i18n="reverbEnable">${P.pt("reverbEnable")}</span></label>
       <span class="fx-value" id="playerReverbSummary"></span>
+      ${fxCollapseButton("reverb")}
     </div>
-    <p class="player-settings-hint" data-player-i18n="reverbHint">${P.pt("reverbHint")}</p>
-    <canvas class="fx-visual" id="playerReverbCanvas" width="640" height="120" aria-label="Reverb decay"></canvas>
-    <div class="fx-controls">
-      <label class="fx-control"><span data-player-i18n="decay">${P.pt("decay")}</span><input class="fx-range" type="range" min="0.4" max="4" step="0.1" data-player-setting="reverbDecay"></label>
-      <label class="fx-control"><span data-player-i18n="mix">${P.pt("mix")}</span><input class="fx-range" type="range" min="0" max="1" step="0.01" data-player-setting="reverbMix"></label>
+    <div class="fx-body" ${fxBodyAttrs("reverb")}>
+      <p class="player-settings-hint" data-player-i18n="reverbHint">${P.pt("reverbHint")}</p>
+      <canvas class="fx-visual" id="playerReverbCanvas" width="640" height="120" aria-label="Reverb decay"></canvas>
+      <div class="fx-controls">
+        <label class="fx-control"><span data-player-i18n="decay">${P.pt("decay")}</span><input class="fx-range" type="range" min="0.4" max="4" step="0.1" data-player-setting="reverbDecay"></label>
+        <label class="fx-control"><span data-player-i18n="mix">${P.pt("mix")}</span><input class="fx-range" type="range" min="0" max="1" step="0.01" data-player-setting="reverbMix"></label>
+      </div>
+      <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasReverbHint">${P.pt("fxCanvasReverbHint")}</p>
     </div>
-    <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasReverbHint">${P.pt("fxCanvasReverbHint")}</p>
   </div>
   <div class="fx-setting" data-fx-setting="flanger">
     <div class="fx-head">
       <label class="eq-toggle"><input type="checkbox" data-player-setting="flangerEnabled"><span data-player-i18n="flangerEnable">${P.pt("flangerEnable")}</span></label>
       <span class="fx-value" id="playerFlangerSummary"></span>
+      ${fxCollapseButton("flanger")}
     </div>
-    <p class="player-settings-hint" data-player-i18n="flangerHint">${P.pt("flangerHint")}</p>
-    <canvas class="fx-visual" id="playerFlangerCanvas" width="640" height="120" aria-label="Flanger modulation"></canvas>
-    <div class="fx-controls">
-      <label class="fx-control"><span data-player-i18n="rate">${P.pt("rate")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.flangerRate.min}" max="${P.FX_RANGES.flangerRate.max}" step="${P.FX_RANGES.flangerRate.step}" data-player-setting="flangerRate"></label>
-      <label class="fx-control"><span data-player-i18n="depth">${P.pt("depth")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.flangerDepth.min}" max="${P.FX_RANGES.flangerDepth.max}" step="${P.FX_RANGES.flangerDepth.step}" data-player-setting="flangerDepth"></label>
-      <label class="fx-control"><span data-player-i18n="mix">${P.pt("mix")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.flangerMix.min}" max="${P.FX_RANGES.flangerMix.max}" step="${P.FX_RANGES.flangerMix.step}" data-player-setting="flangerMix"></label>
+    <div class="fx-body" ${fxBodyAttrs("flanger")}>
+      <p class="player-settings-hint" data-player-i18n="flangerHint">${P.pt("flangerHint")}</p>
+      <canvas class="fx-visual" id="playerFlangerCanvas" width="640" height="120" aria-label="Flanger modulation"></canvas>
+      <div class="fx-controls">
+        <label class="fx-control"><span data-player-i18n="rate">${P.pt("rate")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.flangerRate.min}" max="${P.FX_RANGES.flangerRate.max}" step="${P.FX_RANGES.flangerRate.step}" data-player-setting="flangerRate"></label>
+        <label class="fx-control"><span data-player-i18n="depth">${P.pt("depth")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.flangerDepth.min}" max="${P.FX_RANGES.flangerDepth.max}" step="${P.FX_RANGES.flangerDepth.step}" data-player-setting="flangerDepth"></label>
+        <label class="fx-control"><span data-player-i18n="mix">${P.pt("mix")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.flangerMix.min}" max="${P.FX_RANGES.flangerMix.max}" step="${P.FX_RANGES.flangerMix.step}" data-player-setting="flangerMix"></label>
+      </div>
+      <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasFlangerHint">${P.pt("fxCanvasFlangerHint")}</p>
     </div>
-    <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasFlangerHint">${P.pt("fxCanvasFlangerHint")}</p>
   </div>
   <div class="fx-setting" data-fx-setting="delay">
     <div class="fx-head">
       <label class="eq-toggle"><input type="checkbox" data-player-setting="delayEnabled"><span data-player-i18n="delayEnable">${P.pt("delayEnable")}</span></label>
       <span class="fx-value" id="playerDelaySummary"></span>
+      ${fxCollapseButton("delay")}
     </div>
-    <p class="player-settings-hint" data-player-i18n="delayHint">${P.pt("delayHint")}</p>
-    <canvas class="fx-visual" id="playerDelayCanvas" width="640" height="120" aria-label="Delay repeats"></canvas>
-    <div class="fx-controls">
-      <label class="fx-control"><span data-player-i18n="delayTime">${P.pt("delayTime")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.delayTime.min}" max="${P.FX_RANGES.delayTime.max}" step="${P.FX_RANGES.delayTime.step}" data-player-setting="delayTime"></label>
-      <label class="fx-control"><span data-player-i18n="feedback">${P.pt("feedback")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.delayFeedback.min}" max="${P.FX_RANGES.delayFeedback.max}" step="${P.FX_RANGES.delayFeedback.step}" data-player-setting="delayFeedback"></label>
-      <label class="fx-control"><span data-player-i18n="mix">${P.pt("mix")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.delayMix.min}" max="${P.FX_RANGES.delayMix.max}" step="${P.FX_RANGES.delayMix.step}" data-player-setting="delayMix"></label>
+    <div class="fx-body" ${fxBodyAttrs("delay")}>
+      <p class="player-settings-hint" data-player-i18n="delayHint">${P.pt("delayHint")}</p>
+      <canvas class="fx-visual" id="playerDelayCanvas" width="640" height="120" aria-label="Delay repeats"></canvas>
+      <div class="fx-controls">
+        <label class="fx-control"><span data-player-i18n="delayTime">${P.pt("delayTime")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.delayTime.min}" max="${P.FX_RANGES.delayTime.max}" step="${P.FX_RANGES.delayTime.step}" data-player-setting="delayTime"></label>
+        <label class="fx-control"><span data-player-i18n="feedback">${P.pt("feedback")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.delayFeedback.min}" max="${P.FX_RANGES.delayFeedback.max}" step="${P.FX_RANGES.delayFeedback.step}" data-player-setting="delayFeedback"></label>
+        <label class="fx-control"><span data-player-i18n="mix">${P.pt("mix")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.delayMix.min}" max="${P.FX_RANGES.delayMix.max}" step="${P.FX_RANGES.delayMix.step}" data-player-setting="delayMix"></label>
+      </div>
+      <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasDelayHint">${P.pt("fxCanvasDelayHint")}</p>
     </div>
-    <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasDelayHint">${P.pt("fxCanvasDelayHint")}</p>
   </div>
   <div class="settings-field fx-setting eq-setting" data-eq-setting>
     <div class="eq-setting-head">

@@ -341,7 +341,7 @@ export function install(P) {
       const enabled = !!P.state[`${kind}Enabled`];
       root.classList.toggle("is-disabled", !enabled);
       root.querySelectorAll("input,select,button").forEach((el) => {
-        if (el.dataset.playerSetting === `${kind}Enabled` || el.closest(".eq-toggle")) return;
+        if (el.dataset.playerSetting === `${kind}Enabled` || el.closest(".eq-toggle") || el.hasAttribute("data-fx-collapse")) return;
         el.disabled = !enabled;
       });
     });

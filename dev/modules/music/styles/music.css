@@ -645,6 +645,7 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   color: var(--muted);
   font: inherit;
   cursor: pointer;
+  transform-origin: center;
   transition:
     color 0.16s ease,
     border-color 0.16s ease,
@@ -669,8 +670,18 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
 }
 .music-track-queue svg,
 .music-track-download svg { width: 14px; height: 14px; fill: currentColor; }
-.music-track-queue:active,
-.music-track-download:active { transform: scale(0.92); }
+/* Same in-place growth as the mini-player: the row does not move, only the
+   hovered control gets a little larger around its own centre. */
+.music-track-button:not(:disabled):hover,
+.music-track-queue:not(:disabled):hover,
+.music-track-download:not(:disabled):hover {
+  transform: scale(1.08);
+}
+.music-track-button:not(:disabled):active,
+.music-track-queue:not(:disabled):active,
+.music-track-download:not(:disabled):active {
+  transform: scale(0.94);
+}
 
 /* The title row has no frame of its own — only the controls are outlined. */
 .music-track-info {

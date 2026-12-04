@@ -72,6 +72,40 @@ export function bindEvents(P) {
     P.setFxChainEnabled(!P.fxChainEnabled());
   });
 
+  // The same master bypass is mounted in the settings panel, next to the
+  // effects heading. Delegation keeps it working after the form is rebuilt on
+  // a language change.
+  function setFxCardOpen(root, open) {
+    const kind = root?.dataset.fxSetting;
+    if (!root || !kind) return;
+    const body = root.querySelector(".fx-body");
+    const button = root.querySelector("[data-fx-collapse]");
+    if (body) body.hidden = !open;
+    if (button) {
+      const label = P.pt(open ? "fxCollapse" : "fxExpand");
+      button.setAttribute("aria-expanded", String(open));
+      button.setAttribute("aria-label", label);
+      button.setAttribute("title", label);
+    }
+    if (open) P.fxExpanded?.add(kind);
+    else P.fxExpanded?.delete(kind);
+    if (open) P.drawFxVisuals?.();
+  }
+
+  document.addEventListener("click", (ev) => {
+    const target = ev.target instanceof Element ? ev.target : null;
+    if (!target) return;
+    if (target.closest("[data-fx-chain-toggle]")) {
+      P.setFxChainEnabled(!P.fxChainEnabled());
+      return;
+    }
+    const collapse = target.closest("[data-fx-collapse]");
+    if (!collapse) return;
+    const root = collapse.closest("[data-fx-setting]");
+    if (!root) return;
+    setFxCardOpen(root, collapse.getAttribute("aria-expanded") !== "true");
+  });
+
   P.settingsToggle.addEventListener("click", () => {
     P.settingsPanel.hidden ? P.openSettings() : P.closeSettings();
   });

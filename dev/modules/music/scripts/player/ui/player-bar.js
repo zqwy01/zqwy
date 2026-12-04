@@ -251,16 +251,19 @@ export function install(P) {
   // saved state at boot, before the settings panel (and its lazy FX canvases)
   // has ever been opened.
   function syncFxChainToggle() {
-    const button = P.$("playerFxToggle");
-    if (!button) return;
     const enabled = P.fxChainEnabled();
     const labelKey = enabled ? "fxChainDisable" : "fxChainEnable";
-    button.setAttribute("aria-pressed", String(enabled));
-    button.dataset.playerI18nAriaLabel = labelKey;
-    button.dataset.playerI18nTitle = labelKey;
-    button.setAttribute("aria-label", P.pt(labelKey));
-    button.setAttribute("title", P.pt(labelKey));
-    button.classList.toggle("is-off", !enabled);
+    const buttons = new Set(document.querySelectorAll("[data-fx-chain-toggle]"));
+    const barButton = P.$("playerFxToggle");
+    if (barButton) buttons.add(barButton);
+    buttons.forEach((button) => {
+      button.setAttribute("aria-pressed", String(enabled));
+      button.dataset.playerI18nAriaLabel = labelKey;
+      button.dataset.playerI18nTitle = labelKey;
+      button.setAttribute("aria-label", P.pt(labelKey));
+      button.setAttribute("title", P.pt(labelKey));
+      button.classList.toggle("is-off", !enabled);
+    });
   }
 
   function updateMuteState() {

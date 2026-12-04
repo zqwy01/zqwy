@@ -140,6 +140,9 @@ export function initContext(P) {
       limiterHint: "Ограничивает выход после эквалайзера в выбранном режиме.",
       limiterMeter: "Пик после лимитера",
       effects: "Эффекты",
+      fxChainLabel: "Обработка эффектов",
+      fxExpand: "Развернуть настройки эффекта",
+      fxCollapse: "Свернуть настройки эффекта",
       effectsHint: "Цепочка: дисторшн → сатурация → фейзер → тремоло → вибрато → ринг-модулятор → хорус → флейзер → дилей → реверб. Изменения слышны сразу через живую обработку; после паузы в настройках эффект запекается в звуковую волну. Холсты интерактивны: перетаскивайте их или используйте ползунки.",
       fxDocs: "Подробное описание эффектов в заметках",
       fxBakeDelay: "Ожидание до запекания", fxBakeDelayHint: "Секунд бездействия после последнего изменения эффекта, прежде чем начать запекание.",
@@ -261,6 +264,9 @@ export function initContext(P) {
       limiterHint: "Limits the output after the equalizer using the selected mode.",
       limiterMeter: "Post-limiter peak",
       effects: "Effects",
+      fxChainLabel: "Effects processing",
+      fxExpand: "Expand effect settings",
+      fxCollapse: "Collapse effect settings",
       effectsHint: "Chain: distortion → saturation → phaser → tremolo → vibrato → ring modulator → chorus → flanger → delay → reverb. Changes are audible immediately through live processing; after a pause the effect is baked into the waveform. The canvases are interactive: drag them or use the sliders.",
       fxDocs: "Detailed effect descriptions in the notes",
       fxBakeDelay: "Bake delay", fxBakeDelayHint: "Seconds of inactivity after the last effect change before baking starts.",
@@ -382,6 +388,9 @@ export function initContext(P) {
       limiterHint: "Piirab väljundit pärast ekvalisaatorit valitud režiimis.",
       limiterMeter: "Tipp pärast limiiterit",
       effects: "Efektid",
+      fxChainLabel: "Efektitöötlus",
+      fxExpand: "Laienda efekti seadeid",
+      fxCollapse: "Ahenda efekti seadeid",
       effectsHint: "Ahel: moonutus → küllastus → phaser → tremolo → vibrato → ringmodulaator → chorus → flanger → delay → reverb. Muudatused on kohe kuuldavad otsetöötluse kaudu; pärast pausi kirjutatakse efekt helilainesse. Lõuendid on interaktiivsed: lohista neid või kasuta liugureid.",
       fxDocs: "Efektide üksikasjalikud kirjeldused märkmetes",
       fxBakeDelay: "Sissekirjutamise viivitus", fxBakeDelayHint: "Sekundeid pärast viimast efektimuudatust enne sissekirjutamise algust.",
@@ -503,6 +512,9 @@ export function initContext(P) {
       limiterHint: "Begrenzt den Ausgang nach dem Equalizer im gewählten Modus.",
       limiterMeter: "Spitze nach dem Limiter",
       effects: "Effekte",
+      fxChainLabel: "Effektverarbeitung",
+      fxExpand: "Effekteinstellungen ausklappen",
+      fxCollapse: "Effekteinstellungen einklappen",
       effectsHint: "Kette: Verzerrung → Sättigung → Phaser → Tremolo → Vibrato → Ringmodulator → Chorus → Flanger → Delay → Reverb. Änderungen sind sofort über Live-Verarbeitung hörbar; nach einer Pause wird der Effekt in die Wellenform gebacken. Die Canvases sind interaktiv: ziehe sie oder nutze die Regler.",
       fxDocs: "Ausführliche Effektbeschreibungen in den Notizen",
       fxBakeDelay: "Verzögerung vor dem Backen", fxBakeDelayHint: "Sekunden ohne Aktivität nach der letzten Effektänderung, bevor das Backen beginnt.",
@@ -972,6 +984,11 @@ export function initContext(P) {
   P.fadeDrag = { type: null, pointerId: null, offsetIn: 0, offsetOut: 0 };
 
   P.eqDrag = { index: -1, pointerId: null };
+
+  // Expanded effect cards are remembered for the current visit only. The
+  // settings form is rebuilt on language changes, so the DOM alone cannot keep
+  // the disclosure state.
+  P.fxExpanded = new Set();
 
   P.fxDrag = { kind: null, pointerId: null };}
 

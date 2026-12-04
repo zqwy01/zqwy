@@ -163,33 +163,38 @@
   background: transparent;
   color: var(--text);
   cursor: pointer;
+  transform-origin: center;
   transition:
     background-color 0.16s ease,
     border-color 0.16s ease,
     color 0.16s ease,
     transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.player-btn svg { width: 20px; height: 20px; fill: currentColor; }
+.player-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
 .player-btn:hover, .player-btn:focus-visible { border-color: var(--border); background: var(--bg-elevated-2); }
-/* Every transport button gets a small, tactile lift; the icon inside moves a
-   fraction further so prev/next and the utility buttons read as one mechanism. */
+/* Hover grows the button in place. A transform keeps the control in the same
+   layout slot, so the row stays on one baseline instead of bouncing upward. */
 .player-btn:not(:disabled):hover {
-  transform: translateY(-2px);
-}
-.player-btn:not(:disabled):active {
-  transform: translateY(1px) scale(0.92);
-}
-.player-btn:not(:disabled):hover svg {
   transform: scale(1.08);
 }
-.player-btn svg { transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+.player-btn:not(:disabled):active {
+  transform: scale(0.94);
+}
 @keyframes player-control-in {
   from { opacity: 0; transform: translateY(8px) scale(0.9); }
   to { opacity: 1; transform: none; }
 }
 .player-bar.is-visible .player-controls .player-btn:not(.player-play),
 .player-bar.is-visible .player-tools .player-btn {
-  animation: player-control-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* `backwards` keeps the delayed start hidden but releases the final
+     transform after the entrance, so the hover scale is not overridden by a
+     filled animation keyframe. */
+  animation: player-control-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 .player-bar.is-visible .player-controls .player-btn:nth-child(2),
 .player-bar.is-visible .player-tools .player-btn:nth-child(2) { animation-delay: 0.04s; }
@@ -874,7 +879,9 @@ body.has-player.has-waveform #playerSettings .player-settings-mount {
   .engine-lab.is-open,
   .player-settings-toggle svg,
   .player-play svg,
-  .player-settings-block summary::after { transition: none; }
+  .player-settings-block summary::after,
+  .fx-collapse-toggle,
+  .fx-chevron { transition: none; }
   .player-format-description.is-changing { animation: none; }
   .player-bar.is-visible .player-controls .player-btn,
   .player-bar.is-visible .player-tools .player-btn { animation: none; }
@@ -940,8 +947,40 @@ body.has-player.has-waveform #playerSettings .player-settings-mount {
   font-weight: 650;
 }
 .fx-setting { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.fx-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fx-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.fx-head .eq-toggle { flex: 1 1 auto; min-width: 0; }
 .fx-value { color: var(--muted); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fx-collapse-toggle {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg-elevated-2);
+  color: var(--text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+.fx-collapse-toggle:hover,
+.fx-collapse-toggle:focus-visible { border-color: var(--focus-border); background: var(--bg-elevated); }
+.fx-chevron {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translate(-1px, -1px);
+  transition: transform 0.2s ease;
+}
+.fx-collapse-toggle[aria-expanded="true"] .fx-chevron { transform: rotate(-135deg) translate(-1px, -1px); }
+.fx-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.fx-body[hidden] { display: none; }
+.fx-section-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.fx-master-control { display: inline-flex; align-items: center; gap: 8px; }
+.fx-master-label { color: var(--muted); font-size: var(--fs-sm); font-weight: 600; }
 .fx-visual {
   display: block;
   width: 100%;

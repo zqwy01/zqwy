@@ -124,5 +124,7 @@ export function bindEvents(P) {
   });
 
   window.addEventListener("zqwy:pagechange", () => { P.closeCover(); P.init(); });
-  window.addEventListener("resize", () => P.fitSidebarToTitles());
-  document.fonts?.ready.then(() => P.fitSidebarToTitles());}
+  const refit = () => { P.fitSidebarToTitles(); P.fitAlbumListHeight(); };
+  window.addEventListener("resize", refit);
+  window.visualViewport?.addEventListener("resize", refit);
+  document.fonts?.ready.then(refit);}

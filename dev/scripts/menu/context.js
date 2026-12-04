@@ -237,7 +237,7 @@ export function initContext(P) {
       catalogPhoto: "фото", catalogLinks: "ссылки", catalogSettings: "настройки",
       homeGame: "zqwy — игры", homeMusic: "zqwy — музыка", homeLinks: "zqwy — ссылки",
       catalogMusicPlayer: "плеер", catalogMusicRadio: "радио",
-      musicHeading: "Все релизы zqwy. Выберите альбом и слушайте.",
+      musicHeading: "Слушать музыку zqwy бесплатно для всех",
       radioService: "zqwy — радио", radioHeading: "Круглосуточный эфир",
       radioHint: "Непрерывная программа идёт от фиксированной точки 2020-01-01 UTC. Треки следуют строго один за другим; загрузка сайта не сбрасывает эфир.",
       radioPlay: "Включить эфир", radioPause: "Пауза эфира",

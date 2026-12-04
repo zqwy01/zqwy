@@ -1,6 +1,10 @@
 /* music/view.js — модуль скрипта music.js. */
 export function install(P) {
-  Object.assign(P, { refresh, applyView, loadSavedView, changeView, applyFullscreen, applyCollapsed, fitSidebarToTitles, pulseViewButton });
+  Object.assign(P, { refresh, applyView, loadSavedView, changeView, applyFullscreen, applyCollapsed, fitSidebarToTitles, fitAlbumListHeight, pulseViewButton });
+
+  // Re-measure the list only after the collapse/expand transition settles.
+  let listHeightTimer = 0;
+  let listSpaceObserver = null;
 
 
   function refresh() {
@@ -28,6 +32,7 @@ export function install(P) {
       lightboxLetter: document.getElementById("coverLightboxLetter"),
       lightboxCaption: document.getElementById("coverLightboxCaption"),
     };
+    watchAlbumListSpace();
     if (P.ui.expandBtn) {
       const label = P.state.collapsed ? P.t("musicShowReleases") : P.t("musicHideReleases");
       P.ui.expandBtn.setAttribute("aria-pressed", String(P.state.collapsed));
@@ -104,7 +109,13 @@ export function install(P) {
         ? P.t("musicShowReleasesTip")
         : P.t("musicHideReleasesTip"));
     }
-    if (!P.state.collapsed) P.fitSidebarToTitles();
+    if (!P.state.collapsed) {
+      P.fitSidebarToTitles();
+      // Filter/toolbar are still transitioning back to their full height, so
+      // measure after the animation instead of overestimating the free space.
+      window.clearTimeout(listHeightTimer);
+      listHeightTimer = window.setTimeout(() => P.fitAlbumListHeight(), 460);
+    }
   }
 
   // The release column hugs the longest visible title, leaving the rest of the
@@ -137,6 +148,43 @@ export function install(P) {
     const width = Math.round(Math.min(maxWidth, Math.max(min, max + extra)));
     const property = large ? "--album-columns-large" : cards ? "--album-columns-cards" : "--album-columns";
     P.ui.musicLayout.style.setProperty(property, `${width}px`);
+  }
+
+  // The list view uses every pixel of the page height that is left below it,
+  // then scrolls inside itself. Measure the real top offset instead of
+  // subtracting a hard-coded header height from 100dvh: the page header,
+  // filter and toolbar change size across widths and languages.
+  function fitAlbumListHeight() {
+    const list = P.ui.albumList;
+    if (!list) return;
+    // In full-screen and collapsed modes CSS owns the height (none / 0) and
+    // the list is not in its normal place, so keep the last sane value and
+    // let the collapse/expand transition reuse it.
+    if (P.state.fullscreen || P.state.collapsed) return;
+    const viewport = window.innerHeight || document.documentElement.clientHeight || 0;
+    const top = list.getBoundingClientRect().top;
+    if (!viewport || !top) return;
+    // Leave the same 24px breathing gap the sticky sidebar uses.
+    const available = Math.max(210, Math.round(viewport - top - 24));
+    document.documentElement.style.setProperty("--album-list-max-height", `${available}px`);
+  }
+
+  // Anything above the list (page heading, filter, toolbar with the release
+  // count) can change height after the catalog renders, for example when a
+  // web font finishes loading or a heading wraps. Watch those blocks so the
+  // measured max-height never goes stale.
+  function watchAlbumListSpace() {
+    if (typeof ResizeObserver !== "function") return;
+    listSpaceObserver?.disconnect();
+    listSpaceObserver = new ResizeObserver(() => fitAlbumListHeight());
+    const above = [
+      document.querySelector(".music-head"),
+      P.ui.albumFilter,
+      document.querySelector(".music-tools-row"),
+    ];
+    for (const node of above) {
+      if (node) listSpaceObserver.observe(node);
+    }
   }
 
   function pulseViewButton(button) {

@@ -163,6 +163,9 @@ export function install(P) {
         ? P.t("musicFound", { count: albums.length })
         : P.t("musicReleaseCount", { count: P.state.catalog.albumCount, tracks: P.state.catalog.trackCount });
     }
+    // The count is part of the space above the list, so measure only after it
+    // has its final height.
+    P.fitAlbumListHeight?.();
   }
 
   function renderAlbum(options = {}) {

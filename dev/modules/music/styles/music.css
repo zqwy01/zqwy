@@ -319,6 +319,14 @@ body.music-releases-collapsed .album-expand-btn {
     transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0s linear 0s;
 }
+/* The compact list grows down to the bottom of the viewport and only then
+   starts scrolling. music.js measures the real offset above the list (page
+   header, filter and toolbar) into --album-list-max-height, so no fixed
+   viewport-minus-constant guess is needed. Cards and the large view keep their
+   own, shorter caps. */
+.album-list.is-list {
+  max-height: var(--album-list-max-height, max(240px, calc(100dvh - 180px)));
+}
 .album-list::-webkit-scrollbar { width: 8px; }
 .album-list::-webkit-scrollbar-track { background: transparent; }
 .album-list::-webkit-scrollbar-thumb {
@@ -1009,6 +1017,9 @@ body.cover-lightbox-open { overflow: hidden; }
   .album-list {
     max-height: 240px;
   }
+  .album-list.is-list {
+    max-height: var(--album-list-max-height, max(210px, calc(100dvh - 360px)));
+  }
 }
 
 @media (max-width: 520px) {
@@ -1016,6 +1027,9 @@ body.cover-lightbox-open { overflow: hidden; }
   .album-cover { width: 84px; height: 84px; }
   .music-track-info { padding: 8px 9px; }
   .album-list { max-height: 210px; }
+  .album-list.is-list {
+    max-height: var(--album-list-max-height, max(210px, calc(100dvh - 360px)));
+  }
   .album-list.is-large .album-card-item { grid-template-columns: 72px minmax(0, 1fr) auto; gap: 10px; padding: 9px 10px; }
   .album-list.is-large .album-card-cover { width: 72px; height: 72px; }
 }

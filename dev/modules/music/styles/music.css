@@ -610,7 +610,7 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   counter-reset: track;
 }
 
-/* The whole row is one hover surface: the round buttons are inside it,
+/* The whole row is one hover surface: the compact buttons are inside it,
    so hovering anywhere highlights the controls and the title together. */
 .music-track-row {
   display: flex;
@@ -628,7 +628,7 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
 /* Play/pause, queue and download share the start of the row. */
 .music-track-controls { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; }
 
-/* Play/pause, queue and download are identical round controls. */
+/* Play/pause, queue and download share the same compact control box. */
 .music-track-button,
 .music-track-queue,
 .music-track-download {
@@ -640,7 +640,7 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   height: 30px;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 50%;
+  border-radius: 6px;
   background: var(--bg-elevated);
   color: var(--muted);
   font: inherit;
@@ -672,7 +672,7 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
 .music-track-queue:active,
 .music-track-download:active { transform: scale(0.92); }
 
-/* The title row has no frame of its own — only the circles are outlined. */
+/* The title row has no frame of its own — only the controls are outlined. */
 .music-track-info {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -708,7 +708,7 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   text-align: right;
 }
 .music-track-index { transition: opacity 0.18s ease, transform 0.18s ease; }
-/* The icon layer replaces the number on the active track; the circle itself is
+/* The icon layer replaces the number on the active track; the control itself is
    the button, so there is no second border inside it. */
 .music-track-toggle {
   position: absolute;
@@ -733,7 +733,7 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
 .music-track.is-active .music-track-toggle { opacity: 1; transform: scale(1); }
 .music-track.is-playing .music-track-toggle .icon-play { opacity: 0; transform: scale(0.5) rotate(30deg); }
 .music-track.is-playing .music-track-toggle .icon-pause { opacity: 1; transform: none; }
-/* Play/pause feedback: a quick press pulse on the round button itself. */
+/* Play/pause feedback: a quick press pulse on the button itself. */
 @keyframes track-toggle-pulse {
   0% { transform: scale(1); }
   45% { transform: scale(0.84); }

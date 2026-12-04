@@ -595,6 +595,14 @@ body.menu-is-open {
 }
 .catalog-hint { margin: 0 0 8px; color: var(--muted); font-size: var(--fs-sm); }
 
+/* Random kaomoji appended to the music heading; JS swaps it every 30s. */
+.music-kaomoji {
+  display: inline-block;
+  margin-left: 0.35em;
+  white-space: nowrap;
+  transform-origin: 50% 80%;
+}
+
 /* --- menu button layout switch in site settings (list / cards / large) --- */
 .menu-view-toggle {
   position: relative;

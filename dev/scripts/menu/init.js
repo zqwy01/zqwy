@@ -2,9 +2,11 @@
 export function install(P) {
   // Cute text emoticons live in the notes source tree, one per line, so the
   // list can be edited without touching the UI code. A random line is picked
-  // on every page load and language switch.
+  // on load and swapped with a small animation every 30 seconds.
   const MUSIC_KAOMOJI_URL = new URL("../../src/notes/emoji/emoji.md", import.meta.url).href;
   const MUSIC_KAOMOJI_FALLBACK = ["¯\\_(ツ)_/¯", "(◕‿◕)"];
+  const MUSIC_KAOMOJI_INTERVAL = 30 * 1000;
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
   let musicKaomojiPromise = null;
   let musicKaomojiRun = 0;
 
@@ -31,6 +33,39 @@ export function install(P) {
     return musicKaomojiPromise;
   }
 
+  function animateMusicKaomojiIn(face) {
+    if (!face.animate || reduceMotion?.matches) return;
+    face.animate(
+      [
+        { opacity: 0, transform: "translateY(0.35em) scale(0.85)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+    );
+  }
+
+  async function swapMusicKaomoji(el, heading, kaomoji, run) {
+    const previous = el.querySelector(".music-kaomoji");
+    if (previous?.animate && !reduceMotion?.matches) {
+      const animation = previous.animate(
+        [
+          { opacity: 1, transform: "none" },
+          { opacity: 0, transform: "translateY(-0.35em) scale(0.85)" },
+        ],
+        { duration: 200, easing: "ease-in", fill: "forwards" }
+      );
+      await animation.finished.catch(() => {});
+      // A newer timer tick, language switch or page swap won the race.
+      if (run !== musicKaomojiRun) return;
+    }
+    const face = document.createElement("span");
+    face.className = "music-kaomoji";
+    face.setAttribute("aria-hidden", "true");
+    face.textContent = kaomoji;
+    el.replaceChildren(document.createTextNode(heading), face);
+    animateMusicKaomojiIn(face);
+  }
+
   async function applyMusicKaomoji() {
     const run = ++musicKaomojiRun;
     const list = await loadMusicKaomoji();
@@ -39,16 +74,16 @@ export function install(P) {
     if (run !== musicKaomojiRun) return;
     const heading = P.t("musicHeading");
     const kaomoji = list[Math.floor(Math.random() * list.length)];
-    document.querySelectorAll('[data-i18n="musicHeading"]').forEach((el) => {
-      const face = document.createElement("span");
-      face.className = "music-kaomoji";
-      face.setAttribute("aria-hidden", "true");
-      face.textContent = ` ${kaomoji}`;
-      el.replaceChildren(document.createTextNode(heading), face);
-    });
+    await Promise.all(
+      Array.from(
+        document.querySelectorAll('[data-i18n="musicHeading"]'),
+        (el) => swapMusicKaomoji(el, heading, kaomoji, run)
+      )
+    );
   }
 
   window.addEventListener("zqwy:languagechange", applyMusicKaomoji);
+  window.setInterval(applyMusicKaomoji, MUSIC_KAOMOJI_INTERVAL);
 
   Object.assign(P, { initPage, applyMusicKaomoji });
 

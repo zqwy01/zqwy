@@ -1425,11 +1425,9 @@ html.zqwy-motion .page-content.page-entering > :not(#menuButtonContainer) {
 html.zqwy-motion.page-leaving .page-content > :not(#menuButtonContainer) {
   animation: page-leave var(--catalog-open-duration) var(--catalog-open-ease) both;
 }
-/* One cohesive page motion: don't replay the per-item stagger underneath it. */
-html.zqwy-motion .page-content.page-entering .links-head,
-html.zqwy-motion .page-content.page-entering .links-nav a,
-html.zqwy-motion .page-content.page-entering .links-section-title,
-html.zqwy-motion .page-content.page-entering .links-grid li,
+/* One cohesive page motion: don't replay the per-item stagger underneath it.
+   The links page is the exception: links.css replaces this fade with its own
+   card cascade, so its items are deliberately absent from this list. */
 html.zqwy-motion .page-content.page-entering .album-head,
 html.zqwy-motion .page-content.page-entering .album-item,
 html.zqwy-motion .page-content.page-entering .music-count,

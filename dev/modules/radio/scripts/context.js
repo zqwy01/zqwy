@@ -145,6 +145,7 @@ export function initContext(P) {
     lastListKey: "",
     lastActiveIndex: -1,
     followCurrent: true,
+    lastProgramScrollAt: 0,
     lastResyncAt: 0,
     autoSync: true,
     resyncMs: P.DEFAULT_RESYNC_MS,

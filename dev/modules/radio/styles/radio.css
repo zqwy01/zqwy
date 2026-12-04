@@ -97,7 +97,7 @@
   line-height: 1.45;
 }
 .radio-settings {
-  margin-top: 18px;
+  margin-top: 0;
   border-top: 1px solid var(--border);
   padding-top: 10px;
 }
@@ -174,13 +174,10 @@
 }
 .radio-program {
   position: relative;
-  max-height: 360px;
   margin-top: 8px;
-  overflow-y: auto;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--bg-elevated-2);
-  scrollbar-width: thin;
 }
 .radio-program-item {
   display: grid;
@@ -230,7 +227,6 @@
   .radio-service-head { flex-direction: column; }
   .radio-actions { width: 100%; }
   .radio-btn-play { flex: 1 1 auto; }
-  .radio-program { max-height: 280px; }
 }
 
 @media (max-width: 520px) {

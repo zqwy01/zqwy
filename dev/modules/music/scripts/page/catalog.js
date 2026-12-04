@@ -2,7 +2,7 @@
 import { prefersReducedMotion } from "../../../../scripts/motion.js";
 
 export function install(P) {
-  Object.assign(P, { captureReleaseRects, animateReleaseRects, releaseButton, listAlbumItem, cardAlbumItem, renderAlbums, renderAlbum, markActiveTrack, seedDurations, applyDurations, selectAlbum, playTrack, pulseTrackButton, cancelAlbumSwitch });
+  Object.assign(P, { captureReleaseRects, animateReleaseRects, releaseButton, listAlbumItem, cardAlbumItem, renderAlbums, renderAlbum, markActiveRelease, markActiveTrack, seedDurations, applyDurations, selectAlbum, playTrack, pulseTrackButton, cancelAlbumSwitch });
 
 
   // A release switch is two short animations (old panel out, new panel in).
@@ -131,13 +131,23 @@ export function install(P) {
 
   /* ---------- catalog rendering ---------- */
 
-  function renderAlbums(options = {}) {
+  function renderAlbums() {
     if (!P.state.catalog || !P.ui.albumList) return;
     const query = (P.ui.albumFilter?.value || "").trim().toLowerCase();
     const albums = P.state.catalog.albums.filter((album) => {
       if (!query) return true;
       return album.title.toLowerCase().includes(query) || album.id.toLowerCase().includes(query);
     });
+
+    // Only the first render of a freshly loaded page gets the staggered
+    // entrance. Filtering, view changes and language rebuilds replace the
+    // rows, and replaying music-item-in on every keystroke made the whole
+    // list flicker in again.
+    if (P.ui.albumList.dataset.revealed === "1") {
+      P.ui.albumList.classList.add("is-settled");
+    } else {
+      P.ui.albumList.dataset.revealed = "1";
+    }
 
     const scrollTop = P.ui.albumList.scrollTop;
     P.ui.albumList.replaceChildren();
@@ -155,10 +165,7 @@ export function install(P) {
     }
     P.ui.albumList.appendChild(fragment);
     P.ui.albumList.scrollTop = scrollTop;
-    // Selecting a release only changes which row is active. The visible
-    // titles (and therefore the ideal column width) stay the same, so don't
-    // restart the grid-width transition and slide the sidebar scrollbar.
-    if (!options.keepWidth) P.fitSidebarToTitles();
+    P.fitSidebarToTitles();
 
     if (P.ui.musicCount) {
       P.ui.musicCount.textContent = query
@@ -168,6 +175,18 @@ export function install(P) {
     // The count is part of the space above the list, so measure only after it
     // has its final height.
     P.fitAlbumListHeight?.();
+  }
+
+  /* Rebuilding the whole list just to move the active marker restarted the
+     staggered row entrance on every release choice. Keep the existing buttons
+     and flip only the state they show. */
+  function markActiveRelease() {
+    if (!P.ui.albumList) return;
+    P.ui.albumList.querySelectorAll("button[data-album]").forEach((button) => {
+      const active = !!P.state.album && button.dataset.album === P.state.album.id;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
   }
 
   function renderAlbum(options = {}) {
@@ -185,6 +204,14 @@ export function install(P) {
     }
     P.coverNode(album, P.ui.albumCoverImg, P.ui.albumCoverLetter);
 
+    // As with the release list, stagger the tracks only on the first render
+    // of this page. A release switch already fades the whole panel in; letting
+    // every new track run music-item-in again made the track list blink.
+    if (P.ui.trackList.dataset.revealed === "1") {
+      P.ui.trackList.classList.add("is-settled");
+    } else {
+      P.ui.trackList.dataset.revealed = "1";
+    }
     P.ui.trackList.replaceChildren();
     const fragment = document.createDocumentFragment();
     album.tracks.forEach((track, index) => {
@@ -349,7 +376,9 @@ export function install(P) {
 
     const commit = () => {
       P.state.album = album;
-      P.renderAlbums({ keepWidth: true });
+      // Only the selected row changes. Replacing the whole list would replay
+      // music-item-in for every release after each click.
+      P.markActiveRelease();
       P.renderAlbum({ scroll: options.scroll === true });
       try { localStorage.setItem(P.STORAGE_ALBUM, album.id); } catch {}
       P.player()?.setContext(album);

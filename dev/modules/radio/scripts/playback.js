@@ -86,6 +86,7 @@ export function install(P) {
   function start() {
     if (!P.state.catalog || !P.state.pool.length) return;
     P.state.active = true;
+    P.state.followCurrent = true;
     try { localStorage.setItem(P.STORAGE_ACTIVE, "1"); } catch {}
     const position = P.positionAt(Date.now());
     P.applyTrack(position);

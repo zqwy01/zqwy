@@ -819,6 +819,13 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
     animation: music-item-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 }
+/* Only the first render of a freshly loaded page staggers. Rows rebuilt by
+   the filter, a view change or a language switch reuse the same list node,
+   which carries .is-settled, so they appear without replaying the cascade. */
+.album-list.is-settled .album-item,
+.music-track-list.is-settled .music-track {
+  animation: none;
+}
 
 /* --- switching between releases --- */
 /* Animate the album's contents, not .music-main itself: the header's bottom

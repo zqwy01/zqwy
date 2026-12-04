@@ -8,7 +8,7 @@ export function bindEvents(P) {
   P.root.classList.add("zqwy-motion");
   const onPreferenceChange = () => {
     P.leaveMs = P.durationFor();
-    P.loaderDelay = P.leaveMs + 60;
+    P.loaderDelay = P.leaveMs + 350;
   };
   if (P.reduced) {
     if (typeof P.reduced.addEventListener === "function") {

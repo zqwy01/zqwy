@@ -19,8 +19,13 @@ export function initContext(P) {
   // Must match --catalog-open-duration in base.css so the outgoing page uses
   // the same motion as the catalog overlay opened by the logo.
   P.leaveMs = P.durationFor();
-  // Let the leaving animation play out before an overlay can cover it.
-  P.loaderDelay = P.leaveMs + 60;
+  // Let the leaving animation play out before an overlay can cover it. The
+  // grace period is deliberately longer than the fade itself: a cached SPA
+  // navigation finishes the fetch/asset preload right after the leaving
+  // animation, and a loader that appears for a couple of frames only blinks
+  // (most visible on the way back from a module page). Showing it only when
+  // the swap is really slow keeps the flash out of the common path.
+  P.loaderDelay = P.leaveMs + 350;
 
   /* ---------- delayed loading overlay ---------- */
 
@@ -37,6 +42,12 @@ export function initContext(P) {
   P.loader = null;
   P.initialLoaderTimer = 0;
   P.loaderActive = false;
+  // When the loader did appear, keep it for at least its own fade-in. A cover
+  // that starts fading in and is removed a few frames later reads as a blink,
+  // and the faster the navigation the more likely that half-faded frame is.
+  P.loaderShownAt = 0;
+  P.loaderHideTimer = 0;
+  P.LOADER_MIN_VISIBLE_MS = 200;
 
   P.navigating = false;
   // The URL whose content is actually on screen. location can change first

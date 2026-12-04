@@ -96,15 +96,6 @@
           <div class="radio-progress" role="presentation"><span class="radio-progress-fill" id="radioProgressFill"></span></div>
         </div>
 
-        <div class="radio-schedule-wrap">
-          <div class="radio-schedule-head-row">
-            <h3 class="radio-schedule-head" data-i18n="radioSchedule">Программа дня</h3>
-            <span class="radio-program-meta" id="radioProgramMeta"></span>
-          </div>
-          <p class="radio-empty" id="radioEmpty" hidden data-i18n="radioEmpty">Нет доступных треков</p>
-          <div class="radio-program" id="radioProgram" aria-live="polite"></div>
-        </div>
-
         <details class="radio-settings" id="radioSettings">
           <summary data-i18n="radioSettings">Настройки радио</summary>
           <p class="radio-settings-hint" data-i18n="radioSettingsHint">Ручная синхронизация перематывает текущий трек к времени эфира. Автоподстройка работает только при большом отставании и не отматывает назад.</p>
@@ -127,6 +118,15 @@
             <span class="radio-setting-value" id="radioSyncIntervalValue" data-i18n="radioSyncIntervalValue">30 с</span>
           </label>
         </details>
+
+        <div class="radio-schedule-wrap">
+          <div class="radio-schedule-head-row">
+            <h3 class="radio-schedule-head" data-i18n="radioSchedule">Программа дня</h3>
+            <span class="radio-program-meta" id="radioProgramMeta"></span>
+          </div>
+          <p class="radio-empty" id="radioEmpty" hidden data-i18n="radioEmpty">Нет доступных треков</p>
+          <div class="radio-program" id="radioProgram" aria-live="polite"></div>
+        </div>
       </section>
 
     </div>

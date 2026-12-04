@@ -142,59 +142,69 @@
                           <label><input type="radio" name="language" value="myv"> <span data-i18n="languageMyv">Эрзянь кель</span></label>
                           <label><input type="radio" name="language" value="ru" checked> <span data-i18n="languageRu">Русский</span></label>
                         </fieldset>
-                        <fieldset class="settings-group">
-                          <legend data-i18n="menuViewMode">Вид кнопок меню</legend>
-                          <div class="menu-view-toggle" role="group" data-i18n-aria-label="menuViewMode">
-                            <button class="menu-view-btn" type="button" data-menu-view="list" aria-pressed="true" aria-label="Кнопки списком" title="Список" data-i18n-aria-label="menuViewList" data-i18n-title="menuViewListShort">
-                              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h3v3H4zm0 5h3v3H4zm0 5h3v3H4zm6-10h10v3H10zm0 5h10v3H10zm0 5h10v3H10z"/></svg>
-                            </button>
-                            <button class="menu-view-btn" type="button" data-menu-view="cards" aria-pressed="false" aria-label="Кнопки карточками" title="Карточки" data-i18n-aria-label="menuViewCards" data-i18n-title="menuViewCardsShort">
-                              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>
-                            </button>
-                            <button class="menu-view-btn" type="button" data-menu-view="large" aria-pressed="false" aria-label="Крупные кнопки" title="Крупно" data-i18n-aria-label="menuViewLarge" data-i18n-title="menuViewLargeShort">
-                              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v8H3zm0 10h8v8H3zm10 0h8v8h-8z"/></svg>
-                            </button>
-                          </div>
-                        </fieldset>
-                        <fieldset class="settings-group">
-                          <legend data-i18n="theme">Тема</legend>
-                          <label><input type="radio" name="theme" value="dark" checked> <span data-i18n="themeDark">Тёмная</span></label>
-                          <label><input type="radio" name="theme" value="light"> <span data-i18n="themeLight">Светлая</span></label>
-                          <label><input type="radio" name="theme" value="system"> <span data-i18n="themeSystem">Системная</span></label>
-                        </fieldset>
-                        <fieldset class="settings-group">
-                          <legend data-i18n="animations">Анимации</legend>
-                          <label><input type="checkbox" name="disableAnimations"> <span data-i18n="disableAnimations">Отключить все анимации</span></label>
-                          <p class="catalog-hint" data-i18n="disableAnimationsHint">Убирает переходы и анимации интерфейса.</p>
-                        </fieldset>
-                        <fieldset class="settings-group">
-                          <legend data-i18n="palette">Палитра</legend>
-                          <p class="catalog-hint" data-i18n="paletteHint">Палитра меняет оттенки поверх светлой или тёмной темы.</p>
-                          <label><input type="radio" name="palette" value="default" checked> <span data-i18n="paletteDefault">Классическая</span></label>
-                          <label><input type="radio" name="palette" value="sepia"> <span data-i18n="paletteSepia">Сепия</span></label>
-                          <label><input type="radio" name="palette" value="nord"> <span data-i18n="paletteNord">Nord</span></label>
-                          <label><input type="radio" name="palette" value="forest"> <span data-i18n="paletteForest">Лес</span></label>
-                          <label><input type="radio" name="palette" value="ocean"> <span data-i18n="paletteOcean">Океан</span></label>
-                          <label><input type="radio" name="palette" value="rose"> <span data-i18n="paletteRose">Роза</span></label>
-                          <label><input type="radio" name="palette" value="custom"> <span data-i18n="paletteCustom">Свой цвет</span></label>
-                          <div class="color-palette-controls" data-custom-palette-controls hidden>
-                            <p class="catalog-hint" data-i18n="paletteCustomHint">Выберите цвет в палитре, введите HEX или возьмите цвет с экрана пипеткой.</p>
-                            <div class="color-picker" data-color-picker>
-                              <div class="color-picker-stage" data-color-stage tabindex="0" role="group" data-i18n-aria-label="colorStageLabel" aria-label="Насыщенность и яркость цвета">
-                                <span class="color-stage-cursor" data-color-cursor aria-hidden="true"></span>
-                              </div>
-                              <input type="range" name="colorHue" min="0" max="359" value="210" class="color-hue-range" data-i18n-aria-label="colorHueLabel" aria-label="Оттенок">
-                              <div class="color-picker-row">
-                                <span class="color-swatch" data-color-swatch aria-hidden="true"></span>
-                                <input type="text" name="colorHex" maxlength="7" spellcheck="false" autocomplete="off" class="color-hex" value="#7C6CFF" data-i18n-aria-label="colorHexLabel" aria-label="Цвет в формате HEX">
-                                <button type="button" class="menu-action-btn color-eyedropper" data-eyedropper data-i18n-aria-label="colorEyedropper" aria-label="Взять цвет с экрана">
-                                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5 4 4M4 20l4.4-1.1L19 8.3a2 2 0 0 0 0-2.8l-.5-.5a2 2 0 0 0-2.8 0L5.1 15.6 4 20z"/><path d="m13 7 4 4"/></svg>
-                                </button>
-                              </div>
-                              <p class="catalog-hint color-eyedropper-hint" data-eyedropper-hint data-i18n="eyedropperUnsupported" hidden>Пипетка недоступна в этом браузере — используйте Chrome или Edge.</p>
+
+                        <div class="site-menu-item nested">
+                          <button class="site-menu-button catalog-toggle" type="button" data-toggle="cat-appearance" aria-expanded="false" aria-controls="cat-appearance">
+                            <span class="site-menu-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M13 3h8v8"/><path d="m21 3-7 7"/></svg></span><span data-i18n="appearance">Оформление</span><span class="menu-chevron" aria-hidden="true"></span>
+                          </button>
+                          <div class="collapsible-panel" id="cat-appearance">
+                            <div class="collapsible-inner">
+                              <fieldset class="settings-group">
+                                <legend data-i18n="menuViewMode">Вид кнопок меню</legend>
+                                <div class="menu-view-toggle" role="group" data-i18n-aria-label="menuViewMode">
+                                  <button class="menu-view-btn" type="button" data-menu-view="list" aria-pressed="true" aria-label="Кнопки списком" title="Список" data-i18n-aria-label="menuViewList" data-i18n-title="menuViewListShort">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h3v3H4zm0 5h3v3H4zm0 5h3v3H4zm6-10h10v3H10zm0 5h10v3H10zm0 5h10v3H10z"/></svg>
+                                  </button>
+                                  <button class="menu-view-btn" type="button" data-menu-view="cards" aria-pressed="false" aria-label="Кнопки карточками" title="Карточки" data-i18n-aria-label="menuViewCards" data-i18n-title="menuViewCardsShort">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>
+                                  </button>
+                                  <button class="menu-view-btn" type="button" data-menu-view="large" aria-pressed="false" aria-label="Крупные кнопки" title="Крупно" data-i18n-aria-label="menuViewLarge" data-i18n-title="menuViewLargeShort">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v8H3zm0 10h8v8H3zm10 0h8v8h-8z"/></svg>
+                                  </button>
+                                </div>
+                              </fieldset>
+                              <fieldset class="settings-group">
+                                <legend data-i18n="theme">Тема</legend>
+                                <label><input type="radio" name="theme" value="dark" checked> <span data-i18n="themeDark">Тёмная</span></label>
+                                <label><input type="radio" name="theme" value="light"> <span data-i18n="themeLight">Светлая</span></label>
+                                <label><input type="radio" name="theme" value="system"> <span data-i18n="themeSystem">Системная</span></label>
+                              </fieldset>
+                              <fieldset class="settings-group">
+                                <legend data-i18n="palette">Палитра</legend>
+                                <p class="catalog-hint" data-i18n="paletteHint">Палитра меняет оттенки поверх светлой или тёмной темы.</p>
+                                <label><input type="radio" name="palette" value="default" checked> <span data-i18n="paletteDefault">Классическая</span></label>
+                                <label><input type="radio" name="palette" value="sepia"> <span data-i18n="paletteSepia">Сепия</span></label>
+                                <label><input type="radio" name="palette" value="nord"> <span data-i18n="paletteNord">Nord</span></label>
+                                <label><input type="radio" name="palette" value="forest"> <span data-i18n="paletteForest">Лес</span></label>
+                                <label><input type="radio" name="palette" value="ocean"> <span data-i18n="paletteOcean">Океан</span></label>
+                                <label><input type="radio" name="palette" value="rose"> <span data-i18n="paletteRose">Роза</span></label>
+                                <label><input type="radio" name="palette" value="custom"> <span data-i18n="paletteCustom">Свой цвет</span></label>
+                                <div class="color-palette-controls" data-custom-palette-controls hidden>
+                                  <p class="catalog-hint" data-i18n="paletteCustomHint">Выберите цвет в палитре, введите HEX или возьмите цвет с экрана пипеткой.</p>
+                                  <div class="color-picker" data-color-picker>
+                                    <div class="color-picker-stage" data-color-stage tabindex="0" role="group" data-i18n-aria-label="colorStageLabel" aria-label="Насыщенность и яркость цвета">
+                                      <span class="color-stage-cursor" data-color-cursor aria-hidden="true"></span>
+                                    </div>
+                                    <input type="range" name="colorHue" min="0" max="359" value="210" class="color-hue-range" data-i18n-aria-label="colorHueLabel" aria-label="Оттенок">
+                                    <div class="color-picker-row">
+                                      <span class="color-swatch" data-color-swatch aria-hidden="true"></span>
+                                      <input type="text" name="colorHex" maxlength="7" spellcheck="false" autocomplete="off" class="color-hex" value="#7C6CFF" data-i18n-aria-label="colorHexLabel" aria-label="Цвет в формате HEX">
+                                      <button type="button" class="menu-action-btn color-eyedropper" data-eyedropper data-i18n-aria-label="colorEyedropper" aria-label="Взять цвет с экрана">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5 4 4M4 20l4.4-1.1L19 8.3a2 2 0 0 0 0-2.8l-.5-.5a2 2 0 0 0-2.8 0L5.1 15.6 4 20z"/><path d="m13 7 4 4"/></svg>
+                                      </button>
+                                    </div>
+                                    <p class="catalog-hint color-eyedropper-hint" data-eyedropper-hint data-i18n="eyedropperUnsupported" hidden>Пипетка недоступна в этом браузере — используйте Chrome или Edge.</p>
+                                  </div>
+                                </div>
+                              </fieldset>
+                              <fieldset class="settings-group">
+                                <legend data-i18n="animations">Анимации</legend>
+                                <label><input type="checkbox" name="disableAnimations"> <span data-i18n="disableAnimations">Отключить все анимации</span></label>
+                                <p class="catalog-hint" data-i18n="disableAnimationsHint">Убирает переходы и анимации интерфейса.</p>
+                              </fieldset>
                             </div>
                           </div>
-                        </fieldset>
+                        </div>
                         <fieldset class="settings-group">
                           <legend data-i18n="search">Поиск</legend>
                           <label><input type="checkbox" name="rememberQuery"> <span data-i18n="rememberQuery">Запоминать последний запрос</span></label>

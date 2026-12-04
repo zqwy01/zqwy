@@ -36,6 +36,13 @@ export function bindEvents(P) {
     P.ui.program?.addEventListener("keydown", (ev) => {
       if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(ev.key)) P.state.followCurrent = false;
     });
+    // The program is page-height now, so any manual page scroll also means the
+    // visitor is browsing it themselves. Ignore the scroll caused by our own
+    // jump to the live row.
+    window.addEventListener("scroll", () => {
+      if (Date.now() - P.state.lastProgramScrollAt < 600) return;
+      P.state.followCurrent = false;
+    }, { passive: true });
 
     window.addEventListener("zqwy:playerstate", () => {
       const api = P.player();

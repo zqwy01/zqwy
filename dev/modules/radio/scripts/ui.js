@@ -24,6 +24,10 @@ export function install(P) {
     P.ui.syncThresholdValue = document.getElementById("radioSyncThresholdValue");
     P.ui.syncInterval = document.getElementById("radioSyncInterval");
     P.ui.syncIntervalValue = document.getElementById("radioSyncIntervalValue");
+    // SPA navigation replaces the page DOM but keeps this module alive. The
+    // cached list key belongs to the old nodes, so the next render must rebuild
+    // the day program in the new page.
+    P.state.lastListKey = "";
   }
 
   function syncSettingsUi() {
@@ -52,15 +56,18 @@ export function install(P) {
     }, 6000);
   }
 
-  // Keep the whole day in the DOM so it can actually be scrolled. The old
-  // version rendered one 4-hour block and called scrollIntoView() every tick,
-  // which made manual scrolling impossible.
+  // The whole day is laid out at full height now, so following the broadcast
+  // moves the page, not an inner scroll box. Only jump when the active row is
+  // outside the viewport: a row that is already visible must not yank the page.
   function scrollProgramTo(index) {
     if (!P.ui.program) return;
     const row = P.ui.program.querySelector(`[data-radio-index="${index}"]`);
     if (!row) return;
-    const top = row.offsetTop - P.ui.program.clientHeight / 2 + row.offsetHeight / 2;
-    P.ui.program.scrollTop = Math.max(0, top);
+    const rect = row.getBoundingClientRect();
+    const viewport = window.innerHeight || document.documentElement.clientHeight || 0;
+    if (rect.top >= 0 && rect.bottom <= viewport) return;
+    P.state.lastProgramScrollAt = Date.now();
+    row.scrollIntoView({ block: "center", behavior: "auto" });
   }
 
   function renderProgram(position, copy) {
@@ -98,7 +105,9 @@ export function install(P) {
       if (P.ui.programMeta) {
         P.ui.programMeta.textContent = `${copy.day} · ${P.clock(position.cycleStart)} – ${P.clock(position.cycleStart + P.CYCLE_MS)}`;
       }
-      P.state.lastActiveIndex = -1;
+      // Do not jump away from the top of the page on first render: start
+      // following only when the broadcast actually moves to another track.
+      P.state.lastActiveIndex = position.index;
     }
 
     P.ui.program.querySelectorAll(".radio-program-item").forEach((row) => {

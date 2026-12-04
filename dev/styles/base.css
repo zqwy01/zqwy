@@ -1460,15 +1460,19 @@ html.zqwy-motion .page-content.page-entering > :not(#menuButtonContainer) {
 html.zqwy-motion.page-leaving .page-content > :not(#menuButtonContainer) {
   animation: page-leave var(--catalog-open-duration) var(--catalog-open-ease) both;
 }
-/* One cohesive page motion: don't replay the per-item stagger underneath it.
-   The links page is the exception: links.css replaces this fade with its own
-   card cascade, so its items are deliberately absent from this list. */
-html.zqwy-motion .page-content.page-entering .album-head,
-html.zqwy-motion .page-content.page-entering .album-item,
-html.zqwy-motion .page-content.page-entering .music-count,
-html.zqwy-motion .page-content.page-entering .music-filter,
-html.zqwy-motion .page-content.page-entering .music-track {
-  animation: none;
+/* The page fade runs alongside the music page's own staggered item appearance
+   (music.css). On the way out, navigation removes .page-entering and adds
+   .page-leaving at once; without this rule that class change would restart
+   music-item-in from opacity 0 while the page is already fading, so the rows
+   would disappear and replay their entrance. Pause them instead of removing
+   the animation: finished items stay settled, and a row that happened to be
+   mid-stagger keeps its current opacity instead of popping to full. */
+html.zqwy-motion.page-leaving .page-content .album-head,
+html.zqwy-motion.page-leaving .page-content .album-item,
+html.zqwy-motion.page-leaving .page-content .music-count,
+html.zqwy-motion.page-leaving .page-content .music-filter,
+html.zqwy-motion.page-leaving .page-content .music-track {
+  animation-play-state: paused;
 }
 /* The reveal used to wipe the page text away before the eye could follow it.
    Fade the page behind the catalog at the same time, so the headings dissolve

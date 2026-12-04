@@ -200,3 +200,119 @@
 .note-preview code,
 .note-preview pre,
 .note-preview .live-table th { background: var(--bg); }
+
+/* --- entrance of the notes page ---
+   The notes page replaces the generic page fade with its own cascade: the
+   heading first, then the folder tree and the dated feed (the article surface
+   itself stays put so its opacity does not multiply the blocks inside it).
+   Opening a folder cascades its contents again, and an individual note brings
+   its header and body blocks in one after another. */
+@keyframes notes-head-in {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes notes-block-in {
+  0% { opacity: 0; transform: translateY(14px) scale(0.985); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes notes-content-in {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Replace the page-wide fade so its opacity does not multiply with the
+     per-block cascade below. */
+  html.zqwy-motion .page-content.notes-page.page-entering > :not(#menuButtonContainer) {
+    animation: none;
+  }
+
+  /* Re-enable the heading and the empty state after the suppression above.
+     The extra :not() matches the specificity of the page-entering rule, so
+     these win on a page that still carries .page-entering. */
+  html.zqwy-motion .page-content.notes-page.page-entering > .notes-head:not(#menuButtonContainer),
+  .notes-head {
+    animation: notes-head-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  html.zqwy-motion .page-content.notes-page.page-entering > .notes-empty:not(#menuButtonContainer),
+  .notes-empty {
+    animation: notes-content-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) 90ms backwards;
+  }
+
+  /* Top level of the folder tree. */
+  .notes-tree > .notes-folder,
+  .notes-tree > .note-tree-link {
+    animation: notes-block-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .notes-tree > :nth-child(1) { animation-delay: 110ms; }
+  .notes-tree > :nth-child(2) { animation-delay: 134ms; }
+  .notes-tree > :nth-child(3) { animation-delay: 158ms; }
+  .notes-tree > :nth-child(4) { animation-delay: 182ms; }
+  .notes-tree > :nth-child(5) { animation-delay: 206ms; }
+  .notes-tree > :nth-child(6) { animation-delay: 230ms; }
+  .notes-tree > :nth-child(7) { animation-delay: 254ms; }
+  .notes-tree > :nth-child(8) { animation-delay: 278ms; }
+  .notes-tree > :nth-child(9) { animation-delay: 302ms; }
+  .notes-tree > :nth-child(10) { animation-delay: 326ms; }
+  .notes-tree > :nth-child(11) { animation-delay: 350ms; }
+  .notes-tree > :nth-child(12) { animation-delay: 374ms; }
+  .notes-tree > :nth-child(n + 13) { animation-delay: 398ms; }
+
+  /* A folder's contents cascade whenever it is opened. Closed details are
+     display:none, so the animation restarts on every open. */
+  .notes-folder[open] > .notes-folder-body > * {
+    animation: notes-content-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .notes-folder[open] > .notes-folder-body > :nth-child(1) { animation-delay: 30ms; }
+  .notes-folder[open] > .notes-folder-body > :nth-child(2) { animation-delay: 56ms; }
+  .notes-folder[open] > .notes-folder-body > :nth-child(3) { animation-delay: 82ms; }
+  .notes-folder[open] > .notes-folder-body > :nth-child(4) { animation-delay: 108ms; }
+  .notes-folder[open] > .notes-folder-body > :nth-child(5) { animation-delay: 134ms; }
+  .notes-folder[open] > .notes-folder-body > :nth-child(6) { animation-delay: 160ms; }
+  .notes-folder[open] > .notes-folder-body > :nth-child(7) { animation-delay: 186ms; }
+  .notes-folder[open] > .notes-folder-body > :nth-child(8) { animation-delay: 212ms; }
+  .notes-folder[open] > .notes-folder-body > :nth-child(n + 9) { animation-delay: 238ms; }
+
+  /* Dated feed. */
+  .blog-head {
+    animation: notes-content-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) 220ms backwards;
+  }
+  .blog-feed .note-preview {
+    animation: notes-block-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .blog-feed .note-preview:nth-child(1) { animation-delay: 250ms; }
+  .blog-feed .note-preview:nth-child(2) { animation-delay: 276ms; }
+  .blog-feed .note-preview:nth-child(3) { animation-delay: 302ms; }
+  .blog-feed .note-preview:nth-child(4) { animation-delay: 328ms; }
+  .blog-feed .note-preview:nth-child(5) { animation-delay: 354ms; }
+  .blog-feed .note-preview:nth-child(6) { animation-delay: 380ms; }
+  .blog-feed .note-preview:nth-child(7) { animation-delay: 406ms; }
+  .blog-feed .note-preview:nth-child(8) { animation-delay: 432ms; }
+  .blog-feed .note-preview:nth-child(9) { animation-delay: 458ms; }
+  .blog-feed .note-preview:nth-child(10) { animation-delay: 484ms; }
+  .blog-feed .note-preview:nth-child(11) { animation-delay: 510ms; }
+  .blog-feed .note-preview:nth-child(12) { animation-delay: 536ms; }
+  .blog-feed .note-preview:nth-child(n + 13) { animation-delay: 562ms; }
+
+  /* A single note: header, then its body blocks. Only direct children of the
+     standalone article's body animate; the index previews keep their own
+     card-level animation. */
+  .notes-article > .note-header {
+    animation: notes-content-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) 110ms backwards;
+  }
+  .notes-article > .note-i18n-body > * {
+    animation: notes-content-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .notes-article > .note-i18n-body > :nth-child(1) { animation-delay: 160ms; }
+  .notes-article > .note-i18n-body > :nth-child(2) { animation-delay: 190ms; }
+  .notes-article > .note-i18n-body > :nth-child(3) { animation-delay: 220ms; }
+  .notes-article > .note-i18n-body > :nth-child(4) { animation-delay: 250ms; }
+  .notes-article > .note-i18n-body > :nth-child(5) { animation-delay: 280ms; }
+  .notes-article > .note-i18n-body > :nth-child(6) { animation-delay: 310ms; }
+  .notes-article > .note-i18n-body > :nth-child(7) { animation-delay: 340ms; }
+  .notes-article > .note-i18n-body > :nth-child(8) { animation-delay: 370ms; }
+  .notes-article > .note-i18n-body > :nth-child(9) { animation-delay: 400ms; }
+  .notes-article > .note-i18n-body > :nth-child(10) { animation-delay: 430ms; }
+  .notes-article > .note-i18n-body > :nth-child(n + 11) { animation-delay: 460ms; }
+}

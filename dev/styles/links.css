@@ -159,6 +159,9 @@
     animation: none;
   }
 
+  /* Re-enable the heading after the suppression above; the extra :not()
+     matches the specificity of the page-entering rule. */
+  html.zqwy-motion .page-content.links-page.page-entering > .links-head:not(#menuButtonContainer),
   .links-head {
     animation: links-head-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }

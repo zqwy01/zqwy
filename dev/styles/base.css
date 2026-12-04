@@ -511,7 +511,9 @@ body.menu-is-open {
   box-shadow:
     0 0 5px var(--menu-logo-glow),
     0 0 14px var(--menu-logo-glow);
-  transform: scale(0.96);
+  /* Do not scale the pixel-art logo: a fractional transform resamples the
+     32x32 favicon and reads as trembling. The glow is the press feedback. */
+  transform: none;
 }
 
 /* --- results area --- */

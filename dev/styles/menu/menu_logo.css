@@ -3,8 +3,7 @@
   animation: none;
   transition:
     background-color 0.2s ease,
-    box-shadow 0.5s ease,
-    transform 0.25s ease;
+    box-shadow 0.5s ease;
 }
 
 .menu-button-container .menu-open-image {
@@ -25,5 +24,8 @@
   box-shadow:
     0 0 5px rgba(255, 255, 255, 0.9),
     0 0 14px rgba(255, 255, 255, 0.8);
-  transform: scale(0.96);
+  /* The logo is a pixel-art icon: scaling the button resamples it on
+     fractional coordinates and makes the pixels shimmer. Keep the press
+     feedback to the glow and leave the geometry untouched. */
+  transform: none;
 }

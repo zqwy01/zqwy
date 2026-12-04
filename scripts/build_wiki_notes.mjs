@@ -248,7 +248,7 @@ const folderCount = countFolders(tree);
 
 const allI18n = {
   ru: {
-    notesPageTitle: "zqwy — notes", notesPageDesc: "Заметки zqwy в формате markdown",
+    notesPageTitle: "zqwy — заметки", notesPageDesc: "Заметки zqwy в формате markdown",
     notesDictionaryLink: "словарь", notesGraphLink: "граф",
   },
   en: {
@@ -330,7 +330,7 @@ const blogFeedHtml = previewsHtml
 const indexBody = `${treeHtml}\n${blogHeadingHtml}\n${blogFeedHtml}`.trim();
 
 writeFileSafe(path.join(OUT_DIR, "index.html"), shell({
-  title: "notes",
+  title: "заметки",
   description: "Заметки zqwy в формате markdown",
   body: indexBody,
   depth: 3,

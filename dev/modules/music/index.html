@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title data-i18n="pageTitleMusic">zqwy — музыка</title>
+  <title data-i18n="pageTitleMusic">zqwy — музыка ¯\_(ツ)_/¯</title>
   <meta name="description" data-i18n-content="metaDescMusic" content="Музыка zqwy: релизы и универсальный плеер">
   <link rel="icon" href="../../src/icons/favicon.ico" type="image/x-icon">
   <link rel="shortcut icon" href="../../src/icons/favicon.ico" type="image/x-icon">
@@ -38,6 +38,7 @@
         }
         var language = s && s.language ? s.language : "ru";
         document.documentElement.lang = ["en", "et", "de", "myv", "ru"].indexOf(language) >= 0 ? language : "ru";
+        if (s && s.disableAnimations) document.documentElement.dataset.motion = "off";
       } catch (e) {
         document.documentElement.dataset.theme = "dark";
         document.documentElement.dataset.palette = "default";
@@ -64,8 +65,8 @@
       </div>
 
       <header class="home-head music-head">
-        <h1 class="home-title" data-i18n="homeMusic">zqwy — музыка</h1>
-        <p class="home-heading" data-i18n="musicHeading">Слушать музыку zqwy бесплатно для всех ¯\_(ツ)_/¯</p>
+        <h1 class="home-title" data-i18n="homeMusic"><span class="music-title-text">zqwy — музыка<span class="music-kaomoji" aria-hidden="true">¯\_(ツ)_/¯</span></span></h1>
+        <p class="home-heading" data-i18n="musicHeading">Слушать музыку zqwy бесплатно для всех</p>
       </header>
 
       <div class="music-layout">

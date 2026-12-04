@@ -1,5 +1,6 @@
 /* DOM rendering for the graph page. Engines never touch these controls. */
 import { svgEl, categoryColors, readPalette } from "./shared.js";
+import { prefersReducedMotion } from "../../../../scripts/motion.js";
 
 export function install(P) {
   let engineDocBound = false;
@@ -67,7 +68,7 @@ export function install(P) {
         popover.classList.remove("is-opening", "is-closing");
         continue;
       }
-      if (immediate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (immediate || prefersReducedMotion()) {
         popover.classList.remove("is-opening", "is-closing");
         popover.hidden = true;
         continue;
@@ -735,7 +736,7 @@ export function install(P) {
     window.clearTimeout(detailsCloseTimer);
     window.clearTimeout(detailsSwitchTimer);
     panel.classList.remove("is-opening", "is-switching", "is-switch-out", "is-switch-in");
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    if (prefersReducedMotion()) {
       panel.hidden = true;
       P.els.detailsBody?.replaceChildren();
       renderedDetailsId = null;
@@ -837,7 +838,7 @@ export function install(P) {
     window.clearTimeout(detailsSwitchTimer);
     panel.classList.remove("is-closing");
     const alreadyOpen = !panel.hidden && renderedDetailsId;
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const reduced = prefersReducedMotion();
     // During a walk the card is already on screen: cross-fade its contents
     // instead of replaying the whole entrance animation on every note.
     if (alreadyOpen && renderedDetailsId !== node.id && options.switching !== false && !reduced) {

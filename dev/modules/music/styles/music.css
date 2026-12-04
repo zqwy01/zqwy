@@ -1020,6 +1020,45 @@ body.cover-lightbox-open { overflow: hidden; }
   .album-list.is-list {
     max-height: var(--album-list-max-height, max(210px, calc(100dvh - 360px)));
   }
+
+  /* In cards and large views the selected release (tracks) comes first, and
+     the release list follows it as a normal page block. The sidebar becomes
+     transparent for grid placement so the filter and view switch stay above
+     the tracks while the list can move below them. */
+  body:not(.music-releases-fullscreen):not(.music-releases-collapsed)
+    .music-layout:is(.is-cards, .is-large) {
+    row-gap: 8px;
+  }
+  body:not(.music-releases-fullscreen):not(.music-releases-collapsed)
+    .music-layout:is(.is-cards, .is-large) .music-sidebar {
+    display: contents;
+  }
+  body:not(.music-releases-fullscreen):not(.music-releases-collapsed)
+    .music-layout:is(.is-cards, .is-large) .music-filter {
+    order: 0;
+  }
+  body:not(.music-releases-fullscreen):not(.music-releases-collapsed)
+    .music-layout:is(.is-cards, .is-large) .music-tools-row {
+    order: 1;
+  }
+  body:not(.music-releases-fullscreen):not(.music-releases-collapsed)
+    .music-layout:is(.is-cards, .is-large) .music-main {
+    order: 2;
+    margin-top: 10px;
+  }
+  body:not(.music-releases-fullscreen):not(.music-releases-collapsed)
+    .music-layout:is(.is-cards, .is-large) .album-list {
+    order: 3;
+    flex: 0 0 auto;
+    max-height: none;
+    margin: 10px 0 0;
+    overflow: visible;
+    scrollbar-gutter: auto;
+  }
+  body:not(.music-releases-fullscreen):not(.music-releases-collapsed)
+    .music-layout:is(.is-cards, .is-large) .player-settings-block {
+    order: 4;
+  }
 }
 
 @media (max-width: 520px) {

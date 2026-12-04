@@ -1,5 +1,6 @@
 /* Page controller: data, filters, selection, engine lifecycle. */
 import { readPalette, withTimeout } from "./shared.js";
+import { prefersReducedMotion } from "../../../../scripts/motion.js";
 
 const DEFAULT_ENGINE = "d3";
 const FALLBACK_ENGINE = "canvas";
@@ -398,7 +399,7 @@ export function install(P) {
       const meta = P.ENGINES.find((engine) => engine.id === id);
       const module = await withTimeout(Promise.resolve().then(() => meta.load()), 15000, `Engine load timed out: ${id}`);
       if (sequence !== P.engineSeq || !P.state.owner) return false;
-      const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || false;
+      const reducedMotion = prefersReducedMotion();
       const engine = await withTimeout(Promise.resolve().then(() => module.createEngine({
         host: P.els.host,
         palette: readPalette(),

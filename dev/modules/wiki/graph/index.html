@@ -103,6 +103,7 @@
         }
         var language = s && s.language ? s.language : "ru";
         document.documentElement.lang = ["en", "et", "de", "myv", "ru"].indexOf(language) >= 0 ? language : "ru";
+        if (s && s.disableAnimations) document.documentElement.dataset.motion = "off";
       } catch (e) { document.documentElement.dataset.theme = "dark"; document.documentElement.dataset.palette = "default"; }
     })();
   </script>

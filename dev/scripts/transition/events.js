@@ -6,17 +6,20 @@ export function bindEvents(P) {
   // the motion in Firefox, and the overlay itself never honoured that query.
   // Reduced-motion users still get a (shorter) fade, never a dead jump.
   P.root.classList.add("zqwy-motion");
+  const onPreferenceChange = () => {
+    P.leaveMs = P.durationFor();
+    P.loaderDelay = P.leaveMs + 60;
+  };
   if (P.reduced) {
-    const onPreferenceChange = () => {
-      P.leaveMs = P.durationFor();
-      P.loaderDelay = P.leaveMs + 60;
-    };
     if (typeof P.reduced.addEventListener === "function") {
       P.reduced.addEventListener("change", onPreferenceChange);
     } else if (typeof P.reduced.addListener === "function") {
       P.reduced.addListener(onPreferenceChange);
     }
   }
+  // The site setting can change while the page is open; keep the navigation
+  // timing in sync even when the system preference stays the same.
+  window.addEventListener("zqwy:motionchange", onPreferenceChange);
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => {

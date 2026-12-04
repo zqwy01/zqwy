@@ -1,6 +1,14 @@
 /* menu/settings.js — модуль скрипта menu.js. */
+import { applyAnimationsDisabled } from "../motion.js";
+
 export function install(P) {
-  Object.assign(P, { setSavedMessage, readSettings, saveSettings, loadSettings });
+  Object.assign(P, {
+    setSavedMessage,
+    readSettings,
+    saveSettings,
+    loadSettings,
+    previewAnimationsChoice,
+  });
 
 
   /* ---------- settings (site-wide) ---------- */
@@ -56,20 +64,33 @@ export function install(P) {
       rememberQuery: form
         ? !!form.querySelector('input[name="rememberQuery"]')?.checked
         : !!base.rememberQuery,
+      disableAnimations: form
+        ? !!form.querySelector('input[name="disableAnimations"]')?.checked
+        : !!base.disableAnimations,
       language: form?.querySelector('input[name="language"]:checked')?.value || base.language || "ru",
       graphEngines,
       ...extra,
     };
     try { localStorage.setItem(P.SETTINGS_KEY, JSON.stringify(settings)); } catch {}
     P.previewCustomColorValue = settings.customColor;
+    applyAnimationsDisabled(settings.disableAnimations);
+    P.previewAnimations = null;
     P.applyTheme(settings.theme, false, settings.palette);
     P.applyLanguage(settings.language);
     P.loadBuildInfo();
     if (!silent) P.setSavedMessage(P.t("saved"));
   }
 
+  function previewAnimationsChoice(disabled) {
+    P.previewAnimations = !!disabled;
+    applyAnimationsDisabled(disabled);
+    P.setSavedMessage(disabled ? P.t("animationsPreview") : "", 0);
+  }
+
   function loadSettings() {
-    const settings = P.readSettings() || { theme: "dark", palette: "default", rememberQuery: false, language: "ru" };
+    const settings = P.readSettings() || {
+      theme: "dark", palette: "default", rememberQuery: false, disableAnimations: false, language: "ru",
+    };
     const effectiveTheme = P.previewTheme || settings.theme || "dark";
     const effectivePalette = P.previewPalette || settings.palette || "default";
     const effectiveLanguage = P.previewLanguage || settings.language || "ru";
@@ -77,6 +98,8 @@ export function install(P) {
       ? P.normalizeColor(P.previewCustomColorValue ?? settings.customColor ?? P.DEFAULT_CUSTOM_COLOR, P.DEFAULT_CUSTOM_COLOR)
       : (P.previewCustomColorValue ?? settings.customColor ?? P.DEFAULT_CUSTOM_COLOR);
     P.previewCustomColorValue = effectiveColor;
+    const effectiveAnimations = P.previewAnimations ?? !!settings.disableAnimations;
+    applyAnimationsDisabled(effectiveAnimations);
     P.applyTheme(effectiveTheme, false, effectivePalette);
     P.drawColorPicker?.(effectiveColor);
     P.applyLanguage(effectiveLanguage);
@@ -90,6 +113,8 @@ export function install(P) {
       });
       const remember = P.els.settingsForm.querySelector('input[name="rememberQuery"]');
       if (remember) remember.checked = !!settings.rememberQuery;
+      const disableAnimations = P.els.settingsForm.querySelector('input[name="disableAnimations"]');
+      if (disableAnimations) disableAnimations.checked = effectiveAnimations;
       const langRadio = P.els.settingsForm.querySelector(`input[name="language"][value="${effectiveLanguage}"]`);
       if (langRadio) langRadio.checked = true;
       const graphEngines = settings.graphEngines || {};

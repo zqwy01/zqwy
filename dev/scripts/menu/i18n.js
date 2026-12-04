@@ -1,4 +1,6 @@
 /* menu/i18n.js — модуль скрипта menu.js. */
+import { prefersReducedMotion } from "../motion.js";
+
 export function install(P) {
   Object.assign(P, { t, translateStatic, applyLanguage });
 
@@ -283,8 +285,7 @@ export function install(P) {
     P.language = resolved; // keep t() and aria labels in sync immediately
     document.documentElement.lang = resolved;
 
-    const reduceMotion = window.matchMedia
-      && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduceMotion = prefersReducedMotion();
     const canAnimate = animate
       && !reduceMotion
       && typeof Element !== "undefined"

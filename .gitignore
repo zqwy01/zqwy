@@ -51,6 +51,7 @@ dev/modules/wiki/styles/*
 # Общий код и оформление, который используют все модули.
 !dev/scripts/
 dev/scripts/*
+!dev/scripts/motion.js
 !dev/scripts/menu/
 dev/scripts/menu/*
 !dev/scripts/menu/color.js

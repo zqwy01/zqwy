@@ -75,9 +75,23 @@ if (( missing )); then
     exit 1
 fi
 
+# BUILD_JOBS=1 отключает параллелизм (например, при нехватке памяти),
+# BUILD_JOBS=0 или пусто — автоматически по числу доступных ядер.
+# Переменная экспортируется: Node-генераторы (каталог музыки) и Python
+# (обложки) используют тот же лимит, что и xargs для минификации.
+if [[ -z "${BUILD_JOBS:-}" || "$BUILD_JOBS" == "0" ]]; then
+    BUILD_JOBS="$(nproc 2>/dev/null || printf '1')"
+fi
+if [[ ! "$BUILD_JOBS" =~ ^[1-9][0-9]*$ ]]; then
+    echo "Ошибка: BUILD_JOBS должно быть неотрицательным целым числом (0 = auto): $BUILD_JOBS"
+    exit 1
+fi
+export BUILD_JOBS
+
 echo "Проект:      $PROJECT_DIR"
 echo "Исходники:   $SRC_DIR"
 echo "Результат:   $DIST_DIR"
+echo "Параллелизм: $BUILD_JOBS (BUILD_JOBS=0 — автоматически по числу ядер)"
 echo
 
 # Независимые генераторы запускаются фоновыми процессами: каждый использует
@@ -105,7 +119,7 @@ if [[ -f "$PROJECT_DIR/scripts/build_covers.py" ]]; then
     if [[ -n "${COVERS_ORIGINALS:-}" ]]; then
         if [[ -d "$COVERS_ORIGINALS" ]]; then
             echo "Обновление обложек (WebP) из оригиналов: $COVERS_ORIGINALS"
-            python3 "$PROJECT_DIR/scripts/build_covers.py" --originals "$COVERS_ORIGINALS"
+            python3 "$PROJECT_DIR/scripts/build_covers.py" --originals "$COVERS_ORIGINALS" --jobs "$BUILD_JOBS"
             echo
         else
             echo "Предупреждение: COVERS_ORIGINALS задан, но каталог не найден: $COVERS_ORIGINALS (шаг пропущен)."
@@ -471,16 +485,6 @@ minify_one() {
     # Заменяем исходный файл минифицированным
     mv -- "$temporary_file" "$file"
 }
-
-# BUILD_JOBS=1 отключает параллелизм (например, при нехватке памяти),
-# BUILD_JOBS=0 или пусто — автоматически по числу доступных ядер.
-if [[ -z "${BUILD_JOBS:-}" || "$BUILD_JOBS" == "0" ]]; then
-    BUILD_JOBS="$(nproc 2>/dev/null || printf '1')"
-fi
-if [[ ! "$BUILD_JOBS" =~ ^[1-9][0-9]*$ ]]; then
-    echo "Ошибка: BUILD_JOBS должно быть неотрицательным целым числом (0 = auto): $BUILD_JOBS"
-    exit 1
-fi
 
 echo "Параллельность минификации: $BUILD_JOBS"
 

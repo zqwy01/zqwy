@@ -1,5 +1,7 @@
 /* Общий контекст transition.js: бывшие верхнеуровневые
  * переменные. Инициализируется до обработчиков событий. */
+import { animationsDisabled } from "../motion.js";
+
 export const P = {};
 
 export function initContext(P) {
@@ -11,7 +13,9 @@ export function initContext(P) {
   P.reduced = window.matchMedia
     ? window.matchMedia("(prefers-reduced-motion: reduce)")
     : null;
-  P.durationFor = () => (P.reduced && P.reduced.matches ? 200 : 420);
+  // The site setting is stronger than the system preference: with animations
+  // off the page swaps instantly instead of taking the shortened 200 ms fade.
+  P.durationFor = () => (animationsDisabled() ? 0 : (P.reduced && P.reduced.matches ? 200 : 420));
   // Must match --catalog-open-duration in base.css so the outgoing page uses
   // the same motion as the catalog overlay opened by the logo.
   P.leaveMs = P.durationFor();

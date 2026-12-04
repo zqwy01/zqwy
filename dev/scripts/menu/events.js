@@ -1,4 +1,6 @@
 /* menu/events.js — модуль скрипта menu.js. */
+import { applyAnimationsDisabled, prefersReducedMotion } from "../motion.js";
+
 export function bindEvents(P) {
 
   // The expand transition settles the panel's inline `max-height` either on
@@ -59,8 +61,10 @@ export function bindEvents(P) {
       P.previewPalette = null;
       P.previewCustomColorValue = null;
       P.previewLanguage = null;
+      P.previewAnimations = null;
       P.els.settingsForm?.reset();
       if (P.els.input) P.els.input.value = "";
+      applyAnimationsDisabled(false);
       P.applyTheme("dark", true, "default");
       P.applyLanguage("ru", true);
       P.loadBuildInfo();
@@ -124,7 +128,7 @@ export function bindEvents(P) {
           const menu = panel.closest(".site-menu");
           const menuHeight = menu?.clientHeight || 0;
           if (!menuHeight || panel.scrollHeight <= menuHeight) {
-            panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+            panel.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
           }
         };
         state.onEnd = (event) => {
@@ -150,6 +154,7 @@ export function bindEvents(P) {
       if (target.value === "custom") P.drawColorPicker?.();
     }
     if (target.matches('input[name="language"]')) P.previewLanguageChoice(target.value);
+    if (target.matches('input[name="disableAnimations"]')) P.previewAnimationsChoice(target.checked);
   });
 
   document.addEventListener("input", (ev) => {
@@ -270,7 +275,7 @@ export function bindEvents(P) {
       if (input) {
         ev.preventDefault();
         if (P.els.hasMenu && P.els.menu.classList.contains("is-open")) P.closeMenu();
-        input.scrollIntoView({ block: "center", behavior: "smooth" });
+        input.scrollIntoView({ block: "center", behavior: prefersReducedMotion() ? "auto" : "smooth" });
         input.focus({ preventScroll: true });
         input.select();
       }
@@ -283,7 +288,7 @@ export function bindEvents(P) {
       ev.preventDefault();
       const input = P.els.input;
       if (P.els.hasMenu && P.els.menu.classList.contains("is-open")) P.closeMenu();
-      input.scrollIntoView({ block: "center", behavior: "smooth" });
+      input.scrollIntoView({ block: "center", behavior: prefersReducedMotion() ? "auto" : "smooth" });
       input.focus({ preventScroll: true });
       const start = input.selectionStart ?? input.value.length;
       const end = input.selectionEnd ?? start;

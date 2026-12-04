@@ -80,6 +80,21 @@
 *::before,
 *::after { box-sizing: border-box; }
 
+/* Site-wide "no animations" preference. Almost every transition lives in CSS,
+   so one rule can switch them off without touching each component. The tiny
+   duration (rather than `animation: none`) still lets animations with
+   `fill-mode: both` settle on their final frame. */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 1ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  transition-delay: 0s !important;
+}
+html[data-motion="off"] { scroll-behavior: auto !important; }
+
 html, body {
   margin: 0;
   min-height: 100%;
@@ -595,12 +610,22 @@ body.menu-is-open {
 }
 .catalog-hint { margin: 0 0 8px; color: var(--muted); font-size: var(--fs-sm); }
 
-/* Random kaomoji appended to the music heading; JS swaps it every 30s. */
-.music-kaomoji {
+/* Random kaomoji appended to the music heading; JS swaps it periodically.
+   The face is absolutely positioned so its changing width never shifts the
+   centered title text. */
+.home-title[data-i18n="homeMusic"] .music-title-text {
+  position: relative;
   display: inline-block;
-  margin-left: 0.35em;
+}
+.music-kaomoji {
+  position: absolute;
+  left: calc(100% + 0.35em);
+  top: 50%;
+  display: inline-block;
   white-space: nowrap;
-  transform-origin: 50% 80%;
+  transform: translateY(-50%);
+  transform-origin: 0 50%;
+  will-change: opacity;
 }
 
 /* --- menu button layout switch in site settings (list / cards / large) --- */

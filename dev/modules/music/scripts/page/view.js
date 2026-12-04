@@ -1,4 +1,6 @@
 /* music/view.js — модуль скрипта music.js. */
+import { prefersReducedMotion } from "../../../../scripts/motion.js";
+
 export function install(P) {
   Object.assign(P, { refresh, applyView, loadSavedView, changeView, applyFullscreen, applyCollapsed, fitSidebarToTitles, fitAlbumListHeight, pulseViewButton });
 
@@ -188,7 +190,7 @@ export function install(P) {
   }
 
   function pulseViewButton(button) {
-    if (!button || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (!button || prefersReducedMotion()) return;
     button.classList.remove("is-switching");
     void button.offsetWidth;
     button.classList.add("is-switching");

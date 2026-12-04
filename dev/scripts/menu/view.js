@@ -1,6 +1,8 @@
 /* menu/view.js — layout of the catalog buttons inside the open menu.
  * The picker lives in site settings; the three modes mirror the release view
  * switch next to the music player. */
+import { prefersReducedMotion } from "../motion.js";
+
 export function install(P) {
   Object.assign(P, { applyMenuView, setMenuView });
 
@@ -34,7 +36,7 @@ export function install(P) {
     applyMenuView();
 
     const content = P.els?.menu?.querySelector(".site-menu-content");
-    if (!content || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (!content || prefersReducedMotion()) return;
 
     // Restart both animations on every switch, including rapid ones: the
     // pressed button pops like the release picker, and the catalog items fade

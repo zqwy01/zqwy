@@ -19,9 +19,13 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import { writeFileSafe } from "./lib/write-file-smb-safe.mjs";
+import { mapLimit, resolveJobs } from "./lib/parallel.mjs";
+
+const execFileAsync = promisify(execFile);
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT = path.resolve(HERE, "..");
@@ -68,16 +72,17 @@ function albumTitle(albumId) {
 
 // Read the duration once at generation time so the catalog can show it before
 // the visitor presses play. Never fails the whole build if a file is unreadable.
-function probeDuration(relativePath) {
+// The probe is async because ffprobe is an external process: many tracks can be
+// probed at once (see the pool below) instead of waiting for one file at a time.
+async function probeDuration(relativePath) {
   try {
-    const result = spawnSync("ffprobe", [
+    const { stdout } = await execFileAsync("ffprobe", [
       "-v", "error",
       "-show_entries", "format=duration",
       "-of", "default=noprint_wrappers=1:nokey=1",
       path.join(PROJECT, relativePath),
-    ], { encoding: "utf8", timeout: 30000 });
-    if (result.error || result.status !== 0) return null;
-    const seconds = Number.parseFloat(result.stdout);
+    ], { encoding: "utf8", timeout: 30000, maxBuffer: 1024 * 1024 });
+    const seconds = Number.parseFloat(stdout);
     return Number.isFinite(seconds) && seconds > 0
       ? Math.round(seconds * 1000) / 1000
       : null;
@@ -202,7 +207,9 @@ for (const entry of fs.readdirSync(TRACKS_DIR, { withFileTypes: true })) {
       title: trackTitle(path.basename(entry.base)),
       path: preferred,
       size,
-      duration: probeDuration(original) ?? probeDuration(preferred),
+      duration: null,
+      // Filled by the probe pool below; removed before the catalog is written.
+      _durationSources: original ? [original, preferred] : [preferred],
       formats: entry.formats,
     };
   });
@@ -215,6 +222,23 @@ for (const entry of fs.readdirSync(TRACKS_DIR, { withFileTypes: true })) {
     tracks,
   });
 }
+
+// ffprobe is a separate process per track. Running all tracks sequentially used
+// exactly one core for ~300 files; a bounded pool spreads them over the machine
+// while keeping the output order (and therefore the JSON) deterministic.
+const jobs = resolveJobs();
+if (totalTracks) {
+  console.log(`Длительности: ${totalTracks} треков, параллельных ffprobe: ${jobs}...`);
+}
+await mapLimit(albums.flatMap((album) => album.tracks), jobs, async (track) => {
+  let duration = null;
+  for (const source of track._durationSources) {
+    duration = await probeDuration(source);
+    if (duration !== null) break;
+  }
+  track.duration = duration;
+  delete track._durationSources;
+});
 
 albums.sort((a, b) => a.title.localeCompare(b.title, "ru"));
 

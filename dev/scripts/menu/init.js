@@ -1,14 +1,25 @@
 /* menu/init.js — модуль скрипта menu.js. */
+import { prefersReducedMotion } from "../motion.js";
+
 export function install(P) {
   // Cute text emoticons live in the notes source tree, one per line, so the
   // list can be edited without touching the UI code. A random line is picked
-  // on load and swapped with a small animation every 30 seconds.
+  // on load and swapped with a small animation every few seconds.
   const MUSIC_KAOMOJI_URL = new URL("../../src/notes/emoji/emoji.md", import.meta.url).href;
   const MUSIC_KAOMOJI_FALLBACK = ["¯\\_(ツ)_/¯", "(◕‿◕)"];
-  const MUSIC_KAOMOJI_INTERVAL = 30 * 1000;
-  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  const MUSIC_KAOMOJI_INTERVAL = 5 * 1000;
   let musicKaomojiPromise = null;
   let musicKaomojiRun = 0;
+  let musicKaomojiCurrent = null;
+
+  function syncMusicTitle(kaomoji, run) {
+    if (run !== musicKaomojiRun) return;
+    const title = document.querySelector('title[data-i18n="pageTitleMusic"]');
+    if (!title) return;
+    const nextTitle = `${P.t("pageTitleMusic")} ${kaomoji}`;
+    title.textContent = nextTitle;
+    document.title = nextTitle;
+  }
 
   function parseMusicKaomoji(text) {
     return text
@@ -34,55 +45,84 @@ export function install(P) {
   }
 
   function animateMusicKaomojiIn(face) {
-    if (!face.animate || reduceMotion?.matches) return;
+    if (!face.animate || prefersReducedMotion()) return;
     face.animate(
       [
-        { opacity: 0, transform: "translateY(0.35em) scale(0.85)" },
-        { opacity: 1, transform: "none" },
+        { opacity: 0 },
+        { opacity: 1 },
       ],
-      { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+      { duration: 260, easing: "ease-out" }
     );
   }
 
   async function swapMusicKaomoji(el, heading, kaomoji, run) {
     const previous = el.querySelector(".music-kaomoji");
-    if (previous?.animate && !reduceMotion?.matches) {
+    if (previous?.animate && !prefersReducedMotion()) {
       const animation = previous.animate(
         [
-          { opacity: 1, transform: "none" },
-          { opacity: 0, transform: "translateY(-0.35em) scale(0.85)" },
+          { opacity: 1 },
+          { opacity: 0 },
         ],
-        { duration: 200, easing: "ease-in", fill: "forwards" }
+        { duration: 180, easing: "ease-in", fill: "forwards" }
       );
       await animation.finished.catch(() => {});
       // A newer timer tick, language switch or page swap won the race.
       if (run !== musicKaomojiRun) return;
     }
+    const text = document.createElement("span");
+    text.className = "music-title-text";
+    text.textContent = heading;
     const face = document.createElement("span");
     face.className = "music-kaomoji";
     face.setAttribute("aria-hidden", "true");
     face.textContent = kaomoji;
-    el.replaceChildren(document.createTextNode(heading), face);
+    text.append(face);
+    el.replaceChildren(text);
     animateMusicKaomojiIn(face);
   }
 
-  async function applyMusicKaomoji() {
+  async function applyMusicKaomoji({ keepCurrent = false } = {}) {
     const run = ++musicKaomojiRun;
+    const existing = musicKaomojiCurrent
+      || document.querySelector('[data-i18n="homeMusic"] .music-kaomoji')?.textContent?.trim()
+      || null;
+    if (keepCurrent && existing) {
+      musicKaomojiCurrent = existing;
+      const heading = P.t("homeMusic");
+      await Promise.all(
+        Array.from(
+          document.querySelectorAll('[data-i18n="homeMusic"]'),
+          (el) => swapMusicKaomoji(el, heading, existing, run)
+        )
+      );
+      syncMusicTitle(existing, run);
+      return;
+    }
+
     const list = await loadMusicKaomoji();
     // A language switch or a page swap may have started a newer run while the
     // list was loading; only the latest run may write to the heading.
     if (run !== musicKaomojiRun) return;
-    const heading = P.t("musicHeading");
+    const heading = P.t("homeMusic");
     const kaomoji = list[Math.floor(Math.random() * list.length)];
+    musicKaomojiCurrent = kaomoji;
     await Promise.all(
       Array.from(
-        document.querySelectorAll('[data-i18n="musicHeading"]'),
+        document.querySelectorAll('[data-i18n="homeMusic"]'),
         (el) => swapMusicKaomoji(el, heading, kaomoji, run)
       )
     );
+    syncMusicTitle(kaomoji, run);
   }
 
-  window.addEventListener("zqwy:languagechange", applyMusicKaomoji);
+  function handleLanguageChange() {
+    // i18n rewrites data-i18n text/title during its flip animation, which
+    // drops the face; restore now and again after the cascade has settled.
+    applyMusicKaomoji({ keepCurrent: true });
+    window.setTimeout(() => applyMusicKaomoji({ keepCurrent: true }), 500);
+  }
+
+  window.addEventListener("zqwy:languagechange", handleLanguageChange);
   window.setInterval(applyMusicKaomoji, MUSIC_KAOMOJI_INTERVAL);
 
   Object.assign(P, { initPage, applyMusicKaomoji });

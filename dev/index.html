@@ -39,6 +39,7 @@
         }
         var language = s && s.language ? s.language : "ru";
         document.documentElement.lang = ["en", "et", "de", "myv", "ru"].indexOf(language) >= 0 ? language : "ru";
+        if (s && s.disableAnimations) document.documentElement.dataset.motion = "off";
       } catch (e) {
         document.documentElement.dataset.theme = "dark";
         document.documentElement.dataset.palette = "default";
@@ -116,7 +117,7 @@
                   </button>
                   <div class="collapsible-panel" id="cat-music">
                     <div class="collapsible-inner">
-                      <p class="catalog-hint" data-i18n="musicHeading">Слушать музыку zqwy бесплатно для всех ¯\_(ツ)_/¯</p>
+                      <p class="catalog-hint" data-i18n="musicHeading">Слушать музыку zqwy бесплатно для всех</p>
                       <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/music/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M4 6h11v2H4zM4 11h11v2H4zM4 16h7v2H4zM17 8l5 4-5 4V8z"/></svg></span><span data-i18n="catalogMusicPlayer">плеер</span></a></div>
                       <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/radio/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 16.2a6 6 0 0 0 0-8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 19.1a10 10 0 0 0 0-14.2"/></svg></span><span data-i18n="catalogMusicRadio">радио</span></a></div>
                     </div>
@@ -160,6 +161,11 @@
                           <label><input type="radio" name="theme" value="dark" checked> <span data-i18n="themeDark">Тёмная</span></label>
                           <label><input type="radio" name="theme" value="light"> <span data-i18n="themeLight">Светлая</span></label>
                           <label><input type="radio" name="theme" value="system"> <span data-i18n="themeSystem">Системная</span></label>
+                        </fieldset>
+                        <fieldset class="settings-group">
+                          <legend data-i18n="animations">Анимации</legend>
+                          <label><input type="checkbox" name="disableAnimations"> <span data-i18n="disableAnimations">Отключить все анимации</span></label>
+                          <p class="catalog-hint" data-i18n="disableAnimationsHint">Убирает переходы и анимации интерфейса.</p>
                         </fieldset>
                         <fieldset class="settings-group">
                           <legend data-i18n="palette">Палитра</legend>

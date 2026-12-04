@@ -25,8 +25,6 @@ const CATEGORY_LABELS = {
   word: { ru: "Слова", en: "Words", et: "Sõnad", de: "Wörter", myv: "Валт" },
 };
 
-const snippetCache = new Map();
-
 function localize(map, lang, fallback) {
   return map?.[lang] || map?.ru || fallback || "";
 }
@@ -41,19 +39,38 @@ function i18nOf(values, fallback = "") {
   return Object.fromEntries(LANGUAGES.map((lang) => [lang, localize(values, lang, fallback)]));
 }
 
-/** Short, readable context around the first occurrence of a word in a note. */
-function snippetFor(text, word) {
-  const flat = String(text || "").replace(/\s+/g, " ").trim();
-  let regex = snippetCache.get(word);
-  if (!regex) {
-    const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    regex = new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}([^\\p{L}\\p{N}]|$)`, "iu");
-    snippetCache.set(word, regex);
+function flattenText(text) {
+  return String(text || "").replace(/\s+/g, " ").trim();
+}
+
+/**
+ * First position of every token in one pass over the note.
+ *
+ * The old implementation built a RegExp per unique word and rescanned the
+ * whole note for every occurrence: O(note size × unique words). On the real
+ * notes tree that single function was ~90% of build_wiki_notes.mjs. Tokenizing
+ * once gives the same snippets with no per-word regex work.
+ */
+function firstTokenPositions(flat) {
+  const positions = new Map();
+  for (const match of flat.matchAll(/[\p{L}\p{N}]+/gu)) {
+    const word = match[0].toLowerCase();
+    if (!positions.has(word)) {
+      positions.set(word, { index: match.index, length: match[0].length });
+    }
   }
-  const match = regex.exec(flat);
-  if (!match) return "";
-  const start = match.index;
-  const end = start + match[0].length;
+  return positions;
+}
+
+/** Short, readable context around the first occurrence of a word in a note. */
+function snippetAt(flat, positions, word) {
+  const found = positions.get(word);
+  if (!found) return "";
+  // The old word-boundary regex included the neighbouring separator characters
+  // in the match, and the snippet window was built around that match. Keep the
+  // same one-character offset so existing dictionary data does not change.
+  const start = Math.max(0, found.index - 1);
+  const end = Math.min(flat.length, found.index + found.length + 1);
   const from = Math.max(0, start - 48);
   const to = Math.min(flat.length, end + 64);
   return `${from > 0 ? "…" : ""}${flat.slice(from, to).trim()}${to < flat.length ? "…" : ""}`;
@@ -87,6 +104,8 @@ export function buildNoteDictionary(notes, options = {}) {
 
   for (const note of list) {
     const text = String(note.text || "");
+    const flat = flattenText(text);
+    const positions = firstTokenPositions(flat);
     const counts = new Map();
     for (const word of wordTokens(text)) counts.set(word, (counts.get(word) || 0) + 1);
     byNoteCounts.set(note.slug, counts);
@@ -100,7 +119,7 @@ export function buildNoteDictionary(notes, options = {}) {
       }
       entry.count += count;
       entry.noteCount += 1;
-      entry.notes.push({ id: note.slug, count, snippet: snippetFor(text, word) });
+      entry.notes.push({ id: note.slug, count, snippet: snippetAt(flat, positions, word) });
     }
   }
 

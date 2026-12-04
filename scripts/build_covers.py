@@ -26,6 +26,7 @@ import json
 import os
 import re
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 try:
@@ -153,6 +154,95 @@ def save_manifest(manifest: dict) -> None:
     os.replace(temporary, MANIFEST_FILE)
 
 
+def resolve_jobs(requested: int) -> int:
+    """0/unset means one worker per CPU; BUILD_JOBS is shared with build_dist.sh."""
+    if requested and requested > 0:
+        return requested
+    env = os.environ.get("BUILD_JOBS", "").strip()
+    if env.isdigit() and int(env) > 0:
+        return int(env)
+    return max(1, os.cpu_count() or 1)
+
+
+def process_album(task: tuple) -> dict:
+    """Choose, render and write one cover. Runs inside a worker process."""
+    (
+        album_dir_raw,
+        album_id,
+        originals_raw,
+        output_raw,
+        settings,
+        previous_entry,
+        force,
+    ) = task
+    album_dir = Path(album_dir_raw)
+    originals = Path(originals_raw)
+    output = Path(output_raw)
+
+    try:
+        source = choose_source(album_dir, album_id, originals)
+    except Exception as error:
+        return {
+            "album_id": album_id,
+            "status": "error",
+            "error": str(error),
+            "source_name": None,
+            "destination": None,
+        }
+
+    if source is None:
+        return {
+            "album_id": album_id,
+            "status": "skip",
+            "entry": None,
+            "size": 0,
+            "destination": None,
+        }
+
+    stat = source.stat()
+    entry = {
+        "source": source.relative_to(originals).as_posix(),
+        "size": stat.st_size,
+        "mtimeNs": stat.st_mtime_ns,
+    }
+    destination = output / album_id / f"{album_id}.webp"
+
+    if not force and destination.is_file() and previous_entry == entry:
+        return {
+            "album_id": album_id,
+            "status": "reused",
+            "entry": entry,
+            "size": destination.stat().st_size,
+            "destination": str(destination),
+        }
+
+    try:
+        dimensions, size, pixel = render(
+            source, destination, settings["maxSize"], settings["quality"], settings["method"]
+        )
+    except Exception as error:
+        return {
+            "album_id": album_id,
+            "status": "error",
+            "entry": entry,
+            "size": 0,
+            "destination": str(destination),
+            "source_name": source.name,
+            "error": str(error),
+        }
+
+    return {
+        "album_id": album_id,
+        "status": "created",
+        "entry": entry,
+        "size": size,
+        "destination": str(destination),
+        "source_name": source.name,
+        "dimensions": dimensions,
+        "pixel": pixel,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--originals", type=Path, default=DEFAULT_ORIGINALS,
@@ -167,6 +257,8 @@ def main() -> int:
                         help="степень сжатия WebP 0..6 (по умолчанию: 6)")
     parser.add_argument("--force", action="store_true",
                         help="пересоздать все обложки, даже если исходники не менялись")
+    parser.add_argument("--jobs", type=int, default=0,
+                        help="воркеров рендера (0 = BUILD_JOBS или число ядер)")
     parser.add_argument("--no-clean", action="store_true",
                         help="не удалять старые файлы из каталога обложек")
     args = parser.parse_args()
@@ -191,55 +283,84 @@ def main() -> int:
     reused = 0
     total_bytes = 0
 
-    for album_dir in sorted(p for p in originals.iterdir() if p.is_dir()):
-        album_id = album_dir.name
-        source = choose_source(album_dir, album_id, originals)
-        if source is None:
-            print(f"пропуск {album_id}: нет подходящего изображения")
-            continue
-
-        stat = source.stat()
-        entry = {
-            "source": source.relative_to(originals).as_posix(),
-            "size": stat.st_size,
-            "mtimeNs": stat.st_mtime_ns,
-        }
-        destination = output / album_id / f"{album_id}.webp"
-        expected.add(destination)
-
-        unchanged = (
-            not args.force
-            and destination.is_file()
-            and previous.get(album_id) == entry
+    album_dirs = sorted(p for p in originals.iterdir() if p.is_dir())
+    tasks = [
+        (
+            str(album_dir),
+            album_dir.name,
+            str(originals),
+            str(output),
+            settings,
+            previous.get(album_dir.name),
+            args.force,
         )
-        if unchanged:
-            reused += 1
-            size = destination.stat().st_size
-            total_bytes += size
-            print(f"без изменений {album_id}: {destination.name} ({size // 1024} КБ)")
-        else:
-            try:
-                dimensions, size, pixel = render(
-                    source, destination, args.max_size, args.quality, args.method
-                )
-            except Exception as error:
-                print(f"ошибка {album_id}: {source.name}: {error}", file=sys.stderr)
-                continue
-            made += 1
-            total_bytes += size
-            kind = "пиксельная, lossless" if pixel else "фото, lossy"
-            print(
-                f"создан {album_id}: {entry['source']} → "
-                f"{destination.relative_to(PROJECT)} "
-                f"({dimensions[0]}x{dimensions[1]}, {size // 1024} КБ, {kind})"
-            )
+        for album_dir in album_dirs
+    ]
+    jobs = min(resolve_jobs(args.jobs), len(tasks)) if tasks else 1
 
+    def apply(result: dict) -> None:
+        nonlocal made, reused, total_bytes
+        album_id = result["album_id"]
+        status = result["status"]
+        if status == "skip":
+            print(f"пропуск {album_id}: нет подходящего изображения")
+            return
+
+        destination = Path(result["destination"]) if result.get("destination") else None
+        if destination is not None:
+            expected.add(destination)
+
+        if status == "error":
+            print(
+                f"ошибка {album_id}: {result.get('source_name') or '?'}: {result['error']}",
+                file=sys.stderr,
+            )
+            return
+
+        entry = result["entry"]
         generated[album_id] = entry
+        size = result["size"]
+        total_bytes += size
+
+        if status == "reused":
+            reused += 1
+            print(f"без изменений {album_id}: {destination.name} ({size // 1024} КБ)")
+            return
+
+        made += 1
+        dimensions = result["dimensions"]
+        kind = "пиксельная, lossless" if result["pixel"] else "фото, lossy"
+        try:
+            shown_destination = destination.relative_to(PROJECT)
+        except ValueError:
+            # --out may point outside the project (tests, CI workspaces).
+            shown_destination = destination
+        print(
+            f"создан {album_id}: {entry['source']} → "
+            f"{shown_destination} "
+            f"({dimensions[0]}x{dimensions[1]}, {size // 1024} КБ, {kind})"
+        )
+
+    if tasks:
+        print(f"Обложки: {len(tasks)} релизов, воркеров: {jobs}")
+        if jobs <= 1:
+            for task in tasks:
+                apply(process_album(task))
+        else:
+            with ProcessPoolExecutor(max_workers=jobs) as executor:
+                for result in executor.map(process_album, tasks):
+                    apply(result)
+
+    def shown(path: Path) -> Path:
+        try:
+            return path.relative_to(PROJECT)
+        except ValueError:
+            return path
 
     if not args.no_clean:
         for path in sorted(output.rglob("*"), key=lambda p: len(p.parts), reverse=True):
             if path.is_file() and path not in expected:
-                print(f"удалён старый файл: {path.relative_to(PROJECT)}")
+                print(f"удалён старый файл: {shown(path)}")
                 path.unlink()
         for directory in sorted((p for p in output.rglob("*") if p.is_dir()),
                                 key=lambda p: len(p.parts), reverse=True):

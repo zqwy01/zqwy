@@ -1,4 +1,6 @@
 /* music/catalog.js — модуль скрипта music.js. */
+import { prefersReducedMotion } from "../../../../scripts/motion.js";
+
 export function install(P) {
   Object.assign(P, { captureReleaseRects, animateReleaseRects, releaseButton, listAlbumItem, cardAlbumItem, renderAlbums, renderAlbum, markActiveTrack, seedDurations, applyDurations, selectAlbum, playTrack, pulseTrackButton, cancelAlbumSwitch });
 
@@ -24,7 +26,7 @@ export function install(P) {
   }
 
   function reducedMotion() {
-    return !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    return prefersReducedMotion();
   }
 
   /* Releases are re-rendered when the view or full-screen mode changes. Remember
@@ -32,7 +34,7 @@ export function install(P) {
      the old geometry instead of popping into place. */
   function captureReleaseRects() {
     const rects = new Map();
-    if (!P.ui.albumList || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return rects;
+    if (!P.ui.albumList || prefersReducedMotion()) return rects;
     P.ui.albumList.querySelectorAll("button[data-album]").forEach((node) => {
       const rect = node.getBoundingClientRect();
       if (rect.width && rect.height) {
@@ -44,7 +46,7 @@ export function install(P) {
 
   function animateReleaseRects(previous) {
     if (!previous?.size || !P.ui.albumList || !Element.prototype.animate
-      || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+      || prefersReducedMotion()) return;
     P.ui.albumList.querySelectorAll("button[data-album]").forEach((node) => {
       const before = previous.get(node.dataset.album);
       const after = node.getBoundingClientRect();
@@ -401,7 +403,7 @@ export function install(P) {
   }
 
   function pulseTrackButton(button) {
-    if (!button || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (!button || prefersReducedMotion()) return;
     button.classList.remove("is-toggling");
     void button.offsetWidth; // restart the animation on a rapid second click
     button.classList.add("is-toggling");

@@ -1,4 +1,6 @@
 /* menu/search.js — модуль скрипта menu.js. */
+import { prefersReducedMotion } from "../motion.js";
+
 export function install(P) {
   Object.assign(P, { normalize, synonymMap, haystack, phraseQueries, editDistanceWithin, hayWordMatches, searchTokens, runSearch, findPageMatches, highlightPageHits, normalizeWithMap, wordTokens, buildSearchVariants, textMatchRanges, clearWordHighlights, markTextMatches, updateSearchStatus, activateWordHighlight, buildSuggestionCorpus, suggestionMatches, hideSuggestions, setActiveSuggestion, renderSuggestions, updateSuggestions, chooseSuggestion, renderResults, loadIndex, performSearch });
 
@@ -410,7 +412,7 @@ export function install(P) {
     const mark = P.wordHighlights[P.activeWordIndex];
     mark.classList.add("is-active");
     if (scroll) {
-      mark.scrollIntoView({ behavior: "smooth", block: "center" });
+      mark.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
       const block = mark.closest("p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th") || mark.parentElement;
       if (block) {
         document.querySelectorAll(".zqwy-search-hit").forEach((el) => el.classList.remove("zqwy-search-hit"));
@@ -596,7 +598,7 @@ export function install(P) {
           const target = item._node.parentElement;
           if (!target || !document.contains(target)) return;
           P.highlightPageHits(items);
-          target.scrollIntoView({ behavior: "smooth", block: "center" });
+          target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
         });
       }
       // A page hit needs its text snippet: several hits can share one heading.
@@ -693,5 +695,5 @@ export function install(P) {
       P.closeMenu();
     }
     P.els.input?.focus({ preventScroll: true });
-    P.els.resultsArea?.scrollIntoView({ behavior: "smooth", block: "start" });
+    P.els.resultsArea?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
   }}

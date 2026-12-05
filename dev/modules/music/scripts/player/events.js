@@ -99,6 +99,20 @@ export function bindEvents(P) {
       P.setFxChainEnabled(!P.fxChainEnabled());
       return;
     }
+    const sectionToggle = target.closest("[data-fx-section-toggle]");
+    if (sectionToggle) {
+      const open = sectionToggle.getAttribute("aria-expanded") !== "true";
+      const bodyId = sectionToggle.getAttribute("aria-controls");
+      const body = bodyId ? document.getElementById(bodyId) : null;
+      if (body) body.hidden = !open;
+      const label = P.pt(open ? "fxSectionCollapse" : "fxSectionExpand");
+      sectionToggle.setAttribute("aria-expanded", String(open));
+      sectionToggle.setAttribute("aria-label", label);
+      sectionToggle.setAttribute("title", label);
+      P.fxSectionExpanded = open;
+      if (open) P.drawFxVisuals?.();
+      return;
+    }
     const collapse = target.closest("[data-fx-collapse]");
     if (!collapse) return;
     const root = collapse.closest("[data-fx-setting]");

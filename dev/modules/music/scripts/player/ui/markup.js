@@ -142,7 +142,10 @@ export function install(P) {
     <p class="player-settings-hint" data-player-i18n="fadeHint">${P.pt("fadeHint")}</p>
   </div>
   <div class="fx-section-head fx-intro">
-    <h3 class="settings-section-title" data-player-i18n="effects">${P.pt("effects")}</h3>
+    <div class="fx-section-title-row">
+      <button class="fx-collapse-toggle fx-section-toggle" type="button" data-fx-section-toggle aria-expanded="${P.fxSectionExpanded !== false}" aria-controls="playerFxSection-${fxUid}" aria-label="${P.pt(P.fxSectionExpanded !== false ? "fxSectionCollapse" : "fxSectionExpand")}" title="${P.pt(P.fxSectionExpanded !== false ? "fxSectionCollapse" : "fxSectionExpand")}"><span class="fx-chevron" aria-hidden="true"></span></button>
+      <h3 class="settings-section-title" data-player-i18n="effects">${P.pt("effects")}</h3>
+    </div>
     <span class="fx-master-control">
       <span class="fx-master-label" data-player-i18n="fxChainLabel">${P.pt("fxChainLabel")}</span>
       <button class="player-btn player-fx-toggle" type="button" data-fx-chain-toggle aria-label="${P.pt("fxChainDisable")}" aria-pressed="true" title="${P.pt("fxChainDisable")}">
@@ -150,6 +153,7 @@ export function install(P) {
       </button>
     </span>
   </div>
+  <div class="fx-section-body" id="playerFxSection-${fxUid}"${P.fxSectionExpanded !== false ? "" : " hidden"}>
   <p class="player-settings-hint fx-intro" data-player-i18n="effectsHint">${P.pt("effectsHint")}</p>
   <p class="fx-docs-line fx-intro"><a class="player-queue-text-btn fx-docs-link" href="${P.FX_NOTES_URL}" target="_blank" rel="noopener noreferrer" data-player-i18n="fxDocs">${P.pt("fxDocs")}</a></p>
   <div class="settings-field fx-bake-setting fx-intro" data-fx-bake-setting>
@@ -366,6 +370,7 @@ export function install(P) {
         <div class="limiter-meter-mark"></div>
       </div>
     </div>
+  </div>
   </div>
   <div class="settings-field remix-setting remix-intro" data-remix-setting>
     <h3 class="settings-section-title" data-player-i18n="remixSection">${P.pt("remixSection")}</h3>

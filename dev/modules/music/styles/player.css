@@ -644,6 +644,17 @@ body.has-player.has-waveform #playerSettings .player-settings-mount {
   border-radius: 12px;
   background: var(--bg-elevated);
 }
+#playerSettings .fx-section-body > .fx-intro {
+  margin: 0;
+  padding: clamp(12px, 1.3vw, 22px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-elevated);
+}
+#playerSettings .fx-section-body > p.fx-intro {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
 #playerSettings .settings-group legend {
   padding: 0 6px;
   font-size: var(--fs-md);
@@ -983,6 +994,17 @@ body.has-player.has-waveform #playerSettings .player-settings-mount {
 .fx-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .fx-body[hidden] { display: none; }
 .fx-section-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.fx-section-title-row { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.fx-section-toggle { width: 30px; height: 30px; }
+.fx-section-body {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(20rem, 26vw, 34rem)), 1fr));
+  align-content: start;
+  gap: clamp(14px, 1.5vw, 24px);
+  min-width: 0;
+}
+.fx-section-body[hidden] { display: none; }
 .fx-master-control { display: inline-flex; align-items: center; gap: 8px; }
 .fx-master-label { color: var(--muted); font-size: var(--fs-sm); font-weight: 600; }
 .fx-visual {

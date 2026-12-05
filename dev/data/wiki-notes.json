@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-04T23:37:59.064Z",
-  "count": 123,
+  "generatedAt": "2026-12-05T11:23:48.167Z",
+  "count": 125,
   "notes": [
     {
       "title": "folk",
@@ -77,6 +77,84 @@
         "animals-birds-индийский-бегунок",
         "animals",
         "birds"
+      ]
+    },
+    {
+      "title": "Синокаллиоптерикс",
+      "titleI18n": {
+        "en": "Синокаллиоптерикс",
+        "et": "Синокаллиоптерикс",
+        "de": "Синокаллиоптерикс",
+        "myv": "Синокаллиоптерикс",
+        "ru": "Синокаллиоптерикс"
+      },
+      "path": "./modules/wiki/zqwy/animals-dino-синокаллиоптерикс.html",
+      "section": "animals/dino",
+      "sectionI18n": {
+        "en": "animals / dino",
+        "et": "animals / dino",
+        "de": "animals / dino",
+        "myv": "animals / dino",
+        "ru": "animals / dino"
+      },
+      "relative": "animals/dino/Синокаллиоптерикс.md",
+      "text": "",
+      "textI18n": {
+        "en": "",
+        "et": "",
+        "de": "",
+        "myv": "",
+        "ru": ""
+      },
+      "category": "Заметки / animals / dino",
+      "type": "note",
+      "keywords": [
+        "zqwy",
+        "заметки",
+        "notes",
+        "markdown",
+        "animals-dino-синокаллиоптерикс",
+        "animals",
+        "dino"
+      ]
+    },
+    {
+      "title": "диаблоцератлпс",
+      "titleI18n": {
+        "en": "диаблоцератлпс",
+        "et": "диаблоцератлпс",
+        "de": "диаблоцератлпс",
+        "myv": "диаблоцератлпс",
+        "ru": "диаблоцератлпс"
+      },
+      "path": "./modules/wiki/zqwy/animals-dino-диаблоцератлпс.html",
+      "section": "animals/dino",
+      "sectionI18n": {
+        "en": "animals / dino",
+        "et": "animals / dino",
+        "de": "animals / dino",
+        "myv": "animals / dino",
+        "ru": "animals / dino"
+      },
+      "relative": "animals/dino/диаблоцератлпс.md",
+      "text": "",
+      "textI18n": {
+        "en": "",
+        "et": "",
+        "de": "",
+        "myv": "",
+        "ru": ""
+      },
+      "category": "Заметки / animals / dino",
+      "type": "note",
+      "keywords": [
+        "zqwy",
+        "заметки",
+        "notes",
+        "markdown",
+        "animals-dino-диаблоцератлпс",
+        "animals",
+        "dino"
       ]
     },
     {

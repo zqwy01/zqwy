@@ -143,6 +143,8 @@ export function initContext(P) {
       fxChainLabel: "Обработка эффектов",
       fxExpand: "Развернуть настройки эффекта",
       fxCollapse: "Свернуть настройки эффекта",
+      fxSectionExpand: "Развернуть эффекты",
+      fxSectionCollapse: "Свернуть эффекты",
       effectsHint: "Цепочка: дисторшн → сатурация → фейзер → тремоло → вибрато → ринг-модулятор → хорус → флейзер → дилей → реверб. Изменения слышны сразу через живую обработку; после паузы в настройках эффект запекается в звуковую волну. Холсты интерактивны: перетаскивайте их или используйте ползунки.",
       fxDocs: "Подробное описание эффектов в заметках",
       fxBakeDelay: "Ожидание до запекания", fxBakeDelayHint: "Секунд бездействия после последнего изменения эффекта, прежде чем начать запекание.",
@@ -267,6 +269,8 @@ export function initContext(P) {
       fxChainLabel: "Effects processing",
       fxExpand: "Expand effect settings",
       fxCollapse: "Collapse effect settings",
+      fxSectionExpand: "Expand effects",
+      fxSectionCollapse: "Collapse effects",
       effectsHint: "Chain: distortion → saturation → phaser → tremolo → vibrato → ring modulator → chorus → flanger → delay → reverb. Changes are audible immediately through live processing; after a pause the effect is baked into the waveform. The canvases are interactive: drag them or use the sliders.",
       fxDocs: "Detailed effect descriptions in the notes",
       fxBakeDelay: "Bake delay", fxBakeDelayHint: "Seconds of inactivity after the last effect change before baking starts.",
@@ -391,6 +395,8 @@ export function initContext(P) {
       fxChainLabel: "Efektitöötlus",
       fxExpand: "Laienda efekti seadeid",
       fxCollapse: "Ahenda efekti seadeid",
+      fxSectionExpand: "Laienda efekte",
+      fxSectionCollapse: "Ahenda efekte",
       effectsHint: "Ahel: moonutus → küllastus → phaser → tremolo → vibrato → ringmodulaator → chorus → flanger → delay → reverb. Muudatused on kohe kuuldavad otsetöötluse kaudu; pärast pausi kirjutatakse efekt helilainesse. Lõuendid on interaktiivsed: lohista neid või kasuta liugureid.",
       fxDocs: "Efektide üksikasjalikud kirjeldused märkmetes",
       fxBakeDelay: "Sissekirjutamise viivitus", fxBakeDelayHint: "Sekundeid pärast viimast efektimuudatust enne sissekirjutamise algust.",
@@ -515,6 +521,8 @@ export function initContext(P) {
       fxChainLabel: "Effektverarbeitung",
       fxExpand: "Effekteinstellungen ausklappen",
       fxCollapse: "Effekteinstellungen einklappen",
+      fxSectionExpand: "Effekte ausklappen",
+      fxSectionCollapse: "Effekte einklappen",
       effectsHint: "Kette: Verzerrung → Sättigung → Phaser → Tremolo → Vibrato → Ringmodulator → Chorus → Flanger → Delay → Reverb. Änderungen sind sofort über Live-Verarbeitung hörbar; nach einer Pause wird der Effekt in die Wellenform gebacken. Die Canvases sind interaktiv: ziehe sie oder nutze die Regler.",
       fxDocs: "Ausführliche Effektbeschreibungen in den Notizen",
       fxBakeDelay: "Verzögerung vor dem Backen", fxBakeDelayHint: "Sekunden ohne Aktivität nach der letzten Effektänderung, bevor das Backen beginnt.",
@@ -989,6 +997,7 @@ export function initContext(P) {
   // settings form is rebuilt on language changes, so the DOM alone cannot keep
   // the disclosure state.
   P.fxExpanded = new Set();
+  P.fxSectionExpanded = true;
 
   P.fxDrag = { kind: null, pointerId: null };}
 

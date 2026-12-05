@@ -163,27 +163,30 @@
   background: transparent;
   color: var(--text);
   cursor: pointer;
-  transform-origin: center;
+  /* The outer box never changes size: only the glyph inside it grows. Scaling
+     the whole control made its border/background expand past both edges, which
+     read as the button sliding sideways. */
+  --btn-icon-scale: 1;
   transition:
     background-color 0.16s ease,
     border-color 0.16s ease,
-    color 0.16s ease,
-    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    color 0.16s ease;
+  transform-origin: center;
 }
 .player-btn svg {
   width: 20px;
   height: 20px;
   fill: currentColor;
+  transform: scale(var(--btn-icon-scale));
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .player-btn:hover, .player-btn:focus-visible { border-color: var(--border); background: var(--bg-elevated-2); }
-/* Hover grows the button in place. A transform keeps the control in the same
-   layout slot, so the row stays on one baseline instead of bouncing upward. */
+/* Hover enlarges the icon in place; the button itself stays exactly put. */
 .player-btn:not(:disabled):hover {
-  transform: scale(1.08);
+  --btn-icon-scale: 1.14;
 }
 .player-btn:not(:disabled):active {
-  transform: scale(0.94);
+  --btn-icon-scale: 0.92;
 }
 @keyframes player-control-in {
   from { opacity: 0; transform: translateY(8px) scale(0.9); }
@@ -212,16 +215,16 @@
   position: absolute;
   transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.player-play .icon-pause { opacity: 0; transform: scale(0.5) rotate(-30deg); }
-.player-bar.is-playing .player-play .icon-play { opacity: 0; transform: scale(0.5) rotate(30deg); }
-.player-bar.is-playing .player-play .icon-pause { opacity: 1; transform: none; }
+.player-play .icon-pause { opacity: 0; transform: scale(calc(0.5 * var(--btn-icon-scale))) rotate(-30deg); }
+.player-bar.is-playing .player-play .icon-play { opacity: 0; transform: scale(calc(0.5 * var(--btn-icon-scale))) rotate(30deg); }
+.player-bar.is-playing .player-play .icon-pause { opacity: 1; transform: scale(var(--btn-icon-scale)); }
 /* A short press feedback in addition to the icon cross-fade. */
 @keyframes player-play-pulse {
   0% { transform: scale(1); }
   45% { transform: scale(0.84); }
   100% { transform: scale(1); }
 }
-.player-play.is-pulsing { animation: player-play-pulse 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.player-play.is-pulsing svg { animation: player-play-pulse 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
 
 .player-seek { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .player-time { flex: 0 0 auto; min-width: 34px; color: var(--muted); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
@@ -884,7 +887,8 @@ body.has-player.has-waveform #playerSettings .player-settings-mount {
   .fx-chevron { transition: none; }
   .player-format-description.is-changing { animation: none; }
   .player-bar.is-visible .player-controls .player-btn,
-  .player-bar.is-visible .player-tools .player-btn { animation: none; }
+  .player-bar.is-visible .player-tools .player-btn,
+  .player-play.is-pulsing svg { animation: none; }
   .player-now.is-track-swapping .player-cover,
   .player-now.is-track-swapping .player-text,
   .player-track-ghost { animation: none; }

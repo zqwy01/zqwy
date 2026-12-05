@@ -645,12 +645,14 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   color: var(--muted);
   font: inherit;
   cursor: pointer;
+  /* Grow only the glyph/number; the outlined control keeps its exact position
+     so nothing spills past the row edge or reads as a sideways shift. */
+  --btn-icon-scale: 1;
   transform-origin: center;
   transition:
     color 0.16s ease,
     border-color 0.16s ease,
-    background-color 0.16s ease,
-    transform 0.16s ease;
+    background-color 0.16s ease;
 }
 .music-track:hover .music-track-button,
 .music-track:hover .music-track-queue,
@@ -669,18 +671,24 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   background: var(--bg-elevated-2);
 }
 .music-track-queue svg,
-.music-track-download svg { width: 14px; height: 14px; fill: currentColor; }
-/* Same in-place growth as the mini-player: the row does not move, only the
-   hovered control gets a little larger around its own centre. */
+.music-track-download svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  transform: scale(var(--btn-icon-scale));
+  transition: transform 0.16s ease;
+}
+/* Same in-place growth as the mini-player: only the content of the hovered
+   control enlarges, while its border stays on the same pixel. */
 .music-track-button:not(:disabled):hover,
 .music-track-queue:not(:disabled):hover,
 .music-track-download:not(:disabled):hover {
-  transform: scale(1.08);
+  --btn-icon-scale: 1.14;
 }
 .music-track-button:not(:disabled):active,
 .music-track-queue:not(:disabled):active,
 .music-track-download:not(:disabled):active {
-  transform: scale(0.94);
+  --btn-icon-scale: 0.92;
 }
 
 /* The title row has no frame of its own — only the controls are outlined. */
@@ -717,6 +725,8 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   font-size: var(--fs-sm);
   font-variant-numeric: tabular-nums;
   text-align: right;
+  transform: scale(var(--btn-icon-scale));
+  transition: transform 0.16s ease;
 }
 .music-track-index { transition: opacity 0.18s ease, transform 0.18s ease; }
 /* The icon layer replaces the number on the active track; the control itself is
@@ -750,7 +760,7 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   45% { transform: scale(0.84); }
   100% { transform: scale(1); }
 }
-.music-track-button.is-toggling { animation: track-toggle-pulse 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.music-track-button.is-toggling .music-track-number { animation: track-toggle-pulse 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
 .music-track-title {
   min-width: 0;
   overflow: hidden;
@@ -1000,6 +1010,10 @@ body.cover-lightbox-open { overflow: hidden; }
   .music-track-row,
   .music-track-button,
   .music-track-queue,
+  .music-track-download,
+  .music-track-number,
+  .music-track-queue svg,
+  .music-track-download svg,
   .album-item,
   .album-item-title,
   .album-item-count,
@@ -1016,7 +1030,7 @@ body.cover-lightbox-open { overflow: hidden; }
   .cover-lightbox-frame { transition: none; }
   .cover-lightbox.is-open .cover-lightbox-frame img:not([hidden]),
   .cover-lightbox.is-open .cover-lightbox-letter:not([hidden]),
-  .music-track-button.is-toggling,
+  .music-track-button.is-toggling .music-track-number,
   .album-view-btn.is-switching { animation: none; }
   .album-view-toggle::before { transition: none; }
   body.music-releases-fullscreen .music-sidebar { animation: none; }

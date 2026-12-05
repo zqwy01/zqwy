@@ -781,6 +781,12 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   align-items: stretch;
   gap: 6px;
   min-width: 0;
+  /* Extend the hover surface slightly past the left edge of the panel while
+     keeping the controls aligned with the album header. The padded edge gives
+     the first outlined button breathing room instead of letting it sit on the
+     container boundary. */
+  margin-left: -6px;
+  padding-left: 6px;
   border-radius: 12px;
   transition: background-color 0.18s ease, box-shadow 0.18s ease;
 }

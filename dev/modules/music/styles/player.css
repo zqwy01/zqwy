@@ -209,6 +209,16 @@
 .player-bar.is-visible .player-tools .player-btn:nth-child(5) { animation-delay: 0.16s; }
 .player-bar.is-visible .player-tools .player-btn:nth-child(6) { animation-delay: 0.2s; }
 .player-play { position: relative; width: 42px; height: 42px; border-color: var(--border); background: var(--bg-elevated-2); }
+/* Mirror the active track button in the catalog: while audio is playing, the
+   primary transport control takes the inverse fill, so the playing state reads
+   the same in the bar and in the track list. Both colours follow the theme
+   tokens — white with a dark glyph in dark themes, dark with a light glyph in
+   light themes and the colour palettes. */
+.player-bar.is-playing .player-play {
+  color: var(--bg);
+  border-color: var(--text);
+  background: var(--text);
+}
 /* Cross-fade and scale the two icons instead of swapping `display`, so
    starting and pausing are visibly animated in the bar as well. */
 .player-play svg {
@@ -231,6 +241,9 @@
 .player-time:last-of-type { text-align: right; }
 .player-range { width: 100%; min-width: 0; height: 18px; margin: 0; accent-color: var(--text); cursor: pointer; }
 .player-waveform-stack {
+  /* The effects status is absolutely positioned over the canvas in waveform
+     mode, so the stack is the anchor for it. */
+  position: relative;
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
@@ -240,6 +253,53 @@
 .player-waveform { flex: 1 1 auto; min-width: 0; height: clamp(64px, 7dvh, 110px); }
 .player-waveform canvas { display: block; width: 100%; height: 100%; }
 .player-waveform-stack .fx-render-status { text-align: center; }
+/* Put the "effects baked into the waveform" line right on top of the wave.
+   A small frosted plate keeps it readable without hiding the waveform: the
+   translucent background, blur and hairline border separate text from the
+   peaks behind it. Clicks pass through, so seeking/double-click still work. */
+.player-bar.has-waveform .fx-render-status {
+  /* Stretch to the whole waveform box and let auto margins pin the plate to
+     its exact centre on both axes. Unlike a transform, this stays centred even
+     when the text wraps to several lines on a narrow screen. */
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: calc(100% - 20px);
+  width: max-content;
+  height: max-content;
+  margin: auto;
+  padding: 3px 12px;
+  border: 1px solid color-mix(in srgb, var(--text) 24%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-elevated) 68%, transparent);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(8px) saturate(120%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  transition: opacity 0.26s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+/* The ready confirmation fades out before it is hidden. */
+.player-bar.has-waveform .fx-render-status.is-hiding { opacity: 0; }
+/* `display: flex` above is an author rule and would otherwise beat the UA
+   `[hidden] { display: none }` stylesheet, keeping the plate on screen even
+   after the status logic has hidden it. */
+.player-bar.has-waveform .fx-render-status[hidden] { display: none; }
+.player-bar.has-waveform .fx-render-status.is-active,
+.player-bar.has-waveform .fx-render-status.is-unavailable {
+  border-color: color-mix(in srgb, var(--text) 55%, transparent);
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+}
+:root[data-theme="light"] .player-bar.has-waveform .fx-render-status {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
 .player-bar.is-program-locked .player-prev,
 .player-bar.is-program-locked .player-next,
 .player-bar.is-program-locked .player-queue-toggle,
@@ -1030,7 +1090,10 @@ body.has-player.has-waveform #playerSettings .player-settings-mount {
   color: var(--muted);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
+  transition: opacity 0.26s ease;
 }
+/* The ready confirmation fades out before it is hidden. */
+.fx-render-status.is-hiding { opacity: 0; }
 .fx-render-status.is-active,
 .fx-render-status.is-unavailable { color: var(--text); }
 .fx-bake-setting { gap: 6px; }

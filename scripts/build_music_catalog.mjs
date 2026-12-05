@@ -8,11 +8,11 @@
  * (src/tracks/...), а страница добавляет к ним префикс до корня сайта.
  * Для каждого трека сохраняется карта formats ({opus, mp3, wav, flac})
  * с путями ко всем реально существующим версиям файла и заранее посчитанная
- * длительность (секунды) оригинального трека, если рядом лежит файл orig_*,
- * иначе предпочтительной версии — она сразу показывается в
- * .music-track-duration, без ожидания воспроизведения.
+ * длительность (секунды) той версии, которую выберет плеер. Поэтому подпись
+ * в .music-track-duration совпадает с реальным воспроизведением и показывается
+ * сразу, без пересчёта при клике.
  *
- * Аудиофайлы не изменяются: ffprobe только читает метаданные.
+ * Аудиофайлы не изменяются: Ogg/Opus-парсер и ffprobe только читают метаданные.
  * Запускается автоматически из scripts/build_dist.sh и вручную:
  *   node scripts/build_music_catalog.mjs
  */
@@ -70,25 +70,120 @@ function albumTitle(albumId) {
   return prettify(albumId.replace(/^!/, ""));
 }
 
-// Read the duration once at generation time so the catalog can show it before
-// the visitor presses play. Never fails the whole build if a file is unreadable.
-// The probe is async because ffprobe is an external process: many tracks can be
-// probed at once (see the pool below) instead of waiting for one file at a time.
-async function probeDuration(relativePath) {
+let ffprobeAvailable = false;
+
+// ffprobe understands every supported format, but the archive is Ogg/Opus, and
+// its duration can be read directly. Keeping ffprobe optional means a clean
+// container (node:24-bookworm-slim has no ffmpeg) still writes real durations
+// instead of null, so the player does not have to discover them on playback.
+async function ensureFfprobe() {
   try {
-    const { stdout } = await execFileAsync("ffprobe", [
-      "-v", "error",
-      "-show_entries", "format=duration",
-      "-of", "default=noprint_wrappers=1:nokey=1",
-      path.join(PROJECT, relativePath),
-    ], { encoding: "utf8", timeout: 30000, maxBuffer: 1024 * 1024 });
-    const seconds = Number.parseFloat(stdout);
+    await execFileAsync("ffprobe", ["-version"], {
+      encoding: "utf8",
+      timeout: 10000,
+      maxBuffer: 1024 * 1024,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Ogg Opus stores the end position in the granule of its last page. The
+// OpusHead packet carries a pre-skip, so duration is
+// (lastGranule - preSkip) / 48000. Page payloads are skipped via the segment
+// table, so only Ogg headers are inspected.
+function readOggOpusDuration(absolutePath) {
+  let fd;
+  try {
+    fd = fs.openSync(absolutePath, "r");
+    const size = fs.fstatSync(fd).size;
+    const chunkSize = 1024 * 1024;
+    let offset = 0;
+    let carry = Buffer.alloc(0);
+    let preSkip = null;
+    let lastGranule = null;
+
+    while (offset < size) {
+      const length = Math.min(chunkSize, size - offset);
+      const chunk = Buffer.allocUnsafe(length);
+      fs.readSync(fd, chunk, 0, length, offset);
+      offset += length;
+
+      const data = carry.length ? Buffer.concat([carry, chunk]) : chunk;
+      let position = 0;
+
+      while (position + 27 <= data.length) {
+        if (data[position] !== 0x4f || data[position + 1] !== 0x67
+          || data[position + 2] !== 0x67 || data[position + 3] !== 0x53) {
+          break;
+        }
+
+        const segments = data[position + 26];
+        const tableEnd = position + 27 + segments;
+        if (tableEnd > data.length) break;
+
+        let payloadLength = 0;
+        for (let i = 0; i < segments; i += 1) {
+          payloadLength += data[position + 27 + i];
+        }
+        const pageEnd = tableEnd + payloadLength;
+        if (pageEnd > data.length) break;
+
+        const granule = data.readBigInt64LE(position + 6);
+        if (granule >= 0n && (lastGranule === null || granule > lastGranule)) {
+          lastGranule = granule;
+        }
+
+        if (preSkip === null && payloadLength >= 19) {
+          const packet = data.subarray(tableEnd, pageEnd);
+          if (packet.subarray(0, 8).toString("ascii") === "OpusHead") {
+            preSkip = packet.readUInt16LE(10);
+          }
+        }
+
+        position = pageEnd;
+      }
+
+      carry = data.subarray(position);
+    }
+
+    if (preSkip === null || lastGranule === null) return null;
+    const seconds = Number(lastGranule - BigInt(preSkip)) / 48000;
     return Number.isFinite(seconds) && seconds > 0
       ? Math.round(seconds * 1000) / 1000
       : null;
   } catch {
     return null;
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
   }
+}
+
+// Read the duration once at generation time so the catalog can show it before
+// the visitor presses play. Never fails the whole build if a single file is
+// unreadable. The probe is async because ffprobe is an external process: many
+// tracks can be probed at once (see the pool below) instead of waiting for one
+// file at a time.
+async function probeDuration(relativePath) {
+  const absolutePath = path.join(PROJECT, relativePath);
+  if (ffprobeAvailable) {
+    try {
+      const { stdout } = await execFileAsync("ffprobe", [
+        "-v", "error",
+        "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1",
+        absolutePath,
+      ], { encoding: "utf8", timeout: 30000, maxBuffer: 1024 * 1024 });
+      const seconds = Number.parseFloat(stdout);
+      if (Number.isFinite(seconds) && seconds > 0) {
+        return Math.round(seconds * 1000) / 1000;
+      }
+    } catch {
+      // Fall through to the built-in Ogg/Opus reader.
+    }
+  }
+  return readOggOpusDuration(absolutePath);
 }
 
 function findCover(albumId) {
@@ -108,7 +203,7 @@ function findCover(albumId) {
   return null;
 }
 
-function walk(dir, isRoot = false, includeOriginals = false) {
+function walk(dir, isRoot = false) {
   const result = [];
   let entries;
   try {
@@ -120,33 +215,16 @@ function walk(dir, isRoot = false, includeOriginals = false) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       if (!isRoot && SKIP_DIRS.test(entry.name)) continue;
-      result.push(...walk(full, false, includeOriginals));
+      result.push(...walk(full, false));
       continue;
     }
     if (!entry.isFile()) continue;
     if (entry.name.startsWith(".")) continue;
     if (!AUDIO_EXT.has(path.extname(entry.name).toLowerCase())) continue;
-    if (/^orig[_-]/i.test(entry.name) && !includeOriginals) continue;
+    if (/^orig[_-]/i.test(entry.name)) continue;
     result.push(full);
   }
   return result;
-}
-
-function originalKey(name) {
-  return String(name)
-    .replace(/^orig[_-]/i, "")
-    .replace(/\.[^.]+$/, "")
-    .replace(/^\d+[_-]/, "")
-    .toLowerCase();
-}
-
-function originalDurationPath(entry, originals) {
-  const key = originalKey(path.basename(entry.base));
-  const matches = originals.get(key);
-  if (!matches) return null;
-  return FORMAT_PRIORITY
-    .map((ext) => matches[ext.slice(1)])
-    .find(Boolean) || Object.values(matches)[0] || null;
 }
 
 if (!fs.existsSync(TRACKS_DIR)) {
@@ -169,15 +247,6 @@ for (const entry of fs.readdirSync(TRACKS_DIR, { withFileTypes: true })) {
     const byNumber = trackOrder(path.basename(a)) - trackOrder(path.basename(b));
     return byNumber || path.basename(a).localeCompare(path.basename(b), "ru");
   });
-  const originals = new Map();
-  for (const file of walk(root, true, true)) {
-    if (!/^orig[_-]/i.test(path.basename(file))) continue;
-    const ext = path.extname(file).slice(1).toLowerCase();
-    const key = originalKey(path.basename(file));
-    if (!originals.has(key)) originals.set(key, {});
-    originals.get(key)[ext] = path.relative(PROJECT, file).split(path.sep).join("/");
-  }
-
   if (!files.length) continue;
 
   // Группируем файлы по названию без расширения: один трек может быть
@@ -202,14 +271,11 @@ for (const entry of fs.readdirSync(TRACKS_DIR, { withFileTypes: true })) {
       .find(Boolean) || Object.values(entry.formats)[0];
     let size = 0;
     try { size = fs.statSync(path.join(PROJECT, preferred)).size; } catch {}
-    const original = originalDurationPath(entry, originals);
     return {
       title: trackTitle(path.basename(entry.base)),
       path: preferred,
       size,
       duration: null,
-      // Filled by the probe pool below; removed before the catalog is written.
-      _durationSources: original ? [original, preferred] : [preferred],
       formats: entry.formats,
     };
   });
@@ -228,17 +294,29 @@ for (const entry of fs.readdirSync(TRACKS_DIR, { withFileTypes: true })) {
 // while keeping the output order (and therefore the JSON) deterministic.
 const jobs = resolveJobs();
 if (totalTracks) {
-  console.log(`Длительности: ${totalTracks} треков, параллельных ffprobe: ${jobs}...`);
+  ffprobeAvailable = await ensureFfprobe();
+  if (ffprobeAvailable) {
+    console.log(`Длительности: ${totalTracks} треков, параллельных ffprobe: ${jobs}...`);
+  } else {
+    console.log(`Длительности: ${totalTracks} треков, встроенный Ogg/Opus-парсер (ffprobe не найден): ${jobs}...`);
+  }
 }
 await mapLimit(albums.flatMap((album) => album.tracks), jobs, async (track) => {
-  let duration = null;
-  for (const source of track._durationSources) {
-    duration = await probeDuration(source);
-    if (duration !== null) break;
-  }
-  track.duration = duration;
-  delete track._durationSources;
+  track.duration = await probeDuration(track.path);
 });
+
+const missingDurations = albums
+  .flatMap((album) => album.tracks)
+  .filter((track) => track.duration === null)
+  .map((track) => track.path);
+if (missingDurations.length) {
+  console.warn(`Предупреждение: не удалось прочитать длительность ${missingDurations.length} треков:`);
+  for (const file of missingDurations.slice(0, 10)) console.warn(`  ${file}`);
+  if (missingDurations.length > 10) console.warn(`  … и ещё ${missingDurations.length - 10}`);
+  if (!ffprobeAvailable) {
+    console.warn("Для форматов кроме Ogg/Opus установите ffprobe (пакет ffmpeg).");
+  }
+}
 
 albums.sort((a, b) => a.title.localeCompare(b.title, "ru"));
 

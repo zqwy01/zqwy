@@ -22,6 +22,24 @@ export function install(P) {
     };
   }
 
+  // The wave box is responsive (clamp(64px, 7dvh, 110px)), but WaveSurfer only
+  // observes its own scroll container for resizes. When the viewport height
+  // changes without a width change (mobile browser chrome collapsing, dvh),
+  // the canvases keep their old height and the status plate drifts below the
+  // wave. Re-render only when the rendered wrapper no longer matches the box.
+  function syncWaveSurferHeight(box) {
+    if (!P.waveSurfer || !box) return false;
+    const wrapper = P.waveSurfer.getWrapper?.();
+    if (!wrapper) return false;
+    if (Math.abs(wrapper.getBoundingClientRect().height - box.clientHeight) < 1) return false;
+    try {
+      P.waveSurfer.getRenderer()?.reRender?.();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   // WaveSurfer clamps its internal pixel ratio to >= 1, so at browser zoom
   // below 100% the canvas is rasterised at CSS resolution and then scaled down
   // by the compositor. Together with WaveSurfer's `image-rendering: pixelated`
@@ -70,7 +88,11 @@ export function install(P) {
         container: P.waveform,
         media: P.audio,
         url,
-        height: 56,
+        // Let the waveform fill the responsive player box instead of a fixed
+        // 56px strip at the top: otherwise the overlay status is centred over
+        // the empty space below the wave on tall screens. `auto` follows the
+        // container height and WaveSurfer re-renders on resize.
+        height: "auto",
         barWidth: barMetrics.barWidth,
         barGap: barMetrics.barGap,
         barRadius: 1,
@@ -142,11 +164,16 @@ export function install(P) {
     if (P.waveSurferBarSync) window.removeEventListener("resize", P.waveSurferBarSync);
     P.waveSurferBarSync = () => {
       const next = waveSurferBarMetrics();
-      if (next.ratio === barRatio) return;
-      barRatio = next.ratio;
-      if (!P.waveSurfer) return;
-      syncWaveSurferPixelRatio();
-      try { P.waveSurfer.setOptions({ barWidth: next.barWidth, barGap: next.barGap }); } catch {}
+      if (next.ratio !== barRatio) {
+        barRatio = next.ratio;
+        if (P.waveSurfer) {
+          syncWaveSurferPixelRatio();
+          // setOptions replaces the whole options object in this build, so
+          // spread the current ones instead of dropping height/colors.
+          try { P.waveSurfer.setOptions({ ...P.waveSurfer.options, barWidth: next.barWidth, barGap: next.barGap }); } catch {}
+        }
+      }
+      syncWaveSurferHeight(P.waveform);
     };
     window.addEventListener("resize", P.waveSurferBarSync);
 

@@ -2,7 +2,7 @@
 import { prefersReducedMotion } from "../../../../scripts/motion.js";
 
 export function install(P) {
-  Object.assign(P, { refresh, applyView, loadSavedView, changeView, applyFullscreen, applyCollapsed, fitSidebarToTitles, fitAlbumListHeight, pulseViewButton });
+  Object.assign(P, { refresh, applyView, loadSavedView, changeView, applyFullscreen, applyCollapsed, fitSidebarToTitles, fitAlbumListHeight, pulseViewButton, setToolsExpanded, toggleTools });
 
   // Re-measure the list only after the collapse/expand transition settles.
   let listHeightTimer = 0;
@@ -16,6 +16,9 @@ export function install(P) {
       albumList: document.getElementById("albumList"),
       albumFilter: document.getElementById("albumFilter"),
       musicCount: document.getElementById("musicCount"),
+      musicToolsRow: document.querySelector(".music-tools-row"),
+      albumToolsToggle: document.getElementById("albumToolsToggle"),
+      albumToolsGroup: document.getElementById("albumToolsGroup"),
       musicLayout: document.querySelector(".music-layout"),
       viewButtons: [...document.querySelectorAll("[data-album-view]")],
       albumPanel: document.getElementById("albumPanel"),
@@ -37,6 +40,7 @@ export function install(P) {
       lightboxCopyStatus: document.getElementById("coverLightboxCopyStatus"),
     };
     watchAlbumListSpace();
+    syncToolsInert();
     if (P.ui.expandBtn) {
       const label = P.state.collapsed ? P.t("musicShowReleases") : P.t("musicHideReleases");
       P.ui.expandBtn.setAttribute("aria-pressed", String(P.state.collapsed));
@@ -45,6 +49,36 @@ export function install(P) {
         ? P.t("musicShowReleasesTip")
         : P.t("musicHideReleasesTip"));
     }
+  }
+
+  /* ---------- fold-out top tabs ---------- */
+
+  function syncToolsInert() {
+    if (!P.ui.albumToolsGroup) return;
+    // Folded controls must not catch Tab focus while invisible. In tracks-only
+    // mode the rail is always out (only the toggle hides), so keep it live too.
+    const expanded = P.ui.musicToolsRow?.classList.contains("is-expanded");
+    P.ui.albumToolsGroup.inert = !P.state.collapsed && !expanded;
+  }
+
+  function setToolsExpanded(on) {
+    const expanded = !!on;
+    P.ui.musicToolsRow?.classList.toggle("is-expanded", expanded);
+    syncToolsInert();
+    if (!P.ui.albumToolsToggle) return;
+    const toggle = P.ui.albumToolsToggle;
+    const key = expanded ? "musicHideTools" : "musicShowTools";
+    toggle.classList.toggle("is-active", expanded);
+    toggle.setAttribute("aria-expanded", String(expanded));
+    toggle.dataset.i18nAriaLabel = key;
+    toggle.dataset.i18nTitle = key;
+    const label = P.t(key);
+    toggle.setAttribute("aria-label", label);
+    toggle.title = label;
+  }
+
+  function toggleTools() {
+    setToolsExpanded(!P.ui.musicToolsRow?.classList.contains("is-expanded"));
   }
 
   /* ---------- release view mode ---------- */
@@ -104,6 +138,8 @@ export function install(P) {
   function applyCollapsed(on) {
     P.state.collapsed = !!on;
     document.body.classList.toggle("music-releases-collapsed", P.state.collapsed);
+    if (P.state.collapsed) P.setToolsExpanded(false);
+    syncToolsInert();
     if (P.state.collapsed && P.state.fullscreen) P.applyFullscreen(false);
     const label = P.state.collapsed ? P.t("musicShowReleases") : P.t("musicHideReleases");
     if (P.ui.expandBtn) {

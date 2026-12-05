@@ -357,6 +357,12 @@ export function install(P) {
     if (!current || !Number.isFinite(duration) || duration <= 0 || current.albumId !== P.state.album.id) return;
     const track = P.state.album.tracks[current.index];
     if (!track) return;
+    // The catalog duration is computed at build time from the same file the
+    // player loads, so it is authoritative. Only fill a missing value (older
+    // catalogs or formats the builder could not read) instead of rewriting the
+    // label on every player state change.
+    const known = P.state.durations.get(track.path);
+    if (Number.isFinite(known) && known > 0) return;
     P.state.durations.set(track.path, duration);
     const label = P.ui.trackList?.querySelector(`.music-track[data-index="${current.index}"] .music-track-duration`);
     if (label) label.textContent = P.formatTime(duration);

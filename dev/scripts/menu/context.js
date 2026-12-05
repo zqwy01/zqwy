@@ -183,6 +183,7 @@ export function initContext(P) {
       musicCatalogLoading: "Kataloogi laadimine…", musicCatalogError: "Faili data/music-catalog.json ei õnnestunud lugeda. Käivita npm run catalog.",
       musicShowReleases: "Näita väljaannete loendit", musicHideReleases: "Ahenda väljaannete loend",
       musicShowReleasesTip: "Näita väljaannete loendit", musicHideReleasesTip: "Ahenda väljaannete loend — lood täisekraanil",
+      musicShowTools: "Näita nuppe", musicHideTools: "Peida nupud",
 
       gameHeading: "zqwy mängud ja mänguprojektid.", gameBack: "← mängukataloog",
       gameEyebrow: "Kataloogi peamäng", gameZemicTitle: "Meelte labürint · ZEMIC",
@@ -383,6 +384,7 @@ export function initContext(P) {
       musicCatalogLoading: "Загрузка каталога…", musicCatalogError: "Не удалось прочитать data/music-catalog.json. Запустите npm run catalog.",
       musicShowReleases: "Показать список релизов", musicHideReleases: "Свернуть список релизов",
       musicShowReleasesTip: "Показать список релизов", musicHideReleasesTip: "Свернуть список релизов — треки на весь экран",
+      musicShowTools: "Показать кнопки", musicHideTools: "Скрыть кнопки",
 
       gameHeading: "Игры и игровые проекты zqwy.", gameBack: "← каталог игр",
       gameEyebrow: "Главная игра каталога", gameZemicTitle: "Лабиринт сознаний · ZEMIC",
@@ -583,6 +585,7 @@ export function initContext(P) {
       musicCatalogLoading: "Loading catalog…", musicCatalogError: "Could not read data/music-catalog.json. Run npm run catalog.",
       musicShowReleases: "Show release list", musicHideReleases: "Collapse release list",
       musicShowReleasesTip: "Show release list", musicHideReleasesTip: "Collapse release list — tracks full screen",
+      musicShowTools: "Show controls", musicHideTools: "Hide controls",
 
       gameHeading: "Games and game projects by zqwy.", gameBack: "← game catalog",
       gameEyebrow: "The catalog's main game", gameZemicTitle: "Labyrinth of minds · ZEMIC",
@@ -767,6 +770,7 @@ export function initContext(P) {
       musicCatalogLoading: "Katalog wird geladen…", musicCatalogError: "data/music-catalog.json konnte nicht gelesen werden. Führe npm run catalog aus.",
       musicShowReleases: "Release-Liste anzeigen", musicHideReleases: "Release-Liste einklappen",
       musicShowReleasesTip: "Release-Liste anzeigen", musicHideReleasesTip: "Release-Liste einklappen — Titel im Vollbild",
+      musicShowTools: "Steuerung anzeigen", musicHideTools: "Steuerung ausblenden",
 
       gameHeading: "Spiele und Spielprojekte von zqwy.", gameBack: "← Spielekatalog",
       gameEyebrow: "Das Hauptspiel des Katalogs", gameZemicTitle: "Labyrinth der Gedanken · ZEMIC",
@@ -966,6 +970,7 @@ export function initContext(P) {
       musicCatalogLoading: "Каталогось тонгови…", musicCatalogError: "Эзь лисе ловномс data/music-catalog.json. Нолдык тевс npm run catalog.",
       musicShowReleases: "Невтемс нолдавксонь лувонть", musicHideReleases: "Пекстамс нолдавксонь лувонть",
       musicShowReleasesTip: "Невтемс нолдавксонь лувонть", musicHideReleasesTip: "Пекстамс нолдавксонь лувонть — трект покш экранс",
+      musicShowTools: "Невтемс кнопкст", musicHideTools: "Пекстамс кнопкст",
 
       gameHeading: "zqwy-нень налксемат ды налксемань проектт.", gameBack: "← налксемань каталог",
       gameEyebrow: "Каталогонь прявт налксема", gameZemicTitle: "Чарькодемань лабиринт · ZEMIC",

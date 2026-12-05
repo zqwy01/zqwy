@@ -1,3 +1,7 @@
+# Имя проекта фиксировано, чтобы образы и сети не зависели от имени каталога,
+# в который склонирован репозиторий.
+name: zqwy
+
 services:
   # Локальный режим с редактором заметок — создаётся по умолчанию.
   # dev-сервер не требует npm ci: он использует только Node и scripts/lib.
@@ -61,22 +65,15 @@ services:
   # собранный dist без редактора.
   zqwy_web:
     profiles: ["static"]
+    # Без явного image Compose назвал бы образ zqwy-zqwy_web (проект + сервис).
+    # Так локальный образ называется так же, как контейнер.
+    image: zqwy_web
     build:
       context: .
       dockerfile: Dockerfile
       # Только serve: dist собирает zqwy_build на хосте и монтируется ниже.
       # Полный автономный образ по-прежнему собирается из стадии runtime.
       target: server
-      # Параллельность сборки (минификация, ffprobe, обложки): 0 = по числу
-      # доступных ядер. TiddlyWiki по умолчанию обновляется автоматически, но
-      # npm проверяется не чаще раза в сутки; версию можно зафиксировать через
-      # TIDDLYWIKI_VERSION=5.4.1.
-      args:
-        BUILD_JOBS: ${BUILD_JOBS:-0}
-        MINIFY_CACHE: ${MINIFY_CACHE:-1}
-        MINIFY_CACHE_MAX_AGE_DAYS: ${MINIFY_CACHE_MAX_AGE_DAYS:-30}
-        TIDDLYWIKI_VERSION: ${TIDDLYWIKI_VERSION:-latest}
-        TIDDLYWIKI_CHECK_INTERVAL: ${TIDDLYWIKI_CHECK_INTERVAL:-86400}
     # Пересобирать образ на каждом `docker compose up` (без stale-кэша).
     pull_policy: build
     container_name: zqwy_web

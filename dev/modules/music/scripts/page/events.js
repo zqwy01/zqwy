@@ -8,6 +8,20 @@ export function bindEvents(P) {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
 
+    if (target.closest("#albumToolsToggle")) {
+      P.toggleTools();
+      return;
+    }
+
+    // The fold-out controls behave like a small disclosure: a click anywhere
+    // else folds them back. Clicks on the buttons themselves are excluded so
+    // choosing a view mode does not immediately close the panel.
+    if (P.ui.musicToolsRow?.classList.contains("is-expanded")
+      && P.ui.albumToolsGroup
+      && !P.ui.albumToolsGroup.contains(target)) {
+      P.setToolsExpanded(false);
+    }
+
     const viewButton = target.closest("[data-album-view]");
     if (viewButton && P.ui.viewButtons?.includes(viewButton)) {
       P.changeView(viewButton.dataset.albumView);
@@ -90,6 +104,7 @@ export function bindEvents(P) {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       if (P.coverIsOpen()) { P.closeCover(); return; }
+      if (P.ui.musicToolsRow?.classList.contains("is-expanded")) { P.setToolsExpanded(false); return; }
       if (P.state.fullscreen) P.applyFullscreen(false);
       else if (P.state.collapsed) P.applyCollapsed(false);
       return;

@@ -78,15 +78,68 @@ export function install(P) {
     return P.pt("effectLive", { s: Math.ceil(P.bakeDelayMs() / 1000) });
   }
 
+  // "Effects are baked" is only a confirmation, not a permanent badge: show it
+  // for three seconds after the render finishes, then fade it out and clear it.
+  // Any other status (rendering, countdown, failure) cancels the pending hide.
+  const FX_READY_VISIBLE_MS = 3000;
+  const FX_READY_FADE_MS = 260;
+  let fxStatusHideTimer = 0;
+  let fxStatusFadeTimer = 0;
+  let fxStatusFading = false;
+
+  function cancelFxStatusHide() {
+    if (fxStatusHideTimer) {
+      window.clearTimeout(fxStatusHideTimer);
+      fxStatusHideTimer = 0;
+    }
+    if (fxStatusFadeTimer) {
+      window.clearTimeout(fxStatusFadeTimer);
+      fxStatusFadeTimer = 0;
+    }
+    if (fxStatusFading) {
+      fxStatusFading = false;
+      document.querySelectorAll("[data-fx-status]").forEach((el) => {
+        el.classList.remove("is-hiding");
+      });
+    }
+  }
+
+  function fadeOutFxStatus() {
+    fxStatusHideTimer = 0;
+    const elements = document.querySelectorAll("[data-fx-status]");
+    if (!elements.length) return;
+    fxStatusFading = true;
+    elements.forEach((el) => el.classList.add("is-hiding"));
+    // The CSS transition runs for FX_READY_FADE_MS; hide the node only after
+    // it has faded, otherwise `display: none` would cut the animation short.
+    fxStatusFadeTimer = window.setTimeout(() => {
+      fxStatusFadeTimer = 0;
+      fxStatusFading = false;
+      elements.forEach((el) => {
+        el.hidden = true;
+        el.classList.remove("is-hiding");
+      });
+    }, FX_READY_FADE_MS);
+  }
+
   function setFxRendering(active, failed = false) {
     if (!active) P.fxRenderFailed = !!failed;
     const enabled = P.bakeWorthyFxEnabled ? P.bakeWorthyFxEnabled() : P.anyFxEnabled();
+    const text = P.fxStatusText(active, failed);
+    const ready = !active && !failed && text === P.pt("effectReady");
     document.querySelectorAll("[data-fx-status]").forEach((el) => {
       el.hidden = !active && !enabled && !P.fxRenderFailed;
-      el.textContent = P.fxStatusText(active, failed);
+      el.textContent = text;
       el.classList.toggle("is-active", !!active);
       el.classList.toggle("is-unavailable", !active && !!failed);
     });
+    if (ready) {
+      if (!fxStatusHideTimer && !fxStatusFadeTimer) {
+        fxStatusHideTimer = window.setTimeout(fadeOutFxStatus, FX_READY_VISIBLE_MS);
+      }
+    } else {
+      cancelFxStatusHide();
+    }
   }
 
   function startFxCountdown() {

@@ -33,6 +33,8 @@ export function install(P) {
       lightboxImg: document.getElementById("coverLightboxImg"),
       lightboxLetter: document.getElementById("coverLightboxLetter"),
       lightboxCaption: document.getElementById("coverLightboxCaption"),
+      lightboxCopy: document.getElementById("coverLightboxCopy"),
+      lightboxCopyStatus: document.getElementById("coverLightboxCopyStatus"),
     };
     watchAlbumListSpace();
     if (P.ui.expandBtn) {

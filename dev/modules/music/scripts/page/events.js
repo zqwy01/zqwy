@@ -35,6 +35,12 @@ export function bindEvents(P) {
 
     if (target.closest("[data-cover-close]")) { P.closeCover(); return; }
 
+    const copyTrigger = target.closest("[data-cover-copy]");
+    if (copyTrigger && P.ui.lightbox?.contains(copyTrigger)) {
+      P.copyCoverLink(copyTrigger);
+      return;
+    }
+
     const albumButton = target.closest("button[data-album]");
     if (albumButton && P.ui.albumList?.contains(albumButton) && P.state.catalog) {
       const album = P.state.catalog.albums.find((item) => item.id === albumButton.dataset.album);

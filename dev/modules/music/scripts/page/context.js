@@ -29,6 +29,7 @@ export function initContext(P) {
   /* ---------- fullscreen cover preview ---------- */
 
   P.lightboxTimer = 0;
+  P.lightboxCopyTimer = 0;
 
   /* ---------- init (runs on first load and after SPA navigation) ---------- */
 

@@ -967,9 +967,17 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
 }
 .cover-lightbox-frame img[hidden],
 .cover-lightbox-letter[hidden] { display: none; }
+.cover-lightbox-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: min(82vw, 96rem);
+}
 .cover-lightbox-caption {
   margin: 0;
-  max-width: min(82vw, 96rem);
+  min-width: 0;
   overflow: hidden;
   color: var(--muted);
   font-size: var(--fs-base);
@@ -977,6 +985,39 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.cover-lightbox-copy {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg-elevated-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease;
+}
+.cover-lightbox-copy[hidden] { display: none; }
+.cover-lightbox-copy svg { width: 18px; height: 18px; fill: currentColor; }
+.cover-lightbox-copy-check { display: none; }
+.cover-lightbox-copy.is-copied { border-color: var(--text); color: var(--text); }
+.cover-lightbox-copy.is-copied .cover-lightbox-copy-icon { display: none; }
+.cover-lightbox-copy.is-copied .cover-lightbox-copy-check { display: block; }
+.cover-lightbox-copy:hover,
+.cover-lightbox-copy:focus-visible { border-color: var(--text); }
+.cover-lightbox-copy-status {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.cover-lightbox-copy-status:not(:empty) { opacity: 1; transform: none; }
 .cover-lightbox-close {
   position: absolute;
   top: -14px;

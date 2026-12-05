@@ -777,6 +777,7 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
 /* The whole row is one hover surface: the compact buttons are inside it,
    so hovering anywhere highlights the controls and the title together. */
 .music-track-row {
+  position: relative;
   display: flex;
   align-items: stretch;
   gap: 6px;
@@ -795,8 +796,55 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   background: var(--bg-elevated);
   box-shadow: inset 0 0 0 1px var(--border);
 }
-/* Play/pause, queue and download share the start of the row. */
+/* Play/pause stays visible as the primary control. */
 .music-track-controls { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; }
+
+/* Secondary actions (queue / download) are hidden as bookmark-like tabs at the
+   bottom of the row so they don't take layout space. They slide up on hover or
+   keyboard focus, similar to graph bookmark controls. */
+.music-track-bookmarks {
+  position: absolute;
+  right: 10px;
+  bottom: 0;
+  z-index: 2;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding-bottom: 2px;
+  pointer-events: none;
+}
+.music-track-bookmarks .music-track-queue,
+.music-track-bookmarks .music-track-download {
+  pointer-events: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px 7px 2px 2px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease,
+    color 0.16s ease,
+    border-color 0.16s ease,
+    background-color 0.16s ease;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+}
+.music-track:hover .music-track-bookmarks .music-track-queue,
+.music-track:hover .music-track-bookmarks .music-track-download,
+.music-track:focus-within .music-track-bookmarks .music-track-queue,
+.music-track:focus-within .music-track-bookmarks .music-track-download,
+.music-track-bookmarks .music-track-queue:focus-visible,
+.music-track-bookmarks .music-track-download:focus-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+/* Keep the queued marker discoverable even when the row is not hovered. */
+.music-track.is-queued .music-track-bookmarks .music-track-queue {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
 
 /* Play/pause, queue and download share the same compact control box. */
 .music-track-button,

@@ -223,8 +223,9 @@ export function install(P) {
       const row = document.createElement("div");
       row.className = "music-track-row";
 
-      // The queue button sits immediately next to the play/pause button at the
-      // start of the row. Both are real sibling buttons — never nested.
+      // Play/pause stays visible as the primary control. Queue/download are
+      // tucked away as bookmark-like tabs at the bottom edge of the row so they
+      // don't take space until the row is hovered or focused (like graph bookmarks).
       const controls = document.createElement("div");
       controls.className = "music-track-controls";
 
@@ -253,6 +254,11 @@ export function install(P) {
 
       number.append(indexLabel, toggle);
       play.appendChild(number);
+      controls.append(play);
+
+      // Secondary actions live in a bookmark dock at the bottom of the row.
+      const bookmarks = document.createElement("div");
+      bookmarks.className = "music-track-bookmarks";
 
       const add = document.createElement("button");
       add.type = "button";
@@ -272,7 +278,7 @@ export function install(P) {
       download.setAttribute("title", P.t("musicDownload"));
       download.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v9.17l3.59-3.58L18 10l-6 6-6-6 1.41-1.41L11 12.17V3zM5 19h14v2H5z"/></svg>';
 
-      controls.append(play, add, download);
+      bookmarks.append(add, download);
 
       // A separate info button keeps the whole title clickable without making
       // the queue control a child of another button.
@@ -293,7 +299,7 @@ export function install(P) {
         : "—";
 
       info.append(title, duration);
-      row.append(controls, info);
+      row.append(controls, info, bookmarks);
       item.appendChild(row);
       fragment.appendChild(item);
     });

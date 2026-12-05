@@ -627,6 +627,20 @@ body.menu-is-open {
   transform-origin: 0 50%;
   will-change: opacity;
 }
+/* On phones the centered title already fills the row, so a face pinned past
+   its right edge would poke outside the page gutter. Let it flow inline with
+   the title instead: the whole line stays centered and the face can wrap to
+   its own line when there is no room left. */
+@media (max-width: 559.98px) {
+  .home-title[data-i18n="homeMusic"] .music-title-text {
+    display: inline;
+  }
+  .music-kaomoji {
+    position: static;
+    margin-left: 0.35em;
+    transform: none;
+  }
+}
 
 /* --- menu button layout switch in site settings (list / cards / large) --- */
 .menu-view-toggle {

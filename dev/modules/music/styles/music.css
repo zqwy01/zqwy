@@ -25,7 +25,7 @@
 
 /* --- releases first, full screen (tracks appear after a release is chosen) --- */
 /* The release count sits in a solid strip. The display controls are hidden
-   behind its top edge as bookmark-like tabs and slide up out of it on demand. */
+   behind its top edge as bookmark-like tabs and slide up out of it. */
 /* Collapse and full-screen releases are two states of one segmented control,
    not two unrelated floating buttons. */
 .album-mode-group {
@@ -212,7 +212,6 @@ body.music-releases-collapsed .album-view-toggle {
 body.music-releases-collapsed .music-tools-row { justify-content: flex-start; min-height: 40px; }
 /* In tracks-only mode the rail is the only control left, so it returns to the
    normal flow as a plain segmented control; the empty count strip hides. */
-body.music-releases-collapsed .music-tools-dock { padding-top: 0; }
 body.music-releases-collapsed .music-count-bar { display: none; }
 body.music-releases-collapsed .album-tools-group {
   position: static;
@@ -225,6 +224,7 @@ body.music-releases-collapsed .album-tools-group {
 }
 body.music-releases-collapsed .album-tools-group > .album-mode-group,
 body.music-releases-collapsed .album-tools-group > .album-view-toggle {
+  border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   border-radius: 11px;
 }
@@ -281,50 +281,49 @@ body.music-releases-collapsed .album-expand-btn {
   background: var(--bg);
 }
 
-/* The dock reserves the tab strip above the count plate. When the tabs open,
-   padding-top grows and the solid plate slides down to reveal them. */
+/* The dock is exactly the height of the count plate: nothing in it ever
+   changes the layout, so revealing the tabs cannot reflow the sidebar or make
+   the list jump. The tabs simply slide out from behind the plate. */
 .music-tools-dock {
-  --album-tools-height: 38px;
   position: relative;
   flex: 1 1 auto;
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  padding-top: 0;
   container-type: inline-size;
-  transition: padding-top var(--collapse-duration, 0.42s) var(--collapse-ease, cubic-bezier(0.22, 1, 0.36, 1));
-}
-.music-tools-row.is-expanded .music-tools-dock {
-  padding-top: var(--album-tools-height);
 }
 
-/* Bookmark tabs live on the outside top edge of the strip. While folded they
-   are painted underneath the plate; opening uncovers them from behind it. */
+/* Bookmark tabs rest behind the opaque plate, then ride up from behind its
+   top edge. Only transform/opacity animate, so the motion stays on the
+   compositor and remains smooth even with a long release list below. */
 .album-tools-group {
   position: absolute;
   z-index: 1;
   top: 0;
   right: 0;
+  bottom: 0;
   left: 0;
   display: flex;
   align-items: flex-end;
   justify-content: flex-start;
   gap: 6px;
-  height: var(--album-tools-height);
   max-width: 100%;
   padding: 0;
   opacity: 0;
   pointer-events: none;
-  transform: translateY(4px);
+  transform: translate3d(0, 0, 0);
+  will-change: transform, opacity;
   transition:
-    opacity 0.16s ease,
-    transform var(--collapse-duration, 0.42s) var(--collapse-ease, cubic-bezier(0.22, 1, 0.36, 1));
+    transform var(--collapse-duration, 0.42s) var(--collapse-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity 0.16s ease calc(var(--collapse-duration, 0.42s) - 0.16s);
 }
 .music-tools-row.is-expanded .album-tools-group {
   opacity: 1;
   pointer-events: auto;
-  transform: none;
-  transition-delay: 0.06s;
+  transform: translate3d(0, -100%, 0);
+  transition:
+    transform var(--collapse-duration, 0.42s) var(--collapse-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity 0.16s ease;
 }
 /* Both control groups become tabs attached to the plate's top edge. */
 .album-tools-group > .album-mode-group,
@@ -333,6 +332,7 @@ body.music-releases-collapsed .album-expand-btn {
   border-bottom: 0;
   border-radius: 10px 10px 0 0;
   background: var(--bg-elevated-2);
+  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.22);
 }
 
 /* One solid plate for the release count. */
@@ -408,7 +408,7 @@ body.music-releases-collapsed .album-expand-btn {
 }
 
 /* Tab-strip handle: the only control that stays on the plate. It just
-   uncovers the display and view buttons folded above the top edge. */
+   uncovers the display and view buttons folded behind the top edge. */
 .album-tools-toggle {
   position: relative;
   z-index: 3;
@@ -794,6 +794,10 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   align-items: stretch;
   gap: 6px;
   min-width: 0;
+  /* The visible frame extends past the panel edge on the left, while the
+     padding keeps the play button aligned with the album header. */
+  margin-left: -6px;
+  padding-left: 6px;
   border-radius: 12px;
   background: var(--bg);
   transition: background-color 0.18s ease, box-shadow 0.18s ease;
@@ -1483,41 +1487,9 @@ body.cover-lightbox-open { overflow: hidden; }
   .album-list.is-large .album-card-item { grid-template-columns: 72px minmax(0, 1fr) auto; gap: 10px; padding: 9px 10px; }
   .album-list.is-large .album-card-cover { width: 72px; height: 72px; }
 
-  /* Phones have little vertical room. Instead of rolling the tabs out above
-     the plate (which made the dock twice as tall as the count bar), reveal the
-     same controls as a compact popover under the plate. The dock keeps the
-     height of the count bar and the list does not jump. */
-  body:not(.music-releases-collapsed) .album-tools-group {
-    top: 100%;
-    right: auto;
-    left: 0;
-    width: min(100%, 20rem);
-    height: auto;
-    margin-top: 6px;
-    padding: 4px;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 4px;
-    border: 1px solid var(--focus-border);
-    border-radius: 11px;
-    background: var(--bg-elevated-2);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
-    transform: translateY(-8px);
-  }
-  body:not(.music-releases-collapsed) .music-tools-row.is-expanded .music-tools-dock {
-    padding-top: 0;
-  }
-  body:not(.music-releases-collapsed) .music-tools-row.is-expanded .album-tools-group {
-    z-index: 5;
-    transform: none;
-  }
-  body:not(.music-releases-collapsed) .album-tools-group > .album-mode-group,
-  body:not(.music-releases-collapsed) .album-tools-group > .album-view-toggle {
-    align-self: center;
-    border-bottom: 1px solid var(--border);
-    border-radius: 11px;
-    background: var(--bg-elevated);
-  }
+  /* Phones keep the same upward reveal as the desktop layout: the plate does
+     not grow, so the tabs slide up from behind it instead of pushing the list.
+     Only the icon and touch targets get a little smaller. */
   .album-tools-group .album-fullscreen-btn { height: 28px; min-height: 28px; }
   .album-tools-group .album-view-toggle {
     --view-btn-gap: 2px;

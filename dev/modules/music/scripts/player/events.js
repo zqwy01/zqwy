@@ -18,6 +18,14 @@ export function bindEvents(P) {
   P.$("playerNext").addEventListener("click", () => P.next(true));
   P.$("playerClose").addEventListener("click", P.stop);
 
+  P.$("playerCoverButton")?.addEventListener("click", () => {
+    if (!P.state.current) return;
+    P.openCover(P.$("playerCoverButton"), {
+      albumId: P.state.current.albumId,
+      caption: P.state.context?.title || P.state.current.title || "",
+    });
+  });
+
   P.seek.addEventListener("input", () => {
     P.introUserSeeked = true;
     P.setTime((Number(P.seek.value) / 1000) * (P.audio.duration || 0));
@@ -161,6 +169,8 @@ export function bindEvents(P) {
   });
   document.addEventListener("keydown", (ev) => {
     if (ev.key !== "Escape") return;
+    // The shared cover viewer owns Escape while it is open.
+    if (P.coverIsOpen?.()) return;
     if (P.settingsPanel && !P.settingsPanel.hidden) P.closeSettings();
     else if (P.queuePanel && !P.queuePanel.hidden) P.closeQueue();
   });
@@ -309,8 +319,13 @@ export function bindEvents(P) {
   P.preloadAudio?.addEventListener("error", () => { P.preloadUrl = ""; });
 
   document.addEventListener("keydown", (ev) => {
+    // A modal cover preview takes the keyboard: Space must activate its
+    // focused button, not toggle playback behind the dialog.
+    if (P.coverIsOpen?.()) return;
     const target = ev.target;
-    if (target instanceof Element && target.closest("input, textarea, select, [contenteditable='true']")) return;
+    // Focused controls handle Space/arrows themselves (buttons with Enter and
+    // Space, links with Enter, the album cover's role="button" in music.js).
+    if (target instanceof Element && target.closest("input, textarea, select, button, a[href], [role='button'], [contenteditable='true']")) return;
     if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
     if (ev.code === "Space" && P.state.current) { ev.preventDefault(); P.toggle(); }
     else if (ev.key === "ArrowRight" && P.state.current) { ev.preventDefault(); P.introUserSeeked = true; P.setTime(P.audio.currentTime + 5); }

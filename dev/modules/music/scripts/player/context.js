@@ -571,13 +571,13 @@ export function initContext(P) {
   </div>
   <div class="player-inner">
     <div class="player-now">
-      <div class="player-cover">
+      <button class="player-cover" id="playerCoverButton" type="button" aria-label="${typeof window.zqwyT === "function" ? window.zqwyT("musicOpenCover") : "Открыть обложку на весь экран"}" data-i18n-aria-label="musicOpenCover" title="${typeof window.zqwyT === "function" ? window.zqwyT("musicOpenCover") : "Открыть обложку на весь экран"}" data-i18n-title="musicOpenCover">
         <img id="playerCover" alt="" hidden>
         <span class="player-cover-letter" id="playerCoverLetter" aria-hidden="true">♪</span>
-      </div>
+      </button>
       <div class="player-text">
-        <span class="player-title" id="playerTitle">${P.pt("nothingPlaying")}</span>
-        <span class="player-album" id="playerAlbum"></span>
+        <a class="player-title" id="playerTitle">${P.pt("nothingPlaying")}</a>
+        <a class="player-album" id="playerAlbum"></a>
       </div>
     </div>
 

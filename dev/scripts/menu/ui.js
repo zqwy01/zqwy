@@ -79,21 +79,31 @@ export function install(P) {
     P.els.modeToggle = document.getElementById("searchModeToggle");
     if (P.isMusicScope() && P.els.form && P.els.input) {
       if (!P.els.modeToggle) {
+        const wrap = document.createElement("div");
+        wrap.className = "search-mode-bookmarks";
+        wrap.id = "searchModeBookmarks";
+
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "search-mode-toggle";
         btn.id = "searchModeToggle";
         btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z"/></svg>';
-        P.els.form.appendChild(btn);
+        wrap.appendChild(btn);
+        P.els.form.appendChild(wrap);
         P.els.modeToggle = btn;
+        P.els.modeBookmarks = wrap;
+      } else {
+        P.els.modeBookmarks = document.getElementById("searchModeBookmarks") || P.els.modeToggle.parentElement;
       }
       P.els.form.classList.add("has-mode-toggle");
       const saved = P.loadSearchMode();
       P.searchMode = saved === "site" ? "site" : "music";
     } else {
       P.searchMode = "site";
+      P.els.modeBookmarks?.remove();
       P.els.modeToggle?.remove();
       P.els.modeToggle = null;
+      P.els.modeBookmarks = null;
       P.els.form?.classList.remove("has-mode-toggle", "is-music-mode");
     }
     P.syncSearchModeUI();
@@ -271,14 +281,12 @@ export function install(P) {
       wanted = ctx.measureText(sample).width + 34;
     }
     wanted = Math.max(120, wanted);
-    // Reserve space for the in-field mode toggle (music page).
-    const reserve = (P.els.modeToggle && P.isMusicScope()) ? 44 : 0;
     // The logo is anchored to the centre of the row and the search field grows
     // to its RIGHT, so only the space from the logo's right edge to the row's
     // right edge is available. Using the whole row width here used to push the
     // pair off-centre and move the logo as the query grew.
     const maxSearch = Math.max(0, rowW / 2 - logoW / 2 - gap - 8);
-    P.els.row.style.setProperty("--search-width", `${Math.round(Math.min(wanted + reserve, maxSearch))}px`);
+    P.els.row.style.setProperty("--search-width", `${Math.round(Math.min(wanted, maxSearch))}px`);
     P.updateMenuOrigin();
   }
 
@@ -286,13 +294,14 @@ export function install(P) {
     const onMusicPage = P.isMusicScope();
     const musicMode = onMusicPage && P.searchMode === "music";
     if (P.els.form) P.els.form.classList.toggle("is-music-mode", musicMode);
+    if (P.els.modeBookmarks) P.els.modeBookmarks.hidden = !onMusicPage;
     if (P.els.modeToggle) {
       P.els.modeToggle.hidden = !onMusicPage;
       P.els.modeToggle.classList.toggle("is-active", musicMode);
       P.els.modeToggle.setAttribute("aria-pressed", String(musicMode));
-      const label = P.t(musicMode ? "searchModeMusicOff" : "searchModeMusicOn");
-      P.els.modeToggle.setAttribute("aria-label", label);
-      P.els.modeToggle.title = label;
+      const actionLabel = P.t(musicMode ? "searchModeMusicOff" : "searchModeMusicOn");
+      P.els.modeToggle.setAttribute("aria-label", actionLabel);
+      P.els.modeToggle.title = actionLabel;
     }
     if (P.els.input) {
       const ph = musicMode ? P.t("searchMusicPlaceholder") : P.t("searchPlaceholder");

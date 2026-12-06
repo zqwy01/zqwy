@@ -17,6 +17,7 @@ export function install(P) {
     if (P.state.catalog) {
       P.renderAlbums();
       P.renderAlbum();
+      applyDeepLink();
       return;
     }
 
@@ -43,10 +44,9 @@ export function install(P) {
     if (P.ui.albumEmpty) P.ui.albumEmpty.hidden = true;
     P.renderAlbums();
 
-    // Search results link to ./music/?album=<id>&track=<n>#<id>.
+    // Search results and the mini player link to ./music/?album=<id>&track=<n>#<id>.
     const params = new URLSearchParams(window.location.search);
     const albumParam = params.get("album");
-    const trackParam = params.get("track");
     const fromHash = decodeURIComponent(window.location.hash.replace(/^#/, ""));
     let saved = "";
     try { saved = localStorage.getItem(P.STORAGE_ALBUM) || ""; } catch {}
@@ -57,6 +57,26 @@ export function install(P) {
     if (!album) return;
 
     P.selectAlbum(album, { updateHash: false });
+    applyDeepLink();
+  }
+
+  // Deep links are handled on a cold load and when transition.js swaps the
+  // music page in place. In the second case music.js is already loaded, so the
+  // catalog exists and doInit() takes the early branch above; without this the
+  // ?album=&track= query would be ignored and the clicked mini-player link
+  // would only re-render the previous release.
+  function applyDeepLink() {
+    if (!P.state.catalog) return false;
+    const params = new URLSearchParams(window.location.search);
+    const albumParam = params.get("album");
+    const trackParam = params.get("track");
+    const fromHash = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+    const albumId = albumParam || fromHash;
+    if (!albumId) return false;
+    const album = P.state.catalog.albums.find((item) => item.id === albumId);
+    if (!album) return false;
+
+    if (P.state.album?.id !== album.id) P.selectAlbum(album, { updateHash: false });
 
     if (albumParam && trackParam !== null) {
       const index = Number(trackParam);
@@ -71,4 +91,5 @@ export function install(P) {
       const clean = `${window.location.pathname}#${encodeURIComponent(album.id)}`;
       window.history.replaceState(window.history.state, "", clean);
     }
+    return true;
   }}

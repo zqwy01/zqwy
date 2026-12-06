@@ -32,12 +32,6 @@ export function install(P) {
       albumCoverLetter: document.getElementById("albumCoverLetter"),
       albumCover: document.getElementById("albumCover"),
       albumEmpty: document.getElementById("albumEmpty"),
-      lightbox: document.getElementById("coverLightbox"),
-      lightboxImg: document.getElementById("coverLightboxImg"),
-      lightboxLetter: document.getElementById("coverLightboxLetter"),
-      lightboxCaption: document.getElementById("coverLightboxCaption"),
-      lightboxCopy: document.getElementById("coverLightboxCopy"),
-      lightboxCopyStatus: document.getElementById("coverLightboxCopyStatus"),
     };
     watchAlbumListSpace();
     syncToolsInert();

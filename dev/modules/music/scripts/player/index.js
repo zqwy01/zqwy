@@ -51,6 +51,7 @@ import { install as install_24 } from "./ui/markup.js";
 import { install as install_25 } from "./ui/player-bar.js";
 import { install as install_26 } from "./ui/queue.js";
 import { install as install_27 } from "./ui/settings.js";
+import { installCoverLightbox as install_28 } from "../shared/cover-lightbox.js";
 import { bindEvents } from "./events.js";
 
 // Install function bodies first, then create the state they close over.
@@ -84,6 +85,7 @@ install_24(P);
 install_25(P);
 install_26(P);
 install_27(P);
+install_28(P);
 initContext(P);
 
 function boot() {

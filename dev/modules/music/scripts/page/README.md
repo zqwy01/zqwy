@@ -7,7 +7,7 @@
 | --- | --- |
 | `context.js` | состояние каталога, ключи `zqwy.music.view.v1` / `zqwy.player.album.v1`, ссылки на DOM |
 | `utils.js` | `player()`, `assetUrl()`, `formatTime()`, `plural()` |
-| `covers.js` | лайтбокс обложки и буквенный фолбэк, если картинки нет |
+| `covers.js` | обложки каталога и буквенный фолбэк, если картинки нет; полноэкранный просмотрщик вынесен в `../shared/cover-lightbox.js` |
 | `view.js` | режимы `list`/`cards`/`large`, fullscreen, collapsed, измерение ширины колонки |
 | `catalog.js` | рендер релизов и треков, выбор альбома, play/pause, очередь, FLIP-анимация релизов и плавная смена панели треков |
 | `init.js` | загрузка каталога и первичный рендер |

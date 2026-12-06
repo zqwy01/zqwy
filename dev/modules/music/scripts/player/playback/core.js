@@ -264,6 +264,45 @@ export function install(P) {
     return index >= previous.index ? 1 : -1;
   }
 
+  // Links from the mini player use the catalog deep-link convention:
+  //   album  → ./modules/music/#<id>
+  //   track  → ./modules/music/?album=<id>&track=<n>#<id>
+  // The album hash keeps same-page clicks as a plain fragment change; the
+  // track query is consumed by the music page after an SPA transition.
+  function albumUrl(albumId) {
+    const url = P.SITE_ROOT ? new URL("modules/music/", P.SITE_ROOT) : new URL(window.location.href);
+    url.search = "";
+    url.hash = albumId ? `#${encodeURIComponent(albumId)}` : "";
+    return url.href;
+  }
+
+  function trackUrl(albumId, index) {
+    const url = P.SITE_ROOT ? new URL("modules/music/", P.SITE_ROOT) : new URL(window.location.href);
+    url.search = "";
+    url.hash = "";
+    if (albumId) {
+      url.searchParams.set("album", albumId);
+      url.hash = encodeURIComponent(albumId);
+    }
+    if (Number.isInteger(index)) url.searchParams.set("track", String(index));
+    return url.href;
+  }
+
+  function updateMetadataLinks(current) {
+    const title = P.$("playerTitle");
+    const album = P.$("playerAlbum");
+    const albumId = current?.albumId || P.state.context?.albumId || "";
+    const index = current?.index;
+    if (title) {
+      if (albumId && Number.isInteger(index)) title.href = trackUrl(albumId, index);
+      else title.removeAttribute("href");
+    }
+    if (album) {
+      if (albumId) album.href = albumUrl(albumId);
+      else album.removeAttribute("href");
+    }
+  }
+
   function renderMetadata(options = {}) {
     if (!P.state.current) return;
     const current = P.state.current;
@@ -287,6 +326,7 @@ export function install(P) {
     }
     P.$("playerTitle").textContent = title;
     P.$("playerAlbum").textContent = albumTitle;
+    updateMetadataLinks(current);
 
     const image = P.$("playerCover");
     const letter = P.$("playerCoverLetter");
@@ -480,7 +520,9 @@ export function install(P) {
     P.state.time = 0;
     P.hideBar();
     P.$("playerTitle").textContent = P.pt("nothingPlaying");
+    P.$("playerTitle").removeAttribute("href");
     P.$("playerAlbum").textContent = "";
+    P.$("playerAlbum").removeAttribute("href");
     P.updateTime();
     P.saveState();
     P.notify("stop");

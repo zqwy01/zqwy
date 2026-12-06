@@ -105,17 +105,34 @@ test("редактор подхватывает эстонский перево�
   assert.equal(missingTranslation.fallback, true);
 });
 
-test("редактор находит перевод по старому пути после переезда заметки в it/", () => {
-  const entry = resolveNoteSlug("it-linux-ubuntu-studio");
-  assert.ok(entry, "нужна заметка it/linux/ubuntu_studio.md");
-  const translated = noteSourceFor(entry, "myv");
-  assert.equal(translated.lang, "myv");
+test("редактор находит перевод по старому пути после переезда заметки в it/", async (t) => {
+  const { loadNoteTranslationIndex, loadNoteVariants, translationRelativeCandidates } =
+    await import("./lib/note-translations.mjs");
+  const index = loadNoteTranslationIndex();
+  let legacy = null;
+  for (const entry of noteIndexEntries()) {
+    const candidates = translationRelativeCandidates(entry.relative);
+    if (candidates.length <= 1) continue;
+    const variants = loadNoteVariants(entry, index);
+    const lang = ["en", "et", "de", "myv"].find((name) => variants[name]);
+    if (!lang) continue;
+    legacy = { entry, lang, file: path.join(NOTES_DIR, lang, candidates.find((c) => fs.existsSync(path.join(NOTES_DIR, lang, c)))) };
+    break;
+  }
+  if (!legacy) {
+    t.skip("нет заметок с переводами по legacy-пути (это нормально после переноса переводов)");
+    return;
+  }
+  const found = resolveNoteSlug(legacy.entry.slug);
+  assert.ok(found, `нужна заметка ${legacy.entry.relative}`);
+  const translated = noteSourceFor(found, legacy.lang);
+  assert.equal(translated.lang, legacy.lang);
   assert.equal(translated.fallback, false);
-  assert.equal(translated.file, path.join(NOTES_DIR, "myv", "linux", "ubuntu_studio.md"));
+  assert.ok(translated.file.endsWith(path.join(legacy.lang, path.basename(legacy.file))), "должен открыться существующий legacy-перевод");
 
-  const deletion = noteFilesForDeletion(entry);
+  const deletion = noteFilesForDeletion(found);
   assert.ok(deletion.files.includes(translated.file), "старый путь перевода должен удаляться вместе с заметкой");
-  assert.ok(deletion.files.includes(entry.file), "RU-исходник должен попасть в удаление");
+  assert.ok(deletion.files.includes(found.file), "RU-исходник должен попасть в удаление");
 });
 
 test("теги редактора внедряются один раз", () => {

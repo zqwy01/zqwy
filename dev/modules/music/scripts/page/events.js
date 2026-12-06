@@ -43,7 +43,10 @@ export function bindEvents(P) {
 
     const coverTrigger = target.closest("[data-cover-open]");
     if (coverTrigger && (P.ui.albumCover?.contains(coverTrigger) || P.ui.albumList?.contains(coverTrigger))) {
-      P.openCover(coverTrigger);
+      const onAlbumCover = P.ui.albumCover?.contains(coverTrigger);
+      P.openCover(coverTrigger, onAlbumCover
+        ? { albumId: P.state.album?.id, caption: P.state.album?.title }
+        : undefined);
       return;
     }
 
@@ -69,14 +72,6 @@ export function bindEvents(P) {
         bookmarkHandle.blur();
       }
       bookmarkHandle.setAttribute("aria-expanded", String(open));
-      return;
-    }
-
-    if (target.closest("[data-cover-close]")) { P.closeCover(); return; }
-
-    const copyTrigger = target.closest("[data-cover-copy]");
-    if (copyTrigger && P.ui.lightbox?.contains(copyTrigger)) {
-      P.copyCoverLink(copyTrigger);
       return;
     }
 
@@ -159,7 +154,9 @@ export function bindEvents(P) {
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
-      if (P.coverIsOpen()) { P.closeCover(); return; }
+      // The shared cover viewer owns Escape for its own dialog; leave the
+      // music-page layout shortcuts alone while it is open.
+      if (P.coverIsOpen()) return;
       if (P.ui.musicToolsRow?.classList.contains("is-expanded")) { P.setToolsExpanded(false); return; }
       if (P.state.fullscreen) P.applyFullscreen(false);
       else if (P.state.collapsed) P.applyCollapsed(false);
@@ -168,7 +165,7 @@ export function bindEvents(P) {
     const target = event.target instanceof Element ? event.target : null;
     if (target && P.ui.albumCover?.contains(target) && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
-      P.openCover(P.ui.albumCover);
+      P.openCover(P.ui.albumCover, { albumId: P.state.album?.id, caption: P.state.album?.title });
     }
   });
 

@@ -45,6 +45,8 @@ export function install(P) {
     if (P.els.logo && P.els.hasMenu) {
       P.els.logo.setAttribute("aria-label", P.t(P.els.menu.classList.contains("is-open") ? "menuClose" : "menuOpen"));
     }
+    // Keep music-search mode labels/placeholders in sync with language.
+    P.syncSearchModeUI?.();
     // Expose the site translator to modules with their own context (music page).
     window.zqwyT = P.t;
   }

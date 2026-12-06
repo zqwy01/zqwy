@@ -282,7 +282,7 @@ body.menu-is-open #menuButtonContainer .menu-trigger-row {
   position: absolute;
   top: 50%;
   left: calc(50% + var(--menu-logo-size) / 2 + var(--menu-row-gap));
-  z-index: 1;
+  z-index: 5;
   display: flex;
   /* menu.js sets --search-width from the typed text. The clamp is a fluid
      minimum, so the top row also uses the extra width on wide screens. */
@@ -502,47 +502,75 @@ body.menu-is-open {
   white-space: nowrap;
 }
 
-/* Search mode toggle (music page): one field, two modes. */
-.site-search.has-mode-toggle .menu-search-input {
-  padding-right: 42px;
+/* Search mode toggle (music page): bookmark tab tucked behind the search bar. */
+.site-search.has-mode-toggle {
+  overflow: visible;
 }
-.search-mode-toggle {
-  position: absolute;
-  top: 50%;
-  right: 4px;
+.site-search.has-mode-toggle .menu-search-input {
+  position: relative;
   z-index: 2;
+}
+.search-mode-bookmarks {
+  position: absolute;
+  left: 10px;
+  top: calc(100% - 2px);
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  pointer-events: none;
+}
+.search-mode-bookmarks[hidden] { display: none !important; }
+.search-mode-toggle {
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
+  gap: 6px;
+  min-height: 28px;
   margin: 0;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  background: var(--bg-elevated);
   color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
   cursor: pointer;
-  transform: translateY(-50%);
-  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+  transform: translateY(calc(-100% + 10px));
+  transition: transform 0.22s ease, color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.search-mode-bookmarks:hover .search-mode-toggle,
+.search-mode-bookmarks:focus-within .search-mode-toggle,
+.search-mode-toggle.is-active {
+  transform: translateY(0);
 }
 .search-mode-toggle:hover,
 .search-mode-toggle:focus-visible {
   color: var(--text);
   background: var(--bg-elevated-2, rgba(128,128,128,0.12));
-  border-color: var(--border);
+  border-color: var(--focus-border);
   outline: none;
 }
 .search-mode-toggle.is-active {
   color: var(--accent, #7aa2ff);
-  background: var(--bg-elevated-2, rgba(128,128,128,0.12));
-  border-color: var(--border);
+  border-color: var(--focus-border);
 }
 .search-mode-toggle[hidden] { display: none !important; }
 .search-mode-toggle svg {
-  width: 18px;
-  height: 18px;
+  width: 14px;
+  height: 14px;
   display: block;
+  flex: 0 0 auto;
+}
+.search-mode-toggle-label {
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .search-mode-toggle-label { display: none; }
+  .search-mode-toggle { padding: 6px 8px; }
 }
 
 .menu-open-button {

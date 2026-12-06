@@ -817,9 +817,9 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
    the main row's solid backing and only a small peek of the handle shows. */
 .music-track-bookmarks-dock {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   height: 7px; /* only a small pull tab peeks out */
-  padding-right: 12px;
+  padding-left: 12px;
   overflow: visible;
   transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -827,6 +827,9 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
 .music-track:focus-within .music-track-bookmarks-dock,
 .music-track.is-bookmarks-open .music-track-bookmarks-dock {
   height: 32px;
+}
+.music-track.is-bookmarks-suppressed:not(.is-bookmarks-open) .music-track-bookmarks-dock {
+  height: 7px !important;
 }
 .music-track-bookmarks {
   display: inline-flex;
@@ -874,6 +877,15 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
 .music-track.is-bookmarks-open .music-track-bookmarks .music-track-download {
   opacity: 0.96;
   pointer-events: auto;
+}
+.music-track.is-bookmarks-suppressed:not(.is-bookmarks-open) .music-track-bookmarks .music-track-bookmark-handle {
+  transform: translateY(calc(-100% + 7px));
+}
+.music-track.is-bookmarks-suppressed:not(.is-bookmarks-open) .music-track-bookmarks .music-track-queue,
+.music-track.is-bookmarks-suppressed:not(.is-bookmarks-open) .music-track-bookmarks .music-track-download {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-100%);
 }
 .music-track-row .music-track-bookmarks .music-track-bookmark-handle,
 .music-track-row .music-track-bookmarks .music-track-queue,

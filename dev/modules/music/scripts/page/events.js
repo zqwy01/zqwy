@@ -50,9 +50,24 @@ export function bindEvents(P) {
     // Bookmark handle toggles the hidden queue/download tabs for a track row.
     const bookmarkHandle = target.closest(".music-track-bookmark-handle");
     if (bookmarkHandle && P.ui.trackList?.contains(bookmarkHandle)) {
+      event.preventDefault();
       const item = bookmarkHandle.closest(".music-track");
-      const open = !item?.classList.contains("is-bookmarks-open");
+      const pinned = !!item?.classList.contains("is-bookmarks-open");
+      const suppressed = !!item?.classList.contains("is-bookmarks-suppressed");
+      const hovered = !!item?.matches(":hover");
+      const focused = !!item?.contains(document.activeElement);
+      const visuallyOpen = pinned || ((hovered || focused) && !suppressed);
+      const open = !visuallyOpen;
       item?.classList.toggle("is-bookmarks-open", open);
+      // When collapsing, suppress hover/focus reopening until the pointer leaves
+      // the row, otherwise the row's :hover keeps the dock open and the click
+      // appears broken.
+      item?.classList.toggle("is-bookmarks-suppressed", !open);
+      if (open) {
+        item?.classList.remove("is-bookmarks-suppressed");
+      } else {
+        bookmarkHandle.blur();
+      }
       bookmarkHandle.setAttribute("aria-expanded", String(open));
       return;
     }
@@ -105,6 +120,25 @@ export function bindEvents(P) {
         P.playTrack(index);
       }
     }
+  });
+
+  // Clear "collapsed but still hovered" suppression once pointer leaves the row.
+  document.addEventListener("pointerout", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const item = target?.closest(".music-track.is-bookmarks-suppressed");
+    if (!item) return;
+    const next = event.relatedTarget instanceof Node ? event.relatedTarget : null;
+    if (next && item.contains(next)) return;
+    if (!item.contains(document.activeElement)) item.classList.remove("is-bookmarks-suppressed");
+  });
+
+  document.addEventListener("focusout", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const item = target?.closest(".music-track.is-bookmarks-suppressed");
+    if (!item) return;
+    const next = event.relatedTarget instanceof Node ? event.relatedTarget : null;
+    if (next && item.contains(next)) return;
+    if (!item.matches(":hover")) item.classList.remove("is-bookmarks-suppressed");
   });
 
   document.addEventListener("input", (event) => {

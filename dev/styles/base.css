@@ -525,10 +525,11 @@ body.menu-is-open {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  width: 34px;
   min-height: 28px;
   margin: 0;
-  padding: 6px 10px;
+  padding: 6px;
   border: 1px solid var(--border);
   border-top: 0;
   border-radius: 0 0 10px 10px;
@@ -565,13 +566,7 @@ body.menu-is-open {
   display: block;
   flex: 0 0 auto;
 }
-.search-mode-toggle-label {
-  white-space: nowrap;
-}
-@media (max-width: 560px) {
-  .search-mode-toggle-label { display: none; }
-  .search-mode-toggle { padding: 6px 8px; }
-}
+.search-mode-toggle-label { display: none !important; }
 
 .menu-open-button {
   border: 1px solid #3d3d3d;

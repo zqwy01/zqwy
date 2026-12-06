@@ -133,7 +133,7 @@ export function install(P) {
 
   function renderAlbums() {
     if (!P.state.catalog || !P.ui.albumList) return;
-    const query = (P.ui.albumFilter?.value || "").trim().toLowerCase();
+    const query = (P.state.filterQuery || P.ui.albumFilter?.value || "").trim().toLowerCase();
     const albums = P.state.catalog.albums.filter((album) => {
       if (!query) return true;
       return album.title.toLowerCase().includes(query) || album.id.toLowerCase().includes(query);

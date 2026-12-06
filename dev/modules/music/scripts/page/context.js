@@ -16,6 +16,7 @@ export function initContext(P) {
     view: "list", // "list", "cards" or "large"
     fullscreen: false, // releases fill the screen until one is chosen
     collapsed: false, // releases hidden so the selected album's tracks fill the page
+    filterQuery: "", // driven by the global search input in music mode
   };
 
   // Site UI strings come from menu.js; the catalog rows are built in JS, so

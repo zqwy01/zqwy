@@ -41,6 +41,12 @@ export function install(P) {
     };
     watchAlbumListSpace();
     syncToolsInert();
+    // Sync filter with the global search input (music mode) on refresh.
+    const searchInput = document.getElementById("siteSearchInput");
+    const form = searchInput?.closest("form");
+    if (searchInput && form?.classList.contains("is-music-mode") && document.body?.dataset.searchScope === "music") {
+      P.state.filterQuery = searchInput.value || "";
+    }
     if (P.ui.expandBtn) {
       const label = P.state.collapsed ? P.t("musicShowReleases") : P.t("musicHideReleases");
       P.ui.expandBtn.setAttribute("aria-pressed", String(P.state.collapsed));

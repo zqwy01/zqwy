@@ -248,23 +248,9 @@ body.music-releases-collapsed .album-expand-btn {
   max-height: calc(100dvh - 24px);
 }
 
-.music-filter {
-  width: 100%;
-  height: 42px;
-  padding: 0 12px;
-  border: 1px solid var(--menu-search-border);
-  border-radius: 10px;
-  background: var(--menu-search-bg);
-  color: var(--menu-search-text);
-  font: inherit;
-  font-size: var(--fs-base);
-}
-.music-filter::placeholder { color: var(--menu-search-placeholder); }
-.music-filter:focus {
-  outline: none;
-  border-color: #7a7a7a;
-  box-shadow: 0 0 0 2px rgba(128, 128, 128, 0.35);
-}
+/* Legacy .music-filter styles kept harmlessly in case of cached markup;
+   the live music search now uses the global top search bar (music mode). */
+.music-filter { display: none !important; }
 
 .music-tools-row {
   position: relative;

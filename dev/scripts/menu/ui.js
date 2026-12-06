@@ -1,6 +1,6 @@
 /* menu/ui.js — модуль скрипта menu.js. */
 export function install(P) {
-  Object.assign(P, { refresh, updateMenuOrigin, finishClose, openMenu, closeMenu, updateSearchLayout, clearReturnReveal });
+  Object.assign(P, { refresh, updateMenuOrigin, finishClose, openMenu, closeMenu, updateSearchLayout, clearReturnReveal, syncSearchModeUI, setSearchMode, toggleSearchMode, applyMusicSearchFilter });
 
 
   /* Returning from a module page must not paint the closed home page while the
@@ -73,6 +73,35 @@ export function install(P) {
     P.els.suggestions = document.getElementById("searchSuggestions");
     P.currentSuggestions = [];
     P.activeSuggestion = -1;
+
+    // Music page: one search field, two modes. "music" filters releases like the
+    // old in-page filter did; "site" restores the normal site search.
+    P.els.modeToggle = document.getElementById("searchModeToggle");
+    if (P.isMusicScope() && P.els.form && P.els.input) {
+      if (!P.els.modeToggle) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "search-mode-toggle";
+        btn.id = "searchModeToggle";
+        btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z"/></svg>';
+        P.els.form.appendChild(btn);
+        P.els.modeToggle = btn;
+      }
+      P.els.form.classList.add("has-mode-toggle");
+      const saved = P.loadSearchMode();
+      P.searchMode = saved === "site" ? "site" : "music";
+    } else {
+      P.searchMode = "site";
+      P.els.modeToggle?.remove();
+      P.els.modeToggle = null;
+      P.els.form?.classList.remove("has-mode-toggle", "is-music-mode");
+    }
+    P.syncSearchModeUI();
+    // If landing on music page in music mode with a prefilled query, apply it.
+    if (P.isMusicScope() && P.searchMode === "music" && P.els.input?.value) {
+      P.applyMusicSearchFilter(P.els.input.value);
+    }
+
     P.els.hasMenu = !!(P.els.menu && P.els.panel && P.els.logo && P.els.logo.tagName === "BUTTON");
     P.updateMenuOrigin();
   }
@@ -242,11 +271,82 @@ export function install(P) {
       wanted = ctx.measureText(sample).width + 34;
     }
     wanted = Math.max(120, wanted);
+    // Reserve space for the in-field mode toggle (music page).
+    const reserve = (P.els.modeToggle && P.isMusicScope()) ? 44 : 0;
     // The logo is anchored to the centre of the row and the search field grows
     // to its RIGHT, so only the space from the logo's right edge to the row's
     // right edge is available. Using the whole row width here used to push the
     // pair off-centre and move the logo as the query grew.
     const maxSearch = Math.max(0, rowW / 2 - logoW / 2 - gap - 8);
-    P.els.row.style.setProperty("--search-width", `${Math.round(Math.min(wanted, maxSearch))}px`);
+    P.els.row.style.setProperty("--search-width", `${Math.round(Math.min(wanted + reserve, maxSearch))}px`);
     P.updateMenuOrigin();
+  }
+
+  function syncSearchModeUI() {
+    const onMusicPage = P.isMusicScope();
+    const musicMode = onMusicPage && P.searchMode === "music";
+    if (P.els.form) P.els.form.classList.toggle("is-music-mode", musicMode);
+    if (P.els.modeToggle) {
+      P.els.modeToggle.hidden = !onMusicPage;
+      P.els.modeToggle.classList.toggle("is-active", musicMode);
+      P.els.modeToggle.setAttribute("aria-pressed", String(musicMode));
+      const label = P.t(musicMode ? "searchModeMusicOff" : "searchModeMusicOn");
+      P.els.modeToggle.setAttribute("aria-label", label);
+      P.els.modeToggle.title = label;
+    }
+    if (P.els.input) {
+      const ph = musicMode ? P.t("searchMusicPlaceholder") : P.t("searchPlaceholder");
+      const title = musicMode ? P.t("searchMusicTitle") : P.t("searchTitle");
+      P.els.input.placeholder = ph;
+      P.els.input.title = title;
+      P.els.input.setAttribute("data-i18n-placeholder", musicMode ? "searchMusicPlaceholder" : "searchPlaceholder");
+      P.els.input.setAttribute("data-i18n-title", musicMode ? "searchMusicTitle" : "searchTitle");
+      // Local music filtering should not suggest site pages.
+      P.els.input.setAttribute("aria-autocomplete", musicMode ? "none" : "list");
+    }
+    P.updateSearchLayout();
+  }
+
+  function applyMusicSearchFilter(query) {
+    const value = String(query || "");
+    // Legacy support if the old filter exists.
+    const filter = document.getElementById("albumFilter");
+    if (filter) {
+      if (filter.value !== value) filter.value = value;
+      filter.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    // Drive the music page module (no direct import coupling).
+    window.dispatchEvent(new CustomEvent("zqwy:musicfilter", { detail: { query: value } }));
+  }
+
+  function setSearchMode(mode, options = {}) {
+    const onMusicPage = P.isMusicScope();
+    const next = (onMusicPage && mode === "music") ? "music" : "site";
+    const prev = P.searchMode;
+    P.searchMode = next;
+    if (onMusicPage) P.saveSearchMode(next);
+    P.syncSearchModeUI();
+
+    if (!onMusicPage) return;
+    if (next === "music") {
+      P.hideSuggestions();
+      P.clearWordHighlights();
+      P.applyMusicSearchFilter(P.els.input?.value || "");
+    } else {
+      // Leaving music mode: clear the music filter so the full catalog returns.
+      if (prev === "music") P.applyMusicSearchFilter("");
+      if (options.submit === true) {
+        const q = (P.els.input?.value || "").trim();
+        if (q && P.els.status && P.els.results) P.performSearch(q);
+      } else {
+        // Show suggestions for the current text so the user can continue site search.
+        const q = (P.els.input?.value || "").trim();
+        if (q) P.updateSuggestions();
+      }
+    }
+  }
+
+  function toggleSearchMode() {
+    if (!P.isMusicScope()) return;
+    P.setSearchMode(P.searchMode === "music" ? "site" : "music");
   }}

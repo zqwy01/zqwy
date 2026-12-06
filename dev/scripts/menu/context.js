@@ -638,6 +638,8 @@ export function initContext(P) {
       menuOpen: "Menü öffnen", menuClose: "Menü schließen",
       siteSearch: "Suche", siteSearchLabel: "Websiteweite Suche",
       searchPlaceholder: "Suchen", searchTitle: "Websiteweite Suche (Strg+F)",
+      searchMusicPlaceholder: "Musik suchen", searchMusicTitle: "Musik suchen (Strg+F)",
+      searchModeMusic: "Musiksuche", searchModeMusicOff: "Musiksuche ausschalten", searchModeMusicOn: "Musiksuche einschalten",
       homeHeading: "Durchsuche meine Daten. Öffne das Menü (Logo) für Katalog und Einstellungen.",
       searchResults: "Suchergebnisse", suggestions: "Suchvorschläge",
       siteMenu: "Websitemenü", mainMenu: "Hauptmenü",
@@ -822,6 +824,8 @@ export function initContext(P) {
       menuOpen: "Панжомс меню", menuClose: "Пекстамс меню",
       siteSearch: "Вешнема", siteSearchLabel: "Сайтань весе вешнема",
       searchPlaceholder: "Вешнема", searchTitle: "Сайтань весе вешнема (Ctrl+F)",
+      searchMusicPlaceholder: "Вешнемс музыку", searchMusicTitle: "Музыкань вешнема (Ctrl+F)",
+      searchModeMusic: "Музыкань вешнема", searchModeMusicOff: "Лоткавтомс музыкань вешнеманть", searchModeMusicOn: "Кирдемс музыкань вешнеманть",
       homeHeading: "Вешнемс монь датань коряс. Панжик меню (логотип) каталогонть ды ладямотнень туртов.",
       searchResults: "Вешнемань цётмот", suggestions: "Вешнемань валкст",
       siteMenu: "Сайтань меню", mainMenu: "Прявт меню",
@@ -1071,4 +1075,17 @@ export function initContext(P) {
     game: "🎮",
     page: "▤",
     onpage: "⌕",
+  };
+
+  P.SEARCH_MODE_KEY = "zqwy.search.mode.v1";
+  P.searchMode = "site";
+  P.isMusicScope = () => document.body?.dataset.searchScope === "music" || !!document.querySelector(".music-page");
+  P.loadSearchMode = () => {
+    try {
+      const saved = localStorage.getItem(P.SEARCH_MODE_KEY);
+      return saved === "music" || saved === "site" ? saved : "";
+    } catch { return ""; }
+  };
+  P.saveSearchMode = (mode) => {
+    try { localStorage.setItem(P.SEARCH_MODE_KEY, mode); } catch {}
   };}

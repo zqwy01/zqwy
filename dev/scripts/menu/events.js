@@ -37,6 +37,11 @@ export function bindEvents(P) {
       return;
     }
 
+    if (target.closest("#searchModeToggle") && P.els.modeToggle) {
+      P.toggleSearchMode();
+      return;
+    }
+
     if (target.closest("#menuOpenButton") && P.els.hasMenu) {
       P.els.menu.classList.contains("is-open") ? P.closeMenu() : P.openMenu();
       return;
@@ -160,6 +165,12 @@ export function bindEvents(P) {
   document.addEventListener("input", (ev) => {
     if (ev.target === P.els.input) {
       P.updateSearchLayout();
+      // Music mode: the top search field acts as the release filter.
+      if (P.isMusicScope() && P.searchMode === "music") {
+        P.hideSuggestions();
+        P.applyMusicSearchFilter(P.els.input.value || "");
+        return;
+      }
       // One shared index load is in flight at a time; render suggestions only
       // after the visitor pauses so typing does not queue a dozen renders.
       if (P.suggestionTimer) window.clearTimeout(P.suggestionTimer);
@@ -196,6 +207,15 @@ export function bindEvents(P) {
     ev.preventDefault();
     if (P.suggestionTimer) { window.clearTimeout(P.suggestionTimer); P.suggestionTimer = 0; }
     const query = (P.els.input?.value || "").trim();
+
+    // Music mode: filter releases in place instead of running site search.
+    if (P.isMusicScope() && P.searchMode === "music") {
+      P.hideSuggestions();
+      P.applyMusicSearchFilter(query);
+      P.els.input?.blur();
+      return;
+    }
+
     if (!query) {
       P.clearWordHighlights();
       P.lastSearchQuery = "";
@@ -261,7 +281,8 @@ export function bindEvents(P) {
 
     // Enter on an unchanged query walks through every highlighted word.
     // A changed query falls through to the normal form submit (new search).
-    if (ev.key === "Enter" && P.els.input && ev.target === P.els.input &&
+    if (!(P.isMusicScope() && P.searchMode === "music") &&
+        ev.key === "Enter" && P.els.input && ev.target === P.els.input &&
         P.lastSearchQuery && P.normalize(P.els.input.value) === P.normalize(P.lastSearchQuery) &&
         P.wordHighlights.length) {
       ev.preventDefault();

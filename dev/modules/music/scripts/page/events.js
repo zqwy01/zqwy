@@ -141,8 +141,20 @@ export function bindEvents(P) {
     if (!item.matches(":hover")) item.classList.remove("is-bookmarks-suppressed");
   });
 
+  // Legacy in-page filter (kept for compatibility) and the global search input
+  // when it runs in music mode: both drive the same release filter.
   document.addEventListener("input", (event) => {
-    if (event.target === P.ui.albumFilter) P.renderAlbums();
+    if (event.target === P.ui.albumFilter) {
+      P.state.filterQuery = P.ui.albumFilter.value || "";
+      P.renderAlbums();
+      return;
+    }
+  });
+
+  window.addEventListener("zqwy:musicfilter", (event) => {
+    const query = event?.detail?.query ?? "";
+    P.state.filterQuery = String(query);
+    P.renderAlbums();
   });
 
   document.addEventListener("keydown", (event) => {

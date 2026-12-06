@@ -502,6 +502,49 @@ body.menu-is-open {
   white-space: nowrap;
 }
 
+/* Search mode toggle (music page): one field, two modes. */
+.site-search.has-mode-toggle .menu-search-input {
+  padding-right: 42px;
+}
+.search-mode-toggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+.search-mode-toggle:hover,
+.search-mode-toggle:focus-visible {
+  color: var(--text);
+  background: var(--bg-elevated-2, rgba(128,128,128,0.12));
+  border-color: var(--border);
+  outline: none;
+}
+.search-mode-toggle.is-active {
+  color: var(--accent, #7aa2ff);
+  background: var(--bg-elevated-2, rgba(128,128,128,0.12));
+  border-color: var(--border);
+}
+.search-mode-toggle[hidden] { display: none !important; }
+.search-mode-toggle svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
 .menu-open-button {
   border: 1px solid #3d3d3d;
   background: var(--bg-elevated);

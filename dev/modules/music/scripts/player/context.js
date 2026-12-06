@@ -21,10 +21,7 @@ export function initContext(P) {
   // are intentionally personal and are never shared.
   P.SHARE_PARAM = "player";
   P.TIME_PARAM = "t";
-  P.ENGINES = [
-    "html5", "wavesurfer", "peaks", "howler", "waviz",
-    "mediaelement", "amplitude", "aplayer", "jplayer",
-  ];
+  P.ENGINES = ["html5", "wavesurfer", "peaks", "howler", "waviz"];
   P.FORMATS = ["opus", "mp3", "wav", "flac"];
   // The form is mounted both in the full-screen panel and in the music sidebar;
   // a counter keeps aria-describedby ids unique across both copies.
@@ -92,17 +89,13 @@ export function initContext(P) {
       remixNoTrack: "Сначала включите трек", remixNoFx: "Включите хотя бы один эффект",
       remixError: "Не удалось обработать ремикс",
       remixUnsupported: "Формат {format} недоступен в этом браузере — выберите WAV или FLAC",
-      position: "Позиция трека", volume: "Громкость", engineUi: "Позиция (AmplitudeJS)",
-      playPause: "Воспроизвести/пауза", amplitudeVolume: "Громкость (AmplitudeJS)",
+      position: "Позиция трека", volume: "Громкость",
       settingsHint: "Плеер универсальный: движок и поведение выбираются здесь и сохраняются для всего сайта.",
       engine: "Движок воспроизведения",
       engineHtml5: "HTML5 (встроенный в браузер)", engineWavesurfer: "WaveSurfer.js (форма волны)",
       enginePeaks: "Peaks.js (форма волны)", engineHowler: "Howler.js (аудио + живой сигнал)",
-      engineWaviz: "Waviz (визуализация)", engineMediaelement: "MediaElement.js (интерфейс)",
-      engineAmplitude: "AmplitudeJS (интерфейс)", engineAplayer: "APlayer (интерфейс)",
-      engineJplayer: "jPlayer (интерфейс)",
+      engineWaviz: "Waviz (визуализация)",
       engineDefaultHint: "По умолчанию используется WaveSurfer.js: JavaScript и нужные браузерные API определяются автоматически, при ошибке загрузки включается HTML5. Выбранный здесь движок сохраняется как явный выбор.",
-      engineUiHint: "Интерфейс выбранной библиотеки отображается прямо в строке плеера — отдельного окна больше нет.",
       format: "Формат аудиофайла", behavior: "Поведение",
       formatDescOpus: "Самый компактный файл при том же качестве. Хорош для музыки и экономии трафика, но не все старые плееры его понимают.",
       formatDescMp3: "Самый совместимый вариант: работает почти везде. Чуть тяжелее Opus при том же качестве — выбор, если нужен максимум устройств.",
@@ -218,17 +211,13 @@ export function initContext(P) {
       remixNoTrack: "Start a track first", remixNoFx: "Enable at least one effect",
       remixError: "Could not process the remix",
       remixUnsupported: "The {format} format is not available in this browser — choose WAV or FLAC",
-      position: "Track position", volume: "Volume", engineUi: "Position (AmplitudeJS)",
-      playPause: "Play/pause", amplitudeVolume: "Volume (AmplitudeJS)",
+      position: "Track position", volume: "Volume",
       settingsHint: "The player is universal: pick an engine and behaviour here; settings are saved site-wide.",
       engine: "Playback engine",
       engineHtml5: "HTML5 (built into the browser)", engineWavesurfer: "WaveSurfer.js (waveform)",
       enginePeaks: "Peaks.js (waveform)", engineHowler: "Howler.js (audio + live signal)",
-      engineWaviz: "Waviz (visualisation)", engineMediaelement: "MediaElement.js (interface)",
-      engineAmplitude: "AmplitudeJS (interface)", engineAplayer: "APlayer (interface)",
-      engineJplayer: "jPlayer (interface)",
+      engineWaviz: "Waviz (visualisation)",
       engineDefaultHint: "WaveSurfer.js is the default when JavaScript and the required browser APIs are available; if loading fails, HTML5 takes over. An explicit choice here is remembered.",
-      engineUiHint: "The selected library's controls are shown right in the player row — there is no separate window.",
       format: "Audio format", behavior: "Behaviour",
       formatDescOpus: "Smallest file at the same quality. Great for music and saving bandwidth, but some older players cannot read it.",
       formatDescMp3: "The most compatible option: works almost everywhere. Slightly larger than Opus at the same quality — pick it for maximum device support.",
@@ -344,17 +333,13 @@ export function initContext(P) {
       remixNoTrack: "Käivita esmalt lugu", remixNoFx: "Lülita sisse vähemalt üks efekt",
       remixError: "Remiksi ei õnnestunud töödelda",
       remixUnsupported: "Vorming {format} pole selles brauseris saadaval — vali WAV või FLAC",
-      position: "Loo positsioon", volume: "Helitugevus", engineUi: "Positsioon (AmplitudeJS)",
-      playPause: "Esita/paus", amplitudeVolume: "Helitugevus (AmplitudeJS)",
+      position: "Loo positsioon", volume: "Helitugevus",
       settingsHint: "Pleier on universaalne: vali siin mootor ja käitumine; seaded salvestatakse kogu saidi jaoks.",
       engine: "Esitusmootor",
       engineHtml5: "HTML5 (brauserisse ehitatud)", engineWavesurfer: "WaveSurfer.js (helilaine)",
       enginePeaks: "Peaks.js (helilaine)", engineHowler: "Howler.js (heli + otse-signaal)",
-      engineWaviz: "Waviz (visualiseerimine)", engineMediaelement: "MediaElement.js (liides)",
-      engineAmplitude: "AmplitudeJS (liides)", engineAplayer: "APlayer (liides)",
-      engineJplayer: "jPlayer (liides)",
+      engineWaviz: "Waviz (visualiseerimine)",
       engineDefaultHint: "Vaikimisi kasutatakse WaveSurfer.jsi, kui JavaScript ja vajalikud brauseri API-d on saadaval; laadimise ebaõnnestumisel võtab üle HTML5. Siin tehtud valik salvestatakse.",
-      engineUiHint: "Valitud teegi juhtnupud kuvatakse otse pleieri real — eraldi akent enam ei ole.",
       format: "Helifaili vorming", behavior: "Käitumine",
       formatDescOpus: "Kõige väiksem fail sama kvaliteedi juures. Hea muusika ja andmeliikluse säästmiseks, aga mõned vanad pleierid ei loe seda.",
       formatDescMp3: "Kõige ühilduvam valik: töötab peaaegu kõikjal. Sama kvaliteedi juures veidi suurem kui Opus — vali, kui vajad maksimaalset seadmete tuge.",
@@ -470,17 +455,13 @@ export function initContext(P) {
       remixNoTrack: "Starte zuerst einen Titel", remixNoFx: "Aktiviere mindestens einen Effekt",
       remixError: "Der Remix konnte nicht verarbeitet werden",
       remixUnsupported: "Das Format {format} ist in diesem Browser nicht verfügbar — wähle WAV oder FLAC",
-      position: "Titelposition", volume: "Lautstärke", engineUi: "Position (AmplitudeJS)",
-      playPause: "Abspielen/Pause", amplitudeVolume: "Lautstärke (AmplitudeJS)",
+      position: "Titelposition", volume: "Lautstärke",
       settingsHint: "Der Player ist universell: Engine und Verhalten werden hier gewählt und siteweit gespeichert.",
       engine: "Wiedergabe-Engine",
       engineHtml5: "HTML5 (im Browser eingebaut)", engineWavesurfer: "WaveSurfer.js (Wellenform)",
       enginePeaks: "Peaks.js (Wellenform)", engineHowler: "Howler.js (Audio + Livesignal)",
-      engineWaviz: "Waviz (Visualisierung)", engineMediaelement: "MediaElement.js (Oberfläche)",
-      engineAmplitude: "AmplitudeJS (Oberfläche)", engineAplayer: "APlayer (Oberfläche)",
-      engineJplayer: "jPlayer (Oberfläche)",
+      engineWaviz: "Waviz (Visualisierung)",
       engineDefaultHint: "Standardmäßig wird WaveSurfer.js verwendet, wenn JavaScript und die nötigen Browser-APIs verfügbar sind; bei einem Ladefehler übernimmt HTML5. Eine hier getroffene Wahl wird gespeichert.",
-      engineUiHint: "Die Bedienelemente der gewählten Bibliothek erscheinen direkt in der Playerleiste — ein eigenes Fenster gibt es nicht mehr.",
       format: "Audioformat", behavior: "Verhalten",
       formatDescOpus: "Die kleinste Datei bei gleicher Qualität. Gut für Musik und sparsamen Datentransfer, aber nicht alle alten Player können es lesen.",
       formatDescMp3: "Das kompatibelste Format: läuft fast überall. Bei gleicher Qualität etwas größer als Opus — sinnvoll für möglichst viele Geräte.",
@@ -620,56 +601,12 @@ export function initContext(P) {
         <div class="player-waveform" id="playerWaveform" hidden></div>
         <p class="fx-render-status" data-fx-status hidden>${P.pt("effectReady")}</p>
       </div>
-      <!-- Libraries that draw their own controls live directly in this row,
-           next to the native seek bar / waveform — never in a panel above it. -->
+      <!-- Howler has no controls of its own, so its live analyser uses this
+           slot next to the native seek bar / waveform. -->
       <div class="player-engine-ui" id="playerEngineUi" hidden>
         <div class="engine-ui-view" data-engine-view="howler" hidden>
           <canvas class="lab-analyser" id="labAnalyser" width="640" height="56" aria-hidden="true"></canvas>
           <span class="lab-analyser-level" id="labAnalyserLevel">0%</span>
-        </div>
-        <div class="engine-ui-view" data-engine-view="mediaelement" hidden>
-          <div class="lab-mediaelement" id="labMediaElement"></div>
-        </div>
-        <div class="engine-ui-view" data-engine-view="amplitude" hidden>
-          <div class="lab-amplitude">
-            <span class="lab-amplitude-cover" data-amplitude-song-info="cover_art_url"></span>
-            <div class="lab-amplitude-info">
-              <span class="lab-amplitude-title" data-amplitude-song-info="name">—</span>
-              <span class="lab-amplitude-artist" data-amplitude-song-info="artist">zqwy · AmplitudeJS</span>
-            </div>
-            <input class="amplitude-song-slider" type="range" min="0" max="100" value="0" aria-label="${P.pt("engineUi")}" data-player-i18n-aria-label="engineUi">
-            <button class="amplitude-play-pause lab-amplitude-play" type="button" aria-label="${P.pt("playPause")}" data-player-i18n-aria-label="playPause">▶</button>
-            <span class="amplitude-current-time">0:00</span>
-            <span class="lab-amplitude-sep">/</span>
-            <span class="amplitude-duration-time">0:00</span>
-            <input class="amplitude-volume-slider" type="range" min="0" max="100" value="100" aria-label="${P.pt("amplitudeVolume")}" data-player-i18n-aria-label="amplitudeVolume">
-          </div>
-        </div>
-        <div class="engine-ui-view" data-engine-view="aplayer" hidden>
-          <div class="lab-aplayer" id="labAPlayer"></div>
-        </div>
-        <div class="engine-ui-view" data-engine-view="jplayer" hidden>
-          <div class="lab-jplayer" id="labJPlayer">
-            <div class="jp-jplayer" id="labJPlayerMedia"></div>
-            <div id="jp_container_1" class="jp-audio jp-type-single" role="application" aria-label="jPlayer">
-              <div class="jp-gui jp-interface">
-                <div class="jp-controls">
-                  <button class="jp-play" type="button" tabindex="0">play</button>
-                  <button class="jp-pause" type="button" tabindex="0">pause</button>
-                  <button class="jp-stop" type="button" tabindex="0">stop</button>
-                  <button class="jp-mute" type="button" tabindex="0" title="mute">mute</button>
-                  <button class="jp-unmute" type="button" tabindex="0" title="unmute">unmute</button>
-                </div>
-                <div class="jp-progress"><div class="jp-seek-bar"><div class="jp-play-bar"></div></div></div>
-                <div class="jp-volume-bar"><div class="jp-volume-bar-value"></div></div>
-                <div class="jp-time-holder">
-                  <div class="jp-current-time" role="timer" aria-label="time">&nbsp;</div>
-                  <div class="jp-duration" role="timer" aria-label="duration">&nbsp;</div>
-                </div>
-              </div>
-              <div class="jp-title" aria-label="title"></div>
-            </div>
-          </div>
         </div>
       </div>
       <span class="player-time" id="playerDuration">0:00</span>
@@ -892,10 +829,6 @@ export function initContext(P) {
   P.peaks = null;
   P.howl = null;
   P.waviz = null;
-  P.mediaElementWrapper = null;
-  P.aplayer = null;
-  P.aplayerHost = null;
-  P.jplayerHost = null;
   P.wavizCanvas = null;
   P.wavizPlayHandler = null;
   P.wavizPauseHandler = null;
@@ -959,12 +892,6 @@ export function initContext(P) {
   P.peaksScriptPromise = null;
   P.howlerScriptPromise = null;
   P.wavizScriptPromise = null;
-  P.mediaElementScriptPromise = null;
-  P.amplitudeScriptPromise = null;
-  P.aplayerScriptPromise = null;
-  P.jqueryScriptPromise = null;
-  P.jplayerScriptPromise = null;
-  P.loadedEngineCss = new Set();
   P.labRaf = 0;
   P.labNode = null;
   P.labGain = null;
@@ -973,13 +900,11 @@ export function initContext(P) {
   P.incomingFadeActive = 0;
 
   /* ---------- engine-owned UI inside the player ----------
-   * MediaElement.js, AmplitudeJS, APlayer and jPlayer render their own controls.
-   * Those controls are placed in the same seek row as WaveSurfer's waveform —
-   * there is no second floating interface above the main player. Howler has no
-   * DOM UI of its own, so its live analyser uses that same slot.
+   * Howler has no DOM UI of its own, so its live analyser occupies the same
+   * seek row as WaveSurfer's waveform — never a second floating interface.
    */
 
-  P.ENGINE_UI = new Set(["howler", "mediaelement", "amplitude", "aplayer", "jplayer"]);
+  P.ENGINE_UI = new Set(["howler"]);
 
   P.shareStatusTimers = new WeakMap();
 

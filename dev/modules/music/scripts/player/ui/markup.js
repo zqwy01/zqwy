@@ -39,13 +39,8 @@ export function install(P) {
       <option value="peaks" data-player-i18n="enginePeaks">${P.pt("enginePeaks")}</option>
       <option value="howler" data-player-i18n="engineHowler">${P.pt("engineHowler")}</option>
       <option value="waviz" data-player-i18n="engineWaviz">${P.pt("engineWaviz")}</option>
-      <option value="mediaelement" data-player-i18n="engineMediaelement">${P.pt("engineMediaelement")}</option>
-      <option value="amplitude" data-player-i18n="engineAmplitude">${P.pt("engineAmplitude")}</option>
-      <option value="aplayer" data-player-i18n="engineAplayer">${P.pt("engineAplayer")}</option>
-      <option value="jplayer" data-player-i18n="engineJplayer">${P.pt("engineJplayer")}</option>
     </select>
     <p class="player-settings-hint" data-player-i18n="engineDefaultHint">${P.pt("engineDefaultHint")}</p>
-    <p class="player-settings-hint" data-player-i18n="engineUiHint">${P.pt("engineUiHint")}</p>
   </div>
   <div class="settings-field">
     <label class="settings-label" for="playerFormatSelect" data-player-i18n="format">${P.pt("format")}</label>

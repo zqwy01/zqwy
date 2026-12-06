@@ -22,7 +22,7 @@ function loadGroup(name, specs) {
 
 export function ensureFxUi(P) { return loadGroup("fxUi", ["./ui/fx.js"]); }
 export function ensureEncoders(P) { return loadGroup("encoders", ["./audio/encoders/wav.js", "./audio/encoders/flac.js", "./audio/encoders/media.js"]); }
-export function ensureEngines(P) { return loadGroup("engines", ["./engines/wavesurfer.js", "./engines/peaks.js", "./engines/howler.js", "./engines/waviz.js", "./engines/mediaelement.js", "./engines/amplitude.js", "./engines/aplayer.js", "./engines/jplayer.js"]); }
+export function ensureEngines(P) { return loadGroup("engines", ["./engines/wavesurfer.js", "./engines/peaks.js", "./engines/howler.js", "./engines/waviz.js"]); }
 export function ensureRemix(P) { return loadGroup("remix", ["./remix.js"]); }
 
 // Eager modules call these names as if the functions were always there.
@@ -47,7 +47,7 @@ for (const name of fxUiNames) {
 for (const name of ["encodeWav", "encodeFlac", "encodeWithMediaRecorder", "recorderMime", "decodeUrlToBuffer"]) {
   P[name] = later(name, ensureEncoders);
 }
-for (const name of ["createWaveSurfer", "createPeaks", "createHowler", "createWaviz", "createMediaElement", "createAmplitude", "createAPlayer", "createJPlayer"]) {
+for (const name of ["createWaveSurfer", "createPeaks", "createHowler", "createWaviz"]) {
   P[name] = later(name, ensureEngines);
 }
 for (const name of ["showRemixMessage", "rememberRemixUrl", "remixBaseName", "downloadBlob", "bakeRemixNow", "remixExtension", "saveRemix", "loadRemixFile"]) {

@@ -5,22 +5,8 @@ import { P } from "../context.js";
 export function install(P) {
 
 
-  function loadEngineCss(file, key) {
-    if (P.loadedEngineCss.has(key)) return;
-    P.loadedEngineCss.add(key);
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.dataset.engineCss = key;
-    link.href = P.VENDOR_BASE ? `${P.VENDOR_BASE}${file}` : `${P.basePrefix()}scripts/vendor/${file}`;
-    document.head.appendChild(link);
-  }
-
   function showEngineUi(engine) {
     if (!P.engineUi || !P.ENGINE_UI.has(engine)) return false;
-    if (engine === "aplayer") P.loadEngineCss("aplayer.min.css", "aplayer");
-    else if (engine === "mediaelement") P.loadEngineCss("mediaelementplayer.min.css", "mediaelement");
-    else if (engine === "jplayer") P.loadEngineCss("jplayer.blue.monday.min.css", "jplayer");
-
     P.engineUi.hidden = false;
     P.engineUi.querySelectorAll("[data-engine-view]").forEach((view) => {
       view.hidden = view.dataset.engineView !== engine;
@@ -145,38 +131,5 @@ export function install(P) {
     if (typeof ns === "function") return ns;
     return ns && (typeof ns.Waviz === "function" ? ns.Waviz : ns.default);
   }
-
-  function loadMediaElementScript() {
-    if (window.MediaElement) return Promise.resolve();
-    if (!P.mediaElementScriptPromise) {
-      P.mediaElementScriptPromise = P.injectVendorScript("mediaelement-and-player.min.js");
-    }
-    return P.mediaElementScriptPromise;
-  }
-
-  function loadAmplitudeScript() {
-    if (window.Amplitude) return Promise.resolve();
-    if (!P.amplitudeScriptPromise) P.amplitudeScriptPromise = P.injectVendorScript("amplitude.min.js");
-    return P.amplitudeScriptPromise;
-  }
-
-  function loadAPlayerScript() {
-    if (window.APlayer) return Promise.resolve();
-    if (!P.aplayerScriptPromise) P.aplayerScriptPromise = P.injectVendorScript("aplayer.min.js");
-    return P.aplayerScriptPromise;
-  }
-
-  // jPlayer is a jQuery plugin, and the pinned jQuery 2 build keeps the old
-  // .bind()/.unbind() API that jPlayer 2.9.2 was written against.
-  function loadJPlayerScript() {
-    const ensureJQuery = window.jQuery
-      ? Promise.resolve()
-      : (P.jqueryScriptPromise || (P.jqueryScriptPromise = P.injectVendorScript("jquery.min.js")));
-    return ensureJQuery.then(() => {
-      if (window.jQuery?.fn?.jPlayer) return;
-      if (!P.jplayerScriptPromise) P.jplayerScriptPromise = P.injectVendorScript("jquery.jplayer.min.js");
-      return P.jplayerScriptPromise;
-    });
-  }
-  Object.assign(P, { loadEngineCss, showEngineUi, hideEngineUi, stopHowlerAnalyser, startHowlerAnalyser, injectVendorScript, loadWaveSurferScript, loadPeaksScript, loadHowlerScript, loadWavizScript, wavizConstructor, loadMediaElementScript, loadAmplitudeScript, loadAPlayerScript, loadJPlayerScript });
+  Object.assign(P, { showEngineUi, hideEngineUi, stopHowlerAnalyser, startHowlerAnalyser, injectVendorScript, loadWaveSurferScript, loadPeaksScript, loadHowlerScript, loadWavizScript, wavizConstructor });
 }

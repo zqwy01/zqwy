@@ -3,8 +3,8 @@
  * Lives outside .page-content, so SPA navigation never destroys it: switching
  * between links, music and any future catalog page keeps playback running.
  * The engine is switchable — native HTML5 audio, WaveSurfer.js, Peaks.js,
- * Howler.js, Waviz, MediaElement.js, AmplitudeJS, APlayer and jPlayer — and all
- * settings are saved site-wide. The audio format (.opus/.mp3/.wav/.flac) is a
+ * Howler.js and Waviz — and all settings are saved site-wide. The audio format
+ * (.opus/.mp3/.wav/.flac) is a
  * separate setting. Every engine drives the same <audio> element, so playback,
  * seeking, volume and Media Session stay identical across the site. Track
  * switches fade a temporary copy of the outgoing element through a Web Audio

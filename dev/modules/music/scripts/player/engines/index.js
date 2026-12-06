@@ -29,10 +29,6 @@ export function install(P) {
       case "peaks": return P.createPeaks(url, startAt, autoplay);
       case "howler": return P.createHowler(url, startAt, autoplay);
       case "waviz": return P.createWaviz(url, startAt, autoplay);
-      case "mediaelement": return P.createMediaElement(url, startAt, autoplay);
-      case "amplitude": return P.createAmplitude(url, startAt, autoplay);
-      case "aplayer": return P.createAPlayer(url, startAt, autoplay);
-      case "jplayer": return P.createJPlayer(url, startAt, autoplay);
       default:
         P.hideWaveMode();
         P.audio.src = url;

@@ -39,15 +39,7 @@
 | `dev/scripts/vendor/peaks.min.js` | локальная копия Peaks.js для одного из движков плеера | **нет, библиотека** |
 | `dev/scripts/vendor/howler.min.js` | локальная копия Howler.js 2.2.4 (движок аудио) | **нет, библиотека** |
 | `dev/scripts/vendor/waviz.min.js` | локальная копия Waviz 1.0.0 (визуализация Web Audio) | **нет, библиотека** |
-| `dev/scripts/vendor/mediaelement-and-player.min.js` | локальная копия MediaElement.js 7.1.0 | **нет, библиотека** |
-| `dev/scripts/vendor/amplitude.min.js` | локальная копия AmplitudeJS 5.3.2 | **нет, библиотека** |
-| `dev/scripts/vendor/aplayer.min.js` | локальная копия APlayer 1.10.1 | **нет, библиотека** |
-| `dev/scripts/vendor/jquery.min.js` | локальная копия jQuery 2.2.4 (зависимость jPlayer) | **нет, библиотека** |
-| `dev/scripts/vendor/jquery.jplayer.min.js` | локальная копия jPlayer 2.9.2 | **нет, библиотека** |
-| `dev/scripts/vendor/aplayer.min.css` | стили APlayer для видимого интерфейса движка | **нет, библиотека** |
-| `dev/scripts/vendor/mediaelementplayer.min.css` | стили MediaElement.js для видимого интерфейса движка | **нет, библиотека** |
-| `dev/scripts/vendor/jplayer.blue.monday.min.css` | скин jPlayer blue.monday | **нет, библиотека** |
-| `dev/scripts/vendor/image/jplayer.blue.monday.*` | изображения скина jPlayer | **нет, библиотека** |
+| `dev/scripts/vendor/jquery.min.js` | локальная копия jQuery 2.2.4 (зависимость JointJS) | **нет, библиотека** |
 | `src/covers/` | только сжатые `.webp`-обложки для сайта | **нет, генерируются** |
 | `src/notes/` | исходники заметок для режима `modules/wiki/zqwy` (`.md`, а также `.txt`/без расширения — конвертируются в `.md` при сборке) | **да, markdown** |
 | `src/` | аудио, шрифты, иконки и прочие данные | **нет, данные** |
@@ -1002,11 +994,9 @@ SPA-переходы и плеер.
   служебные параметры `player`, `album`, `track` и `t` убираются из адреса.
   Если буфер обмена недоступен, ссылка показывается в поле для ручного
   копирования. Ссылка работает и через SPA-переходы сайта.
-- Рядом с шестерёнкой есть кнопка «Интерфейс движка»: она показывает панель
-  с реальными элементами управления выбранной библиотеки. Для Howler,
-  MediaElement.js, AmplitudeJS, APlayer и jPlayer панель открывается
-  автоматически; для HTML5, WaveSurfer, Peaks и Waviz она закрывается, чтобы
-  не мешать волне. Кнопка, крестик и `Esc` закрывают панель вручную.
+- У движка Howler в строке плеера показывается живой анализатор сигнала
+  (`#labAnalyser`); у остальных движков (HTML5, WaveSurfer, Peaks, Waviz) эта
+  область скрыта, чтобы не мешать волне.
 
 ### Движки воспроизведения
 
@@ -1014,19 +1004,14 @@ SPA-переходы и плеер.
 (`<select data-player-setting="engine">` и `<select data-player-setting="format">`)
 вместо прежних групп радио-кнопок (`.opus / .mp3 / .wav / .flac`).
 
-У пяти библиотек, которые раньше работали «за кадром», теперь есть видимый
-**«Интерфейс движка»** (`#engineLab`). Кнопка-монитор рядом с шестерёнкой
-открывает панель вручную; при выборе Howler, MediaElement.js, AmplitudeJS,
-APlayer или jPlayer она открывается сама (в том числе после восстановления
-движка из `localStorage`). Закрыть её можно той же кнопкой, крестиком или
-`Esc`. Стили APlayer, MediaElement.js и скин jPlayer подгружаются лениво из
-`dev/scripts/vendor/`, AmplitudeJS оформлен в `modules/music/styles/player.css`. Все интерфейсы
-управляют тем же общим `<audio>`, поэтому очередь, Media Session и горячие
-клавиши не ломаются.
+Доступны пять движков: HTML5, WaveSurfer.js, Peaks.js, Howler.js и Waviz.
+Все они управляют тем же общим `<audio>`, поэтому очередь, Media Session и
+горячие клавиши не ломаются. Видимый интерфейс есть только у Howler — это
+живой анализатор сигнала в строке плеера.
 
 - **HTML5 (браузер)** — запасной движок: включается, если JavaScript или API,
   нужные WaveSurfer, недоступны, а также если библиотека не загрузилась. При
-  переключении на него панель интерфейса движка закрывается.
+  переключении на него анализатор Howler скрывается.
 - **WaveSurfer.js (форма волны)** — движок по умолчанию, когда JavaScript
   работает (проверяются `Promise`, `fetch`, `requestAnimationFrame` и 2D-canvas).
   Подключается лениво из `dev/scripts/vendor/wavesurfer.min.js`; вместо ползунка
@@ -1052,30 +1037,6 @@ APlayer или jPlayer она открывается сама (в том чис�
   Waviz рисует живую линию через Web Audio (`simpleLine`) во время
   воспроизведения и останавливается на паузе. `AudioContext` общий с Peaks,
   `MediaElementSource` для `<audio>` создаётся один раз и переиспользуется.
-- **MediaElement.js (интерфейс)** — `dev/scripts/vendor/mediaelement-and-player.min.js`
-  (`mediaelement@7.1.0`) + `dev/scripts/vendor/mediaelementplayer.min.css`. Библиотека
-  один раз оборачивает общий `<audio>` настоящим `MediaElementPlayer`, а его
-  контейнер `.mejs__container` с кнопками, прогрессом и громкостью переносится
-  в `#labMediaElement`. Поэтому видны именно родные элементы управления
-  MediaElement.js, а не пустая обёртка.
-- **AmplitudeJS (интерфейс)** — `dev/scripts/vendor/amplitude.min.js`
-  (`amplitudejs@5.3.2`). Разметка в `#engineLab` (`amplitude-play-pause`,
-  `amplitude-current-time`, `amplitude-duration-time`, `amplitude-song-slider`,
-  `amplitude-volume-slider`, `data-amplitude-song-info`) существует до вызова
-  `Amplitude.init()`, поэтому библиотека привязывается к ней сама. Конфиг
-  указывает на общий `<audio>`, а собственные обработчики Amplitude остаются
-  на приватном элементе и не мешают очереди zqwy.
-- **APlayer (интерфейс)** — `dev/scripts/vendor/aplayer.min.js` (`aplayer@1.10.1`) +
-  `dev/scripts/vendor/aplayer.min.css`. Экземпляр создаётся прямо в `#labAPlayer` и
-  показывает свою обложку, название, список и кнопки; на время конструктора
-  `document.createElement('audio')` возвращает общий элемент, поэтому APlayer
-  управляет именно им.
-- **jPlayer (интерфейс)** — `dev/scripts/vendor/jquery.jplayer.min.js` (`jPlayer@2.9.2`)
-  вместе с закреплённым `dev/scripts/vendor/jquery.min.js` (jQuery 2.2.4),
-  `jplayer.blue.monday.min.css` и изображениями скина. В `#labJPlayer` лежит
-  стандартная разметка jPlayer (`jp-play`, `jp-seek-bar`, `jp-volume-bar`,
-  `jp-current-time`, `jp-duration`), а плагин получает общий `<audio>` тем же
-  приёмом с `createElement`. jQuery и jPlayer загружаются лениво.
 
 **Двойной клик по волне WaveSurfer** ставит трек на паузу, второй двойной
 клик снимает её. Обработчик `dblclick` живёт на `#playerWaveform` и снимается
@@ -1195,9 +1156,9 @@ lossless без сглаживания; остальные — lossy WebP qualit
   подсветка за курсором на страницах `links` и `game` и на строках
   `.music-track`.
 - `modules/music/scripts/player.js` + `modules/music/scripts/player/` — глобальный постоянный плеер
-  на ES-модулях: девять движков (HTML5, WaveSurfer, Peaks, Howler, Waviz,
-  MediaElement.js, AmplitudeJS, APlayer, jPlayer), видимый «Интерфейс движка»,
-  компактный `<select>`, переключение форматов, настройки, Media Session, API
+  на ES-модулях: пять движков (HTML5, WaveSurfer, Peaks, Howler, Waviz),
+  анализатор Howler в строке плеера, компактный `<select>`, переключение форматов,
+  настройки, Media Session, API
   `window.zqwyPlayer`. Остальные страничные скрипты тоже разбиты на ES-модули;
   `transition.js` сохраняет `type="module"` при SPA-загрузке.
 - `modules/links/index.html` — страница со всеми ссылками; эмодзи заменены на
@@ -1236,8 +1197,8 @@ lossless без сглаживания; остальные — lossy WebP qualit
 - `modules/radio/styles/radio.css` — стили отдельной страницы радио: состояние эфира,
   прогресс, программа и `.is-active`-строка текущего трека.
 - `modules/music/styles/player.css` — стили плеера, анимация выполнения снизу, поповер
-  настроек и панель очереди с раскрытием вниз, компактный `select`, панель
-  «Интерфейс движка», форма волны.
+  настроек и панель очереди с раскрытием вниз, компактный `select`, анализатор
+  Howler, форма волны.
 - `modules/music/scripts/music.js` + `modules/music/scripts/page/` — каталог релизов/треков, три режима просмотра,
   полноэкранный режим релизов с сохранением выбранного вида, FLIP-анимация
   изменения размеров, измерение ширины колонки по самому длинному названию,
@@ -1245,13 +1206,8 @@ lossless без сглаживания; остальные — lossy WebP qualit
   кнопка добавления в очередь, лайтбокс обложки, синхронизация с плеером.
 - `scripts/vendor/wavesurfer.min.js` — локальная библиотека WaveSurfer.js.
 - `scripts/vendor/peaks.min.js` — локальная библиотека Peaks.js.
-- `scripts/vendor/howler.min.js`, `scripts/vendor/waviz.min.js`, `scripts/vendor/mediaelement-and-player.min.js`,
-  `scripts/vendor/amplitude.min.js`, `scripts/vendor/aplayer.min.js`, `scripts/vendor/jquery.min.js`,
-  `scripts/vendor/jquery.jplayer.min.js` — локальные библиотеки остальных движков.
-- `scripts/vendor/aplayer.min.css`, `scripts/vendor/mediaelementplayer.min.css`,
-  `scripts/vendor/jplayer.blue.monday.min.css`, `scripts/vendor/image/jplayer.blue.monday.*`
-  — стили и изображения для видимых интерфейсов APlayer, MediaElement.js и
-  jPlayer.
+- `scripts/vendor/howler.min.js`, `scripts/vendor/waviz.min.js` — локальные
+  библиотеки движков Howler и Waviz.
 - `src/icons/favicon.ico` — иконка/логотип кнопки.
 - `data/search-index.json` — сгенерированный индекс поиска
   (создаётся `npm run index` / `npm run build`).

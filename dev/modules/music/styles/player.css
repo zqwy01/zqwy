@@ -381,8 +381,7 @@
   to { background-position: -200% 0; }
 }
 
-/* Engine-owned controls (MediaElement.js, AmplitudeJS, APlayer, jPlayer) and
-   Howler's analyser live in this same row instead of a separate overlay. */
+/* Howler's analyser lives in this same row instead of a separate overlay. */
 .player-engine-ui {
   display: flex;
   flex: 1 1 auto;
@@ -418,9 +417,6 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
-.lab-mediaelement { flex: 1 1 auto; width: 100%; min-width: 0; }
-.lab-mediaelement .mejs__container { width: 100%; }
-
 .player-extra { display: flex; align-items: center; gap: 4px; }
 .player-queue-toggle { position: relative; }
 .player-queue-count {
@@ -863,48 +859,6 @@ body.has-player.has-waveform #playerSettings .player-settings-mount {
   .fade-controls { grid-template-columns: 1fr; }
   .fade-range { max-width: none; }
 }
-
-/* --- engine-owned controls mounted inside the player row --- */
-.lab-amplitude {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-width: 0;
-}
-.lab-amplitude-cover {
-  flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--bg) center / cover no-repeat;
-  color: var(--muted);
-}
-.lab-amplitude-cover:empty::before { content: "♪"; display: flex; align-items: center; justify-content: center; height: 100%; font-size: var(--fs-lg); }
-.lab-amplitude-info { display: flex; flex: 0 1 130px; flex-direction: column; gap: 1px; min-width: 0; }
-.lab-amplitude-title { overflow: hidden; font-size: var(--fs-sm); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.lab-amplitude-artist { overflow: hidden; color: var(--muted); font-size: var(--fs-xs); text-overflow: ellipsis; white-space: nowrap; }
-.lab-amplitude input[type="range"] { flex: 1 1 70px; width: auto; min-width: 40px; accent-color: var(--text); cursor: pointer; }
-.lab-amplitude-play {
-  flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--text);
-  color: var(--bg);
-  font-size: var(--fs-sm);
-  cursor: pointer;
-}
-.lab-amplitude-sep { color: var(--muted); }
-.lab-amplitude .amplitude-current-time,
-.lab-amplitude .amplitude-duration-time { min-width: 30px; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
-.lab-aplayer { width: 100%; min-width: 0; }
-.lab-aplayer .aplayer { margin: 0; box-shadow: none; }
-.lab-jplayer { width: 100%; min-width: 0; }
-.lab-jplayer .jp-audio { max-width: 100%; transform: scale(0.82); transform-origin: left center; }
 
 @media (max-width: 900px) {
   .player-volume { width: 70px; }

@@ -5,32 +5,6 @@ import { P } from "../context.js";
 export function install(P) {
 
 
-  function rememberAudioDom() {
-    return { parent: P.audio.parentNode, next: P.audio.nextSibling };
-  }
-
-  // APlayer and jPlayer create their own <audio> with document.createElement.
-  // Handing them the shared element keeps one source of truth for playback;
-  // the element is moved back into the player bar once the library is built.
-  function withSharedAudioElement(factory) {
-    const original = document.createElement;
-    document.createElement = function (tagName, options) {
-      if (String(tagName).toLowerCase() === "audio") return P.audio;
-      return original.call(document, tagName, options);
-    };
-    try { return factory(); } finally { document.createElement = original; }
-  }
-
-  function restoreAudioDom(position) {
-    if (!position?.parent) return;
-    if (P.audio.parentNode === position.parent && P.audio.nextSibling === position.next) return;
-    if (position.next && position.next.parentNode === position.parent) {
-      position.parent.insertBefore(P.audio, position.next);
-    } else {
-      position.parent.appendChild(P.audio);
-    }
-  }
-
   // One AudioContext is shared by Peaks and Waviz. Browsers allow only one
   // MediaElementSource per element per context, so cache the node too.
   function sharedAudioContext() {
@@ -105,29 +79,7 @@ export function install(P) {
     P.wavizCanvas = null;
   }
 
-  // Some engines keep native listeners on the shared <audio> even after a
-  // switch. Pause them while their engine is still current so they cannot
-  // fight the next engine for control of the same element.
-  function pauseExternalEngines() {
-    if (P.state.engine === "amplitude" && window.Amplitude) {
-      try { window.Amplitude.pause(); } catch {}
-      // Detach Amplitude from the shared element; its next init creates a new
-      // private Audio internally, so no stale callbacks remain on ours.
-      try { window.Amplitude.getConfig().audio = new Audio(); } catch {}
-    }
-    if (P.state.engine === "aplayer" && P.aplayer) {
-      try { P.aplayer.pause(); } catch {}
-    }
-    if (P.state.engine === "mediaelement" && P.mediaElementWrapper) {
-      try { P.mediaElementWrapper.pause(); } catch {}
-    }
-    if (P.state.engine === "jplayer" && P.jplayerHost && window.jQuery) {
-      try { window.jQuery(P.$("labJPlayerMedia")).jPlayer("pause"); } catch {}
-    }
-  }
-
   function destroyWaveforms() {
-    P.pauseExternalEngines();
     P.waveform?.removeEventListener("dblclick", P.handleWaveDoubleClick);
     if (P.waveSurferBarSync) {
       window.removeEventListener("resize", P.waveSurferBarSync);
@@ -146,5 +98,5 @@ export function install(P) {
     P.waveform?.replaceChildren();
     P.hideEngineUi();
   }
-  Object.assign(P, { rememberAudioDom, withSharedAudioElement, restoreAudioDom, sharedAudioContext, ensureMainGain, destroyHowl, destroyWaviz, pauseExternalEngines, destroyWaveforms });
+  Object.assign(P, { sharedAudioContext, ensureMainGain, destroyHowl, destroyWaviz, destroyWaveforms });
 }

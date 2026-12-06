@@ -175,20 +175,7 @@ export function install(P) {
     if (P.state.engine === "howler" && P.howl) {
       try { P.howl.play(); return; } catch {}
     }
-    if (P.state.engine === "amplitude" && window.Amplitude) {
-      try { window.Amplitude.play(); return; } catch {}
-    }
-    if (P.state.engine === "aplayer" && P.aplayer) {
-      try { P.aplayer.play(); return; } catch {}
-    }
-    if (P.state.engine === "jplayer" && P.jplayerHost && window.jQuery) {
-      try { window.jQuery(P.$("labJPlayerMedia")).jPlayer("play"); return; } catch {}
-    }
-    let result;
-    if (P.state.engine === "mediaelement" && P.mediaElementWrapper) {
-      try { result = P.mediaElementWrapper.play(); } catch {}
-    }
-    if (!result) result = P.audio.play();
+    const result = P.audio.play();
     if (result && typeof result.catch === "function") result.catch(() => {});
   }
 
@@ -198,18 +185,6 @@ export function install(P) {
     P.stopFades();
     if (P.state.engine === "howler" && P.howl) {
       try { P.howl.pause(); return; } catch {}
-    }
-    if (P.state.engine === "amplitude" && window.Amplitude) {
-      try { window.Amplitude.pause(); return; } catch {}
-    }
-    if (P.state.engine === "aplayer" && P.aplayer) {
-      try { P.aplayer.pause(); return; } catch {}
-    }
-    if (P.state.engine === "jplayer" && P.jplayerHost && window.jQuery) {
-      try { window.jQuery(P.$("labJPlayerMedia")).jPlayer("pause"); return; } catch {}
-    }
-    if (P.state.engine === "mediaelement" && P.mediaElementWrapper) {
-      try { P.mediaElementWrapper.pause(); return; } catch {}
     }
     P.audio.pause();
   }

@@ -1570,6 +1570,7 @@ body.menu-is-open .page-content > :not(#menuButtonContainer):not(.site-menu-over
 @media (prefers-reduced-motion: reduce) {
   html.zqwy-motion .page-content.page-entering > :not(#menuButtonContainer),
   html.zqwy-motion.page-leaving .page-content > :not(#menuButtonContainer) { animation-duration: 0.2s; }
+  html.zqwy-motion.page-returning-logo.page-leaving .page-content > :not(#menuButtonContainer) { animation-duration: 0.2s; }
   body.menu-is-open .page-content > :not(#menuButtonContainer):not(.site-menu-overlay) {
     animation-duration: 0.2s;
   }

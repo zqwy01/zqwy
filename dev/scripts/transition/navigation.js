@@ -30,6 +30,7 @@ export function install(P) {
 
     let loaderTimer = 0;
     let loaderShown = false;
+    let returnMenuOpened = false;
     loaderTimer = window.setTimeout(() => {
       loaderShown = true;
       P.showLoader();
@@ -38,6 +39,7 @@ export function install(P) {
     // The incoming motion was left on the previous page after a navigation;
     // drop it so the leave animation wins for the outgoing DOM.
     document.querySelector(P.CONTENT)?.classList.remove("page-entering");
+
     P.root.classList.add("page-leaving");
     void document.body.offsetWidth; // let Firefox start the leaving animation
     if (P.leaveMs) await P.sleep(P.leaveMs);
@@ -85,7 +87,9 @@ export function install(P) {
       // moment: the catalog's reveal starts underneath it, and the fader then
       // crossfades into the opening catalog instead of a blank page.
       if (!options.openMenu) P.hideLoader();
-      P.playPageEnter(next);
+      // Returning via logo: home content stays hidden (menu-returning) while the
+      // catalog opens from the logo — no page-enter fade, to avoid a "double" animation.
+      if (!options.openMenu) P.playPageEnter(next);
       window.dispatchEvent(new CustomEvent("zqwy:pagechange", {
         detail: { href: url.href, path: url.pathname, document: doc },
       }));
@@ -100,7 +104,13 @@ export function install(P) {
         window.dispatchEvent(new CustomEvent("zqwy:menuopen", {
           detail: { returning: true },
         }));
-        P.hideLoader();
+        returnMenuOpened = true;
+        // Let menu-open styles paint before removing the loader, so the reveal
+        // is visible underneath the fading cover (no flash of hidden content).
+        requestAnimationFrame(() => {
+          P.hideLoader();
+          P.loaderActive = false;
+        });
       }
     } catch (error) {
       if (timedOut) return;
@@ -110,8 +120,9 @@ export function install(P) {
     } finally {
       stopWatchdog();
       if (loaderTimer) window.clearTimeout(loaderTimer);
-      if (loaderShown) P.hideLoader();
-      P.loaderActive = false;
+      if (loaderShown && !returnMenuOpened) P.hideLoader();
+      P.root.classList.remove("page-leaving");
+      if (!returnMenuOpened) P.loaderActive = false;
       P.navigating = false;
     }
   }}

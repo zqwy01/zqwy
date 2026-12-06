@@ -778,9 +778,6 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
    so hovering anywhere highlights the controls and the title together. */
 .music-track-row {
   position: relative;
-  display: flex;
-  align-items: stretch;
-  gap: 6px;
   min-width: 0;
   /* Extend the hover surface slightly past the left edge of the panel while
      keeping the controls aligned with the album header. The padded edge gives
@@ -789,61 +786,155 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   margin-left: -6px;
   padding-left: 6px;
   border-radius: 12px;
+}
+.music-track-main {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+  border-radius: 12px;
+  background: var(--bg);
   transition: background-color 0.18s ease, box-shadow 0.18s ease;
 }
-.music-track:hover .music-track-row,
-.music-track:focus-within .music-track-row {
+.music-track { z-index: 0; }
+.music-track:hover,
+.music-track:focus-within,
+.music-track.is-bookmarks-open { z-index: 3; }
+.music-track:hover .music-track-main,
+.music-track:focus-within .music-track-main,
+.music-track.is-bookmarks-open .music-track-main {
   background: var(--bg-elevated);
   box-shadow: inset 0 0 0 1px var(--border);
 }
 /* Play/pause stays visible as the primary control. */
 .music-track-controls { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; }
 
-/* Secondary actions (queue / download) are hidden as bookmark-like tabs at the
-   bottom of the row so they don't take layout space. They slide up on hover or
-   keyboard focus, similar to graph bookmark controls. */
-.music-track-bookmarks {
-  position: absolute;
-  right: 10px;
-  bottom: 0;
-  z-index: 2;
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 4px;
-  padding-bottom: 2px;
-  pointer-events: none;
+/* Secondary actions (queue / download) sit below the row as bookmark tabs.
+   They live in a dock under the row: dock height animates so tracks below are
+   pushed down (collision/layout) when tabs are pulled out. The tabs sit behind
+   the main row's solid backing and only a small peek of the handle shows. */
+.music-track-bookmarks-dock {
+  display: flex;
+  justify-content: flex-end;
+  height: 7px; /* only a small pull tab peeks out */
+  padding-right: 12px;
+  overflow: visible;
+  transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.music-track-bookmarks .music-track-queue,
-.music-track-bookmarks .music-track-download {
-  pointer-events: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 7px 7px 2px 2px;
-  opacity: 0;
-  transform: translateY(10px);
+.music-track:hover .music-track-bookmarks-dock,
+.music-track:focus-within .music-track-bookmarks-dock,
+.music-track.is-bookmarks-open .music-track-bookmarks-dock {
+  height: 32px;
+}
+.music-track-bookmarks {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+/* Only the handle peeks out when closed; action buttons stay hidden under the row. */
+.music-track-row .music-track-bookmarks .music-track-bookmark-handle {
+  transform: translateY(calc(-100% + 7px));
   transition:
-    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.16s ease,
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    opacity 0.18s ease;
+}
+.music-track-row .music-track-bookmarks .music-track-queue,
+.music-track-row .music-track-bookmarks .music-track-download {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-100%);
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.18s ease,
     color 0.16s ease,
     border-color 0.16s ease,
     background-color 0.16s ease;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+}
+.music-track:hover .music-track-bookmarks .music-track-bookmark-handle,
+.music-track:focus-within .music-track-bookmarks .music-track-bookmark-handle,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bookmark-handle,
+.music-track:hover .music-track-bookmarks .music-track-queue,
+.music-track:hover .music-track-bookmarks .music-track-download,
+.music-track:focus-within .music-track-bookmarks .music-track-queue,
+.music-track:focus-within .music-track-bookmarks .music-track-download,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-queue,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-download {
+  transform: translateY(0);
 }
 .music-track:hover .music-track-bookmarks .music-track-queue,
 .music-track:hover .music-track-bookmarks .music-track-download,
 .music-track:focus-within .music-track-bookmarks .music-track-queue,
 .music-track:focus-within .music-track-bookmarks .music-track-download,
-.music-track-bookmarks .music-track-queue:focus-visible,
-.music-track-bookmarks .music-track-download:focus-visible {
-  opacity: 1;
-  transform: translateY(0);
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-queue,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-download {
+  opacity: 0.96;
   pointer-events: auto;
 }
-/* Keep the queued marker discoverable even when the row is not hovered. */
+.music-track-row .music-track-bookmarks .music-track-bookmark-handle,
+.music-track-row .music-track-bookmarks .music-track-queue,
+.music-track-row .music-track-bookmarks .music-track-download {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-top: 0;
+  border-radius: 0 0 7px 7px;
+  background: var(--bg-elevated-2);
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.18);
+  transition:
+    color 0.16s ease,
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    opacity 0.18s ease;
+}
+.music-track-row .music-track-bookmarks .music-track-bookmark-handle svg,
+.music-track-row .music-track-bookmarks .music-track-queue svg,
+.music-track-row .music-track-bookmarks .music-track-download svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  transform: none;
+  transition: transform 0.2s ease;
+}
+.music-track-row .music-track-bookmarks .music-track-bookmark-handle {
+  color: var(--muted);
+  background: var(--bg-elevated);
+  align-items: flex-end;
+  padding-bottom: 1px;
+}
+.music-track:hover .music-track-bookmarks .music-track-bookmark-handle,
+.music-track:focus-within .music-track-bookmarks .music-track-bookmark-handle,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bookmark-handle,
+.music-track-row .music-track-bookmarks .music-track-queue:hover,
+.music-track-row .music-track-bookmarks .music-track-download:hover,
+.music-track-row .music-track-bookmarks .music-track-queue:focus-visible,
+.music-track-row .music-track-bookmarks .music-track-download:focus-visible,
+.music-track-row .music-track-bookmarks .music-track-bookmark-handle:hover,
+.music-track-row .music-track-bookmarks .music-track-bookmark-handle:focus-visible {
+  color: var(--text);
+  border-color: var(--focus-border);
+  background: var(--bg-elevated-2);
+}
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bookmark-handle svg {
+  transform: rotate(180deg);
+}
+/* Keep the queued marker discoverable even when tucked away. */
 .music-track.is-queued .music-track-bookmarks .music-track-queue {
+  color: var(--bg);
+  border-color: var(--text);
+  background: var(--text);
   opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
 }
 
 /* Play/pause, queue and download share the same compact control box. */
@@ -984,10 +1075,12 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: clamp(0.8rem, 2.4vw, 0.96rem);
+  line-height: 1.25;
 }
 .music-track-duration {
   color: var(--muted);
-  font-size: var(--fs-sm);
+  font-size: clamp(0.72rem, 2vw, 0.86rem);
   font-variant-numeric: tabular-nums;
 }
 .music-track.is-queued .music-track-queue {
@@ -1359,7 +1452,18 @@ body.cover-lightbox-open { overflow: hidden; }
 @media (max-width: 520px) {
   .album-head { gap: 12px; }
   .album-cover { width: 84px; height: 84px; }
-  .music-track-info { padding: 8px 9px; }
+  .music-track-info { padding: 8px 8px; gap: 8px; }
+  .music-track-title {
+    font-size: clamp(0.76rem, 3.8vw, 0.9rem);
+    line-height: 1.3;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: clip;
+  }
+  .music-track-duration { font-size: 0.72rem; }
   .album-list { max-height: 210px; }
   .album-list.is-list {
     max-height: var(--album-list-max-height, max(210px, calc(100dvh - 360px)));

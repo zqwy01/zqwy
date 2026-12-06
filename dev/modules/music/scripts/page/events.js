@@ -47,6 +47,16 @@ export function bindEvents(P) {
       return;
     }
 
+    // Bookmark handle toggles the hidden queue/download tabs for a track row.
+    const bookmarkHandle = target.closest(".music-track-bookmark-handle");
+    if (bookmarkHandle && P.ui.trackList?.contains(bookmarkHandle)) {
+      const item = bookmarkHandle.closest(".music-track");
+      const open = !item?.classList.contains("is-bookmarks-open");
+      item?.classList.toggle("is-bookmarks-open", open);
+      bookmarkHandle.setAttribute("aria-expanded", String(open));
+      return;
+    }
+
     if (target.closest("[data-cover-close]")) { P.closeCover(); return; }
 
     const copyTrigger = target.closest("[data-cover-copy]");

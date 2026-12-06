@@ -256,9 +256,18 @@ export function install(P) {
       play.appendChild(number);
       controls.append(play);
 
-      // Secondary actions live in a bookmark dock at the bottom of the row.
+      // Secondary actions live in a bookmark dock below the row border.
+      // A small handle lets the user pull the bookmarks out and push them back in.
       const bookmarks = document.createElement("div");
       bookmarks.className = "music-track-bookmarks";
+
+      const handle = document.createElement("button");
+      handle.type = "button";
+      handle.className = "music-track-bookmark-handle";
+      handle.setAttribute("aria-label", P.t("musicTrackActions") || "Actions");
+      handle.setAttribute("aria-expanded", "false");
+      handle.setAttribute("title", P.t("musicTrackActions") || "Actions");
+      handle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7z"/></svg>';
 
       const add = document.createElement("button");
       add.type = "button";
@@ -278,7 +287,7 @@ export function install(P) {
       download.setAttribute("title", P.t("musicDownload"));
       download.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v9.17l3.59-3.58L18 10l-6 6-6-6 1.41-1.41L11 12.17V3zM5 19h14v2H5z"/></svg>';
 
-      bookmarks.append(add, download);
+      bookmarks.append(handle, add, download);
 
       // A separate info button keeps the whole title clickable without making
       // the queue control a child of another button.
@@ -299,7 +308,15 @@ export function install(P) {
         : "—";
 
       info.append(title, duration);
-      row.append(controls, info, bookmarks);
+      const main = document.createElement("div");
+      main.className = "music-track-main";
+      main.append(controls, info);
+
+      const dock = document.createElement("div");
+      dock.className = "music-track-bookmarks-dock";
+      dock.appendChild(bookmarks);
+
+      row.append(main, dock);
       item.appendChild(row);
       fragment.appendChild(item);
     });

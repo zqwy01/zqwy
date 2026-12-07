@@ -64,7 +64,7 @@ export function initContext(P) {
       siteMenu: "Saidi menüü", mainMenu: "Peamenüü",
       catalog: "Kataloog", back: "Tagasi",
       catalogWiki: "wiki", catalogNotesGroup: "märkmed", catalogGame: "mängud", catalogMusic: "muusika",
-      catalogPhoto: "foto", catalogLinks: "lingid", catalogSettings: "seaded",
+      catalogPhoto: "foto", catalogPhotoDraw: "joonista", catalogLinks: "lingid", catalogSettings: "seaded",
       appearance: "Kujundus",
       homeGame: "zqwy — mängud", homeMusic: "zqwy — muusika", homeLinks: "zqwy — lingid",
       catalogMusicPlayer: "pleier", catalogMusicRadio: "raadio",
@@ -272,7 +272,7 @@ export function initContext(P) {
       siteMenu: "Меню сайта", mainMenu: "Основное меню",
       catalog: "Каталог", back: "Назад",
       catalogWiki: "вики", catalogNotesGroup: "заметки", catalogGame: "игры", catalogMusic: "музыка",
-      catalogPhoto: "фото", catalogLinks: "ссылки", catalogSettings: "настройки",
+      catalogPhoto: "фото", catalogPhotoDraw: "рисовать", catalogLinks: "ссылки", catalogSettings: "настройки",
       appearance: "Оформление",
       homeGame: "zqwy — игры", homeMusic: "zqwy — музыка", homeLinks: "zqwy — ссылки",
       catalogMusicPlayer: "плеер", catalogMusicRadio: "радио",
@@ -483,7 +483,7 @@ export function initContext(P) {
       siteMenu: "Site menu", mainMenu: "Main menu",
       catalog: "Catalog", back: "Back",
       catalogWiki: "wiki", catalogNotesGroup: "notes", catalogGame: "games", catalogMusic: "music",
-      catalogPhoto: "photo", catalogLinks: "links", catalogSettings: "settings",
+      catalogPhoto: "photo", catalogPhotoDraw: "draw", catalogLinks: "links", catalogSettings: "settings",
       appearance: "Appearance",
       homeGame: "zqwy — games", homeMusic: "zqwy — music", homeLinks: "zqwy — links",
       catalogMusicPlayer: "player", catalogMusicRadio: "radio",
@@ -691,7 +691,7 @@ export function initContext(P) {
       siteMenu: "Websitemenü", mainMenu: "Hauptmenü",
       catalog: "Katalog", back: "Zurück",
       catalogWiki: "Wiki", catalogNotesGroup: "Notizen", catalogGame: "Spiele", catalogMusic: "Musik",
-      catalogPhoto: "Fotos", catalogLinks: "Links", catalogSettings: "Einstellungen",
+      catalogPhoto: "Fotos", catalogPhotoDraw: "zeichnen", catalogLinks: "Links", catalogSettings: "Einstellungen",
       appearance: "Darstellung",
       homeGame: "zqwy — Spiele", homeMusic: "zqwy — Musik", homeLinks: "zqwy — Links",
       catalogMusicPlayer: "Player", catalogMusicRadio: "Radio",
@@ -885,7 +885,7 @@ export function initContext(P) {
       siteMenu: "Сайтань меню", mainMenu: "Прявт меню",
       catalog: "Каталог", back: "Мекев",
       catalogWiki: "вики", catalogNotesGroup: "сёрмадовкст", catalogGame: "налксемат", catalogMusic: "музыка",
-      catalogPhoto: "фотот", catalogLinks: "сюлмавкст", catalogSettings: "ладямот",
+      catalogPhoto: "фотот", catalogPhotoDraw: "артомс", catalogLinks: "сюлмавкст", catalogSettings: "ладямот",
       appearance: "Аравтома",
       homeGame: "zqwy — налксемат", homeMusic: "zqwy — музыка", homeLinks: "zqwy — сюлмавкст",
       catalogMusicPlayer: "плеер", catalogMusicRadio: "радио",
@@ -1133,11 +1133,10 @@ export function initContext(P) {
 
   P.SEARCH_MODE_KEY = "zqwy.search.mode.v1";
   P.searchMode = "site";
-  P.isMusicScope = () => document.body?.dataset.searchScope === "music" || !!document.querySelector(".music-page");
   P.loadSearchMode = () => {
     try {
       const saved = localStorage.getItem(P.SEARCH_MODE_KEY);
-      return saved === "music" || saved === "site" ? saved : "";
+      return (P.SEARCH_MODES.includes(saved) || saved === "site") ? saved : "";
     } catch { return ""; }
   };
   P.saveSearchMode = (mode) => {

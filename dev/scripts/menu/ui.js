@@ -89,7 +89,9 @@ export function install(P) {
       }
       P.els.modeBookmarks = wrap;
       const scope = P.searchScope();
-      const modes = scope ? [scope] : (P.SEARCH_MODES || ["music","links","games","wiki","settings"]);
+      // All search modes are available in every service; on a scoped page the
+      // matching mode is preselected so the local catalog can still be filtered.
+      const modes = P.SEARCH_MODES || ["music", "links", "games", "wiki", "settings"];
       wrap.replaceChildren();
       for (const mode of modes) {
         const btn = document.createElement("button");
@@ -103,12 +105,10 @@ export function install(P) {
       }
       P.els.modeToggle = P.els.modeToggles[0] || null;
       P.els.form.classList.add("has-mode-toggle");
-      // Entering a scoped app auto-enables its filter mode; main/home defaults to no filters.
       if (scope) {
         P.searchMode = scope;
         P.saveSearchMode(scope);
       } else {
-        // Main menu: mode without filters (visible toggles allow enabling manually).
         P.searchMode = "site";
       }
     } else {
@@ -120,7 +120,7 @@ export function install(P) {
       P.els.form?.classList.remove("has-mode-toggle", "is-music-mode");
     }
     P.syncSearchModeUI();
-    // If landing on a scoped page in scoped mode with a prefilled query, apply it.
+    // If landing on a scoped page with its own mode active, re-apply the filter.
     const scopeNow = P.searchScope();
     if (scopeNow && P.searchMode === scopeNow && P.els.input?.value) {
       P.applyScopedFilter(P.els.input.value, scopeNow);
@@ -326,10 +326,10 @@ export function install(P) {
   function syncSearchModeUI() {
     const scope = P.searchScope();
     const activeMode = (P.searchMode && P.searchMode !== "site") ? P.searchMode : "";
-    const active = !!(activeMode && (!scope || activeMode === scope));
-    // On home (no scope) any selected filter mode is "active" for UI/search.
-    const activeForUi = scope ? (activeMode === scope) : !!activeMode;
+    const activeForUi = !!activeMode;
     const activeMeta = modeMeta(activeMode);
+    // A mode filters the local page only when it matches the current service.
+    const localScoped = !!(scope && activeMode === scope);
 
     if (P.els.form) P.els.form.classList.toggle("is-music-mode", activeForUi);
     if (P.els.modeBookmarks) P.els.modeBookmarks.hidden = false;
@@ -357,9 +357,8 @@ export function install(P) {
       P.els.input.title = title;
       P.els.input.setAttribute("data-i18n-placeholder", activeForUi && activeMeta ? activeMeta.placeholder : "searchPlaceholder");
       P.els.input.setAttribute("data-i18n-title", activeForUi && activeMeta ? activeMeta.title : "searchTitle");
-      // Scoped mode filters local catalog (no site page suggestions).
-      // On home, a selected filter narrows suggestions/results by category but keep suggestions.
-      P.els.input.setAttribute("aria-autocomplete", scope && activeForUi ? "none" : "list");
+      // Local catalog filtering has no site suggestions; cross-service search does.
+      P.els.input.setAttribute("aria-autocomplete", localScoped ? "none" : "list");
     }
     P.updateSearchLayout();
   }
@@ -471,18 +470,10 @@ export function install(P) {
   function setSearchMode(mode, options = {}) {
     const scope = P.searchScope();
     const prev = P.searchMode;
-    let next = "site";
-
-    if (scope) {
-      // On a scoped page only that scope or site is meaningful.
-      next = (mode === scope) ? scope : "site";
-    } else {
-      // On home/menu pages: allow choosing any filter, or turn it off.
-      next = (P.SEARCH_MODES.includes(mode) && mode !== prev) ? mode : "site";
-    }
+    // Toggle the selected mode on/off. Every mode is available on every page.
+    const next = (P.SEARCH_MODES.includes(mode) && mode !== prev) ? mode : "site";
 
     P.searchMode = next;
-    // Persist explicit choice (including site = no filters on home).
     P.saveSearchMode(next);
     P.syncSearchModeUI();
 
@@ -493,7 +484,7 @@ export function install(P) {
       return;
     }
 
-    // Leaving scoped mode on scoped page.
+    // Leaving the current service's local filter restores its full catalog.
     if (scope && prev === scope) P.clearScopedFilter(scope);
 
     if (options.submit === true) {
@@ -515,8 +506,6 @@ export function install(P) {
   }
 
   function toggleSearchMode(mode) {
-    const scope = P.searchScope();
-    const target = scope || mode;
-    if (!target) return;
-    P.setSearchMode(P.searchMode === target ? "site" : target);
+    if (!mode) return;
+    P.setSearchMode(P.searchMode === mode ? "site" : mode);
   }}

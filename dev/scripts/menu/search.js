@@ -2,7 +2,7 @@
 import { prefersReducedMotion } from "../motion.js";
 
 export function install(P) {
-  Object.assign(P, { normalize, synonymMap, haystack, phraseQueries, editDistanceWithin, hayWordMatches, searchTokens, runSearch, findPageMatches, highlightPageHits, normalizeWithMap, wordTokens, buildSearchVariants, textMatchRanges, clearWordHighlights, markTextMatches, updateSearchStatus, activateWordHighlight, buildSuggestionCorpus, suggestionMatches, hideSuggestions, setActiveSuggestion, renderSuggestions, updateSuggestions, chooseSuggestion, renderResults, loadIndex, musicOnlyIndex, performSearch, submitMusicCatalogSearch, submitSiteSearch });
+  Object.assign(P, { normalize, synonymMap, haystack, phraseQueries, editDistanceWithin, hayWordMatches, searchTokens, runSearch, findPageMatches, highlightPageHits, normalizeWithMap, wordTokens, buildSearchVariants, textMatchRanges, clearWordHighlights, markTextMatches, updateSearchStatus, activateWordHighlight, buildSuggestionCorpus, suggestionMatches, hideSuggestions, setActiveSuggestion, renderSuggestions, updateSuggestions, chooseSuggestion, renderResults, loadIndex, musicOnlyIndex, performSearch, submitScopedCatalog, submitMusicCatalogSearch, submitSiteSearch });
 
 
   /* ---------- search: keywords + RU/EN/ET/DE synonyms + tracks ---------- */
@@ -584,8 +584,7 @@ export function install(P) {
     try {
       const index = await P.loadIndex();
       if (seq !== P.suggestionSeq) return;
-      const scope = P.searchScope();
-      const mode = (!scope && P.searchMode && P.searchMode !== "site") ? P.searchMode : "site";
+      const mode = (P.searchMode && P.searchMode !== "site") ? P.searchMode : "site";
       P.renderSuggestions(P.suggestionMatches(index, value, mode));
     } catch {
       if (seq === P.suggestionSeq) P.hideSuggestions();
@@ -700,9 +699,10 @@ export function install(P) {
     if (!P.els.results || !P.els.status) return;
     P.els.results.replaceChildren();
     const scope = P.searchScope();
-    const selectedMode = (!scope && P.searchMode && P.searchMode !== "site") ? P.searchMode : "site";
-    const mode = options.musicMode ? "music" : (options.mode || selectedMode);
+    const activeMode = (P.searchMode && P.searchMode !== "site") ? P.searchMode : "site";
+    const mode = options.musicMode ? "music" : (options.mode || activeMode);
     const filteredMode = (mode && mode !== "site") ? mode : "site";
+    const localScoped = !!(scope && filteredMode === scope);
 
     if (!query) {
       // An empty submit is a deliberate "show me the catalog" action.
@@ -711,10 +711,9 @@ export function install(P) {
       P.lastResultCount = 0;
       P.lastIndexError = false;
       P.els.status.textContent = "";
-      if (filteredMode === "music") { P.submitMusicCatalogSearch(""); return; }
+      if (localScoped) { P.submitScopedCatalog("", scope); return; }
       if (filteredMode !== "site") {
-        // No dedicated page for settings filter; open menu/catalog.
-        P.openMenu();
+        P.submitScopedCatalog("", filteredMode);
         return;
       }
       P.openMenu();
@@ -754,21 +753,39 @@ export function install(P) {
     P.els.resultsArea?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
   }
 
-  function submitMusicCatalogSearch(query) {
+  function submitScopedCatalog(query, scope) {
     const q = String(query || "").trim();
-    const target = new URL(P.baseRelativeUrl("modules/music/"), window.location.href);
+    const targets = {
+      music: "modules/music/",
+      links: "modules/links/",
+      games: "modules/game/",
+      wiki: "modules/wiki/",
+      settings: "",
+    };
+    const path = targets[scope] || "";
+    if (!path) { P.openMenu(); return; }
+    const target = new URL(P.baseRelativeUrl(path), window.location.href);
     target.hash = "";
-    if (q) target.searchParams.set("musicq", q);
+    if (q) target.searchParams.set("searchq", q);
     if (typeof window.zqwyNavigate === "function") window.zqwyNavigate(target.href);
     else window.location.assign(target.href);
+  }
+
+  function submitMusicCatalogSearch(query) {
+    return P.submitScopedCatalog(query, "music");
   }
 
   function submitSiteSearch(query) {
     const q = String(query || "").trim();
     const target = new URL(P.els.form?.getAttribute("action") || "../", window.location.href);
     target.hash = "";
-    if (q) target.searchParams.set("q", q);
-    else target.searchParams.set("catalog", "1");
+    const activeMode = (P.searchMode && P.searchMode !== "site") ? P.searchMode : "";
+    if (q) {
+      target.searchParams.set("q", q);
+      if (activeMode) target.searchParams.set("searchmode", activeMode);
+    } else {
+      target.searchParams.set("catalog", "1");
+    }
     if (typeof window.zqwyNavigate === "function") window.zqwyNavigate(target.href);
     else window.location.assign(target.href);
   }}

@@ -210,7 +210,7 @@ export function bindEvents(P) {
     if (P.suggestionTimer) { window.clearTimeout(P.suggestionTimer); P.suggestionTimer = 0; }
     const query = (P.els.input?.value || "").trim();
 
-    // Scoped mode on a scoped page: filter in place.
+    // A mode filters the local catalog only on its own service page.
     const scope = P.searchScope();
     if (scope && P.searchMode === scope) {
       P.hideSuggestions();
@@ -245,7 +245,7 @@ export function bindEvents(P) {
       P.els.input?.blur();
       return;
     }
-    // Otherwise hand the query to the home page.
+    // Otherwise hand the query to the home page (keeping the selected mode).
     P.submitSiteSearch(query);
   });
 

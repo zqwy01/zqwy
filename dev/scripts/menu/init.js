@@ -157,20 +157,28 @@ export function install(P) {
 
     const params = new URLSearchParams(window.location.search);
     const initialQuery = params.get("q");
+    const searchMode = params.get("searchmode");
+    const scopedQuery = params.get("searchq");
     const musicQuery = params.get("musicq");
-    if (musicQuery !== null && P.els.input) {
+
+    if (scopedQuery !== null && P.els.input) {
+      const scope = P.searchScope();
+      P.els.input.value = scopedQuery;
+      if (scope) P.setSearchMode(scope);
+      if (scope) P.applyScopedFilter(scopedQuery, scope);
+    } else if (musicQuery !== null && P.els.input) {
       P.els.input.value = musicQuery;
       P.setSearchMode("music");
-      if (P.isMusicScope()) {
+      if (P.searchScope() === "music") {
         P.applyMusicSearchFilter(musicQuery);
       } else if (P.els.status && P.els.results) {
-        P.performSearch(musicQuery, { musicMode: true });
+        P.performSearch(musicQuery, { mode: "music" });
       } else {
-        // No results area: navigate to music page with the query.
         P.submitMusicCatalogSearch(musicQuery);
       }
     } else if (initialQuery && P.els.status && P.els.results && P.els.input) {
       P.els.input.value = initialQuery;
+      if (searchMode && P.SEARCH_MODES.includes(searchMode)) P.setSearchMode(searchMode);
       P.performSearch(initialQuery);
     } else if (params.get("catalog") === "1") {
       // Empty search from a secondary page lands on the home catalog.

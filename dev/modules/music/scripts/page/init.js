@@ -47,7 +47,7 @@ export function install(P) {
     // Search results and the mini player link to ./music/?album=<id>&track=<n>#<id>.
     const params = new URLSearchParams(window.location.search);
     const albumParam = params.get("album");
-    const musicq = params.get("musicq");
+    const musicq = params.get("musicq") ?? params.get("searchq");
     const fromHash = decodeURIComponent(window.location.hash.replace(/^#/, ""));
     let saved = "";
     try { saved = localStorage.getItem(P.STORAGE_ALBUM) || ""; } catch {}

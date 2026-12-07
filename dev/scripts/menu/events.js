@@ -165,10 +165,11 @@ export function bindEvents(P) {
   document.addEventListener("input", (ev) => {
     if (ev.target === P.els.input) {
       P.updateSearchLayout();
-      // Music mode on the music page: the top search field acts as the release filter.
-      if (P.isMusicScope() && P.searchMode === "music") {
+      const scope = P.searchScope();
+      // Scoped mode on scoped page: filter local catalog in place.
+      if (scope && P.searchMode === scope) {
         P.hideSuggestions();
-        P.applyMusicSearchFilter(P.els.input.value || "");
+        P.applyScopedFilter(P.els.input.value || "", scope);
         return;
       }
       // One shared index load is in flight at a time; render suggestions only
@@ -208,21 +209,12 @@ export function bindEvents(P) {
     if (P.suggestionTimer) { window.clearTimeout(P.suggestionTimer); P.suggestionTimer = 0; }
     const query = (P.els.input?.value || "").trim();
 
-    // Music mode.
-    if (P.searchMode === "music") {
+    // Scoped mode on a scoped page: filter in place.
+    const scope = P.searchScope();
+    if (scope && P.searchMode === scope) {
       P.hideSuggestions();
-      if (P.isMusicScope()) {
-        // On music page: filter releases in place.
-        P.applyMusicSearchFilter(query);
-        P.els.input?.blur();
-        return;
-      }
-      // On other pages: run music-only search when results area exists, else go to music page.
-      if (P.els.status && P.els.results) {
-        P.performSearch(query, { musicMode: true });
-        return;
-      }
-      P.submitMusicCatalogSearch(query);
+      P.applyScopedFilter(query, scope);
+      P.els.input?.blur();
       return;
     }
 

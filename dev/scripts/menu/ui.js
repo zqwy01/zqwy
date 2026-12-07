@@ -1,6 +1,6 @@
 /* menu/ui.js — модуль скрипта menu.js. */
 export function install(P) {
-  Object.assign(P, { refresh, updateMenuOrigin, finishClose, openMenu, closeMenu, updateSearchLayout, clearReturnReveal, syncSearchModeUI, setSearchMode, toggleSearchMode, applyMusicSearchFilter });
+  Object.assign(P, { refresh, updateMenuOrigin, finishClose, openMenu, closeMenu, updateSearchLayout, clearReturnReveal, syncSearchModeUI, setSearchMode, toggleSearchMode, applyMusicSearchFilter, applyScopedFilter });
 
 
   /* Returning from a module page must not paint the closed home page while the
@@ -74,8 +74,8 @@ export function install(P) {
     P.currentSuggestions = [];
     P.activeSuggestion = -1;
 
-    // One search field, two modes. "music" searches/filters the music catalog;
-    // "site" restores normal site search. The toggle is available on all pages.
+    // One search field, mode toggle. "music"/"links"/"games"/"wiki" filter that
+    // module's catalog; "site" restores normal site search. Toggle is available on all pages.
     P.els.modeToggle = document.getElementById("searchModeToggle");
     if (P.els.form && P.els.input) {
       if (!P.els.modeToggle) {
@@ -96,10 +96,15 @@ export function install(P) {
         P.els.modeBookmarks = document.getElementById("searchModeBookmarks") || P.els.modeToggle.parentElement;
       }
       P.els.form.classList.add("has-mode-toggle");
-      const saved = P.loadSearchMode();
-      const onMusicPage = P.isMusicScope();
-      // Default to music mode on the music page; elsewhere default to site search.
-      P.searchMode = saved ? (saved === "music" ? "music" : "site") : (onMusicPage ? "music" : "site");
+      const scope = P.searchScope();
+      // Entering a scoped app auto-enables its filter mode; main/home has no filters.
+      if (scope) {
+        P.searchMode = scope;
+        P.saveSearchMode(scope);
+      } else {
+        P.searchMode = "site";
+        P.saveSearchMode("site");
+      }
     } else {
       P.searchMode = "site";
       P.els.modeBookmarks?.remove();
@@ -109,9 +114,10 @@ export function install(P) {
       P.els.form?.classList.remove("has-mode-toggle", "is-music-mode");
     }
     P.syncSearchModeUI();
-    // If landing on music page in music mode with a prefilled query, apply it.
-    if (P.isMusicScope() && P.searchMode === "music" && P.els.input?.value) {
-      P.applyMusicSearchFilter(P.els.input.value);
+    // If landing on a scoped page in scoped mode with a prefilled query, apply it.
+    const scopeNow = P.searchScope();
+    if (scopeNow && P.searchMode === scopeNow && P.els.input?.value) {
+      P.applyScopedFilter(P.els.input.value, scopeNow);
     }
 
     P.els.hasMenu = !!(P.els.menu && P.els.panel && P.els.logo && P.els.logo.tagName === "BUTTON");
@@ -292,28 +298,47 @@ export function install(P) {
     P.updateMenuOrigin();
   }
 
+  function modeMeta(mode) {
+    const map = {
+      music: { placeholder: "searchMusicPlaceholder", title: "searchMusicTitle", on: "searchModeMusicOn", off: "searchModeMusicOff", icon: "music" },
+      links: { placeholder: "searchLinksPlaceholder", title: "searchLinksTitle", on: "searchModeLinksOn", off: "searchModeLinksOff", icon: "links" },
+      games: { placeholder: "searchGamesPlaceholder", title: "searchGamesTitle", on: "searchModeGamesOn", off: "searchModeGamesOff", icon: "games" },
+      wiki:  { placeholder: "searchWikiPlaceholder",  title: "searchWikiTitle",  on: "searchModeWikiOn",  off: "searchModeWikiOff",  icon: "wiki" },
+    };
+    return map[mode] || null;
+  }
+
+  function modeIconSvg(kind) {
+    if (kind === "links") return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10.59 13.41a1 1 0 0 0 1.41 1.41l3-3a3 3 0 0 0-4.24-4.24l-1.06 1.06a1 1 0 1 0 1.41 1.41l1.06-1.06a1 1 0 1 1 1.41 1.41l-3 3Zm2.82-2.82a1 1 0 0 0-1.41-1.41l-3 3a3 3 0 1 0 4.24 4.24l1.06-1.06a1 1 0 1 0-1.41-1.41l-1.06 1.06a1 1 0 1 1-1.41-1.41l3-3ZM12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8Z"/></svg>';
+    if (kind === "games") return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 7h10a5 5 0 0 1 4.58 7.06l-1.1 2.5A2.5 2.5 0 0 1 18.2 18a2.5 2.5 0 0 1-2.16-1.25L15.13 15h-6.26l-.91 1.75A2.5 2.5 0 0 1 5.8 18a2.5 2.5 0 0 1-2.28-1.44l-1.1-2.5A5 5 0 0 1 7 7Zm0 2a3 3 0 0 0-2.75 4.23l1.1 2.5a.5.5 0 0 0 .9-.02l1.47-2.83A1 1 0 0 1 8.6 13h6.8a1 1 0 0 1 .88.54l1.47 2.83a.5.5 0 0 0 .9.02l1.1-2.5A3 3 0 0 0 17 9H7Zm1 1h2v1h1v2H9v-1H8v-2Zm7 .5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm2-1a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg>';
+    if (kind === "wiki") return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 3h9l3 3v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm8 1.5V7h2.5L14 4.5ZM8 11h8v2H8v-2Zm0 4h8v2H8v-2Zm0-8h4v2H8V7Z"/></svg>';
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z"/></svg>';
+  }
+
   function syncSearchModeUI() {
-    const onMusicPage = P.isMusicScope();
-    const musicMode = P.searchMode === "music";
-    if (P.els.form) P.els.form.classList.toggle("is-music-mode", musicMode);
-    if (P.els.modeBookmarks) P.els.modeBookmarks.hidden = false;
+    const scope = P.searchScope();
+    const active = scope && P.searchMode === scope;
+    const meta = modeMeta(active ? P.searchMode : (scope || "music"));
+    if (P.els.form) P.els.form.classList.toggle("is-music-mode", active);
+    if (P.els.modeBookmarks) P.els.modeBookmarks.hidden = !scope;
     if (P.els.modeToggle) {
-      P.els.modeToggle.hidden = false;
-      P.els.modeToggle.classList.toggle("is-active", musicMode);
-      P.els.modeToggle.setAttribute("aria-pressed", String(musicMode));
-      const actionLabel = P.t(musicMode ? "searchModeMusicOff" : "searchModeMusicOn");
+      P.els.modeToggle.hidden = !scope;
+      P.els.modeToggle.classList.toggle("is-active", active);
+      P.els.modeToggle.setAttribute("aria-pressed", String(active));
+      if (meta) P.els.modeToggle.innerHTML = modeIconSvg(meta.icon);
+      const actionLabel = meta ? P.t(active ? meta.off : meta.on) : P.t("search");
       P.els.modeToggle.setAttribute("aria-label", actionLabel);
       P.els.modeToggle.title = actionLabel;
     }
     if (P.els.input) {
-      const ph = musicMode ? P.t("searchMusicPlaceholder") : P.t("searchPlaceholder");
-      const title = musicMode ? P.t("searchMusicTitle") : P.t("searchTitle");
+      const ph = active && meta ? P.t(meta.placeholder) : P.t("searchPlaceholder");
+      const title = active && meta ? P.t(meta.title) : P.t("searchTitle");
       P.els.input.placeholder = ph;
       P.els.input.title = title;
-      P.els.input.setAttribute("data-i18n-placeholder", musicMode ? "searchMusicPlaceholder" : "searchPlaceholder");
-      P.els.input.setAttribute("data-i18n-title", musicMode ? "searchMusicTitle" : "searchTitle");
-      // Music mode uses catalog filtering/search (no site page suggestions).
-      P.els.input.setAttribute("aria-autocomplete", musicMode ? "none" : "list");
+      P.els.input.setAttribute("data-i18n-placeholder", active && meta ? meta.placeholder : "searchPlaceholder");
+      P.els.input.setAttribute("data-i18n-title", active && meta ? meta.title : "searchTitle");
+      // Scoped mode filters local catalog (no site page suggestions).
+      P.els.input.setAttribute("aria-autocomplete", active ? "none" : "list");
     }
     P.updateSearchLayout();
   }
@@ -330,27 +355,116 @@ export function install(P) {
     window.dispatchEvent(new CustomEvent("zqwy:musicfilter", { detail: { query: value } }));
   }
 
+  function normalizeText(value) {
+    return String(value || "").toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
+  }
+
+  function applyLinksFilter(query) {
+    const q = normalizeText(query);
+    document.querySelectorAll(".links-page .links-grid").forEach((grid) => {
+      let visible = 0;
+      grid.querySelectorAll("li").forEach((li) => {
+        const card = li.querySelector(".link-card");
+        const text = normalizeText(card?.textContent || li.textContent);
+        const show = !q || text.includes(q);
+        li.hidden = !show;
+        if (show) visible += 1;
+      });
+      const section = grid.closest(".links-section");
+      if (section) section.hidden = !!q && visible === 0;
+    });
+  }
+
+  function applyGamesFilter(query) {
+    const q = normalizeText(query);
+    document.querySelectorAll(".game-page .links-grid").forEach((grid) => {
+      let visible = 0;
+      grid.querySelectorAll("li").forEach((li) => {
+        const card = li.querySelector(".game-card, .link-card");
+        const text = normalizeText(card?.textContent || li.textContent);
+        const show = !q || text.includes(q);
+        li.hidden = !show;
+        if (show) visible += 1;
+      });
+      const section = grid.closest(".links-section");
+      if (section) section.hidden = !!q && visible === 0;
+    });
+  }
+
+  function setNativeInputValue(input, value) {
+    if (!input) return false;
+    if (input.value === value) return true;
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")?.set;
+    if (setter) setter.call(input, value);
+    else input.value = value;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    return true;
+  }
+
+  function applyWikiFilter(query) {
+    const q = String(query || "");
+    // Dedicated wiki-module filters (graph/dictionary/obsidian) use their own inputs.
+    const graphInput = document.getElementById("graphSearch");
+    if (graphInput) { setNativeInputValue(graphInput, q); return; }
+    const dictInput = document.getElementById("dictionarySearch");
+    if (dictInput) { setNativeInputValue(dictInput, q); return; }
+    const obsInput = document.getElementById("obsidianSearch");
+    if (obsInput) { setNativeInputValue(obsInput, q); return; }
+
+    const nq = normalizeText(q);
+    const page = document.querySelector(".notes-page, .notes-index, .wiki-page");
+    if (!page) return;
+    const links = [...page.querySelectorAll(".note-tree-link, .notes-index a, .wiki-note-link")];
+    links.forEach((link) => {
+      const text = normalizeText(link.textContent);
+      const show = !nq || text.includes(nq);
+      link.hidden = !show;
+      const li = link.closest("li");
+      if (li) li.hidden = !show;
+    });
+    // Hide folders with no visible links when filtering.
+    page.querySelectorAll(".notes-folder").forEach((folder) => {
+      if (!nq) {
+        folder.hidden = false;
+        folder.open = false;
+        return;
+      }
+      const hasVisible = !!folder.querySelector(".note-tree-link:not([hidden]), a:not([hidden])");
+      folder.hidden = !hasVisible;
+      if (hasVisible) folder.open = true;
+    });
+  }
+
+  function applyScopedFilter(query, scope = P.searchScope()) {
+    const value = String(query || "");
+    if (scope === "music") return P.applyMusicSearchFilter(value);
+    if (scope === "links") return applyLinksFilter(value);
+    if (scope === "games") return applyGamesFilter(value);
+    if (scope === "wiki") return applyWikiFilter(value);
+  }
+
+  function clearScopedFilter(scope = P.searchScope()) {
+    P.applyScopedFilter("", scope);
+  }
+
   function setSearchMode(mode, options = {}) {
-    const onMusicPage = P.isMusicScope();
-    const next = mode === "music" ? "music" : "site";
+    const scope = P.searchScope();
+    // On a scoped page only that scope or site is meaningful.
+    const next = (scope && mode === scope) ? scope : (scope ? "site" : (P.SEARCH_MODES.includes(mode) ? mode : "site"));
     const prev = P.searchMode;
     P.searchMode = next;
     P.saveSearchMode(next);
     P.syncSearchModeUI();
 
-    if (next === "music") {
+    if (scope && next === scope) {
       P.hideSuggestions();
       P.clearWordHighlights();
-      if (onMusicPage) P.applyMusicSearchFilter(P.els.input?.value || "");
-      else if (options.submit === true) {
-        const q = (P.els.input?.value || "").trim();
-        P.submitMusicCatalogSearch(q);
-      }
+      P.applyScopedFilter(P.els.input?.value || "", scope);
       return;
     }
 
-    // Leaving music mode.
-    if (onMusicPage && prev === "music") P.applyMusicSearchFilter("");
+    // Leaving scoped mode on scoped page.
+    if (scope && prev === scope) P.clearScopedFilter(scope);
     if (options.submit === true) {
       const q = (P.els.input?.value || "").trim();
       if (q && P.els.status && P.els.results) P.performSearch(q);
@@ -362,5 +476,7 @@ export function install(P) {
   }
 
   function toggleSearchMode() {
-    P.setSearchMode(P.searchMode === "music" ? "site" : "music");
+    const scope = P.searchScope();
+    if (!scope) return;
+    P.setSearchMode(P.searchMode === scope ? "site" : scope);
   }}

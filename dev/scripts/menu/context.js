@@ -7,6 +7,8 @@ export function initContext(P) {
   "use strict";
 
   P.SETTINGS_KEY = "zqwy.site.settings.v1";
+  P.SEARCH_MODE_KEY = "zqwy.search.mode.v1";
+  P.SEARCH_MODES = ["music", "links", "games", "wiki"];
   // Same three layouts as the release picker in the music player, but applied
   // to the catalog buttons of the open menu.
   P.MENU_VIEWS = ["list", "cards", "large"];
@@ -20,6 +22,21 @@ export function initContext(P) {
   P.INDEX_URL = new URL(P.INDEX_FILE, P.SITE_ROOT).href;
   P.BUILD_INFO_URL = new URL("data/build-info.json", P.SITE_ROOT).href;
   P.baseRelativeUrl = (path) => new URL(path, P.SITE_ROOT).href;
+  P.searchScope = () => {
+    const scope = String(document.body?.dataset?.searchScope || "").trim().toLowerCase();
+    if (P.SEARCH_MODES.includes(scope)) return scope;
+    if (document.querySelector(".music-page")) return "music";
+    if (document.querySelector(".links-page")) return "links";
+    if (document.querySelector(".game-page")) return "games";
+    if (document.querySelector(".notes-page, .notes-article, .notes-index, .graph-page, .dictionary-page, .obsidian-page, .wiki-page")) return "wiki";
+    return "";
+  };
+  P.isMusicScope = () => P.searchScope() === "music";
+  P.isLinksScope = () => P.searchScope() === "links";
+  P.isGamesScope = () => P.searchScope() === "games";
+  P.isWikiScope = () => P.searchScope() === "wiki";
+  P.hasScopedSearch = () => !!P.searchScope();
+  P.searchModeForScope = (scope) => (P.SEARCH_MODES.includes(scope) ? scope : "site");
   P.systemQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
   P.PALETTES = ["default", "sepia", "nord", "forest", "ocean", "rose", "custom"];
 
@@ -442,7 +459,13 @@ export function initContext(P) {
       siteSearch: "Search", siteSearchLabel: "Site-wide search",
       searchPlaceholder: "Search", searchTitle: "Site-wide search (Ctrl+F)",
       searchMusicPlaceholder: "Search music catalog", searchMusicTitle: "Search in the music catalog (Ctrl+F)",
+      searchLinksPlaceholder: "Search links", searchLinksTitle: "Search links (Ctrl+F)",
+      searchGamesPlaceholder: "Search games", searchGamesTitle: "Search games (Ctrl+F)",
+      searchWikiPlaceholder: "Search wiki", searchWikiTitle: "Search wiki (Ctrl+F)",
       searchModeMusic: "Music search", searchModeMusicOff: "Turn off music search", searchModeMusicOn: "Turn on music search",
+      searchModeLinks: "Links search", searchModeLinksOff: "Turn off links search", searchModeLinksOn: "Turn on links search",
+      searchModeGames: "Games search", searchModeGamesOff: "Turn off games search", searchModeGamesOn: "Turn on games search",
+      searchModeWiki: "Wiki search", searchModeWikiOff: "Turn off wiki search", searchModeWikiOn: "Turn on wiki search",
       homeHeading: "Search across my data. Open the menu (logo) for the catalog and settings.",
       searchResults: "Search results", suggestions: "Search suggestions",
       siteMenu: "Site menu", mainMenu: "Main menu",
@@ -646,6 +669,9 @@ export function initContext(P) {
       searchPlaceholder: "Suchen", searchTitle: "Websiteweite Suche (Strg+F)",
       searchMusicPlaceholder: "Musikkatalog durchsuchen", searchMusicTitle: "Im Musikkatalog suchen (Strg+F)",
       searchModeMusic: "Musiksuche", searchModeMusicOff: "Musiksuche ausschalten", searchModeMusicOn: "Musiksuche einschalten",
+      searchModeLinks: "Linksuche", searchModeLinksOff: "Linksuche ausschalten", searchModeLinksOn: "Linksuche einschalten",
+      searchModeGames: "Spielsuche", searchModeGamesOff: "Spielsuche ausschalten", searchModeGamesOn: "Spielsuche einschalten",
+      searchModeWiki: "Wikisuche", searchModeWikiOff: "Wikisuche ausschalten", searchModeWikiOn: "Wikisuche einschalten",
       homeHeading: "Durchsuche meine Daten. Öffne das Menü (Logo) für Katalog und Einstellungen.",
       searchResults: "Suchergebnisse", suggestions: "Suchvorschläge",
       siteMenu: "Websitemenü", mainMenu: "Hauptmenü",
@@ -831,7 +857,13 @@ export function initContext(P) {
       siteSearch: "Вешнема", siteSearchLabel: "Сайтань весе вешнема",
       searchPlaceholder: "Вешнема", searchTitle: "Сайтань весе вешнема (Ctrl+F)",
       searchMusicPlaceholder: "Вешнемс музыкань каталогост", searchMusicTitle: "Вешнемс музыкань каталогост (Ctrl+F)",
+      searchLinksPlaceholder: "Вешнемс сюлмавкснэстэ", searchLinksTitle: "Вешнемс сюлмавкснэстэ (Ctrl+F)",
+      searchGamesPlaceholder: "Вешнемс налксематнестэ", searchGamesTitle: "Вешнемс налксематнестэ (Ctrl+F)",
+      searchWikiPlaceholder: "Вешнемс викистэ", searchWikiTitle: "Вешнемс викистэ (Ctrl+F)",
       searchModeMusic: "Музыкань вешнема", searchModeMusicOff: "Лоткавтомс музыкань вешнеманть", searchModeMusicOn: "Кирдемс музыкань вешнеманть",
+      searchModeLinks: "Сюлмавкснэнь вешнема", searchModeLinksOff: "Лоткавтомс сюлмавкснэнь вешнеманть", searchModeLinksOn: "Кирдемс сюлмавкснэнь вешнеманть",
+      searchModeGames: "Налксемань вешнема", searchModeGamesOff: "Лоткавтомс налксемань вешнеманть", searchModeGamesOn: "Кирдемс налксемань вешнеманть",
+      searchModeWiki: "Викинь вешнема", searchModeWikiOff: "Лоткавтомс викинь вешнеманть", searchModeWikiOn: "Кирдемс викинь вешнеманть",
       homeHeading: "Вешнемс монь датань коряс. Панжик меню (логотип) каталогонть ды ладямотнень туртов.",
       searchResults: "Вешнемань цётмот", suggestions: "Вешнемань валкст",
       siteMenu: "Сайтань меню", mainMenu: "Прявт меню",

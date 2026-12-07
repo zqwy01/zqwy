@@ -1,6 +1,6 @@
 /* menu/ui.js — модуль скрипта menu.js. */
 export function install(P) {
-  Object.assign(P, { refresh, updateMenuOrigin, finishClose, openMenu, closeMenu, updateSearchLayout, clearReturnReveal, syncSearchModeUI, setSearchMode, toggleSearchMode, applyMusicSearchFilter, applyScopedFilter });
+  Object.assign(P, { refresh, updateMenuOrigin, finishClose, openMenu, closeMenu, updateSearchLayout, clearReturnReveal, syncSearchModeUI, setSearchMode, toggleSearchMode, applyMusicSearchFilter, applyScopedFilter, clearScopedFilter, openCatalogPanel, openSettingsPanel, openSettingsResult });
 
 
   /* Returning from a module page must not paint the closed home page while the
@@ -250,6 +250,52 @@ export function install(P) {
     P.els.panel.scrollTop = 0;
   }
 
+  /* Settings and other catalog groups are collapsible panels. Search results
+     point into them, so open every ancestor and then the target group. The
+     toggles own the height animation; reusing their click keeps one code path. */
+  function openCatalogPanel(id) {
+    const panel = document.getElementById(id);
+    if (!panel) return false;
+    const parentPanel = panel.parentElement?.closest(".collapsible-panel");
+    if (parentPanel?.id) openCatalogPanel(parentPanel.id);
+    const toggle = document.querySelector(`[data-toggle="${id}"]`);
+    if (toggle && toggle.getAttribute("aria-expanded") !== "true") toggle.click();
+    return true;
+  }
+
+  function openSettingsPanel() {
+    return openCatalogPanel("cat-settings");
+  }
+
+  function openSettingsResult(id) {
+    const fields = {
+      "settings-language": 'input[name="language"]',
+      "settings-theme": 'input[name="theme"]',
+      "settings-palette": 'input[name="palette"]',
+      "settings-animations": 'input[name="disableAnimations"]',
+      "settings-search": 'input[name="rememberQuery"]',
+      "settings-graph-engines": '[data-graph-engine="d3"]',
+      "settings-menu-view": '[data-menu-view="list"]',
+    };
+    const reveal = () => {
+      openSettingsPanel();
+      const target = document.querySelector(fields[id] || "#cat-settings");
+      if (!target) return;
+      window.setTimeout(() => {
+        const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+        if (target instanceof HTMLElement && typeof target.focus === "function") {
+          target.focus({ preventScroll: true });
+        }
+      }, 180);
+    };
+    if (P.els.menu?.classList.contains("is-open")) reveal();
+    else {
+      P.openMenu();
+      window.setTimeout(reveal, 140);
+    }
+  }
+
   function closeMenu() {
     if (!P.els.hasMenu || !P.els.menu.classList.contains("is-open") || P.closing) return;
     P.clearReturnReveal();
@@ -295,11 +341,15 @@ export function install(P) {
       wanted = ctx.measureText(sample).width + 34;
     }
     wanted = Math.max(120, wanted);
-    // The logo is anchored to the centre of the row and the search field grows
-    // to its RIGHT, so only the space from the logo's right edge to the row's
-    // right edge is available. Using the whole row width here used to push the
-    // pair off-centre and move the logo as the query grew.
-    const maxSearch = Math.max(0, rowW / 2 - logoW / 2 - gap - 8);
+    // Fluid minimum from the stylesheet: the field should not shrink below the
+    // comfortable size on wide screens even before the visitor types anything.
+    wanted = Math.max(wanted, Math.min(520, Math.max(120, window.innerWidth * 0.22)));
+    // The field grows to the right until its right edge reaches the row edge.
+    // After that the right edge stays pinned and the extra width grows to the
+    // left, pushing the logo. The whole layout must fit between two 8px row
+    // insets: logo + gap + search field.
+    const inset = 8;
+    const maxSearch = Math.max(0, rowW - logoW - gap - inset * 2);
     P.els.row.style.setProperty("--search-width", `${Math.round(Math.min(wanted, maxSearch))}px`);
     P.updateMenuOrigin();
   }

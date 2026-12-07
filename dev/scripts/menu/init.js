@@ -160,6 +160,7 @@ export function install(P) {
     const searchMode = params.get("searchmode");
     const scopedQuery = params.get("searchq");
     const musicQuery = params.get("musicq");
+    const settingId = params.get("setting");
 
     if (scopedQuery !== null && P.els.input) {
       const scope = P.searchScope();
@@ -180,12 +181,15 @@ export function install(P) {
       P.els.input.value = initialQuery;
       if (searchMode && P.SEARCH_MODES.includes(searchMode)) P.setSearchMode(searchMode);
       P.performSearch(initialQuery);
-    } else if (params.get("catalog") === "1") {
+    } else if (params.get("catalog") === "1" || params.get("settings") === "1") {
       // Empty search from a secondary page lands on the home catalog.
       window.setTimeout(() => {
-        P.openMenu();
+        if (params.get("settings") === "1" || settingId) P.openSettingsResult?.(settingId || "settings");
+        else P.openMenu();
         const url = new URL(window.location.href);
         url.searchParams.delete("catalog");
+        url.searchParams.delete("settings");
+        url.searchParams.delete("setting");
         window.history.replaceState({}, "", url);
       }, 80);
     }

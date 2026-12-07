@@ -76,6 +76,18 @@
   initial-value: 0px;
 }
 
+/* The search field width is animated as a registered custom property, not as
+   `width`. The field's left edge and the logo shift are derived from the same
+   animated value, so they follow it frame by frame: while the field still fits
+   to the right of the logo its left edge is frozen and only the right edge
+   grows; after it reaches the row edge the right edge is frozen and the extra
+   width pushes the left edge and the logo. */
+@property --search-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 120px;
+}
+
 *,
 *::before,
 *::after { box-sizing: border-box; }
@@ -249,11 +261,11 @@ body.menu-is-open #menuButtonContainer .menu-trigger-row {
 }
 
 /* --- one permanent block: logo + search in the same row --- */
-/* The logo is pinned to the centre of the row. The search field is positioned
-   to its RIGHT instead of being a flex sibling: a growing flex sibling would
-   pull the whole pair to the left and move the logo while typing or while the
-   catalog opens. With this layout the logo keeps the exact same coordinates
-   in every mode (closed, opening, open, closing) and on every viewport. */
+/* The logo starts centred in the row and the search sits to its right. The
+   field first grows to the right; once its right edge reaches the row edge it
+   stops there and keeps growing to the left, pushing the logo with it. Only
+   the geometry changes: both elements stay in the same row in every mode
+   (closed, opening, open, closing). */
 .menu-trigger-row {
   position: relative;
   display: flex;
@@ -265,14 +277,44 @@ body.menu-is-open #menuButtonContainer .menu-trigger-row {
   min-width: 0;
   margin: 0 auto;
   gap: 0;
-  /* compact at rest; menu.js grows it to fit the typed text */
-  --search-width: 120px;
+  /* Compact at rest; menu.js grows it from the typed text. The fluid minimum
+     is applied by the script as well, which keeps the same visual size while
+     still being able to clamp the field on narrow screens. */
+  --search-width: clamp(120px, 22vw, 520px);
+  /* Keep a small equal inset from both row edges. */
+  --row-edge-inset: 8px;
+  /* A zero-length field would still leave the logo and the gap; the field can
+     never be wider than the row minus those two insets. The clamp is expressed
+     against the row width, so it also protects a docked/resized row before the
+     script has had a chance to re-measure it. */
+  --search-width-max: calc(
+    100% - var(--menu-logo-size) - var(--menu-row-gap) - var(--row-edge-inset) * 2
+  );
+  --search-width-used: min(var(--search-width), var(--search-width-max));
+  /* Left edge while the field fits to the right of the centred logo. When the
+     field gets wider than the right half, min() switches to the second value:
+     the right edge stays pinned to the row and the left edge moves left. */
+  --search-left: min(
+    calc(50% + var(--menu-logo-size) / 2 + var(--menu-row-gap)),
+    calc(100% - var(--row-edge-inset) - var(--search-width-used))
+  );
+  /* How far the logo is pushed from its centred position. Positive values are
+     clamped to zero, so the logo never drifts right. */
+  --logo-shift: min(
+    0px,
+    calc(
+      50% - var(--menu-logo-size) / 2 - var(--menu-row-gap)
+      - var(--row-edge-inset) - var(--search-width-used)
+    )
+  );
+  /* One animated value drives width, left edge and logo shift together. */
+  transition: --search-width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .menu-trigger-row .menu-open-button {
   position: relative;
   top: auto;
-  left: auto;
+  left: var(--logo-shift, 0px);
   z-index: 2;
   flex: 0 0 auto;
   transform: none;
@@ -281,17 +323,13 @@ body.menu-is-open #menuButtonContainer .menu-trigger-row {
 .site-search {
   position: absolute;
   top: 50%;
-  left: calc(50% + var(--menu-logo-size) / 2 + var(--menu-row-gap));
+  left: var(--search-left);
   z-index: 5;
   display: flex;
-  /* menu.js sets --search-width from the typed text. The clamp is a fluid
-     minimum, so the top row also uses the extra width on wide screens. */
-  width: max(var(--search-width, 120px), clamp(120px, 22vw, 520px));
+  width: var(--search-width-used);
   min-width: 0;
-  /* only the space to the right of the centred logo may be used */
-  max-width: calc(50% - var(--menu-logo-size) / 2 - var(--menu-row-gap) - 8px);
+  max-width: none;
   transform: translateY(-50%);
-  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .site-search .menu-search-input {
   width: 100%;

@@ -360,6 +360,17 @@ const PAGES = [
   { title: "Photo", path: "./photo/", text: "Фотографии", tags: ["фото"], keywords: ["photo", "фото", "фотографии"] },
 ];
 
+const SETTINGS_ITEMS = [
+  { id: "settings", title: "Settings", titleRu: "Настройки", path: "./?catalog=1&settings=1", keywords: ["settings", "настройки", "seaded", "einstellungen", "preferences", "опции", "options"] },
+  { id: "settings-language", title: "Language", titleRu: "Язык", path: "./?catalog=1&settings=1", keywords: ["language", "язык", "keel", "sprache", "русский", "english", "eesti", "deutsch", "эрзянь"] },
+  { id: "settings-theme", title: "Theme", titleRu: "Тема", path: "./?catalog=1&settings=1", keywords: ["theme", "тема", "teema", "design", "dark", "light", "system", "тёмная", "светлая", "системная"] },
+  { id: "settings-palette", title: "Palette / Color", titleRu: "Палитра / Цвет", path: "./?catalog=1&settings=1", keywords: ["palette", "палитра", "color", "цвет", "värv", "farbe", "sepia", "nord", "forest", "ocean", "rose", "custom", "сепия", "лес", "океан", "роза", "hex", "пипетка"] },
+  { id: "settings-animations", title: "Animations", titleRu: "Анимации", path: "./?catalog=1&settings=1", keywords: ["animations", "анимации", "motion", "движение", "animatsioonid", "animationen", "disable animations", "отключить анимации"] },
+  { id: "settings-search", title: "Search settings", titleRu: "Настройки поиска", path: "./?catalog=1&settings=1", keywords: ["search", "поиск", "otsing", "suche", "remember query", "запоминать запрос"] },
+  { id: "settings-graph-engines", title: "Graph engines", titleRu: "Движки графа", path: "./?catalog=1&settings=1", keywords: ["graph", "граф", "engine", "движок", "mootor", "d3", "cytoscape", "sigma", "vis", "joint", "force-graph", "springy", "3d"] },
+  { id: "settings-menu-view", title: "Menu view", titleRu: "Вид меню", path: "./?catalog=1&settings=1", keywords: ["menu", "меню", "view", "вид", "vaade", "ansicht", "list", "cards", "large", "список", "карточки", "крупно"] },
+];
+
 /* ---------- сборка ---------- */
 
 if (!fs.existsSync(LINKS_FILE)) {
@@ -375,8 +386,21 @@ const synonyms = fs.existsSync(SYNONYMS_FILE)
   ? JSON.parse(fs.readFileSync(SYNONYMS_FILE, "utf8"))
   : [];
 
+const settingsItems = SETTINGS_ITEMS.map((item) => ({
+  title: item.titleRu || item.title,
+  alias: item.title,
+  path: `./?catalog=1&settings=1&setting=${item.id}`,
+  text: (item.keywords || []).join(" "),
+  tags: ["настройки", "settings"],
+  keywords: item.keywords || [],
+  category: "Настройки",
+  type: "settings",
+  id: item.id,
+}));
+
 const items = [
   ...PAGES.map((item) => ({ ...item, category: "Страницы", type: "page" })),
+  ...settingsItems,
   ...collectNotes(),
   ...collectLinks(),
   ...collectGames(),

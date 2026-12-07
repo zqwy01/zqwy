@@ -229,6 +229,15 @@ export function bindEvents(P) {
       P.performSearch(query);
       return;
     }
+    // A specific mode searches the shared index. Looking for its words in the
+    // current page would hide the actual results whenever the page happens to
+    // contain the query.
+    const activeMode = (P.searchMode && P.searchMode !== "site") ? P.searchMode : "";
+    if (activeMode) {
+      if (!query) P.submitScopedCatalog("", activeMode);
+      else P.submitSiteSearch(query);
+      return;
+    }
     // No results area on this page: first look right here. Mark every matching
     // word and jump to the first one instead of leaving the page.
     let localIndex = null;

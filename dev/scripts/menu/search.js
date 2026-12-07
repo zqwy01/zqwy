@@ -2,7 +2,7 @@
 import { prefersReducedMotion } from "../motion.js";
 
 export function install(P) {
-  Object.assign(P, { normalize, synonymMap, haystack, phraseQueries, editDistanceWithin, hayWordMatches, searchTokens, runSearch, findPageMatches, highlightPageHits, normalizeWithMap, wordTokens, buildSearchVariants, textMatchRanges, clearWordHighlights, markTextMatches, updateSearchStatus, activateWordHighlight, buildSuggestionCorpus, suggestionMatches, hideSuggestions, setActiveSuggestion, renderSuggestions, updateSuggestions, chooseSuggestion, renderResults, loadIndex, musicOnlyIndex, performSearch, submitScopedCatalog, submitMusicCatalogSearch, submitSiteSearch });
+  Object.assign(P, { normalize, synonymMap, haystack, phraseQueries, editDistanceWithin, hayWordMatches, searchTokens, matchesSearchMode, filterBySearchMode, runSearch, findPageMatches, highlightPageHits, normalizeWithMap, wordTokens, buildSearchVariants, textMatchRanges, clearWordHighlights, markTextMatches, updateSearchStatus, activateWordHighlight, buildSuggestionCorpus, suggestionMatches, hideSuggestions, setActiveSuggestion, renderSuggestions, updateSuggestions, chooseSuggestion, renderResults, loadIndex, musicOnlyIndex, performSearch, submitScopedCatalog, submitMusicCatalogSearch, submitSiteSearch });
 
 
   /* ---------- search: keywords + RU/EN/ET/DE synonyms + tracks ---------- */
@@ -145,11 +145,11 @@ export function install(P) {
     const cat = String(item?.category || "").toLowerCase();
     const type = String(item?.type || "").toLowerCase();
     const path = String(item?.path || "").toLowerCase();
-    if (mode === "music") return type === "album" || type === "track" || cat === "music";
-    if (mode === "links") return cat === "links" || path.includes("/links/") || path.endsWith("links");
-    if (mode === "games") return cat === "game" || type === "game" || path.includes("/game/");
-    if (mode === "wiki") return cat === "wiki" || type === "note" || path.includes("/wiki/");
-    if (mode === "settings") return cat === "settings" || path.includes("settings") || String(item?.id||"").includes("settings");
+    if (mode === "music") return type === "album" || type === "track" || cat === "music" || cat === "музыка";
+    if (mode === "links") return type === "link" || cat === "links" || cat === "ссылки" || path.includes("/links/") || path.endsWith("links");
+    if (mode === "games") return type === "game" || cat === "game" || cat === "игры" || path.includes("/game/");
+    if (mode === "wiki") return type === "note" || cat === "wiki" || cat.startsWith("заметки") || path.includes("/wiki/");
+    if (mode === "settings") return type === "settings" || cat === "settings" || cat === "настройки" || path.includes("settings") || String(item?.id || "").includes("settings");
     return true;
   }
 
@@ -631,6 +631,7 @@ export function install(P) {
           target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
         });
       }
+
       // A page hit needs its text snippet: several hits can share one heading.
       link.textContent = item._onPage
         ? `${item.title} — ${item.text.length > 80 ? `${item.text.slice(0, 80)}…` : item.text}`
@@ -666,7 +667,10 @@ export function install(P) {
     if (!P.indexPromise) {
       const controller = new AbortController();
       const timer = window.setTimeout(() => controller.abort(), 12000);
-      P.indexPromise = fetch(P.INDEX_URL, { cache: "force-cache", signal: controller.signal })
+      // Revalidate instead of force-cache: the index is rebuilt whenever
+      // content or search modes change, and a stale copy would keep returning
+      // "nothing found" until the browser cache expires.
+      P.indexPromise = fetch(P.INDEX_URL, { cache: "no-cache", signal: controller.signal })
         .then(async (response) => {
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           P.indexCache = await response.json();
@@ -760,13 +764,18 @@ export function install(P) {
       links: "modules/links/",
       games: "modules/game/",
       wiki: "modules/wiki/",
-      settings: "",
     };
     const path = targets[scope] || "";
-    if (!path) { P.openMenu(); return; }
-    const target = new URL(P.baseRelativeUrl(path), window.location.href);
+    const target = new URL(path ? P.baseRelativeUrl(path) : P.SITE_ROOT, window.location.href);
     target.hash = "";
-    if (q) target.searchParams.set("searchq", q);
+    if (!path) {
+      // Settings are a panel in the home catalog, not a separate page.
+      target.searchParams.set("catalog", "1");
+      target.searchParams.set("settings", "1");
+      if (q) target.searchParams.set("searchq", q);
+    } else if (q) {
+      target.searchParams.set("searchq", q);
+    }
     if (typeof window.zqwyNavigate === "function") window.zqwyNavigate(target.href);
     else window.location.assign(target.href);
   }
@@ -777,15 +786,14 @@ export function install(P) {
 
   function submitSiteSearch(query) {
     const q = String(query || "").trim();
-    const target = new URL(P.els.form?.getAttribute("action") || "../", window.location.href);
+    // Absolute site root: the search form lives on every service page, where
+    // a relative action would resolve inside modules/ instead of the home page.
+    const target = new URL(P.SITE_ROOT);
     target.hash = "";
     const activeMode = (P.searchMode && P.searchMode !== "site") ? P.searchMode : "";
-    if (q) {
-      target.searchParams.set("q", q);
-      if (activeMode) target.searchParams.set("searchmode", activeMode);
-    } else {
-      target.searchParams.set("catalog", "1");
-    }
+    if (q) target.searchParams.set("q", q);
+    else target.searchParams.set("catalog", "1");
+    if (activeMode) target.searchParams.set("searchmode", activeMode);
     if (typeof window.zqwyNavigate === "function") window.zqwyNavigate(target.href);
     else window.location.assign(target.href);
   }}

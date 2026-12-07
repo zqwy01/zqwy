@@ -74,10 +74,10 @@ export function install(P) {
     P.currentSuggestions = [];
     P.activeSuggestion = -1;
 
-    // Music page: one search field, two modes. "music" filters releases like the
-    // old in-page filter did; "site" restores the normal site search.
+    // One search field, two modes. "music" searches/filters the music catalog;
+    // "site" restores normal site search. The toggle is available on all pages.
     P.els.modeToggle = document.getElementById("searchModeToggle");
-    if (P.isMusicScope() && P.els.form && P.els.input) {
+    if (P.els.form && P.els.input) {
       if (!P.els.modeToggle) {
         const wrap = document.createElement("div");
         wrap.className = "search-mode-bookmarks";
@@ -97,7 +97,9 @@ export function install(P) {
       }
       P.els.form.classList.add("has-mode-toggle");
       const saved = P.loadSearchMode();
-      P.searchMode = saved === "site" ? "site" : "music";
+      const onMusicPage = P.isMusicScope();
+      // Default to music mode on the music page; elsewhere default to site search.
+      P.searchMode = saved ? (saved === "music" ? "music" : "site") : (onMusicPage ? "music" : "site");
     } else {
       P.searchMode = "site";
       P.els.modeBookmarks?.remove();
@@ -292,11 +294,11 @@ export function install(P) {
 
   function syncSearchModeUI() {
     const onMusicPage = P.isMusicScope();
-    const musicMode = onMusicPage && P.searchMode === "music";
+    const musicMode = P.searchMode === "music";
     if (P.els.form) P.els.form.classList.toggle("is-music-mode", musicMode);
-    if (P.els.modeBookmarks) P.els.modeBookmarks.hidden = !onMusicPage;
+    if (P.els.modeBookmarks) P.els.modeBookmarks.hidden = false;
     if (P.els.modeToggle) {
-      P.els.modeToggle.hidden = !onMusicPage;
+      P.els.modeToggle.hidden = false;
       P.els.modeToggle.classList.toggle("is-active", musicMode);
       P.els.modeToggle.setAttribute("aria-pressed", String(musicMode));
       const actionLabel = P.t(musicMode ? "searchModeMusicOff" : "searchModeMusicOn");
@@ -310,7 +312,7 @@ export function install(P) {
       P.els.input.title = title;
       P.els.input.setAttribute("data-i18n-placeholder", musicMode ? "searchMusicPlaceholder" : "searchPlaceholder");
       P.els.input.setAttribute("data-i18n-title", musicMode ? "searchMusicTitle" : "searchTitle");
-      // Local music filtering should not suggest site pages.
+      // Music mode uses catalog filtering/search (no site page suggestions).
       P.els.input.setAttribute("aria-autocomplete", musicMode ? "none" : "list");
     }
     P.updateSearchLayout();
@@ -330,32 +332,35 @@ export function install(P) {
 
   function setSearchMode(mode, options = {}) {
     const onMusicPage = P.isMusicScope();
-    const next = (onMusicPage && mode === "music") ? "music" : "site";
+    const next = mode === "music" ? "music" : "site";
     const prev = P.searchMode;
     P.searchMode = next;
-    if (onMusicPage) P.saveSearchMode(next);
+    P.saveSearchMode(next);
     P.syncSearchModeUI();
 
-    if (!onMusicPage) return;
     if (next === "music") {
       P.hideSuggestions();
       P.clearWordHighlights();
-      P.applyMusicSearchFilter(P.els.input?.value || "");
-    } else {
-      // Leaving music mode: clear the music filter so the full catalog returns.
-      if (prev === "music") P.applyMusicSearchFilter("");
-      if (options.submit === true) {
+      if (onMusicPage) P.applyMusicSearchFilter(P.els.input?.value || "");
+      else if (options.submit === true) {
         const q = (P.els.input?.value || "").trim();
-        if (q && P.els.status && P.els.results) P.performSearch(q);
-      } else {
-        // Show suggestions for the current text so the user can continue site search.
-        const q = (P.els.input?.value || "").trim();
-        if (q) P.updateSuggestions();
+        P.submitMusicCatalogSearch(q);
       }
+      return;
+    }
+
+    // Leaving music mode.
+    if (onMusicPage && prev === "music") P.applyMusicSearchFilter("");
+    if (options.submit === true) {
+      const q = (P.els.input?.value || "").trim();
+      if (q && P.els.status && P.els.results) P.performSearch(q);
+      else if (q) P.submitSiteSearch(q);
+    } else {
+      const q = (P.els.input?.value || "").trim();
+      if (q) P.updateSuggestions();
     }
   }
 
   function toggleSearchMode() {
-    if (!P.isMusicScope()) return;
     P.setSearchMode(P.searchMode === "music" ? "site" : "music");
   }}

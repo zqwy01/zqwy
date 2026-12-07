@@ -2,7 +2,7 @@
 import { prefersReducedMotion } from "../motion.js";
 
 export function install(P) {
-  Object.assign(P, { normalize, synonymMap, haystack, phraseQueries, editDistanceWithin, hayWordMatches, searchTokens, runSearch, findPageMatches, highlightPageHits, normalizeWithMap, wordTokens, buildSearchVariants, textMatchRanges, clearWordHighlights, markTextMatches, updateSearchStatus, activateWordHighlight, buildSuggestionCorpus, suggestionMatches, hideSuggestions, setActiveSuggestion, renderSuggestions, updateSuggestions, chooseSuggestion, renderResults, loadIndex, performSearch });
+  Object.assign(P, { normalize, synonymMap, haystack, phraseQueries, editDistanceWithin, hayWordMatches, searchTokens, runSearch, findPageMatches, highlightPageHits, normalizeWithMap, wordTokens, buildSearchVariants, textMatchRanges, clearWordHighlights, markTextMatches, updateSearchStatus, activateWordHighlight, buildSuggestionCorpus, suggestionMatches, hideSuggestions, setActiveSuggestion, renderSuggestions, updateSuggestions, chooseSuggestion, renderResults, loadIndex, musicOnlyIndex, performSearch, submitMusicCatalogSearch, submitSiteSearch });
 
 
   /* ---------- search: keywords + RU/EN/ET/DE synonyms + tracks ---------- */
@@ -650,10 +650,25 @@ export function install(P) {
     return P.indexPromise;
   }
 
-  async function performSearch(query) {
+  function musicOnlyIndex(index) {
+    const items = Array.isArray(index) ? index : (index && index.items) || [];
+    const musicItems = items.filter((item) => {
+      const type = String(item.type || "").toLowerCase();
+      if (type === "album" || type === "track") return true;
+      // Fallback: music catalog paths.
+      const path = String(item.path || "");
+      return path.includes("/modules/music/");
+    });
+    // Preserve synonym/phrase data for better matching.
+    if (Array.isArray(index)) return musicItems;
+    return { ...(index || {}), items: musicItems };
+  }
+
+  async function performSearch(query, options = {}) {
     P.hideSuggestions();
     if (!P.els.results || !P.els.status) return;
     P.els.results.replaceChildren();
+    const musicMode = options.musicMode === true;
     if (!query) {
       // An empty submit is a deliberate "show me the catalog" action.
       P.clearWordHighlights();
@@ -661,6 +676,11 @@ export function install(P) {
       P.lastResultCount = 0;
       P.lastIndexError = false;
       P.els.status.textContent = "";
+      if (musicMode) {
+        // Go to music catalog page.
+        P.submitMusicCatalogSearch("");
+        return;
+      }
       P.openMenu();
       return;
     }
@@ -673,27 +693,47 @@ export function install(P) {
     } catch {
       indexError = true;
     }
-    P.pageMatches = P.findPageMatches(query, index);
-    const indexMatches = index ? P.runSearch(index, query) : [];
-    // Page hits come first: they point at text the visitor is looking at right
-    // now, while index results remain the broader site-wide fallback.
+    const searchIndex = musicMode ? P.musicOnlyIndex(index) : index;
+    P.pageMatches = musicMode ? [] : P.findPageMatches(query, index);
+    const indexMatches = searchIndex ? P.runSearch(searchIndex, query) : [];
+    // Page hits come first (site mode only).
     const matches = [...P.pageMatches, ...indexMatches].slice(0, 50);
     P.lastSearchQuery = query;
     P.lastResultCount = matches.length;
     P.lastIndexError = indexError && !matches.length;
-    // Persistent word marks are what Enter walks through; the block glow is
-    // only a short hint and is applied after the marks are created.
-    P.markTextMatches(query, index);
+    if (!musicMode) {
+      // Persistent word marks are what Enter walks through; the block glow is
+      // only a short hint and is applied after the marks are created.
+      P.markTextMatches(query, index);
+    } else {
+      P.clearWordHighlights();
+    }
     P.renderResults(P.els.results, matches);
-    P.highlightPageHits(P.pageMatches);
+    if (!musicMode) P.highlightPageHits(P.pageMatches);
     P.updateSearchStatus();
     if (P.els.hasMenu && P.els.menu.classList.contains("is-open")) {
-      // Keep the caret in the search field: closing the menu focuses the logo
-      // by default, which would swallow the next Enter instead of moving to
-      // the next highlighted word.
       P.lastFocus = P.els.input;
       P.closeMenu();
     }
     P.els.input?.focus({ preventScroll: true });
     P.els.resultsArea?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+  }
+
+  function submitMusicCatalogSearch(query) {
+    const q = String(query || "").trim();
+    const target = new URL(P.baseRelativeUrl("modules/music/"), window.location.href);
+    target.hash = "";
+    if (q) target.searchParams.set("musicq", q);
+    if (typeof window.zqwyNavigate === "function") window.zqwyNavigate(target.href);
+    else window.location.assign(target.href);
+  }
+
+  function submitSiteSearch(query) {
+    const q = String(query || "").trim();
+    const target = new URL(P.els.form?.getAttribute("action") || "../", window.location.href);
+    target.hash = "";
+    if (q) target.searchParams.set("q", q);
+    else target.searchParams.set("catalog", "1");
+    if (typeof window.zqwyNavigate === "function") window.zqwyNavigate(target.href);
+    else window.location.assign(target.href);
   }}

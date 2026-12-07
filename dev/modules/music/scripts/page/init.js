@@ -47,6 +47,7 @@ export function install(P) {
     // Search results and the mini player link to ./music/?album=<id>&track=<n>#<id>.
     const params = new URLSearchParams(window.location.search);
     const albumParam = params.get("album");
+    const musicq = params.get("musicq");
     const fromHash = decodeURIComponent(window.location.hash.replace(/^#/, ""));
     let saved = "";
     try { saved = localStorage.getItem(P.STORAGE_ALBUM) || ""; } catch {}
@@ -58,6 +59,11 @@ export function install(P) {
 
     P.selectAlbum(album, { updateHash: false });
     applyDeepLink();
+    // musicq is handled by menu.js (it sets mode + filters). Ensure filter is applied after catalog render.
+    if (musicq) {
+      P.state.filterQuery = musicq;
+      P.renderAlbums();
+    }
   }
 
   // Deep links are handled on a cold load and when transition.js swaps the

@@ -165,7 +165,7 @@ export function bindEvents(P) {
   document.addEventListener("input", (ev) => {
     if (ev.target === P.els.input) {
       P.updateSearchLayout();
-      // Music mode: the top search field acts as the release filter.
+      // Music mode on the music page: the top search field acts as the release filter.
       if (P.isMusicScope() && P.searchMode === "music") {
         P.hideSuggestions();
         P.applyMusicSearchFilter(P.els.input.value || "");
@@ -208,11 +208,21 @@ export function bindEvents(P) {
     if (P.suggestionTimer) { window.clearTimeout(P.suggestionTimer); P.suggestionTimer = 0; }
     const query = (P.els.input?.value || "").trim();
 
-    // Music mode: filter releases in place instead of running site search.
-    if (P.isMusicScope() && P.searchMode === "music") {
+    // Music mode.
+    if (P.searchMode === "music") {
       P.hideSuggestions();
-      P.applyMusicSearchFilter(query);
-      P.els.input?.blur();
+      if (P.isMusicScope()) {
+        // On music page: filter releases in place.
+        P.applyMusicSearchFilter(query);
+        P.els.input?.blur();
+        return;
+      }
+      // On other pages: run music-only search when results area exists, else go to music page.
+      if (P.els.status && P.els.results) {
+        P.performSearch(query, { musicMode: true });
+        return;
+      }
+      P.submitMusicCatalogSearch(query);
       return;
     }
 
@@ -243,12 +253,7 @@ export function bindEvents(P) {
       return;
     }
     // Otherwise hand the query to the home page.
-    const target = new URL(P.els.form?.getAttribute("action") || "../", window.location.href);
-    target.hash = "";
-    if (query) target.searchParams.set("q", query);
-    else target.searchParams.set("catalog", "1");
-    if (typeof window.zqwyNavigate === "function") window.zqwyNavigate(target.href);
-    else window.location.assign(target.href);
+    P.submitSiteSearch(query);
   });
 
   const isTypingTarget = (target) => target instanceof Element &&

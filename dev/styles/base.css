@@ -307,8 +307,10 @@ body.menu-is-open #menuButtonContainer .menu-trigger-row {
       - var(--row-edge-inset) - var(--search-width-used)
     )
   );
-  /* One animated value drives width, left edge and logo shift together. */
-  transition: --search-width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  /* One animated value drives width, left edge and logo shift together. A
+     longer, symmetric curve makes the field grow visibly rather than jumping
+     to its new size in the first frames. */
+  transition: --search-width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .menu-trigger-row .menu-open-button {

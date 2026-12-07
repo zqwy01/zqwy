@@ -37,8 +37,9 @@ export function bindEvents(P) {
       return;
     }
 
-    if (target.closest("#searchModeToggle") && P.els.modeToggle) {
-      P.toggleSearchMode();
+    const modeBtn = target.closest(".search-mode-toggle[data-search-mode]");
+    if (modeBtn && P.els.form?.contains(modeBtn)) {
+      P.toggleSearchMode(modeBtn.dataset.searchMode);
       return;
     }
 

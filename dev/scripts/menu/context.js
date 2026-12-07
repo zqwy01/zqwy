@@ -8,7 +8,7 @@ export function initContext(P) {
 
   P.SETTINGS_KEY = "zqwy.site.settings.v1";
   P.SEARCH_MODE_KEY = "zqwy.search.mode.v1";
-  P.SEARCH_MODES = ["music", "links", "games", "wiki"];
+  P.SEARCH_MODES = ["music", "links", "games", "wiki", "settings"];
   // Same three layouts as the release picker in the music player, but applied
   // to the catalog buttons of the open menu.
   P.MENU_VIEWS = ["list", "cards", "large"];
@@ -54,6 +54,11 @@ export function initContext(P) {
       searchPlaceholder: "Otsi", searchTitle: "Saidiülene otsing (Ctrl+F)",
       searchMusicPlaceholder: "Otsi muusikakataloogist", searchMusicTitle: "Otsi muusikakataloogist (Ctrl+F)",
       searchModeMusic: "Muusikaotsing", searchModeMusicOff: "Lülita muusikaotsing välja", searchModeMusicOn: "Lülita muusikaotsing sisse",
+      searchModeLinks: "Linkide otsing", searchModeLinksOff: "Lülita linkide otsing välja", searchModeLinksOn: "Lülita linkide otsing sisse",
+      searchModeGames: "Mängude otsing", searchModeGamesOff: "Lülita mängude otsing välja", searchModeGamesOn: "Lülita mängude otsing sisse",
+      searchModeWiki: "Vikiotsing", searchModeWikiOff: "Lülita vikiotsing välja", searchModeWikiOn: "Lülita vikiotsing sisse",
+      searchModeSettings: "Seadete otsing", searchModeSettingsOff: "Lülita seadete otsing välja", searchModeSettingsOn: "Lülita seadete otsing sisse",
+      searchSettingsPlaceholder: "Otsi seadetest", searchSettingsTitle: "Otsi seadetest (Ctrl+F)",
       homeHeading: "Otsi minu andmetest. Kataloogi ja seadete avamiseks klõpsa menüüd (logo).",
       searchResults: "Otsingutulemused", suggestions: "Otsingusoovitused",
       siteMenu: "Saidi menüü", mainMenu: "Peamenüü",
@@ -257,6 +262,11 @@ export function initContext(P) {
       searchPlaceholder: "Поиск", searchTitle: "Общий поиск сайта (Ctrl+F)",
       searchMusicPlaceholder: "Поиск в музыкальном каталоге", searchMusicTitle: "Поиск в музыкальном каталоге (Ctrl+F)",
       searchModeMusic: "Поиск по музыке", searchModeMusicOff: "Выключить поиск по музыке", searchModeMusicOn: "Включить поиск по музыке",
+      searchModeLinks: "Поиск по ссылкам", searchModeLinksOff: "Выключить поиск по ссылкам", searchModeLinksOn: "Включить поиск по ссылкам",
+      searchModeGames: "Поиск по играм", searchModeGamesOff: "Выключить поиск по играм", searchModeGamesOn: "Включить поиск по играм",
+      searchModeWiki: "Поиск по вики", searchModeWikiOff: "Выключить поиск по вики", searchModeWikiOn: "Включить поиск по вики",
+      searchModeSettings: "Поиск по настройкам", searchModeSettingsOff: "Выключить поиск по настройкам", searchModeSettingsOn: "Включить поиск по настройкам",
+      searchSettingsPlaceholder: "Поиск по настройкам", searchSettingsTitle: "Поиск по настройкам (Ctrl+F)",
       homeHeading: "Поиск по моим данным. Откройте меню (логотип) для каталога и настроек.",
       searchResults: "Результаты поиска", suggestions: "Подсказки поиска",
       siteMenu: "Меню сайта", mainMenu: "Основное меню",
@@ -466,6 +476,8 @@ export function initContext(P) {
       searchModeLinks: "Links search", searchModeLinksOff: "Turn off links search", searchModeLinksOn: "Turn on links search",
       searchModeGames: "Games search", searchModeGamesOff: "Turn off games search", searchModeGamesOn: "Turn on games search",
       searchModeWiki: "Wiki search", searchModeWikiOff: "Turn off wiki search", searchModeWikiOn: "Turn on wiki search",
+      searchModeSettings: "Settings search", searchModeSettingsOff: "Turn off settings search", searchModeSettingsOn: "Turn on settings search",
+      searchSettingsPlaceholder: "Search settings", searchSettingsTitle: "Search settings (Ctrl+F)",
       homeHeading: "Search across my data. Open the menu (logo) for the catalog and settings.",
       searchResults: "Search results", suggestions: "Search suggestions",
       siteMenu: "Site menu", mainMenu: "Main menu",
@@ -672,6 +684,8 @@ export function initContext(P) {
       searchModeLinks: "Linksuche", searchModeLinksOff: "Linksuche ausschalten", searchModeLinksOn: "Linksuche einschalten",
       searchModeGames: "Spielsuche", searchModeGamesOff: "Spielsuche ausschalten", searchModeGamesOn: "Spielsuche einschalten",
       searchModeWiki: "Wikisuche", searchModeWikiOff: "Wikisuche ausschalten", searchModeWikiOn: "Wikisuche einschalten",
+      searchModeSettings: "Einstellungssuche", searchModeSettingsOff: "Einstellungssuche ausschalten", searchModeSettingsOn: "Einstellungssuche einschalten",
+      searchSettingsPlaceholder: "Einstellungen durchsuchen", searchSettingsTitle: "Einstellungen durchsuchen (Ctrl+F)",
       homeHeading: "Durchsuche meine Daten. Öffne das Menü (Logo) für Katalog und Einstellungen.",
       searchResults: "Suchergebnisse", suggestions: "Suchvorschläge",
       siteMenu: "Websitemenü", mainMenu: "Hauptmenü",
@@ -864,6 +878,8 @@ export function initContext(P) {
       searchModeLinks: "Сюлмавкснэнь вешнема", searchModeLinksOff: "Лоткавтомс сюлмавкснэнь вешнеманть", searchModeLinksOn: "Кирдемс сюлмавкснэнь вешнеманть",
       searchModeGames: "Налксемань вешнема", searchModeGamesOff: "Лоткавтомс налксемань вешнеманть", searchModeGamesOn: "Кирдемс налксемань вешнеманть",
       searchModeWiki: "Викинь вешнема", searchModeWikiOff: "Лоткавтомс викинь вешнеманть", searchModeWikiOn: "Кирдемс викинь вешнеманть",
+      searchModeSettings: "Ладямонь вешнема", searchModeSettingsOff: "Лоткавтомс ладямонь вешнеманть", searchModeSettingsOn: "Кирдемс ладямонь вешнеманть",
+      searchSettingsPlaceholder: "Вешнемс ладямотнестэ", searchSettingsTitle: "Вешнемс ладямотнестэ (Ctrl+F)",
       homeHeading: "Вешнемс монь датань коряс. Панжик меню (логотип) каталогонть ды ладямотнень туртов.",
       searchResults: "Вешнемань цётмот", suggestions: "Вешнемань валкст",
       siteMenu: "Сайтань меню", mainMenu: "Прявт меню",

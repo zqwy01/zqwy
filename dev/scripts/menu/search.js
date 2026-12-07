@@ -140,11 +140,33 @@ export function install(P) {
     });
   }
 
-  function runSearch(data, query) {
+  function matchesSearchMode(item, mode) {
+    if (!mode || mode === "site") return true;
+    const cat = String(item?.category || "").toLowerCase();
+    const type = String(item?.type || "").toLowerCase();
+    const path = String(item?.path || "").toLowerCase();
+    if (mode === "music") return type === "album" || type === "track" || cat === "music";
+    if (mode === "links") return cat === "links" || path.includes("/links/") || path.endsWith("links");
+    if (mode === "games") return cat === "game" || type === "game" || path.includes("/game/");
+    if (mode === "wiki") return cat === "wiki" || type === "note" || path.includes("/wiki/");
+    if (mode === "settings") return cat === "settings" || path.includes("settings") || String(item?.id||"").includes("settings");
+    return true;
+  }
+
+  function filterBySearchMode(items, mode) {
+    if (!mode || mode === "site") return items;
+    return (items || []).filter((item) => matchesSearchMode(item, mode));
+  }
+
+  function runSearch(data, query, options = {}) {
+    const mode = options.mode || "site";
     const results = [];
     const seen = new Set();
+    const source = mode && mode !== "site"
+      ? (Array.isArray(data) ? data : (data && data.items) || []).filter((item) => matchesSearchMode(item, mode))
+      : data;
     for (const candidate of P.phraseQueries(data, query)) {
-      for (const item of P.searchTokens(data, candidate)) {
+      for (const item of P.searchTokens(source, candidate)) {
         // On-page blocks share a type/path/title (the nearest heading), so
         // without a unique key every match but the first was thrown away.
         const key = item._href || `${item.type || ""}:${item.path || ""}:${item.title || ""}`;
@@ -432,7 +454,7 @@ export function install(P) {
    * Prefix matches come first ("pervye bukvy"); when they run out, similar
    * words (inflections and typos) are offered from the same corpus. Full-text
    * fuzzy matching is also run on submit. */
-  function buildSuggestionCorpus(data) {
+  function buildSuggestionCorpus(data, mode = "site") {
     const byKey = new Map();
     const add = (value, type) => {
       const label = String(value || "").trim();
@@ -441,7 +463,7 @@ export function install(P) {
       if (!key || byKey.has(key)) return;
       byKey.set(key, { label, type: type || "page" });
     };
-    const items = Array.isArray(data) ? data : (data && data.items) || [];
+    const items = P.filterBySearchMode(Array.isArray(data) ? data : (data && data.items) || [], mode);
     for (const item of items) {
       const type = item.type || "page";
       add(item.title, type);
@@ -453,20 +475,27 @@ export function install(P) {
       else add(item.keywords, type);
       if (typeof item.text === "string" && item.text.length <= 60) add(item.text, type);
     }
-    const groups = Array.isArray(data) ? [] : [
-      ...((data && data.phrases) || []),
-      ...((data && data.synonyms) || []),
-    ];
-    for (const group of groups) {
-      const forms = (Array.isArray(group) ? group : (group && group.phrases) || []);
-      forms.forEach((form) => add(form, "page"));
+    // Include synonym/phrase groups only for site mode to avoid noisy cross-category hints.
+    if (!mode || mode === "site") {
+      const groups = Array.isArray(data) ? [] : [
+        ...((data && data.phrases) || []),
+        ...((data && data.synonyms) || []),
+      ];
+      for (const group of groups) {
+        const forms = (Array.isArray(group) ? group : (group && group.phrases) || []);
+        forms.forEach((form) => add(form, "page"));
+      }
     }
     return [...byKey.values()].sort((a, b) =>
       a.label.localeCompare(b.label, document.documentElement.lang || "ru", { sensitivity: "base" }));
   }
 
-  function suggestionMatches(data, value) {
-    if (!P.suggestionCache) P.suggestionCache = P.buildSuggestionCorpus(data);
+  function suggestionMatches(data, value, mode = "site") {
+    const key = mode || "site";
+    if (!P.suggestionCache || P.suggestionCacheKey !== key) {
+      P.suggestionCache = P.buildSuggestionCorpus(data, key);
+      P.suggestionCacheKey = key;
+    }
     const query = P.normalize(value);
     if (!query) return [];
     const tokens = query.split(" ").filter(Boolean);
@@ -555,7 +584,9 @@ export function install(P) {
     try {
       const index = await P.loadIndex();
       if (seq !== P.suggestionSeq) return;
-      P.renderSuggestions(P.suggestionMatches(index, value));
+      const scope = P.searchScope();
+      const mode = (!scope && P.searchMode && P.searchMode !== "site") ? P.searchMode : "site";
+      P.renderSuggestions(P.suggestionMatches(index, value, mode));
     } catch {
       if (seq === P.suggestionSeq) P.hideSuggestions();
     }
@@ -668,7 +699,11 @@ export function install(P) {
     P.hideSuggestions();
     if (!P.els.results || !P.els.status) return;
     P.els.results.replaceChildren();
-    const musicMode = options.musicMode === true;
+    const scope = P.searchScope();
+    const selectedMode = (!scope && P.searchMode && P.searchMode !== "site") ? P.searchMode : "site";
+    const mode = options.musicMode ? "music" : (options.mode || selectedMode);
+    const filteredMode = (mode && mode !== "site") ? mode : "site";
+
     if (!query) {
       // An empty submit is a deliberate "show me the catalog" action.
       P.clearWordHighlights();
@@ -676,9 +711,10 @@ export function install(P) {
       P.lastResultCount = 0;
       P.lastIndexError = false;
       P.els.status.textContent = "";
-      if (musicMode) {
-        // Go to music catalog page.
-        P.submitMusicCatalogSearch("");
+      if (filteredMode === "music") { P.submitMusicCatalogSearch(""); return; }
+      if (filteredMode !== "site") {
+        // No dedicated page for settings filter; open menu/catalog.
+        P.openMenu();
         return;
       }
       P.openMenu();
@@ -693,15 +729,14 @@ export function install(P) {
     } catch {
       indexError = true;
     }
-    const searchIndex = musicMode ? P.musicOnlyIndex(index) : index;
-    P.pageMatches = musicMode ? [] : P.findPageMatches(query, index);
-    const indexMatches = searchIndex ? P.runSearch(searchIndex, query) : [];
+    P.pageMatches = filteredMode === "site" ? P.findPageMatches(query, index) : [];
+    const indexMatches = index ? P.runSearch(index, query, { mode: filteredMode }) : [];
     // Page hits come first (site mode only).
     const matches = [...P.pageMatches, ...indexMatches].slice(0, 50);
     P.lastSearchQuery = query;
     P.lastResultCount = matches.length;
     P.lastIndexError = indexError && !matches.length;
-    if (!musicMode) {
+    if (filteredMode === "site") {
       // Persistent word marks are what Enter walks through; the block glow is
       // only a short hint and is applied after the marks are created.
       P.markTextMatches(query, index);
@@ -709,7 +744,7 @@ export function install(P) {
       P.clearWordHighlights();
     }
     P.renderResults(P.els.results, matches);
-    if (!musicMode) P.highlightPageHits(P.pageMatches);
+    if (filteredMode === "site") P.highlightPageHits(P.pageMatches);
     P.updateSearchStatus();
     if (P.els.hasMenu && P.els.menu.classList.contains("is-open")) {
       P.lastFocus = P.els.input;

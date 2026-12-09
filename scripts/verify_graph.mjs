@@ -229,14 +229,16 @@ if (fs.existsSync(homePage)) {
   const notesGroup = menuText.indexOf('data-toggle="cat-wiki-notes"');
   const dictionaryGroup = menuText.indexOf('data-toggle="cat-wiki-dictionary"');
   const dictionaryLink = menuText.indexOf('href="./modules/wiki/dictionary/"');
-  const wordGraphLink = menuText.indexOf('href="./modules/wiki/dictionary/graph/"');
   if (
-    notesGroup < 0 || dictionaryGroup < 0 || dictionaryLink < 0 || wordGraphLink < 0 ||
-    notesGroup > dictionaryGroup || dictionaryGroup > dictionaryLink || dictionaryLink > wordGraphLink
+    notesGroup < 0 || dictionaryGroup < 0 || dictionaryLink < 0 ||
+    notesGroup > dictionaryGroup || dictionaryGroup > dictionaryLink
   ) {
-    problems.push("каталог должен содержать заметки, словарь и вложенный в него граф слов");
+    problems.push("каталог должен содержать заметки и вложенный в них словарь");
   }
-  for (const href of ["./modules/wiki/zqwy/", "./modules/wiki/tiddlywiki/", "./modules/wiki/obsidian/", "./modules/wiki/graph/", "./modules/wiki/dictionary/", "./modules/wiki/dictionary/graph/"]) {
+  if (menuText.includes('href="./modules/wiki/dictionary/graph/"')) {
+    problems.push("пункт ./modules/wiki/dictionary/graph/ не должен оставаться в каталоге");
+  }
+  for (const href of ["./modules/wiki/zqwy/", "./modules/wiki/tiddlywiki/", "./modules/wiki/obsidian/", "./modules/wiki/graph/", "./modules/wiki/dictionary/"]) {
     if (!menuText.includes(`href="${href}"`)) problems.push(`пункт ${href} отсутствует в каталоге`);
   }
   for (const href of ["./modules/wiki/logseq/", "./modules/wiki/quartz/"]) {

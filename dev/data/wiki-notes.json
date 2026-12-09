@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-09T12:21:15.883Z",
-  "count": 223,
+  "generatedAt": "2026-12-09T13:08:58.693Z",
+  "count": 225,
   "notes": [
     {
       "title": "folk",
@@ -2652,6 +2652,94 @@
         "application",
         "log",
         "openobserve"
+      ]
+    },
+    {
+      "title": "librewolf",
+      "titleI18n": {
+        "en": "librewolf",
+        "et": "librewolf",
+        "de": "librewolf",
+        "myv": "librewolf",
+        "ru": "librewolf"
+      },
+      "path": "./modules/wiki/zqwy/it-osi-application-software-browsers-firefox-forks-librewolf.html",
+      "section": "it/osi/application/software/browsers/firefox/forks",
+      "sectionI18n": {
+        "en": "it / osi / application / software / browsers / firefox / forks",
+        "et": "it / osi / application / software / browsers / firefox / forks",
+        "de": "it / osi / application / software / browsers / firefox / forks",
+        "myv": "it / osi / application / software / browsers / firefox / forks",
+        "ru": "it / osi / application / software / browsers / firefox / forks"
+      },
+      "relative": "it/osi/application/software/browsers/firefox/forks/librewolf.md",
+      "text": "",
+      "textI18n": {
+        "en": "",
+        "et": "",
+        "de": "",
+        "myv": "",
+        "ru": ""
+      },
+      "category": "Заметки / it / osi / application / software / browsers / firefox / forks",
+      "type": "note",
+      "keywords": [
+        "zqwy",
+        "заметки",
+        "notes",
+        "markdown",
+        "it-osi-application-software-browsers-firefox-forks-librewolf",
+        "it",
+        "osi",
+        "application",
+        "software",
+        "browsers",
+        "firefox",
+        "forks"
+      ]
+    },
+    {
+      "title": "waterfox",
+      "titleI18n": {
+        "en": "waterfox",
+        "et": "waterfox",
+        "de": "waterfox",
+        "myv": "waterfox",
+        "ru": "waterfox"
+      },
+      "path": "./modules/wiki/zqwy/it-osi-application-software-browsers-firefox-forks-waterfox.html",
+      "section": "it/osi/application/software/browsers/firefox/forks",
+      "sectionI18n": {
+        "en": "it / osi / application / software / browsers / firefox / forks",
+        "et": "it / osi / application / software / browsers / firefox / forks",
+        "de": "it / osi / application / software / browsers / firefox / forks",
+        "myv": "it / osi / application / software / browsers / firefox / forks",
+        "ru": "it / osi / application / software / browsers / firefox / forks"
+      },
+      "relative": "it/osi/application/software/browsers/firefox/forks/waterfox.md",
+      "text": "",
+      "textI18n": {
+        "en": "",
+        "et": "",
+        "de": "",
+        "myv": "",
+        "ru": ""
+      },
+      "category": "Заметки / it / osi / application / software / browsers / firefox / forks",
+      "type": "note",
+      "keywords": [
+        "zqwy",
+        "заметки",
+        "notes",
+        "markdown",
+        "it-osi-application-software-browsers-firefox-forks-waterfox",
+        "it",
+        "osi",
+        "application",
+        "software",
+        "browsers",
+        "firefox",
+        "forks"
       ]
     },
     {

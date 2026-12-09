@@ -542,7 +542,12 @@ body.menu-is-open {
   white-space: nowrap;
 }
 
-/* Search mode toggle (music page): bookmark tab tucked behind the search bar. */
+/* Search mode toggle: a row of bookmark tabs tucked behind the search bar.
+   The strip spans the field instead of using a fixed left offset, and every tab
+   shares the available width. A fixed 34px row used to be wider than the field
+   itself on phones (5 * 34px + gaps > 120px), so the last bookmarks stuck out
+   past the search bar edge. Now the tabs shrink together and the whole strip
+   stays inside the field at any width, exactly like the field itself. */
 .site-search.has-mode-toggle {
   overflow: visible;
 }
@@ -552,35 +557,46 @@ body.menu-is-open {
 }
 .search-mode-bookmarks {
   position: absolute;
-  left: 10px;
+  left: 0;
+  right: 0;
   top: calc(100% - 2px);
   z-index: 1;
   display: flex;
   align-items: flex-start;
-  gap: 6px;
+  justify-content: flex-start;
+  gap: clamp(2px, 1vw, 6px);
+  padding-inline: clamp(4px, 2%, 10px);
+  box-sizing: border-box;
   pointer-events: none;
 }
 .search-mode-bookmarks[hidden] { display: none !important; }
 .search-mode-toggle {
+  /* How much of a resting tab peeks below the field. Scales down with the
+     viewport so narrow screens keep a proportional tab. */
+  --mode-peek: clamp(8px, 1vw, 10px);
   pointer-events: auto;
   display: inline-flex;
+  flex: 1 1 0;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  min-height: 28px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 34px;
+  min-height: clamp(22px, 2.4vw, 28px);
   margin: 0;
-  padding: 6px;
+  padding: clamp(2px, 0.8vw, 6px);
   border: 1px solid var(--border);
   border-top: 0;
-  border-radius: 0 0 10px 10px;
+  border-radius: 0 0 clamp(6px, 1vw, 10px) clamp(6px, 1vw, 10px);
   background: var(--bg-elevated);
   color: var(--muted);
   font: inherit;
-  font-size: 12px;
+  font-size: clamp(10px, 1.1vw, 12px);
   line-height: 1;
   cursor: pointer;
   box-shadow: 0 6px 14px rgba(0,0,0,0.18);
-  transform: translateY(calc(-100% + 10px));
+  transform: translateY(calc(-100% + var(--mode-peek)));
   transition: transform 0.22s ease, color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 .search-mode-bookmarks:hover .search-mode-toggle,
@@ -601,10 +617,11 @@ body.menu-is-open {
 }
 .search-mode-toggle[hidden] { display: none !important; }
 .search-mode-toggle svg {
-  width: 14px;
-  height: 14px;
+  width: clamp(10px, 1.1vw, 14px);
+  height: clamp(10px, 1.1vw, 14px);
   display: block;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 .search-mode-toggle-label { display: none !important; }
 

@@ -89,11 +89,11 @@ export function install(P) {
 
   function loadSettings() {
     const settings = P.readSettings() || {
-      theme: "dark", palette: "default", rememberQuery: false, disableAnimations: false, language: "ru",
+      theme: "dark", palette: "default", rememberQuery: false, disableAnimations: false, language: "en",
     };
     const effectiveTheme = P.previewTheme || settings.theme || "dark";
     const effectivePalette = P.previewPalette || settings.palette || "default";
-    const effectiveLanguage = P.previewLanguage || settings.language || "ru";
+    const effectiveLanguage = P.previewLanguage || settings.language || "en";
     const effectiveColor = P.normalizeColor
       ? P.normalizeColor(P.previewCustomColorValue ?? settings.customColor ?? P.DEFAULT_CUSTOM_COLOR, P.DEFAULT_CUSTOM_COLOR)
       : (P.previewCustomColorValue ?? settings.customColor ?? P.DEFAULT_CUSTOM_COLOR);

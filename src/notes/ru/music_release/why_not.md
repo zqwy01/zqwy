@@ -1,34 +1,4 @@
----
-title:
-description:
-icon: FasQuestion
-tags:
-  - cinematic
-  - orchestral
-  - ambient
-  - neoclassical
-  - someone
-  - zqwy_music
-date: 2025-08-07
-cssclasses:
-aliases:
-author: ZQWY
-cover:
-genre:
-  - neoclassical
-instrument:
-  - organ
-  - flute 
-  - piano
-epocha: 18st
-multi_url:
-upc:
-ISWC:
-size_album:
-daw:
-emotions:
-bpm:
----
+
 
 Почему нет?
 Некто задаётся этим вопросом 

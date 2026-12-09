@@ -7,3 +7,30 @@
 #### Белая лань с помощью [[алгиз|руны]] осталась [[одной|одиночество]] из выживших. В отличие от тёмной лани, которая была связана с помощью другой руны и находилась [[по другую сторону | на_гране]] междумирья. Её суть — [[уничтожить всё | утопическое_будущее]], на собственном пути!
 
 #### При создание использовались следующие музыкальные и не музыкальные инструменты: Флейта, тальхарпа, пианино, ковбел, акустические и синтезированные ударные, а также перкуссии, синтезатор
+
+# https://mastodon.social/@zqwy/116013468166612957
+
+alias: 
+author: zqwy
+caption: 
+created: 20131220095114000
+date: 2024-11-03
+distributor: freshtunes
+emoji: 🦌
+epocha: 19
+isrc: AEA0Q2448892
+tags: музыка фолк фонк эмбиент оркестр саундтрек скандинавия
+title: Биела
+tmap.edges: 
+tmap.id: 3f530dca-624f-484d-9da6-2492f742d400
+tmap.style: 
+track_bpm: 
+track_init_key: 
+track_number: 1
+type: text/markdown
+type_content: music
+upc: 5063600285227
+url_archive: https://archive.org/details/zqwy_biela
+url_download_mp3: https://archive.org/download/zqwy_biela/1_zqwy_biela.mp3
+url_download_wav: https://archive.org/download/zqwy_biela/1_zqwy_biela.wav
+version: 1.2 (adding footer) 1.3 add scrapping from field 1.3.1 (fix logo url)

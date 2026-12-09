@@ -118,7 +118,9 @@ function shell({ title, description, body, depth, isIndex = false, titleKey = ""
       <header class="home-head notes-head">
         <h1 class="home-title" data-i18n="notesPageTitle">zqwy — заметки</h1>
         <p class="home-heading" data-i18n="notesHeading">Заметки в формате markdown, собранные из src/notes/ru/.</p>
-${isIndex ? "" : `        <a class="notes-back" href="${base}modules/wiki/zqwy/"><span aria-hidden="true">←</span> <span data-i18n="notesBack">Назад к заметкам</span></a>\n`}
+${isIndex ? "" : `        <a class="notes-back" href="${base}modules/wiki/zqwy/"><span aria-hidden="true">←</span> <span data-i18n="notesBack">Назад к заметкам</span></a>\n`}        <a class="notes-graph-link" href="${base}modules/wiki/graph/"><span aria-hidden="true">✦</span> <span data-i18n="notesGraphLink">Граф заметок</span></a>
+        <a class="notes-graph-link notes-dictionary-link" href="${base}modules/wiki/dictionary/"><span aria-hidden="true">▤</span> <span data-i18n="notesDictionaryLink">Словарь</span></a>
+        <a class="notes-graph-link notes-dictionary-link" href="${base}modules/wiki/dictionary/graph/"><span aria-hidden="true">✧</span> <span data-i18n="notesWordGraphLink">Граф слов</span></a>
       </header>
       <article class="notes-article">
 ${body}
@@ -250,23 +252,23 @@ const folderCount = countFolders(tree);
 const allI18n = {
   ru: {
     notesPageTitle: "zqwy — заметки", notesPageDesc: "Заметки zqwy в формате markdown",
-    notesDictionaryLink: "словарь", notesGraphLink: "граф",
+    notesDictionaryLink: "словарь", notesGraphLink: "граф", notesWordGraphLink: "граф слов",
   },
   en: {
     notesPageTitle: "zqwy — notes", notesPageDesc: "ZQWY notes in markdown",
-    notesDictionaryLink: "Dictionary", notesGraphLink: "Graph",
+    notesDictionaryLink: "Dictionary", notesGraphLink: "Graph", notesWordGraphLink: "Word graph",
   },
   et: {
     notesPageTitle: "zqwy — märkmed", notesPageDesc: "ZQWY märkmed markdown-vormingus",
-    notesDictionaryLink: "Sõnastik", notesGraphLink: "Graaf",
+    notesDictionaryLink: "Sõnastik", notesGraphLink: "Graaf", notesWordGraphLink: "Sõnagraaf",
   },
   de: {
     notesPageTitle: "zqwy — Notizen", notesPageDesc: "ZQWY-Notizen im Markdown-Format",
-    notesDictionaryLink: "Wörterbuch", notesGraphLink: "Graph",
+    notesDictionaryLink: "Wörterbuch", notesGraphLink: "Graph", notesWordGraphLink: "Wortgraph",
   },
   myv: {
     notesPageTitle: "zqwy — сёрмадовкст", notesPageDesc: "zqwy-нень markdown сёрмадовкст",
-    notesDictionaryLink: "Валкс", notesGraphLink: "граф",
+    notesDictionaryLink: "Валкс", notesGraphLink: "граф", notesWordGraphLink: "Валтнэнь граф",
   },
 };
 for (const note of notes) {

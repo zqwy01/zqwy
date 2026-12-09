@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title data-i18n="pageTitleHome">zqwy — поиск по моим данным</title>
-  <meta name="description" data-i18n-content="metaDescHome" content="Поисковая система и каталог данных zqwy">
+  <title data-i18n="pageTitleHome">zqwy — search my data</title>
+  <meta name="description" data-i18n-content="metaDescHome" content="Search engine and data catalog by zqwy">
   <link rel="icon" href="./src/icons/favicon.ico" type="image/x-icon">
   <link rel="shortcut icon" href="./src/icons/favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="./styles/menu/menu.css">
@@ -37,8 +37,8 @@
             }
           }
         }
-        var language = s && s.language ? s.language : "ru";
-        document.documentElement.lang = ["en", "et", "de", "myv", "ru"].indexOf(language) >= 0 ? language : "ru";
+        var language = s && s.language ? s.language : "en";
+        document.documentElement.lang = ["en", "et", "de", "myv", "ru"].indexOf(language) >= 0 ? language : "en";
         if (s && s.disableAnimations) document.documentElement.dataset.motion = "off";
       } catch (e) {
         document.documentElement.dataset.theme = "dark";
@@ -106,6 +106,17 @@
                         </div>
                       </div>
                       <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/wiki/graph/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="8" r="2"/><circle cx="12" cy="19" r="2"/><path d="m6.7 7 10.6.8M6.3 7.7l4.5 9.6M17.5 9.7l-4.4 7.6"/></svg></span><span data-i18n="notesGraphLink">граф</span></a></div>
+                      <div class="site-menu-item nested">
+                        <button class="site-menu-button catalog-toggle" type="button" data-toggle="cat-wiki-dictionary" aria-expanded="false" aria-controls="cat-wiki-dictionary">
+                          <span class="site-menu-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg></span><span data-i18n="notesDictionaryLink">словарь</span><span class="menu-chevron" aria-hidden="true"></span>
+                        </button>
+                        <div class="collapsible-panel" id="cat-wiki-dictionary">
+                          <div class="collapsible-inner">
+                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/wiki/dictionary/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span><span data-i18n="catalogDictionaryList">список слов</span></a></div>
+                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/wiki/dictionary/graph/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="8" r="2"/><circle cx="12" cy="19" r="2"/><path d="m6.7 7 10.6.8M6.3 7.7l4.5 9.6M17.5 9.7l-4.4 7.6"/></svg></span><span data-i18n="notesWordGraphLink">граф слов</span></a></div>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>

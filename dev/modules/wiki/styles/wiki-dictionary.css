@@ -9,18 +9,6 @@
   align-items: center;
   margin-top: 10px;
 }
-.dictionary-page .notes-dictionary-link,
-.dictionary-links .notes-graph-link {
-  color: var(--accent);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-  transition: border-color .18s ease, opacity .18s ease;
-}
-.dictionary-page .notes-dictionary-link:hover,
-.dictionary-links .notes-graph-link:hover {
-  border-bottom-color: currentColor;
-  opacity: .85;
-}
 
 .dictionary-layout {
   display: grid;
@@ -251,8 +239,6 @@
   .dictionary-detail-panel { position: static; max-height: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dictionary-word,
-  .dictionary-page .notes-dictionary-link,
-  .dictionary-links .notes-graph-link { transition: none; }
+  .dictionary-word { transition: none; }
   .dictionary-word:hover { transform: none; }
 }

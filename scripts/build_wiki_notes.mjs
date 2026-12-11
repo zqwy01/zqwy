@@ -118,10 +118,7 @@ function shell({ title, description, body, depth, isIndex = false, titleKey = ""
       <header class="home-head notes-head">
         <h1 class="home-title" data-i18n="notesPageTitle">zqwy — заметки</h1>
         <p class="home-heading" data-i18n="notesHeading">Заметки в формате markdown, собранные из src/notes/ru/.</p>
-${isIndex ? "" : `        <a class="notes-back" href="${base}modules/wiki/zqwy/"><span aria-hidden="true">←</span> <span data-i18n="notesBack">Назад к заметкам</span></a>\n`}        <a class="notes-graph-link" href="${base}modules/wiki/graph/"><span aria-hidden="true">✦</span> <span data-i18n="notesGraphLink">Граф заметок</span></a>
-        <a class="notes-graph-link notes-dictionary-link" href="${base}modules/wiki/dictionary/"><span aria-hidden="true">▤</span> <span data-i18n="notesDictionaryLink">Словарь</span></a>
-        <a class="notes-graph-link notes-dictionary-link" href="${base}modules/wiki/dictionary/graph/"><span aria-hidden="true">✧</span> <span data-i18n="notesWordGraphLink">Граф слов</span></a>
-      </header>
+${isIndex ? "" : `        <a class="notes-back" href="${base}modules/wiki/zqwy/"><span aria-hidden="true">←</span> <span data-i18n="notesBack">Назад к заметкам</span></a>\n`}      </header>
       <article class="notes-article">
 ${body}
       </article>

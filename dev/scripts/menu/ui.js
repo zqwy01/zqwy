@@ -128,6 +128,14 @@ export function install(P) {
 
     P.els.hasMenu = !!(P.els.menu && P.els.panel && P.els.logo && P.els.logo.tagName === "BUTTON");
     P.updateMenuOrigin();
+    if (!P._searchMotionBound) {
+      P._searchMotionBound = true;
+      window.addEventListener("zqwy:motionchange", () => {
+        if (P.searchWidthMotion?.raf) cancelAnimationFrame(P.searchWidthMotion.raf);
+        P.searchWidthMotion = null;
+        P.updateSearchLayout();
+      });
+    }
   }
 
   /* The row is an ordinary in-flow element. While the catalog is open the
@@ -320,6 +328,60 @@ export function install(P) {
 
   /* ---------- compact search that grows with its text ---------- */
 
+  function animateSearchWidth(target) {
+    const row = P.els.row;
+    if (!row) return;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+      || document.documentElement.dataset.motion === "off";
+    const inline = parseFloat(row.style.getPropertyValue("--search-width"));
+    const current = Number.isFinite(inline) ? inline : target;
+    if (reduce) {
+      if (P.searchWidthMotion?.raf) cancelAnimationFrame(P.searchWidthMotion.raf);
+      P.searchWidthMotion = null;
+      row.style.setProperty("--search-width", `${Math.round(target)}px`);
+      return;
+    }
+    if (!P.searchWidthMotion) {
+      // First layout: snap to the computed size (no slide on load).
+      row.style.setProperty("--search-width", `${Math.round(target)}px`);
+      P.searchWidthMotion = { value: target, v: 0, target, raf: 0, last: 0 };
+      return;
+    }
+    const m = P.searchWidthMotion;
+    m.target = target;
+    if (Math.abs(m.value - target) < 0.35 && Math.abs(m.v) < 1) {
+      m.value = target; m.v = 0;
+      if (m.raf) { cancelAnimationFrame(m.raf); m.raf = 0; }
+      row.style.setProperty("--search-width", `${Math.round(target)}px`);
+      return;
+    }
+    if (m.raf) return;
+    m.last = performance.now();
+    const omega = 12; // critically damped: smooth, no overshoot, retarget-safe
+    const tick = (now) => {
+      const motion = P.searchWidthMotion;
+      if (!motion || !P.els.row) return;
+      motion.raf = 0;
+      const dt = Math.min(0.05, Math.max(0.001, (now - motion.last) / 1000));
+      motion.last = now;
+      const d = motion.value - motion.target;
+      const e = Math.exp(-omega * dt);
+      const k = (motion.v + omega * d) * dt;
+      motion.value = motion.target + (d + k) * e;
+      motion.v = (motion.v - omega * k) * e;
+      const done = Math.abs(motion.value - motion.target) < 0.35 && Math.abs(motion.v) < 1.5;
+      if (done) {
+        motion.value = motion.target;
+        motion.v = 0;
+        P.els.row.style.setProperty("--search-width", `${Math.round(motion.target)}px`);
+        return;
+      }
+      P.els.row.style.setProperty("--search-width", `${motion.value.toFixed(2)}px`);
+      motion.raf = requestAnimationFrame(tick);
+    };
+    m.raf = requestAnimationFrame(tick);
+  }
+
   function updateSearchLayout() {
     if (!P.els.row || !P.els.logo || !P.els.input) return;
     const rowW = P.els.row.getBoundingClientRect().width;
@@ -350,7 +412,7 @@ export function install(P) {
     // insets: logo + gap + search field.
     const inset = 8;
     const maxSearch = Math.max(0, rowW - logoW - gap - inset * 2);
-    P.els.row.style.setProperty("--search-width", `${Math.round(Math.min(wanted, maxSearch))}px`);
+    animateSearchWidth(Math.min(wanted, maxSearch));
     P.updateMenuOrigin();
   }
 

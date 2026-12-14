@@ -7,6 +7,14 @@ services:
   # dev-сервер не требует npm ci: он использует только Node и scripts/lib.
   # Корень проекта монтируется в контейнер, поэтому правки .md попадают
   # прямо в хост-файлы src/notes/<lang>/..., а пересборка обновляет host dev/.
+  #
+  # Безопасность: снаружи порт публикуется только на 127.0.0.1. Внутри
+  # контейнера Node обязан слушать 0.0.0.0 (иначе Docker не пробросит порт),
+  # поэтому сетевой bind включён явно, а write API остаётся localhost-only и
+  # требует токен. DEV_TRUST_PROXY разрешает считать Docker-шлюз локальным
+  # клиентом только при Host: localhost/127.0.0.1.
+  # Чтобы осознанно открыть read-only просмотр в LAN, задайте
+  # DEV_PUBLISH_HOST=0.0.0.0 — запись с внешних адресов всё равно будет 403.
   zqwy_dev:
     image: node:24-bookworm-slim
     container_name: zqwy_dev
@@ -16,10 +24,16 @@ services:
       - TZ=Europe/Moscow
       - PORT=3001
       - HOST=0.0.0.0
+      - DEV_ALLOW_NETWORK=1
+      - DEV_ALLOW_WRITE=${DEV_ALLOW_WRITE:-1}
+      - DEV_TRUST_PROXY=1
+      # Необязательный стабильный токен (>=16 символов). Если пуст,
+      # сервер генерирует случайный токен на каждый запуск.
+      - DEV_WRITE_TOKEN=${DEV_WRITE_TOKEN:-}
     volumes:
       - .:/workspace
     ports:
-      - "3001:3001"
+      - "${DEV_PUBLISH_HOST:-127.0.0.1}:3001:3001"
     command: ["node", "scripts/dev-server.mjs"]
     restart: always
 

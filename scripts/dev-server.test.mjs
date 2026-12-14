@@ -9,8 +9,14 @@ import {
 } from "./lib/notes-source.mjs";
 import {
   PROJECT_ROOT,
+  authorizeWrite,
   buildNoteIndex,
+  createServer,
   injectEditor,
+  isLoopbackAddress,
+  isLoopbackHost,
+  isLoopbackHostName,
+  isPrivateAddress,
   legacyModulePath,
   moduleResolve,
   newNoteSpec,
@@ -18,6 +24,7 @@ import {
   noteFilesForDeletion,
   noteSourceFor,
   renderNotePreview,
+  resolveDevServerConfig,
   resolveNoteSlug,
   safeResolve,
   sharedSourcePath,
@@ -170,4 +177,199 @@ test("удаление собирает RU-исходник и существу�
     assert.ok(files.includes(file), `исходник ${lang} должен попасть в удаление`);
   }
   assert.equal(page, path.join(PROJECT_ROOT, "dev", "modules", "wiki", "zqwy", `${entry.slug}.html`));
+});
+
+/* ---------- Сетевая безопасность dev-сервера ---------- */
+
+const TEST_TOKEN = "test-write-token-0123456789abcdef";
+const WRITE_CONFIG = {
+  host: "127.0.0.1",
+  port: 0,
+  network: false,
+  writeEnabled: true,
+  writeToken: TEST_TOKEN,
+  trustProxy: false,
+};
+
+function startTestServer(config) {
+  const server = createServer({ config });
+  return new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => resolve({ server, port: server.address().port }));
+  });
+}
+
+async function stopTestServer(server) {
+  server.closeAllConnections?.();
+  await new Promise((resolve) => server.close(resolve));
+}
+
+async function postJson(port, pathname, { body = {}, headers = {} } = {}) {
+  return fetch(`http://127.0.0.1:${port}${pathname}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify(body),
+  });
+}
+
+test("dev-сервер по умолчанию слушает только localhost и не включает запись", () => {
+  const config = resolveDevServerConfig({});
+  assert.equal(config.host, "127.0.0.1");
+  assert.equal(config.network, false);
+  assert.equal(config.writeEnabled, false);
+  assert.equal(config.writeToken, "");
+
+  assert.throws(
+    () => resolveDevServerConfig({ HOST: "0.0.0.0" }),
+    /DEV_ALLOW_NETWORK=1/,
+    "сетевой bind без явного разрешения должен падать",
+  );
+  const network = resolveDevServerConfig({ HOST: "0.0.0.0", DEV_ALLOW_NETWORK: "1" });
+  assert.equal(network.network, true);
+  assert.equal(network.writeEnabled, false, "сеть сама по себе не включает запись");
+
+  const write = resolveDevServerConfig({ DEV_ALLOW_WRITE: "1", DEV_WRITE_TOKEN: TEST_TOKEN });
+  assert.equal(write.writeEnabled, true);
+  assert.equal(write.writeToken, TEST_TOKEN);
+  assert.throws(
+    () => resolveDevServerConfig({ DEV_ALLOW_WRITE: "1", DEV_WRITE_TOKEN: "short" }),
+    /16 символов/,
+  );
+});
+
+test("адреса и Host различают localhost, Docker-прокси и внешний клиент", () => {
+  assert.equal(isLoopbackHost("127.0.0.1"), true);
+  assert.equal(isLoopbackHost("localhost"), true);
+  assert.equal(isLoopbackHost("::1"), true);
+  assert.equal(isLoopbackHost("0.0.0.0"), false);
+  assert.equal(isLoopbackAddress("::ffff:127.0.0.1"), true);
+  assert.equal(isLoopbackAddress("203.0.113.5"), false);
+  assert.equal(isPrivateAddress("172.17.0.1"), true);
+  assert.equal(isPrivateAddress("203.0.113.5"), false);
+  assert.equal(isLoopbackHostName("localhost:3001"), true);
+  assert.equal(isLoopbackHostName("127.0.0.1:3001"), true);
+  assert.equal(isLoopbackHostName("192.168.1.10:3001"), false);
+});
+
+test("authorizeWrite запрещает внешний адрес и cross-origin даже с токеном", () => {
+  const localHeaders = {
+    host: "localhost:8080",
+    origin: "http://localhost:8080",
+    "x-zqwy-dev-token": TEST_TOKEN,
+  };
+  const local = { socket: { remoteAddress: "127.0.0.1" }, headers: localHeaders };
+  assert.equal(authorizeWrite(local, WRITE_CONFIG).ok, true);
+
+  const directLocal = {
+    socket: { remoteAddress: "127.0.0.1" },
+    headers: { host: "localhost:8080", "x-zqwy-dev-token": TEST_TOKEN },
+  };
+  assert.equal(
+    authorizeWrite(directLocal, WRITE_CONFIG).ok,
+    true,
+    "прямой localhost-запрос без Origin должен проходить при верном токене",
+  );
+
+  const noToken = { socket: { remoteAddress: "127.0.0.1" }, headers: { host: "localhost:8080" } };
+  assert.equal(authorizeWrite(noToken, WRITE_CONFIG).status, 401);
+
+  const external = {
+    socket: { remoteAddress: "203.0.113.5" },
+    headers: localHeaders,
+  };
+  assert.equal(authorizeWrite(external, WRITE_CONFIG).status, 403);
+
+  const crossOrigin = {
+    socket: { remoteAddress: "127.0.0.1" },
+    headers: { ...localHeaders, origin: "http://evil.example" },
+  };
+  assert.equal(authorizeWrite(crossOrigin, WRITE_CONFIG).status, 403);
+
+  const crossSite = {
+    socket: { remoteAddress: "127.0.0.1" },
+    headers: { host: "localhost:8080", "sec-fetch-site": "cross-site", "x-zqwy-dev-token": TEST_TOKEN },
+  };
+  assert.equal(authorizeWrite(crossSite, WRITE_CONFIG).status, 403);
+});
+
+test("Docker-шлюз считается локальным только при явном DEV_TRUST_PROXY", () => {
+  const dockerRequest = {
+    socket: { remoteAddress: "172.17.0.1" },
+    headers: {
+      host: "localhost:3001",
+      origin: "http://localhost:3001",
+      "x-zqwy-dev-token": TEST_TOKEN,
+    },
+  };
+  assert.equal(authorizeWrite(dockerRequest, { ...WRITE_CONFIG, trustProxy: true }).ok, true);
+  assert.equal(authorizeWrite(dockerRequest, { ...WRITE_CONFIG, trustProxy: false }).status, 403);
+  const lanHost = { ...dockerRequest, headers: { ...dockerRequest.headers, host: "192.168.1.10:3001" } };
+  assert.equal(authorizeWrite(lanHost, { ...WRITE_CONFIG, trustProxy: true }).status, 403);
+});
+
+test("HTTP: прямые write-запросы без токена и с чужим Origin получают 401/403", async (t) => {
+  const { server, port } = await startTestServer(WRITE_CONFIG);
+  t.after(() => stopTestServer(server));
+  const payload = { slug: "unknown-note", relative: "unknown-note.md" };
+
+  let response = await postJson(port, "/__dev/api/note/delete", { body: payload });
+  assert.equal(response.status, 401, "прямой запрос без токена должен быть отклонён");
+
+  response = await postJson(port, "/__dev/api/note/delete", {
+    body: payload,
+    headers: { "X-Zqwy-Dev-Token": "wrong-token-0123456789" },
+  });
+  assert.equal(response.status, 401, "неверный токен должен быть отклонён");
+
+  response = await postJson(port, "/__dev/api/note/delete", {
+    body: payload,
+    headers: { Origin: "http://evil.example", "X-Zqwy-Dev-Token": TEST_TOKEN },
+  });
+  assert.equal(response.status, 403, "cross-origin запрос с токеном должен быть отклонён");
+
+  response = await postJson(port, "/__dev/api/note/delete", {
+    body: payload,
+    headers: { "X-Zqwy-Dev-Token": TEST_TOKEN },
+  });
+  assert.equal(response.status, 400, "прямой localhost-запрос с токеном проходит проверку");
+
+  response = await postJson(port, "/__dev/api/note/delete", {
+    body: payload,
+    headers: { Origin: `http://127.0.0.1:${port}`, "X-Zqwy-Dev-Token": TEST_TOKEN },
+  });
+  assert.equal(response.status, 400, "same-origin запрос с токеном проходит проверку и падает на данных");
+});
+
+test("HTTP: write API выключен по умолчанию, а preview доступен без токена", async (t) => {
+  const { server, port } = await startTestServer({
+    ...WRITE_CONFIG,
+    writeEnabled: false,
+    writeToken: "",
+  });
+  t.after(() => stopTestServer(server));
+
+  let response = await postJson(port, "/__dev/api/note/delete", {
+    body: { slug: "x", relative: "x.md" },
+    headers: { "X-Zqwy-Dev-Token": TEST_TOKEN },
+  });
+  assert.equal(response.status, 403, "выключенная запись не должна приниматься даже с токеном");
+
+  response = await postJson(port, "/__dev/api/preview", { body: { text: "**локально**" } });
+  assert.equal(response.status, 200);
+  const preview = await response.json();
+  assert.ok(preview.html.includes("<strong>локально</strong>"));
+
+  response = await fetch(`http://127.0.0.1:${port}/__dev/api/sections`, { cache: "no-store" });
+  assert.equal(response.status, 200, "чтение разделов не требует токена");
+});
+
+test("в HTML редактора токен попадает только при включённой записи", () => {
+  const html = "<html><head></head><body><p>x</p></body></html>";
+  const writable = injectEditor(html, { writeEnabled: true, writeToken: TEST_TOKEN });
+  assert.ok(writable.includes("window.__ZQWY_DEV__"));
+  assert.ok(writable.includes(TEST_TOKEN));
+
+  const readonly = injectEditor(html, { writeEnabled: false, writeToken: TEST_TOKEN });
+  assert.ok(readonly.includes('"writeEnabled":false'));
+  assert.ok(!readonly.includes(TEST_TOKEN), "read-only страница не должна получать токен");
 });

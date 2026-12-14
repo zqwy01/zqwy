@@ -11,11 +11,17 @@
  *   - даёт API для чтения markdown, предпросмотра, создания, записи и удаления
  *     исходных .md с последующей перегенерацией страниц, графа и индекса.
  *
+ * Безопасность: по умолчанию сервер слушает только 127.0.0.1; сетевой bind
+ * требует DEV_ALLOW_NETWORK=1, а create/update/delete — ещё и DEV_ALLOW_WRITE=1,
+ * локального клиента и одноразовый токен процесса. Read/preview остаются без
+ * токена. См. README, раздел «Безопасность dev-сервера».
+ *
  * Редактор живёт в scripts/devtools/notes-editor и НЕ попадает в dist/: build_dist.sh
  * копирует только dev/, а HTML для сборки генерируется обычным generators без
  * этих тегов. В собранной версии нет ни кнопок, ни скрипта, ни API.
  */
 import http from "node:http";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
@@ -39,10 +45,180 @@ const run = promisify(execFile);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const PROJECT_ROOT = path.resolve(HERE, "..");
 const EDITOR_DIR = path.join(HERE, "devtools", "notes-editor");
-const PORT = Number(process.env.PORT || 8080);
-const HOST = process.env.HOST || "0.0.0.0";
+const DEFAULT_HOST = "127.0.0.1";
+const DEFAULT_PORT = 8080;
 const MAX_BODY = 8 * 1024 * 1024;
 const MODULE_NAMES = new Set(["links", "music", "radio", "wiki", "game"]);
+const WRITE_TOKEN_HEADER = "x-zqwy-dev-token";
+const WRITE_PATHS = new Set([
+  "/__dev/api/note",
+  "/__dev/api/note/create",
+  "/__dev/api/note/delete",
+]);
+
+/** Флаги окружения: включён только явный «да», всё остальное — «нет». */
+export function envFlag(value) {
+  return /^(1|true|yes|on)$/i.test(String(value ?? "").trim());
+}
+
+/** localhost, 127.0.0.0/8 и ::1 — это локальный bind. */
+export function isLoopbackHost(host) {
+  const value = String(host || "").trim().toLowerCase().replace(/^\[|\]$/g, "");
+  if (!value) return false;
+  if (value === "localhost" || value.endsWith(".localhost")) return true;
+  if (value === "::1" || value === "0:0:0:0:0:0:0:1") return true;
+  const ipv4 = value.match(/^127(?:\.\d{1,3}){3}$/);
+  return Boolean(ipv4) && value.split(".").every((part) => Number(part) <= 255);
+}
+
+/** Убирает IPv6-префикс, скобки и zone-id, чтобы сравнивать адреса одинаково. */
+export function normalizeRemoteAddress(address) {
+  let value = String(address || "").trim().toLowerCase();
+  if (value.startsWith("::ffff:")) value = value.slice("::ffff:".length);
+  value = value.replace(/^\[|\]$/g, "");
+  const zone = value.indexOf("%");
+  return zone === -1 ? value : value.slice(0, zone);
+}
+
+export function isLoopbackAddress(address) {
+  const value = normalizeRemoteAddress(address);
+  return value === "::1" || value === "0:0:0:0:0:0:0:1" || /^127(?:\.\d{1,3}){3}$/.test(value);
+}
+
+/** Частные адреса нужны только для доверенного Docker-прокси. */
+export function isPrivateAddress(address) {
+  const value = normalizeRemoteAddress(address);
+  if (!value) return false;
+  if (/^(10\.|192\.168\.|169\.254\.)/.test(value)) return true;
+  const ipv4 = value.match(/^172\.(\d{1,2})\./);
+  if (ipv4 && Number(ipv4[1]) >= 16 && Number(ipv4[1]) <= 31) return true;
+  return /^(fc|fd|fe80:)/.test(value);
+}
+
+/** Host-заголовок указывает на localhost? Нужно для Docker-прокси. */
+export function isLoopbackHostName(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return false;
+  try {
+    const hostname = new URL(`http://${raw}`).hostname.replace(/^\[|\]$/g, "");
+    return isLoopbackHost(hostname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Конфигурация dev-сервера.
+ *
+ * По умолчанию сервер слушает только 127.0.0.1. Сетевой bind требует явного
+ * DEV_ALLOW_NETWORK=1, а write API — отдельного DEV_ALLOW_WRITE=1 и токена.
+ * Запись при этом всегда остаётся доступной только локальному клиенту.
+ */
+export function resolveDevServerConfig(env = process.env) {
+  const port = Number(env.PORT || DEFAULT_PORT);
+  if (!Number.isInteger(port) || port < 0 || port > 65535) {
+    throw new Error(`Некорректный PORT: ${env.PORT}`);
+  }
+
+  const host = String(env.HOST || env.DEV_HOST || DEFAULT_HOST).trim() || DEFAULT_HOST;
+  const network = !isLoopbackHost(host);
+  if (network && !envFlag(env.DEV_ALLOW_NETWORK)) {
+    throw new Error(
+      `Bind на ${host} требует явного DEV_ALLOW_NETWORK=1. ` +
+        `Безопасный вариант по умолчанию: HOST=127.0.0.1.`,
+    );
+  }
+
+  const writeEnabled = envFlag(env.DEV_ALLOW_WRITE);
+  const trustProxy = envFlag(env.DEV_TRUST_PROXY);
+  const suppliedToken = String(env.DEV_WRITE_TOKEN || "").trim();
+  if (suppliedToken && suppliedToken.length < 16) {
+    throw new Error("DEV_WRITE_TOKEN должен содержать не менее 16 символов");
+  }
+
+  const writeToken = writeEnabled
+    ? suppliedToken || crypto.randomBytes(32).toString("base64url")
+    : "";
+
+  return { host, port, network, writeEnabled, writeToken, trustProxy };
+}
+
+/** Локальный клиент: loopback либо доверенный Docker-прокси на localhost. */
+export function isLocalClient(req, config = {}) {
+  const remote = req?.socket?.remoteAddress;
+  if (isLoopbackAddress(remote)) return true;
+  return Boolean(
+    config.trustProxy &&
+      isPrivateAddress(remote) &&
+      isLoopbackHostName(req?.headers?.host),
+  );
+}
+
+function sameOrigin(origin, hostHeader) {
+  if (!origin || !hostHeader) return false;
+  try {
+    return new URL(origin).host.toLowerCase() === String(hostHeader).trim().toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
+function readWriteToken(req) {
+  const raw = req?.headers?.[WRITE_TOKEN_HEADER] ?? req?.headers?.["x-dev-write-token"];
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (value) return String(value).trim();
+  const authorization = req?.headers?.authorization;
+  if (typeof authorization === "string") {
+    const match = authorization.match(/^Bearer\s+(.+)$/i);
+    if (match) return match[1].trim();
+  }
+  return "";
+}
+
+function tokenEquals(supplied, expected) {
+  if (!supplied || !expected) return false;
+  const left = Buffer.from(String(supplied));
+  const right = Buffer.from(String(expected));
+  return left.length === right.length && crypto.timingSafeEqual(left, right);
+}
+
+/**
+ * Единая проверка права на запись. Здесь недостаточно Origin: запрос без
+ * Origin разрешён только при локальном клиенте и правильном токене.
+ */
+export function authorizeWrite(req, config) {
+  if (!config?.writeEnabled) {
+    return {
+      ok: false,
+      status: 403,
+      error: "Write API выключен. Запустите сервер с явным DEV_ALLOW_WRITE=1.",
+    };
+  }
+  if (!isLocalClient(req, config)) {
+    return { ok: false, status: 403, error: "Write API доступен только с localhost" };
+  }
+
+  const origin = req?.headers?.origin;
+  if (origin) {
+    if (!sameOrigin(origin, req?.headers?.host)) {
+      return { ok: false, status: 403, error: "Forbidden origin" };
+    }
+  } else {
+    const site = String(req?.headers?.["sec-fetch-site"] || "").toLowerCase();
+    if (site && site !== "same-origin" && site !== "none") {
+      return { ok: false, status: 403, error: "Forbidden origin" };
+    }
+  }
+
+  if (!tokenEquals(readWriteToken(req), config.writeToken)) {
+    return {
+      ok: false,
+      status: 401,
+      error: `Для записи нужен локальный токен ${WRITE_TOKEN_HEADER}`,
+    };
+  }
+  return { ok: true };
+}
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -205,15 +381,26 @@ export function renderNotePreview(raw) {
   return markdownToHtml(body);
 }
 
-/** Теги редактора добавляются только в ответе dev-сервера, не в файлы dev/. */
-export function injectEditor(html) {
+/**
+ * Теги редактора добавляются только в ответе dev-сервера, не в файлы dev/.
+ * Токен write API попадает в HTML только локальному клиенту: страница,
+ * открытая по сетевому адресу, остаётся read-only.
+ */
+export function injectEditor(html, config = null) {
   const text = String(html || "");
   if (text.includes("data-zqwy-dev-editor")) return text;
   const link = '<link rel="stylesheet" href="/__dev/notes-editor.css" data-zqwy-dev-editor>';
   const script = '<script type="module" src="/__dev/notes-editor.js" data-zqwy-dev-editor></script>';
+  const writeEnabled = Boolean(config?.writeEnabled);
+  const devConfig = {
+    writeEnabled,
+    writeToken: writeEnabled ? String(config?.writeToken || "") : "",
+  };
+  const json = JSON.stringify(devConfig).replace(/</g, "\\u003c");
+  const configScript = `<script data-zqwy-dev-editor>window.__ZQWY_DEV__=${json};</script>`;
   return text
     .replace("</head>", `  ${link}\n</head>`)
-    .replace("</body>", `  ${script}\n</body>`);
+    .replace("</body>", `  ${configScript}\n  ${script}\n</body>`);
 }
 
 function sendJson(res, status, value) {
@@ -283,21 +470,25 @@ function queueRebuild() {
   return rebuildQueue;
 }
 
-async function handleApi(req, res, url) {
+async function handleApi(req, res, url, config) {
   const { pathname } = url;
+  const isWrite = req.method === "POST" && WRITE_PATHS.has(pathname);
 
-  // Запись доступна только same-origin: страница, открытая с другого сайта,
-  // не должна перетирать исходники через локальный dev-сервер.
-  if (req.method === "POST" && req.headers.origin) {
-    let originHost = "";
-    try { originHost = new URL(req.headers.origin).host; } catch {}
-    if (originHost !== req.headers.host) {
+  // Запись защищена тремя независимыми условиями: явное включение,
+  // локальный клиент и одноразовый токен процесса. Origin проверяется
+  // дополнительно, но больше не является единственной защитой.
+  if (isWrite) {
+    const access = authorizeWrite(req, config);
+    if (!access.ok) return sendJson(res, access.status, { error: access.error });
+  } else if (req.method === "POST" && req.headers.origin) {
+    // Предпросмотр ничего не пишет, но чужой origin по-прежнему не нужен.
+    if (!sameOrigin(req.headers.origin, req.headers.host)) {
       return sendJson(res, 403, { error: "Forbidden origin" });
     }
   }
 
   if (pathname === "/__dev/api/ping") {
-    return sendJson(res, 200, { ok: true });
+    return sendJson(res, 200, { ok: true, writeEnabled: Boolean(config?.writeEnabled) });
   }
 
   if (pathname === "/__dev/api/preview" && req.method === "POST") {
@@ -443,7 +634,7 @@ function parseRange(rangeHeader, size) {
   return { start, end };
 }
 
-async function serveStatic(req, res, url) {
+async function serveStatic(req, res, url, config) {
   let file = safeResolve(moduleResolve(url.pathname));
   if (!file) return sendText(res, 403, "Forbidden");
   let stat;
@@ -464,7 +655,12 @@ async function serveStatic(req, res, url) {
     || decodeURIComponent(url.pathname).startsWith("/dev/modules/wiki/zqwy/");
   if ((ext === ".html" || ext === ".htm") && isNotesPage) {
     let data = await fsp.readFile(file);
-    data = Buffer.from(injectEditor(data.toString("utf8")), "utf8");
+    // Токен выдаётся только локальному клиенту. Сетевой посетитель получает
+    // редактор без права записи даже при включённом на сервере write API.
+    const editorConfig = isLocalClient(req, config)
+      ? config
+      : { writeEnabled: false, writeToken: "" };
+    data = Buffer.from(injectEditor(data.toString("utf8"), editorConfig), "utf8");
     return sendText(res, 200, data, type, { "Cache-Control": cacheControl });
   }
 
@@ -502,10 +698,10 @@ async function serveStatic(req, res, url) {
   return stream.pipe(res);
 }
 
-async function requestHandler(req, res) {
+async function requestHandler(req, res, config) {
   const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
   try {
-    if (url.pathname.startsWith("/__dev/api/")) return await handleApi(req, res, url);
+    if (url.pathname.startsWith("/__dev/api/")) return await handleApi(req, res, url, config);
     if (url.pathname === "/__dev/notes-editor.js" || url.pathname === "/__dev/notes-editor.css") {
       return await serveEditorAsset(res, url.pathname);
     }
@@ -514,21 +710,36 @@ async function requestHandler(req, res) {
       res.writeHead(301, { Location: `${legacy}${url.search}` });
       return res.end();
     }
-    return await serveStatic(req, res, url);
+    return await serveStatic(req, res, url, config);
   } catch (error) {
     return sendJson(res, 500, { error: error?.message || String(error) });
   }
 }
 
-export function createServer() {
-  return http.createServer((req, res) => { void requestHandler(req, res); });
+export function createServer(options = {}) {
+  const config = options.config || resolveDevServerConfig(options.env || process.env);
+  return http.createServer((req, res) => { void requestHandler(req, res, config); });
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-  createServer().listen(PORT, HOST, () => {
-    console.log(`zqwy dev-сервер с редактором заметок: http://localhost:${PORT}/dev/`);
+  let config;
+  try {
+    config = resolveDevServerConfig(process.env);
+  } catch (error) {
+    console.error(`zqwy dev-сервер: ${error.message}`);
+    process.exit(1);
+  }
+  createServer({ config }).listen(config.port, config.host, () => {
+    const shownHost = config.host === "0.0.0.0" || config.host === "::" ? "localhost" : config.host;
+    console.log(`zqwy dev-сервер с редактором заметок: http://${shownHost}:${config.port}/dev/`);
     console.log("Правки пишутся в src/notes/<en|et|de|myv|ru>/ и пересобирают dev/modules/wiki/zqwy + dev/data.");
     console.log("Собранная версия (npm run build) редактор не содержит.");
+    console.log(config.writeEnabled
+      ? "Write API: включён, только localhost, обязателен токен из HTML редактора."
+      : "Write API: выключен. Для записи запустите с DEV_ALLOW_WRITE=1.");
+    if (config.network) {
+      console.warn("Сетевой режим: write API недоступен с внешних адресов, публикуйте порт только на 127.0.0.1.");
+    }
   });
 }

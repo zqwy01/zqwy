@@ -8,6 +8,19 @@
  */
 const API = "/__dev/api";
 const LANG = (() => { const l = String(document.documentElement.lang || "ru").toLowerCase(); return ["en","et","de","myv","ru"].includes(l) ? l : l.slice(0,2); })();
+const DEV_CONFIG = (window.__ZQWY_DEV__ && typeof window.__ZQWY_DEV__ === "object") ? window.__ZQWY_DEV__ : {};
+const WRITE_ENABLED = DEV_CONFIG.writeEnabled === true;
+const WRITE_TOKEN = typeof DEV_CONFIG.writeToken === "string" ? DEV_CONFIG.writeToken : "";
+
+function writeHeaders(extra = {}) {
+  const headers = { ...extra };
+  if (WRITE_TOKEN) headers["X-Zqwy-Dev-Token"] = WRITE_TOKEN;
+  return headers;
+}
+
+function assertWriteEnabled() {
+  if (!WRITE_ENABLED) throw new Error(tr("writeDisabled"));
+}
 
 const I18N = {
   ru: {
@@ -17,6 +30,7 @@ const I18N = {
     devHint: "DEV: правка пишется в исходный .md и пересобирает страницы.",
     fallbackHint: "Перевод отсутствует — редактируется канонический RU-файл.",
     loadError: "Не удалось загрузить заметку", saveError: "Не удалось сохранить",
+    writeDisabled: "Запись выключена: запустите dev-сервер с DEV_ALLOW_WRITE=1.",
     previewError: "Предпросмотр недоступен",
     copy: "Копировать MD", copyTitle: "Копировать markdown в буфер", copied: "Markdown скопирован",
     copyError: "Не удалось скопировать", download: "Скачать .md", downloadTitle: "Скачать исходный .md",
@@ -45,6 +59,7 @@ const I18N = {
     devHint: "DEV: edits are written to the source .md and rebuild the pages.",
     fallbackHint: "No translation yet — editing the canonical RU file.",
     loadError: "Could not load the note", saveError: "Could not save the note",
+    writeDisabled: "Writing is disabled: start the dev server with DEV_ALLOW_WRITE=1.",
     previewError: "Preview unavailable",
     copy: "Copy MD", copyTitle: "Copy markdown to clipboard", copied: "Markdown copied",
     copyError: "Could not copy", download: "Download .md", downloadTitle: "Download the source .md",
@@ -73,6 +88,7 @@ const I18N = {
     devHint: "DEV: muudatused kirjutatakse lähtefaili .md ja lehed ehitatakse uuesti.",
     fallbackHint: "Tõlget veel pole — muudetakse algset RU-faili.",
     loadError: "Märkme laadimine ebaõnnestus", saveError: "Märkme salvestamine ebaõnnestus",
+    writeDisabled: "Kirjutamine on väljas: käivitage dev-server valikuga DEV_ALLOW_WRITE=1.",
     previewError: "Eelvaade pole saadaval",
     copy: "Kopeeri MD", copyTitle: "Kopeeri markdown lõikelauale", copied: "Markdown kopeeritud",
     copyError: "Kopeerimine ebaõnnestus", download: "Laadi alla .md", downloadTitle: "Laadi alla lähtefail .md",
@@ -101,6 +117,7 @@ const I18N = {
     devHint: "DEV: Änderungen werden in die .md-Quelle geschrieben und die Seiten neu gebaut.",
     fallbackHint: "Keine Übersetzung vorhanden — die kanonische RU-Datei wird bearbeitet.",
     loadError: "Notiz konnte nicht geladen werden", saveError: "Notiz konnte nicht gespeichert werden",
+    writeDisabled: "Schreiben ist deaktiviert: dev-Server mit DEV_ALLOW_WRITE=1 starten.",
     previewError: "Vorschau nicht verfügbar",
     copy: "MD kopieren", copyTitle: "Markdown in die Zwischenablage kopieren", copied: "Markdown kopiert",
     copyError: "Kopieren fehlgeschlagen", download: ".md herunterladen", downloadTitle: "Quell-.md herunterladen",
@@ -129,6 +146,7 @@ const I18N = {
     devHint: "DEV: полавтоматне сёрмадовить лисьмапря .md-с ды одов теить лопатнень.",
     fallbackHint: "Ютавтозь арась — витневи канонической RU-файлась.",
     loadError: "Эзь лисе тонгомс сёрмадовксонть", saveError: "Эзь лисе ванстомс",
+    writeDisabled: "Сёрмадомась апак нолда: нолдак dev-сервернть DEV_ALLOW_WRITE=1 марто.",
     previewError: "Икелепелев ванномась а саты",
     copy: "Копиямс MD", copyTitle: "Копиямс markdown буферс", copied: "Markdown копиязь",
     copyError: "Эзь лисе копиямс", download: "Таргамс .md", downloadTitle: "Таргамс лисьмапря .md",
@@ -220,6 +238,7 @@ const state = {
 
 function makeNoteButton(action, slug, labeled) {
   const meta = NOTE_ACTIONS.find((item) => item.name === action);
+  if (!WRITE_ENABLED && action === "delete") return null;
   const button = document.createElement("button");
   button.type = "button";
   button.className = `note-action-button note-${action}-button${labeled ? "" : " mini"}`;
@@ -237,7 +256,10 @@ function actionGroup(slug, labeled) {
   const group = document.createElement("span");
   group.className = `note-dev-actions${labeled ? "" : " mini"}`;
   group.dataset.zqwySlug = slug;
-  for (const item of NOTE_ACTIONS) group.appendChild(makeNoteButton(item.name, slug, labeled));
+  for (const item of NOTE_ACTIONS) {
+    const button = makeNoteButton(item.name, slug, labeled);
+    if (button) group.appendChild(button);
+  }
   return group;
 }
 
@@ -257,7 +279,7 @@ function scanPage() {
 
   // общая кнопка создания — и на главной, и на странице заметки.
   const head = content.querySelector(".home-head");
-  if (head && !head.querySelector(".note-create-button")) head.appendChild(makeCreateButton());
+  if (WRITE_ENABLED && head && !head.querySelector(".note-create-button")) head.appendChild(makeCreateButton());
 
   // Single note page: actions next to the note header.
   const header = content.querySelector(".note-header");
@@ -353,6 +375,10 @@ function attachDialog(backdrop) {
   state.redoButton = backdrop.querySelector('[data-ze-action="redo"]');
   state.titleInput = backdrop.querySelector(".ze-title-input");
   state.sectionInput = backdrop.querySelector(".ze-section-input");
+  if (!WRITE_ENABLED && state.saveButton) {
+    state.saveButton.disabled = true;
+    state.saveButton.title = tr("writeDisabled");
+  }
   state.saving = false;
   state.history = [{ value: state.textarea.value, start: 0, end: 0 }];
   state.hIndex = 0;
@@ -369,7 +395,7 @@ function buildDialog(data) {
   const footerButtons = `
         <button type="button" class="ze-button" data-ze-action="copy">${esc(tr("copy"))}</button>
         <button type="button" class="ze-button" data-ze-action="download">${esc(tr("download"))}</button>
-        ${data.slug ? `<button type="button" class="ze-button danger" data-ze-action="delete">${esc(tr("delete"))}</button>` : ""}
+        ${data.slug && WRITE_ENABLED ? `<button type="button" class="ze-button danger" data-ze-action="delete">${esc(tr("delete"))}</button>` : ""}
         <button type="button" class="ze-button" data-ze-action="cancel">${esc(tr("cancel"))}</button>
         <button type="button" class="ze-button primary ze-submit" data-ze-action="save">${esc(tr("save"))}</button>`;
   const backdrop = document.createElement("div");
@@ -672,9 +698,10 @@ async function deleteNote(slug) {
     .replace("{path}", data.path || data.relative || slug);
   if (!window.confirm(message)) return;
   try {
+    assertWriteEnabled();
     const response = await fetch(`${API}/note/delete`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: writeHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ slug: data.slug || slug, relative: data.relative }),
     });
     const result = await response.json().catch(() => ({}));
@@ -692,9 +719,10 @@ async function save() {
   if (state.saveButton) state.saveButton.disabled = true;
   setStatus(tr("saving"));
   try {
+    assertWriteEnabled();
     const response = await fetch(`${API}/note`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: writeHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({
         slug: state.slug,
         relative: state.relative,
@@ -725,9 +753,10 @@ async function createNote() {
   if (state.saveButton) state.saveButton.disabled = true;
   setStatus(tr("saving"));
   try {
+    assertWriteEnabled();
     const response = await fetch(`${API}/note/create`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: writeHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({
         title,
         section: state.sectionInput.value,

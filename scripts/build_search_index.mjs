@@ -23,12 +23,17 @@ import { writeFileSafe } from "./lib/write-file-smb-safe.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT = path.resolve(HERE, "..");
 const DEV = path.join(PROJECT, "dev");
+// При пересборке из dev-сервера читаем свежие метаданные заметок из staging,
+// а остальные стабильные файлы — из опубликованного dev/. Индекс тоже пишем
+// в staging: в dev/ он попадёт только вместе со страницами и графом.
+const STAGE_DIR = String(process.env.ZQWY_REBUILD_STAGE || "").trim();
+const OUTPUT_ROOT = STAGE_DIR ? path.join(path.resolve(STAGE_DIR), "dev") : DEV;
 const LINKS_FILE = path.join(DEV, "modules", "links", "index.html");
 const GAMES_FILE = path.join(DEV, "modules", "game", "index.html");
 const CATALOG_FILE = path.join(DEV, "data", "music-catalog.json");
-const NOTES_FILE = path.join(DEV, "data", "wiki-notes.json");
+const NOTES_FILE = path.join(OUTPUT_ROOT, "data", "wiki-notes.json");
 const SYNONYMS_FILE = path.join(DEV, "data", "search-synonyms.json");
-const OUT_FILE = path.join(DEV, "data", "search-index.json");
+const OUT_FILE = path.join(OUTPUT_ROOT, "data", "search-index.json");
 
 function stripTags(value) {
   return String(value || "")

@@ -25,8 +25,6 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import {
   NOTE_LANG_DIRS,
@@ -39,9 +37,9 @@ import {
   walkNotes,
 } from "./lib/notes-source.mjs";
 import { translationRelativeCandidates } from "./lib/note-translations.mjs";
+import { createNoteRebuildManager } from "./lib/note-rebuild.mjs";
 import { writeFileSafe } from "./lib/write-file-smb-safe.mjs";
 
-const run = promisify(execFile);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const PROJECT_ROOT = path.resolve(HERE, "..");
 const EDITOR_DIR = path.join(HERE, "devtools", "notes-editor");
@@ -457,20 +455,62 @@ function readJsonBody(req) {
 }
 
 // Правка одной заметки обновляет страницы, метаданные поиска и граф.
-// Очередь сериализует пересборку, если пользователь сохранил две заметки
-// быстрее, чем отработал первый генератор.
-let rebuildQueue = Promise.resolve();
-function queueRebuild() {
-  const job = async () => {
-    for (const script of ["build_wiki_notes.mjs", "build_search_index.mjs"]) {
-      await run(process.execPath, [path.join(HERE, script)], { cwd: PROJECT_ROOT, env: process.env });
-    }
-  };
-  rebuildQueue = rebuildQueue.then(job, job);
-  return rebuildQueue;
+// Менеджер сериализует пересборку, пишет генераторы в staging и публикует
+// результат в dev/ только после успеха всех этапов. Быстрые сохранения,
+// пришедшие во время сборки, обрабатываются для самой свежей версии исходников.
+let defaultRebuildManager = null;
+function getRebuildManager() {
+  if (!defaultRebuildManager) {
+    defaultRebuildManager = createNoteRebuildManager({ projectRoot: PROJECT_ROOT });
+  }
+  return defaultRebuildManager;
 }
 
-async function handleApi(req, res, url, config) {
+function mutationSuccess(res, payload, rebuild) {
+  return sendJson(res, 200, {
+    ok: true,
+    saved: true,
+    regenerated: true,
+    status: rebuild.status,
+    ...payload,
+    rebuild,
+  });
+}
+
+function mutationFailure(res, error, payload = {}) {
+  const rebuild = error?.rebuild || {
+    ok: false,
+    status: "failed",
+    stage: error?.stage || null,
+    error: error?.message || String(error),
+  };
+  return sendJson(res, 500, {
+    ok: false,
+    saved: true,
+    regenerated: false,
+    status: "failed",
+    ...payload,
+    error: error?.message || String(error),
+    rebuild,
+  });
+}
+
+async function rebuildAfterWrite(reason) {
+  return getRebuildManager().request(reason);
+}
+
+async function finishMutation(res, reason, payload, rebuildManager = null) {
+  try {
+    const rebuild = rebuildManager
+      ? await rebuildManager.request(reason)
+      : await rebuildAfterWrite(reason);
+    return mutationSuccess(res, payload, rebuild);
+  } catch (error) {
+    return mutationFailure(res, error, payload);
+  }
+}
+
+async function handleApi(req, res, url, config, rebuildManager = null) {
   const { pathname } = url;
   const isWrite = req.method === "POST" && WRITE_PATHS.has(pathname);
 
@@ -540,8 +580,7 @@ async function handleApi(req, res, url, config) {
       return sendJson(res, 400, { error: "Путь заметки вне известных исходников запрещён" });
     }
     writeFileSafe(target, body.text);
-    await queueRebuild();
-    return sendJson(res, 200, { ok: true, relative, lang: source.lang, regenerated: true });
+    return finishMutation(res, "update", { relative, lang: source.lang }, rebuildManager);
   }
 
   if (pathname === "/__dev/api/note/create" && req.method === "POST") {
@@ -557,14 +596,11 @@ async function handleApi(req, res, url, config) {
     }
     fs.mkdirSync(path.dirname(target), { recursive: true });
     writeFileSafe(target, spec.content);
-    await queueRebuild();
-    return sendJson(res, 200, {
-      ok: true,
+    return finishMutation(res, "create", {
       slug: spec.slug,
       relative: spec.relative,
       path: path.relative(PROJECT_ROOT, target).split(path.sep).join("/"),
-      regenerated: true,
-    });
+    }, rebuildManager);
   }
 
   if (pathname === "/__dev/api/note/delete" && req.method === "POST") {
@@ -575,7 +611,7 @@ async function handleApi(req, res, url, config) {
     if (!entry || entry.relative !== relative) {
       return sendJson(res, 400, { error: "slug и relative не соответствуют исходной заметке" });
     }
-    const { files, page } = noteFilesForDeletion(entry);
+    const { files } = noteFilesForDeletion(entry);
     if (!files.length || isPrivateNote(entry.file)) {
       return sendJson(res, 400, { error: "Локальные приватные заметки удалять запрещено" });
     }
@@ -592,9 +628,7 @@ async function handleApi(req, res, url, config) {
         removed.push(path.relative(PROJECT_ROOT, file).split(path.sep).join("/"));
       }
     }
-    if (page && fs.existsSync(page)) fs.rmSync(page);
-    await queueRebuild();
-    return sendJson(res, 200, { ok: true, removed, regenerated: true });
+    return finishMutation(res, "delete", { removed }, rebuildManager);
   }
 
   return sendJson(res, 404, { error: "Неизвестный dev API" });
@@ -698,10 +732,10 @@ async function serveStatic(req, res, url, config) {
   return stream.pipe(res);
 }
 
-async function requestHandler(req, res, config) {
+async function requestHandler(req, res, config, rebuildManager = null) {
   const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
   try {
-    if (url.pathname.startsWith("/__dev/api/")) return await handleApi(req, res, url, config);
+    if (url.pathname.startsWith("/__dev/api/")) return await handleApi(req, res, url, config, rebuildManager);
     if (url.pathname === "/__dev/notes-editor.js" || url.pathname === "/__dev/notes-editor.css") {
       return await serveEditorAsset(res, url.pathname);
     }
@@ -718,7 +752,8 @@ async function requestHandler(req, res, config) {
 
 export function createServer(options = {}) {
   const config = options.config || resolveDevServerConfig(options.env || process.env);
-  return http.createServer((req, res) => { void requestHandler(req, res, config); });
+  const rebuildManager = options.rebuildManager || null;
+  return http.createServer((req, res) => { void requestHandler(req, res, config, rebuildManager); });
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

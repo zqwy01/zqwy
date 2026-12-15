@@ -43,10 +43,14 @@ import {
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT = path.resolve(HERE, "..");
-const OUT_DIR = path.join(PROJECT, "dev", "modules", "wiki", "zqwy");
-const META_FILE = path.join(PROJECT, "dev", "data", "wiki-notes.json");
-const GRAPH_FILE = path.join(PROJECT, "dev", "data", "note-graph.json");
-const DICT_FILE = path.join(PROJECT, "dev", "data", "wiki-dictionary.json");
+// Пересборка из dev-сервера передаёт staging-каталог: генератор пишет туда, а
+// публикация в dev/ происходит только после успеха всех генераторов.
+const STAGE_DIR = String(process.env.ZQWY_REBUILD_STAGE || "").trim();
+const OUTPUT_ROOT = STAGE_DIR ? path.join(path.resolve(STAGE_DIR), "dev") : path.join(PROJECT, "dev");
+const OUT_DIR = path.join(OUTPUT_ROOT, "modules", "wiki", "zqwy");
+const META_FILE = path.join(OUTPUT_ROOT, "data", "wiki-notes.json");
+const GRAPH_FILE = path.join(OUTPUT_ROOT, "data", "note-graph.json");
+const DICT_FILE = path.join(OUTPUT_ROOT, "data", "wiki-dictionary.json");
 
 function shell({ title, description, body, depth, isIndex = false, titleKey = "", descKey = "", i18n = {} }) {
   const base = "../".repeat(depth);

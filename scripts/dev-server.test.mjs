@@ -191,8 +191,8 @@ const WRITE_CONFIG = {
   trustProxy: false,
 };
 
-function startTestServer(config) {
-  const server = createServer({ config });
+function startTestServer(config, options = {}) {
+  const server = createServer({ config, ...options });
   return new Promise((resolve, reject) => {
     server.once("error", reject);
     server.listen(0, "127.0.0.1", () => resolve({ server, port: server.address().port }));
@@ -372,4 +372,77 @@ test("в HTML редактора токен попадает только при
   const readonly = injectEditor(html, { writeEnabled: false, writeToken: TEST_TOKEN });
   assert.ok(readonly.includes('"writeEnabled":false'));
   assert.ok(!readonly.includes(TEST_TOKEN), "read-only страница не должна получать токен");
+});
+
+/* ---------- Единый статус сохранения и пересборки ---------- */
+
+function existingNotePayload() {
+  const entry = noteIndexEntries()[0];
+  assert.ok(entry, "нужна хотя бы одна заметка для проверки write API");
+  return {
+    slug: entry.slug,
+    relative: entry.relative,
+    lang: "ru",
+    text: fs.readFileSync(entry.file, "utf8"),
+  };
+}
+
+test("HTTP: успешная запись возвращает общий статус пересборки", async (t) => {
+  const calls = [];
+  const rebuildManager = {
+    async request(reason) {
+      calls.push(reason);
+      return {
+        ok: true,
+        status: "published",
+        version: "abc123",
+        versionShort: "abc123",
+        revision: 7,
+        attempts: 1,
+        generatedAt: "2026-12-15T00:00:00.000Z",
+        durationMs: 12,
+        stages: [],
+      };
+    },
+  };
+  const { server, port } = await startTestServer(WRITE_CONFIG, { rebuildManager });
+  t.after(() => stopTestServer(server));
+
+  const response = await postJson(port, "/__dev/api/note", {
+    body: existingNotePayload(),
+    headers: { "X-Zqwy-Dev-Token": TEST_TOKEN },
+  });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.ok, true);
+  assert.equal(data.saved, true);
+  assert.equal(data.regenerated, true);
+  assert.equal(data.status, "published");
+  assert.equal(data.rebuild.version, "abc123");
+  assert.deepEqual(calls, ["update"]);
+});
+
+test("HTTP: падение пересборки возвращает сохранение и понятную ошибку", async (t) => {
+  const failure = new Error("Генератор notes+graph завершился с ошибкой: тест");
+  failure.rebuild = { ok: false, status: "failed", stage: "notes+graph", error: failure.message };
+  const rebuildManager = {
+    async request() {
+      throw failure;
+    },
+  };
+  const { server, port } = await startTestServer(WRITE_CONFIG, { rebuildManager });
+  t.after(() => stopTestServer(server));
+
+  const response = await postJson(port, "/__dev/api/note", {
+    body: existingNotePayload(),
+    headers: { "X-Zqwy-Dev-Token": TEST_TOKEN },
+  });
+  assert.equal(response.status, 500);
+  const data = await response.json();
+  assert.equal(data.ok, false);
+  assert.equal(data.saved, true, "исходник записан, но публикация не состоялась");
+  assert.equal(data.regenerated, false);
+  assert.equal(data.status, "failed");
+  assert.match(data.error, /notes\+graph/);
+  assert.equal(data.rebuild.stage, "notes+graph");
 });

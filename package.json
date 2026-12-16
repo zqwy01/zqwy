@@ -17,6 +17,7 @@
     "wiki:tiddlywiki": "node scripts/build_tiddlywiki.mjs",
     "test": "node --test scripts/lib/*.test.mjs scripts/dev-server.test.mjs",
     "verify:graph": "node scripts/verify_graph.mjs",
+    "verify:vendor": "node scripts/verify_vendor.mjs",
     "payload": "node scripts/packaging/prepare_release_payload.mjs",
     "package:deb": "node scripts/packaging/package.mjs --target deb",
     "serve:dev": "node scripts/dev-server.mjs",

@@ -74,7 +74,10 @@ dev/scripts/menu/*
 !dev/scripts/pwa.js
 !dev/scripts/vendor/
 dev/scripts/vendor/*
-!dev/scripts/vendor/d3-*.min.js
+!dev/scripts/vendor/README.md
+!dev/scripts/vendor/VENDOR.md
+!dev/scripts/vendor/vendor-manifest.json
+!dev/scripts/vendor/*.js
 !dev/scripts/vendor/cytoscape.min.js
 !dev/scripts/vendor/sigma.min.js
 !dev/scripts/vendor/vis-network.min.js

@@ -183,6 +183,12 @@ else
     echo "Пропуск TiddlyWiki: SKIP_TIDDLYWIKI=1 или генератор не найден."
 fi
 
+# Vendored libraries must have manifest metadata (version/license/source/checksum).
+if [[ -f "$PROJECT_DIR/scripts/verify_vendor.mjs" ]]; then
+    echo "Проверка vendored-библиотек (параллельно)..."
+    start_background node "$PROJECT_DIR/scripts/verify_vendor.mjs" "$PROJECT_DIR"
+fi
+
 # Граф заметок строится генератором заметок (dev/data/note-graph.json).
 # Проверяем сразу, чтобы сборка не продолжалась с пустыми/битыми данными.
 if [[ -f "$PROJECT_DIR/scripts/verify_graph.mjs" ]]; then
@@ -306,6 +312,14 @@ for file in "${files[@]}"; do
     # файл попадает в сборку без изменений.
     if [[ "$relative_path" == modules/wiki/tiddlywiki/* ]]; then
         echo "ПРОПУСК (TiddlyWiki): $relative_path"
+        continue
+    fi
+
+    # Vendored libraries are pinned by dev/scripts/vendor/vendor-manifest.json
+    # (sha256 + bytes). Already minified upstream files must be copied verbatim:
+    # terser would change their checksums and invalidate the manifest.
+    if [[ "$relative_path" == scripts/vendor/* ]]; then
+        echo "ПРОПУСК (vendor): $relative_path"
         continue
     fi
 

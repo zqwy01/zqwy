@@ -22,9 +22,14 @@
     "package:deb": "node scripts/packaging/package.mjs --target deb",
     "serve:dev": "node scripts/dev-server.mjs",
     "serve:dev:static": "python3 -m http.server 8080",
-    "serve:dist": "python3 -m http.server 8080 --directory dist"
+    "serve:dist": "python3 -m http.server 8080 --directory dist",
+    "test:e2e": "playwright test",
+    "test:e2e:dev": "E2E_TARGET=dev playwright test",
+    "test:e2e:dist": "E2E_TARGET=dist playwright test",
+    "test:e2e:ui": "playwright test --ui"
   },
   "devDependencies": {
+    "@playwright/test": "^1.54.2",
     "clean-css-cli": "^5.6.3",
     "electron": "45.5.0",
     "electron-builder": "^26.18.0",

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-16T11:42:06.930Z",
-  "count": 226,
+  "generatedAt": "2026-12-18T15:12:58.490Z",
+  "count": 228,
   "notes": [
     {
       "title": "folk",
@@ -2652,6 +2652,88 @@
         "application",
         "log",
         "openobserve"
+      ]
+    },
+    {
+      "title": "rustdesk",
+      "titleI18n": {
+        "en": "rustdesk",
+        "et": "rustdesk",
+        "de": "rustdesk",
+        "myv": "rustdesk",
+        "ru": "rustdesk"
+      },
+      "path": "./modules/wiki/zqwy/it-osi-application-remote-rustdesk.html",
+      "section": "it/osi/application/remote",
+      "sectionI18n": {
+        "en": "it / osi / application / remote",
+        "et": "it / osi / application / remote",
+        "de": "it / osi / application / remote",
+        "myv": "it / osi / application / remote",
+        "ru": "it / osi / application / remote"
+      },
+      "relative": "it/osi/application/remote/rustdesk.md",
+      "text": "",
+      "textI18n": {
+        "en": "",
+        "et": "",
+        "de": "",
+        "myv": "",
+        "ru": ""
+      },
+      "category": "Заметки / it / osi / application / remote",
+      "type": "note",
+      "keywords": [
+        "zqwy",
+        "заметки",
+        "notes",
+        "markdown",
+        "it-osi-application-remote-rustdesk",
+        "it",
+        "osi",
+        "application",
+        "remote"
+      ]
+    },
+    {
+      "title": "vnc",
+      "titleI18n": {
+        "en": "vnc",
+        "et": "vnc",
+        "de": "vnc",
+        "myv": "vnc",
+        "ru": "vnc"
+      },
+      "path": "./modules/wiki/zqwy/it-osi-application-remote-vnc.html",
+      "section": "it/osi/application/remote",
+      "sectionI18n": {
+        "en": "it / osi / application / remote",
+        "et": "it / osi / application / remote",
+        "de": "it / osi / application / remote",
+        "myv": "it / osi / application / remote",
+        "ru": "it / osi / application / remote"
+      },
+      "relative": "it/osi/application/remote/vnc.md",
+      "text": "",
+      "textI18n": {
+        "en": "",
+        "et": "",
+        "de": "",
+        "myv": "",
+        "ru": ""
+      },
+      "category": "Заметки / it / osi / application / remote",
+      "type": "note",
+      "keywords": [
+        "zqwy",
+        "заметки",
+        "notes",
+        "markdown",
+        "it-osi-application-remote-vnc",
+        "it",
+        "osi",
+        "application",
+        "remote"
       ]
     },
     {

@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test';
 
 test('search inside open page highlights matches and supports repeat navigation', async ({ page }) => {
   await page.goto('./modules/wiki/zqwy/bio-whoami.html');
+  await page.waitForFunction(() => document.documentElement.dataset.zqwyReady === 'true');
+  await page.locator('.search-mode-toggle[data-search-mode="wiki"]').waitFor({ state: 'attached', timeout: 10000 });
   await page.locator('.page-entering').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
   await expect(page.locator('.notes-article, article').first()).toBeVisible();
 

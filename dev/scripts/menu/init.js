@@ -131,6 +131,7 @@ export function install(P) {
   /* ---------- page lifecycle ---------- */
 
   function initPage() {
+    document.documentElement.removeAttribute("data-zqwy-ready");
     P.refresh();
     P.applyMenuView();
     // transition.js replaces document.title and <meta> come from the fetched
@@ -193,4 +194,5 @@ export function install(P) {
         window.history.replaceState({}, "", url);
       }, 80);
     }
+    document.documentElement.setAttribute("data-zqwy-ready", "true");
   }}

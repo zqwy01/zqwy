@@ -758,23 +758,34 @@ export function createServer(options = {}) {
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-  let config;
-  try {
-    config = resolveDevServerConfig(process.env);
-  } catch (error) {
-    console.error(`zqwy dev-сервер: ${error.message}`);
-    process.exit(1);
-  }
-  createServer({ config }).listen(config.port, config.host, () => {
-    const shownHost = config.host === "0.0.0.0" || config.host === "::" ? "localhost" : config.host;
-    console.log(`zqwy dev-сервер с редактором заметок: http://${shownHost}:${config.port}/dev/`);
-    console.log("Правки пишутся в src/notes/<en|et|de|myv|ru>/ и пересобирают dev/modules/wiki/zqwy + dev/data.");
-    console.log("Собранная версия (npm run build) редактор не содержит.");
-    console.log(config.writeEnabled
-      ? "Write API: включён, только localhost, обязателен токен из HTML редактора."
-      : "Write API: выключен. Для записи запустите с DEV_ALLOW_WRITE=1.");
-    if (config.network) {
-      console.warn("Сетевой режим: write API недоступен с внешних адресов, публикуйте порт только на 127.0.0.1.");
+  void (async () => {
+    let config;
+    try {
+      config = resolveDevServerConfig(process.env);
+    } catch (error) {
+      console.error(`zqwy dev-сервер: ${error.message}`);
+      process.exit(1);
     }
-  });
+
+    const rebuildManager = getRebuildManager();
+    try {
+      await rebuildManager.request("startup");
+    } catch (error) {
+      console.error(`zqwy dev-сервер: начальная генерация заметок не удалась: ${error.message}`);
+      process.exit(1);
+    }
+
+    createServer({ config, rebuildManager }).listen(config.port, config.host, () => {
+      const shownHost = config.host === "0.0.0.0" || config.host === "::" ? "localhost" : config.host;
+      console.log(`zqwy dev-сервер с редактором заметок: http://${shownHost}:${config.port}/dev/`);
+      console.log("Правки пишутся в src/notes/<en|et|de|myv|ru>/ и пересобирают dev/modules/wiki/zqwy + dev/data.");
+      console.log("Собранная версия (npm run build) редактор не содержит.");
+      console.log(config.writeEnabled
+        ? "Write API: включён, только localhost, обязателен токен из HTML редактора."
+        : "Write API: выключен. Для записи запустите с DEV_ALLOW_WRITE=1.");
+      if (config.network) {
+        console.warn("Сетевой режим: write API недоступен с внешних адресов, публикуйте порт только на 127.0.0.1.");
+      }
+    });
+  })();
 }

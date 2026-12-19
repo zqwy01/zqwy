@@ -29,6 +29,11 @@ async function openSection(page, toggleSelector) {
 
 async function waitForPageReady(page) {
   await page.locator('.page-entering').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
+  await page.waitForFunction(
+    () => document.documentElement.dataset.zqwyReady === 'true',
+    null,
+    { timeout: 10000 }
+  );
 }
 
 async function runGlobalSearch(page, query) {

@@ -44,6 +44,7 @@ export function bindEvents(P) {
     }
 
     if (target.closest("#menuOpenButton") && P.els.hasMenu) {
+      if (target.closest("[data-back]")) return;
       P.els.menu.classList.contains("is-open") ? P.closeMenu() : P.openMenu();
       return;
     }

@@ -1095,7 +1095,7 @@ export function initContext(P) {
       graphShortCanvas: "Canvas · физика", graphShortOrbit: "Орбитат",
     },
   };
-  P.language = "ru";
+  P.language = "en";
   // A theme/palette chosen in the settings form is only a preview until Save.
   // It lives in memory so a reload falls back to the last saved choice.
   P.previewTheme = null;

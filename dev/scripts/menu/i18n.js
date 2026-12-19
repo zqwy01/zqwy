@@ -22,7 +22,7 @@ export function install(P) {
   const STAGGER_MAX_MS = 150;
 
   function t(key, vars) {
-    const value = P.I18N[P.language]?.[key] ?? P.I18N.ru[key] ?? key;
+    const value = P.I18N[P.language]?.[key] ?? P.I18N.en[key] ?? key;
     if (!vars) return value;
     return value.replace(/\{(\w+)\}/g, (match, name) =>
       Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : match);
@@ -279,7 +279,7 @@ export function install(P) {
   }
 
   function applyLanguage(next, animate = false) {
-    const resolved = P.LANGUAGES.includes(next) ? next : "ru";
+    const resolved = P.LANGUAGES.includes(next) ? next : "en";
     // Complete an interrupted switch in its own target language before the
     // newest choice starts, and clear any leftover animation classes.
     finishLanguageAnimation(true);

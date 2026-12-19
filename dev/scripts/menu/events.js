@@ -73,10 +73,10 @@ export function bindEvents(P) {
       if (P.els.input) P.els.input.value = "";
       applyAnimationsDisabled(false);
       P.applyTheme("dark", true, "default");
-      P.applyLanguage("ru", true);
+      P.applyLanguage("en", true);
       P.loadBuildInfo();
       if (P.els.settingsForm) {
-        const langRadio = P.els.settingsForm.querySelector('input[name="language"][value="ru"]');
+        const langRadio = P.els.settingsForm.querySelector('input[name="language"][value="en"]');
         if (langRadio) langRadio.checked = true;
         const paletteRadio = P.els.settingsForm.querySelector('input[name="palette"][value="default"]');
         if (paletteRadio) paletteRadio.checked = true;

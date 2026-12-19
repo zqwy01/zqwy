@@ -67,7 +67,7 @@ export function install(P) {
       disableAnimations: form
         ? !!form.querySelector('input[name="disableAnimations"]')?.checked
         : !!base.disableAnimations,
-      language: form?.querySelector('input[name="language"]:checked')?.value || base.language || "ru",
+      language: form?.querySelector('input[name="language"]:checked')?.value || base.language || "en",
       graphEngines,
       ...extra,
     };

@@ -326,7 +326,7 @@ echo
 echo "Генерация корневого index.html для GitHub Pages..."
 cat > "$PROJECT_DIR/index.html" << 'HTML'
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">

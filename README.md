@@ -13,6 +13,7 @@
 | `scripts/packaging/` | упаковка `dist/` в десктопные артефакты: `package.mjs`, `prepare_release_payload.mjs`, Electron-обёртка `electron/main.js` | — |
 | `dist/` | собранная версия; в git не хранится, монтируется в Docker как `/app/dist` | **нет, генерируется** |
 | `scripts/build_dist.sh` | сборка `dev/` → `dist/` | — |
+| `scripts/minify_dist.sh`, `scripts/lib/validate-minified.mjs` | обязательный этап минификации: параллельные воркеры, проверка exit status, валидация output и повторная минификация при повреждённом кэше | **да, при смене минификаторов или флагов кэша** |
 | `.github/workflows/deploy-pages.yml` | публикация `dist/` на GitHub Pages без dev-редактора | **да, при смене веток/параметров Pages** |
 | `scripts/build_covers.py` | генератор лёгких WebP-обложек из оригиналов | — |
 | `scripts/build_music_catalog.mjs` | генератор каталога музыки из `src/tracks/` (карта форматов + длительность из Ogg/Opus, `ffprobe` — для других форматов) | — |
@@ -66,6 +67,14 @@ cd /home/zqwy/smb/sda/apps/zqwy
 npm install --no-bin-links   # SMB-раздел не поддерживает symlink
 npm run build                # или: bash scripts/build_dist.sh
 ```
+
+Минификация — обязательный этап: `build_dist.sh` вызывает
+`scripts/minify_dist.sh`, который дожидается всех воркеров `xargs -P` и
+проверяет их exit status. Перед заменой исходника временный output проходит
+валидацию соответствующим инструментом (Terser, CleanCSS, html-minifier-terser);
+пустой или повреждённый результат, как и сбой воркера, останавливает сборку
+с ненулевым кодом. Повреждённая запись кэша не используется: файл минифицируется
+заново и кэш перезаписывается. В ошибке печатаются точный файл и инструмент.
 
 Длительности треков определяются на сборке без внешних программ: для
 Ogg/Opus генератор читает гранулу последней страницы и `OpusHead` прямо в

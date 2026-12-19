@@ -15,41 +15,14 @@ DIST_DIR="$PROJECT_DIR/dist"
 # Локальные npm-инструменты
 BIN_DIR="$PROJECT_DIR/node_modules/.bin"
 
-# На SMB-разделе символьные ссылки не поддерживаются, поэтому npm кладёт в .bin
-# копии файлов пакетов вместо ссылок. Копия ломается: относительные require и
-# import внутри неё считаются от .bin, а не от каталога пакета. Поэтому инструмент
-# берём из пакета — там путь правильный, — а PATH используем как запасной вариант.
-resolve_tool() {
-    local bin_name="$1"
-    local package_dir="$2"
-    local entry="$3"
-    local package_entry="$PROJECT_DIR/node_modules/$package_dir/$entry"
+# Общие функции поиска и запуска минификаторов: тот же код используется
+# отдельным этапом scripts/minify_dist.sh.
+# shellcheck source=lib/minify-tools.sh
+source "$SCRIPT_DIR/lib/minify-tools.sh"
 
-    if [[ -f "$package_entry" ]]; then
-        printf '%s' "$package_entry"
-    elif [[ -x "$BIN_DIR/$bin_name" ]]; then
-        printf '%s' "$BIN_DIR/$bin_name"
-    else
-        command -v "$bin_name" 2>/dev/null || true
-    fi
-}
-
-TERSER="$(resolve_tool terser terser bin/terser)"
-CLEANCSS="$(resolve_tool cleancss clean-css-cli bin/cleancss)"
-HTML_MINIFIER="$(resolve_tool html-minifier-terser html-minifier-terser cli.js)"
-
-# Точки входа пакетов — JS-файлы; запускаем их через node, чтобы не зависеть
-# от бита исполнения, который на SMB может потеряться.
-run_js_tool() {
-    local tool="$1"
-    shift
-
-    if [[ "$tool" == "$PROJECT_DIR"/node_modules/* || "$tool" == "$BIN_DIR"/* ]]; then
-        node "$tool" "$@"
-    else
-        "$tool" "$@"
-    fi
-}
+TERSER="${TERSER:-$(resolve_tool terser terser bin/terser)}"
+CLEANCSS="${CLEANCSS:-$(resolve_tool cleancss clean-css-cli bin/cleancss)}"
+HTML_MINIFIER="${HTML_MINIFIER:-$(resolve_tool html-minifier-terser html-minifier-terser cli.js)}"
 
 # Проверка исходной директории
 if [[ ! -d "$SRC_DIR" ]]; then
@@ -276,255 +249,14 @@ done
 echo
 echo "Минификация файлов..."
 
-# Сначала полностью собираем список файлов.
-# Это предотвращает захват stdin html-minifier-terser.
-mapfile -d '' -t files < <(
-    find "$DIST_DIR" \
-        -type f \
-        \( \
-            -name '*.js' \
-            -o -name '*.css' \
-            -o -name '*.html' \
-            -o -name '*.htm' \
-        \) \
-        -print0
-)
-
-# Список файлов, которые действительно минифицируются, и число строк до
-# минификации. Статистику считаем отдельно от воркеров, чтобы вывод был
-# детерминированным, а параллельные задачи не гонялись за общими счётчиками.
-declare -a minify_files=()
-declare -a before_lines=()
-
-for file in "${files[@]}"; do
-    relative_path="${file#"$DIST_DIR"/}"
-    before_lines+=("$(wc -l < "$file")")
-
-    # Игры — самостоятельные статические приложения. Минификация ломает
-    # шаблонные строки, инлайн-скрипты и шейдеры, поэтому копируем их как есть.
-    if [[ "$relative_path" == modules/game/* ]]; then
-        echo "ПРОПУСК (игры): $relative_path"
-        continue
-    fi
-
-    # TiddlyWiki — готовый одностраничник со встроенным JS и JSON-хранилищем
-    # tiddlers. html-minifier-terser ломает его встроенные скрипты, поэтому
-    # файл попадает в сборку без изменений.
-    if [[ "$relative_path" == modules/wiki/tiddlywiki/* ]]; then
-        echo "ПРОПУСК (TiddlyWiki): $relative_path"
-        continue
-    fi
-
-    # Vendored libraries are pinned by dev/scripts/vendor/vendor-manifest.json
-    # (sha256 + bytes). Already minified upstream files must be copied verbatim:
-    # terser would change their checksums and invalidate the manifest.
-    if [[ "$relative_path" == scripts/vendor/* ]]; then
-        echo "ПРОПУСК (vendor): $relative_path"
-        continue
-    fi
-
-    # Если файл пустой, оставляем его пустым
-    if [[ ! -s "$file" ]]; then
-        echo "ПУСТОЙ: $relative_path — пропуск минификации"
-        continue
-    fi
-
-    minify_files+=("$file")
-done
-
-# SHA-256 без зависимости от конкретной утилиты: в Debian/Ubuntu есть
-# sha256sum, в macOS — shasum. Используется и для ключей кэша, и для подписи
-# инструментов.
-hash_stdin() {
-    if command -v sha256sum >/dev/null 2>&1; then
-        sha256sum | cut -d ' ' -f 1
-    else
-        shasum -a 256 | cut -d ' ' -f 1
-    fi
-}
-
-hash_file() {
-    hash_stdin < "$1"
-}
-
-# Кэш минификации: ключ = SHA-256 содержимого файла + тип + подпись
-# инструментов/флагов. Подпись меняется при обновлении package-lock.json,
-# версии Node или MINIFY_CACHE_VERSION, поэтому старый результат не будет
-# использован с другим минификатором. Кэш лежит в .cache/ (игнорируется git и
-# .dockerignore); в Docker это BuildKit cache mount, в образ он не попадает.
-MINIFY_CACHE="${MINIFY_CACHE:-1}"
-MINIFY_CACHE_VERSION="2026-12-01.1"
-MINIFY_CACHE_MAX_AGE_DAYS="${MINIFY_CACHE_MAX_AGE_DAYS:-30}"
-
-compute_minify_cache_signature() {
-    local lock_hash="no-package-lock"
-    local node_version="unknown-node"
-
-    if [[ -f "$PROJECT_DIR/package-lock.json" ]]; then
-        lock_hash="$(hash_file "$PROJECT_DIR/package-lock.json")"
-    fi
-    node_version="$(node --version 2>/dev/null || printf 'unknown-node')"
-
-    printf '%s\n%s\n%s\n' \
-        "$MINIFY_CACHE_VERSION" \
-        "$node_version" \
-        "$lock_hash" \
-        | hash_stdin
-}
-
-minify_cache_key() {
-    local file="$1"
-    local kind="$2"
-
-    printf '%s\n%s\n' "$kind" "$(hash_file "$file")" | hash_stdin
-}
-
-# Любая ошибка кэша не должна ломать сборку: минификация — оптимизация, а не
-# источник истины. При сбое просто минифицируем файл заново.
-minify_cache_store() {
-    local source="$1"
-    local cache_path="$2"
-    local cache_dir="${cache_path%/*}"
-    local cache_tmp="${cache_path}.tmp.$$"
-
-    if ! mkdir -p -- "$cache_dir" 2>/dev/null; then
-        return 0
-    fi
-    if cp -- "$source" "$cache_tmp" 2>/dev/null && mv -- "$cache_tmp" "$cache_path" 2>/dev/null; then
-        return 0
-    fi
-    rm -f -- "$cache_tmp" 2>/dev/null || true
-    return 0
-}
-
-# Один файл обрабатывает отдельный Node-процесс. xargs -P запускает столько
-# воркеров, сколько ядер доступно: минификаторы CPU-bound и не используют
-# несколько потоков внутри одного процесса.
-minify_one() {
-    local file="$1"
-    local relative_path="${file#"$DIST_DIR"/}"
-    local temporary_file="${file}.min.tmp"
-    local kind=""
-    local cache_path=""
-    local cache_hit=0
-
-    # На случай старого временного файла
-    rm -f -- "$temporary_file"
-
-    case "$file" in
-        *.js) kind="js" ;;
-        *.css) kind="css" ;;
-        *.html|*.htm) kind="html" ;;
-    esac
-
-    if [[ "$MINIFY_CACHE" != "0" && -n "$kind" ]]; then
-        cache_path="$MINIFY_CACHE_ROOT/$kind/$(minify_cache_key "$file" "$kind").$kind"
-        if [[ -s "$cache_path" ]]; then
-            if cp -- "$cache_path" "$temporary_file" 2>/dev/null; then
-                # Отмечаем использование, чтобы очистка старых записей не
-                # удаляла файл, который регулярно берут из кэша.
-                touch -- "$cache_path" 2>/dev/null || true
-                cache_hit=1
-            fi
-        fi
-    fi
-
-    if (( cache_hit )); then
-        printf 'КЭШ %-4s %s\n' "$(printf '%s' "$kind" | tr '[:lower:]' '[:upper:]')" "$relative_path"
-    else
-        case "$file" in
-            *.js)
-                printf 'JS:   %s\n' "$relative_path"
-
-                run_js_tool "$TERSER" \
-                    "$file" \
-                    --compress \
-                    --mangle \
-                    --format comments=false \
-                    --output "$temporary_file"
-                ;;
-
-            *.css)
-                printf 'CSS:  %s\n' "$relative_path"
-
-                run_js_tool "$CLEANCSS" \
-                    -O2 \
-                    -o "$temporary_file" \
-                    "$file"
-                ;;
-
-            *.html|*.htm)
-                printf 'HTML: %s\n' "$relative_path"
-
-                run_js_tool "$HTML_MINIFIER" \
-                    --collapse-whitespace \
-                    --remove-comments \
-                    --remove-redundant-attributes \
-                    --remove-empty-attributes \
-                    --use-short-doctype \
-                    "$file" \
-                    -o "$temporary_file"
-                ;;
-        esac
-    fi
-
-    # Минификатор не должен создавать пустой файл из непустого исходника
-    if [[ ! -s "$temporary_file" ]]; then
-        echo
-        echo "Ошибка: временный файл не создан или пуст:" >&2
-        echo "  $temporary_file" >&2
-        echo >&2
-        echo "Исходный файл:" >&2
-        echo "  $file" >&2
-
-        rm -f -- "$temporary_file"
-        return 1
-    fi
-
-    if (( ! cache_hit )) && [[ "$MINIFY_CACHE" != "0" && -n "$cache_path" ]]; then
-        minify_cache_store "$temporary_file" "$cache_path"
-    fi
-
-    # Заменяем исходный файл минифицированным
-    mv -- "$temporary_file" "$file"
-}
-
-echo "Параллельность минификации: $BUILD_JOBS"
-
-MINIFY_CACHE_ROOT=""
-MINIFY_CACHE_BASE="${MINIFY_CACHE_DIR:-$PROJECT_DIR/.cache/minify}"
-if [[ "$MINIFY_CACHE" != "0" ]]; then
-    minify_signature="$(compute_minify_cache_signature)"
-    MINIFY_CACHE_ROOT="$MINIFY_CACHE_BASE/${minify_signature:0:16}"
-    if mkdir -p -- "$MINIFY_CACHE_ROOT" 2>/dev/null; then
-        echo "Кэш минификации: $MINIFY_CACHE_ROOT"
-    else
-        echo "Предупреждение: не удалось создать кэш минификации — работаем без него."
-        MINIFY_CACHE="0"
-        MINIFY_CACHE_ROOT=""
-    fi
-else
-    echo "Кэш минификации отключён (MINIFY_CACHE=0)."
-fi
-
-export -f minify_one run_js_tool hash_stdin hash_file minify_cache_key minify_cache_store
-export DIST_DIR PROJECT_DIR BIN_DIR TERSER CLEANCSS HTML_MINIFIER
-export MINIFY_CACHE MINIFY_CACHE_ROOT
-
-# -r: не запускать xargs на пустом списке; -0: paths с пробелами и кириллицей.
-printf '%s\0' "${minify_files[@]}" | xargs -0 -r -n 1 -P "$BUILD_JOBS" bash -c 'minify_one "$1"' _
-
-# Кэш не должен расти бесконечно: записи, которые не использовались дольше
-# MINIFY_CACHE_MAX_AGE_DAYS, удаляются. В Docker это делает BuildKit cache
-# mount, но локальные сборки тоже нужно ограничивать.
-if [[ "$MINIFY_CACHE" != "0" && -d "$MINIFY_CACHE_BASE" ]]; then
-    if [[ "$MINIFY_CACHE_MAX_AGE_DAYS" =~ ^[0-9]+$ ]] && (( MINIFY_CACHE_MAX_AGE_DAYS > 0 )); then
-        find "$MINIFY_CACHE_BASE" -type f -mtime +"$MINIFY_CACHE_MAX_AGE_DAYS" -delete 2>/dev/null || true
-        find "$MINIFY_CACHE_BASE" -mindepth 1 -type d -empty -delete 2>/dev/null || true
-    else
-        echo "Предупреждение: MINIFY_CACHE_MAX_AGE_DAYS должно быть неотрицательным целым числом — очистка кэша пропущена."
-    fi
-fi
+# Статистика считается внутри этапа минификации и передаётся NUL-разделёнными
+# полями: пути с пробелами и кириллицей не ломают разбор.
+minify_stats_file="$(mktemp "${TMPDIR:-/tmp}/zqwy-minify-stats.XXXXXX")"
+trap 'rm -f -- "$minify_stats_file"' EXIT
+MINIFY_STATS_FILE="$minify_stats_file" \
+DIST_DIR="$DIST_DIR" \
+TERSER="$TERSER" CLEANCSS="$CLEANCSS" HTML_MINIFIER="$HTML_MINIFIER" \
+bash "$SCRIPT_DIR/minify_dist.sh"
 
 # Общая статистика строк
 total_before_lines=0
@@ -532,11 +264,11 @@ total_after_lines=0
 total_reduced_lines=0
 processed_files=0
 
-for i in "${!files[@]}"; do
-    file="${files[$i]}"
-    relative_path="${file#"$DIST_DIR"/}"
-    before="${before_lines[$i]}"
-    after=$(wc -l < "$file")
+mapfile -d '' -t minify_stats < "$minify_stats_file"
+for ((i = 0; i + 2 < ${#minify_stats[@]}; i += 3)); do
+    relative_path="${minify_stats[i]}"
+    before="${minify_stats[i+1]}"
+    after="${minify_stats[i+2]}"
     reduced_lines=$((before - after))
 
     total_before_lines=$((total_before_lines + before))

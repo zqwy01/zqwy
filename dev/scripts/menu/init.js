@@ -130,7 +130,7 @@ export function install(P) {
 
   /* ---------- page lifecycle ---------- */
 
-  function initPage() {
+  async function initPage() {
     document.documentElement.removeAttribute("data-zqwy-ready");
     P.refresh();
     P.applyMenuView();
@@ -193,6 +193,11 @@ export function install(P) {
         url.searchParams.delete("setting");
         window.history.replaceState({}, "", url);
       }, 80);
+    }
+    try {
+      await P.loadIndex?.();
+    } catch {
+      // Search remains usable with page matches and reports the index failure.
     }
     document.documentElement.setAttribute("data-zqwy-ready", "true");
   }}

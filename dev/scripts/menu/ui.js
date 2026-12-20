@@ -222,7 +222,12 @@ export function install(P) {
   }
 
   function openMenu(options = {}) {
-    if (!P.els.hasMenu || P.els.menu.classList.contains("is-open")) return;
+    if (!P.els.hasMenu) return;
+    if (P.els.menu.classList.contains("is-open")) {
+      P.els.menu.setAttribute("aria-hidden", "false");
+      P.els.logo.setAttribute("aria-expanded", "true");
+      return;
+    }
     const returning = options.returning === true;
     // A second click on the logo during the closing animation must reopen the
     // catalog immediately instead of being swallowed by the `closing` guard.

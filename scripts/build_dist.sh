@@ -162,6 +162,12 @@ if [[ -f "$PROJECT_DIR/scripts/verify_vendor.mjs" ]]; then
     start_background node "$PROJECT_DIR/scripts/verify_vendor.mjs" "$PROJECT_DIR"
 fi
 
+# README and package.json must remain in sync before creating dist/.
+if [[ -f "$PROJECT_DIR/scripts/verify_docs.mjs" ]]; then
+    echo "Проверка README и package.json (параллельно)..."
+    start_background node "$PROJECT_DIR/scripts/verify_docs.mjs"
+fi
+
 # Граф заметок строится генератором заметок (dev/data/note-graph.json).
 # Проверяем сразу, чтобы сборка не продолжалась с пустыми/битыми данными.
 if [[ -f "$PROJECT_DIR/scripts/verify_graph.mjs" ]]; then

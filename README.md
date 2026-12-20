@@ -145,10 +145,10 @@ TiddlyWiki по-прежнему исключаются из минификац�
 Версия в меню (`settings` → «Версия сборки») берётся из
 `dev/data/build-info.json`. При каждой сборке `scripts/build_version.mjs`
 увеличивает число в `scripts/.build-number` на единицу и записывает его в
-поле `build`: в меню показывается `v1.1 · сборка 42 · <хеш>` (English:
-`build 42`). Human-readable версия задаётся в `package.json` (сейчас `1.1.0`,
-в меню выводится как `v1.1`), хеш — из git (в Docker отсутствует). Номер
-версии в меню — ссылка на заметку `/modules/wiki/zqwy/updates-1-1.html`. Для CI/Docker
+поле `build`: в меню показывается `v1.6.26 · сборка 42 · <хеш>` (English:
+`build 42`). Human-readable версия задаётся в `package.json` (текущая версия
+`1.6.26`, в меню выводится как `v1.6.26`), хеш — из git (в Docker отсутствует). Номер
+версии в меню — ссылка на страницу заметки с описанием обновления. Для CI/Docker
 номер сборки можно передать переменной `BUILD_NUMBER=42` — тогда файл-счётчик
 не меняется. Без этой переменной используется `scripts/.build-number`. В Docker
 `BUILD_NUMBER` передаётся сервису `zqwy_build` (`BUILD_NUMBER=42 docker compose
@@ -1457,7 +1457,7 @@ npm run payload       # только подготовить копию dist/, б
 ```
 
 Имя каталога артефакта берётся из `dev/data/build-info.json`:
-`v1.1.0-b75-8ea60ec`. Внутри — `payload-full/`, временный проект
+`v1.6.26-b221-<хеш>`. Внутри — `payload-full/`, временный проект
 `electron/`, готовый `linux/*.deb`, `logs/` и `manifest.json` с размером и
 SHA256. Каталог `artifacts/` полностью игнорируется git — это временный результат
 сборки.

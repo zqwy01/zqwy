@@ -40,6 +40,9 @@ jobs:
       - name: Verify vendor manifest
         run: npm run verify:vendor
 
+      - name: Verify README and package scripts
+        run: npm run verify:docs
+
       # Счётчик в checkout не меняется между запусками workflow, поэтому без
       # внешнего номера каждая публикация показывала бы одно и то же число.
       # Добавляем к нему номер запуска (и номер повторной попытки).

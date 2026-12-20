@@ -10,22 +10,9 @@ import { fileURLToPath } from "node:url";
 const PROJECT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST_DIR = path.join(PROJECT_DIR, "dist");
 
-const MAX_PRECACHE_BYTES = 6 * 1024 * 1024;
-const PRECACHE_EXTENSIONS = new Set([
-  ".html", ".htm", ".css", ".js", ".json", ".webmanifest",
-  ".webp", ".png", ".svg", ".ico", ".woff", ".woff2", ".ttf",
-]);
-const MEDIA_EXTENSIONS = new Set([
-  ".opus", ".mp3", ".wav", ".ogg", ".oga", ".m4a", ".aac", ".flac",
-]);
 // Оставляем TiddlyWiki в покое: это готовый одностраничник со встроенным JS.
 const SKIP_INJECTION = new Set(["modules/wiki/tiddlywiki/index.html"]);
 const MARKER = "data-zqwy-pwa";
-
-if (!fs.existsSync(DIST_DIR)) {
-  console.error(`Ошибка: нет директории сборки ${DIST_DIR}`);
-  process.exit(1);
-}
 
 function walk(dir, base = DIST_DIR) {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -54,18 +41,25 @@ function readVersion() {
   }
 }
 
-function swSource(version, precache, critical) {
+export function swSource(version, critical) {
   return `/* Сгенерировано scripts/build_pwa.mjs — не редактировать вручную. */
 const VERSION = ${JSON.stringify(version)};
 const CACHE_PREFIX = "zqwy-";
 const SHELL_CACHE = CACHE_PREFIX + "shell-" + VERSION;
-const RUNTIME_CACHE = CACHE_PREFIX + "runtime-" + VERSION;
-// Только минимум для мгновенной активации (иначе Chrome не считает сайт
-// устанавливаемым, пока не скачаются все 26 МБ).
+const HTML_CACHE = CACHE_PREFIX + "html-" + VERSION;
+const JSON_CACHE = CACHE_PREFIX + "json-" + VERSION;
+const STATIC_CACHE = CACHE_PREFIX + "static-" + VERSION;
+const RUNTIME_CACHES = [HTML_CACHE, JSON_CACHE, STATIC_CACHE];
+
+// Только оболочка и критические модули обязательны для установки PWA.
 const CRITICAL = ${JSON.stringify(critical)};
-const PRECACHE = ${JSON.stringify(precache, null, 2)};
 
 const MEDIA_RE = /\\.(opus|mp3|wav|ogg|oga|m4a|aac|flac)$/i;
+const CACHE_LIMITS = {
+  [HTML_CACHE]: { maxEntries: 30, maxAge: 7 * 24 * 60 * 60 * 1000, maxBytes: 5 * 1024 * 1024 },
+  [JSON_CACHE]: { maxEntries: 100, maxAge: 24 * 60 * 60 * 1000, maxBytes: 8 * 1024 * 1024 },
+  [STATIC_CACHE]: { maxEntries: 250, maxAge: 30 * 24 * 60 * 60 * 1000, maxBytes: 20 * 1024 * 1024 },
+};
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
@@ -79,38 +73,15 @@ self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys
-      .filter((key) => key.startsWith(CACHE_PREFIX) && key !== SHELL_CACHE && key !== RUNTIME_CACHE)
+      .filter((key) => key.startsWith(CACHE_PREFIX) && key !== SHELL_CACHE && !RUNTIME_CACHES.includes(key))
       .map((key) => caches.delete(key)));
     await self.clients.claim();
   })());
 });
 
-// Догружаем оболочку уже после активации: страница управляется SW сразу,
-// а 720 файлов качаются фоновыми запросами с ограниченной параллельностью.
-let prefetching = false;
-async function prefetch() {
-  if (prefetching) return;
-  prefetching = true;
-  const cache = await caches.open(SHELL_CACHE);
-  const existing = new Set((await cache.keys()).map((request) => request.url));
-  const pending = PRECACHE.filter(
-    (url) => !existing.has(new URL(url, self.location.href).href),
-  );
-  let cursor = 0;
-  const workers = Array.from({ length: 8 }, async () => {
-    while (cursor < pending.length) {
-      const url = pending[cursor++];
-      try { await cache.add(url); } catch (error) {}
-    }
-  });
-  await Promise.all(workers);
-  prefetching = false;
-}
-
 self.addEventListener("message", (event) => {
   if (!event.data) return;
   if (event.data.type === "SKIP_WAITING") self.skipWaiting();
-  if (event.data.type === "PREFETCH") event.waitUntil(prefetch());
 });
 
 function cleanRequest(request) {
@@ -122,12 +93,74 @@ function cleanRequest(request) {
   });
 }
 
-async function putInRuntime(request, response) {
+async function putInRuntime(request, response, cacheName) {
   if (!response || !response.ok || response.type !== "basic") return;
   try {
-    const cache = await caches.open(RUNTIME_CACHE);
-    await cache.put(cleanRequest(request), response.clone());
+    const cache = await caches.open(cacheName);
+    const headers = new Headers(response.headers);
+    headers.set("X-Zqwy-Cached-At", String(Date.now()));
+    const body = await response.arrayBuffer();
+    headers.set("Content-Length", String(body.byteLength));
+    const cachedResponse = new Response(body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+    await cache.put(cleanRequest(request), cachedResponse);
+    await pruneRuntimeCache(cacheName);
   } catch (error) {}
+}
+
+async function pruneRuntimeCache(cacheName) {
+  const limits = CACHE_LIMITS[cacheName];
+  if (!limits) return;
+  const cache = await caches.open(cacheName);
+  const entries = await cache.keys();
+  const now = Date.now();
+  let totalBytes = 0;
+  const kept = [];
+
+  for (const request of entries) {
+    const response = await cache.match(request);
+    if (!response) {
+      await cache.delete(request);
+      continue;
+    }
+    const cachedAt = Number(response.headers.get("X-Zqwy-Cached-At") || 0);
+    if (cachedAt && now - cachedAt > limits.maxAge) {
+      await cache.delete(request);
+      continue;
+    }
+    const size = Number(response.headers.get("Content-Length") || 0);
+    kept.push({ request, cachedAt, size });
+  }
+
+  kept.sort((a, b) => (b.cachedAt || 0) - (a.cachedAt || 0));
+  const allowed = kept.slice(0, limits.maxEntries);
+  for (const entry of kept.slice(limits.maxEntries)) await cache.delete(entry.request);
+  for (const entry of allowed) {
+    totalBytes += entry.size;
+  }
+  if (totalBytes > limits.maxBytes) {
+    for (const entry of allowed.reverse()) {
+      await cache.delete(entry.request);
+      totalBytes -= entry.size;
+      if (totalBytes <= limits.maxBytes) break;
+    }
+  }
+}
+
+async function matchFresh(cacheName, request) {
+  const cache = await caches.open(cacheName);
+  const response = await cache.match(cleanRequest(request), { ignoreSearch: true });
+  if (!response) return null;
+  const cachedAt = Number(response.headers.get("X-Zqwy-Cached-At") || 0);
+  const maxAge = CACHE_LIMITS[cacheName].maxAge;
+  if (cachedAt && Date.now() - cachedAt > maxAge) {
+    await cache.delete(cleanRequest(request));
+    return null;
+  }
+  return response;
 }
 
 function isDocumentRequest(request, url) {
@@ -139,11 +172,11 @@ async function networkFirst(event) {
   const request = event.request;
   try {
     const response = await fetch(request);
-    if (response && response.ok) event.waitUntil(putInRuntime(request, response.clone()));
+    if (response && response.ok) event.waitUntil(putInRuntime(request, response.clone(), HTML_CACHE));
     return response;
   } catch (error) {
     const url = new URL(request.url);
-    const cached = await caches.match(cleanRequest(request), { ignoreSearch: true });
+    const cached = await matchFresh(HTML_CACHE, request);
     if (cached) return cached;
     const indexUrl = url.pathname.endsWith("/")
       ? new URL("index.html", url)
@@ -162,20 +195,23 @@ async function networkFirstCached(event) {
   const request = event.request;
   try {
     const response = await fetch(request);
-    if (response && response.ok) event.waitUntil(putInRuntime(request, response.clone()));
+    if (response && response.ok) event.waitUntil(putInRuntime(request, response.clone(), JSON_CACHE));
     return response;
   } catch (error) {
-    return await caches.match(cleanRequest(request), { ignoreSearch: true }) || Response.error();
+    return await matchFresh(JSON_CACHE, request) || Response.error();
   }
 }
 
 async function cacheFirst(event) {
   const request = event.request;
-  const cached = await caches.match(cleanRequest(request));
-  if (cached) return cached;
+  const shellCache = await caches.open(SHELL_CACHE);
+  const shellResponse = await shellCache.match(cleanRequest(request));
+  if (shellResponse) return shellResponse;
+  const responseFromCache = await matchFresh(STATIC_CACHE, request);
+  if (responseFromCache) return responseFromCache;
   try {
     const response = await fetch(request);
-    event.waitUntil(putInRuntime(request, response.clone()));
+    if (response && response.ok) event.waitUntil(putInRuntime(request, response.clone(), STATIC_CACHE));
     return response;
   } catch (error) {
     return Response.error();
@@ -189,12 +225,14 @@ self.addEventListener("fetch", (event) => {
   try { url = new URL(request.url); } catch (error) { return; }
   if (url.origin !== self.location.origin) return;
 
-  // Музыка остаётся онлайн: range-запросы и 545 МБ треков не кэшируются.
-  if (MEDIA_RE.test(url.pathname)) return;
+  // Музыка и тяжёлые ассеты игр остаются онлайн.
+  if (MEDIA_RE.test(url.pathname)
+    || url.pathname.includes("/src/tracks/")
+    || url.pathname.includes("/modules/game/")) return;
 
   if (isDocumentRequest(request, url)) {
     event.respondWith(networkFirst(event));
-  } else if (url.pathname.endsWith(".css") || url.pathname.endsWith(".json")) {
+  } else if (url.pathname.endsWith(".json")) {
     event.respondWith(networkFirstCached(event));
   } else {
     event.respondWith(cacheFirst(event));
@@ -227,44 +265,61 @@ function injectIntoHtml(file) {
   return true;
 }
 
-const files = walk(DIST_DIR);
-const version = readVersion();
+export function buildPwa() {
+  if (!fs.existsSync(DIST_DIR)) {
+    throw new Error(`нет директории сборки ${DIST_DIR}`);
+  }
 
-const precache = files
-  .filter((file) => file.relative !== "sw.js")
-  .filter((file) => !file.relative.startsWith("src/tracks/"))
-  .filter((file) => !file.relative.startsWith("modules/game/src/"))
-  .filter((file) => {
-    const ext = path.extname(file.relative).toLowerCase();
-    return !MEDIA_EXTENSIONS.has(ext)
-      && PRECACHE_EXTENSIONS.has(ext)
-      && file.size <= MAX_PRECACHE_BYTES;
-  })
-  .map((file) => "./" + file.relative)
-  .sort();
+  const files = walk(DIST_DIR);
+  const version = readVersion();
+  const criticalCandidates = [
+    "./index.html",
+    "./manifest.webmanifest",
+    "./scripts/pwa.js",
+    "./scripts/transition.js",
+    "./scripts/menu.js",
+    "./styles/base.css",
+    "./styles/home.css",
+    "./styles/menu/menu.css",
+    "./styles/menu/menu_logo.css",
+    "./src/icons/favicon.ico",
+    "./src/icons/icon-192.png",
+    "./src/icons/icon-512.png",
+    "./src/icons/icon-maskable-512.png",
+    "./src/icons/apple-touch-icon.png",
+  ];
+  for (const file of files) {
+    if (/^scripts\/(?:menu|transition)\/.*\.js$/i.test(file.relative)) {
+      criticalCandidates.push("./" + file.relative);
+    }
+  }
+  const available = new Set(files.map((file) => "./" + file.relative));
+  const critical = criticalCandidates.filter((file) => available.has(file));
 
-const critical = [
-  "./index.html",
-  "./manifest.webmanifest",
-  "./src/icons/icon-192.png",
-  "./src/icons/icon-512.png",
-  "./src/icons/icon-maskable-512.png",
-  "./src/icons/apple-touch-icon.png",
-];
+  fs.writeFileSync(path.join(DIST_DIR, "sw.js"), swSource(version, critical));
 
-fs.writeFileSync(path.join(DIST_DIR, "sw.js"), swSource(version, precache, critical));
+  let injected = 0;
+  for (const file of files) {
+    if (!/\.html?$/i.test(file.relative)) continue;
+    if (SKIP_INJECTION.has(file.relative)) continue;
+    if (injectIntoHtml(file.full)) injected += 1;
+  }
 
-let injected = 0;
-for (const file of files) {
-  if (!/\.html?$/i.test(file.relative)) continue;
-  if (SKIP_INJECTION.has(file.relative)) continue;
-  if (injectIntoHtml(file.full)) injected += 1;
+  const bytes = files
+    .filter((file) => critical.includes("./" + file.relative))
+    .reduce((sum, file) => sum + file.size, 0);
+
+  console.log(`PWA: версия кэша ${version}`);
+  console.log(`PWA: обязательный precache ${critical.length} файлов, ${(bytes / 1048576).toFixed(1)} МБ`);
+  console.log(`PWA: регистрация добавлена на ${injected} HTML-страниц`);
+  return { critical, injected, precacheBytes: bytes };
 }
 
-const bytes = files
-  .filter((file) => precache.includes("./" + file.relative))
-  .reduce((sum, file) => sum + file.size, 0);
-
-console.log(`PWA: версия кэша ${version}`);
-console.log(`PWA: precache ${precache.length} файлов, ${(bytes / 1048576).toFixed(1)} МБ`);
-console.log(`PWA: регистрация добавлена на ${injected} HTML-страниц`);
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    buildPwa();
+  } catch (error) {
+    console.error(`Ошибка: ${error.message}`);
+    process.exit(1);
+  }
+}

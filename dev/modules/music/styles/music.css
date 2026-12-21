@@ -641,12 +641,13 @@ body.music-releases-collapsed .album-expand-btn {
     height 0.24s ease,
     border-radius 0.24s ease;
 }
+/* Обложки/releases — обычные изображения: сглаживаем при уменьшении и
+   показываем целиком, чтобы не было полос и обрезанных краёв. */
 .album-card-cover img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  image-rendering: crisp-edges;
-  image-rendering: pixelated;
+  object-fit: contain;
+  image-rendering: auto;
 }
 .album-card-cover-letter {
   color: var(--muted);
@@ -713,13 +714,11 @@ body.music-releases-collapsed .album-expand-btn {
   background: var(--bg-elevated);
   overflow: hidden;
 }
-/* Album covers are pixel art — do not smooth their pixels when scaling. */
 .album-cover img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  image-rendering: crisp-edges;
-  image-rendering: pixelated;
+  object-fit: contain;
+  image-rendering: auto;
 }
 .album-cover-letter {
   font-size: var(--fs-2xl);

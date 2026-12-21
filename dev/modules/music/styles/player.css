@@ -83,13 +83,11 @@
 .player-cover:hover,
 .player-cover:focus-visible { border-color: var(--text); }
 .player-cover:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-/* Album covers are pixel art — keep the original pixels sharp. */
 .player-cover img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  image-rendering: crisp-edges;
-  image-rendering: pixelated;
+  object-fit: contain;
+  image-rendering: auto;
 }
 .player-cover-letter { font-size: var(--fs-lg); font-weight: 700; color: var(--muted); text-transform: uppercase; }
 .player-text {
@@ -1214,8 +1212,7 @@ body.has-player.has-waveform #playerSettings .player-settings-mount {
   border-radius: 14px;
   background: var(--bg-elevated);
   object-fit: contain;
-  image-rendering: crisp-edges;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .cover-lightbox-letter {
   display: flex;

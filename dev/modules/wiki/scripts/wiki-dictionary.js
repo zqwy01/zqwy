@@ -72,11 +72,11 @@ function saveSetting() {
 
 function lang() {
   const value = document.documentElement.lang;
-  return LANGUAGES.includes(value) ? value : "ru";
+  return LANGUAGES.includes(value) ? value : "en";
 }
 
 function t(key, vars) {
-  const local = TEXT[lang()][key] || TEXT.ru[key] || key;
+  const local = TEXT[lang()][key] || TEXT.en[key] || key;
   const global = typeof window.zqwyT === "function" ? window.zqwyT(key) : null;
   let text = global && global !== key ? global : local;
   if (vars) for (const [name, value] of Object.entries(vars)) text = text.replaceAll(`{${name}}`, String(value));
@@ -84,7 +84,7 @@ function t(key, vars) {
 }
 
 function localized(map, fallback = "") {
-  return map?.[lang()] || map?.ru || fallback || "";
+  return map?.[lang()] || map?.en || fallback || "";
 }
 
 function isDictionaryPage() {

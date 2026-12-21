@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title data-i18n="notesPageTitle">zqwy — заметки</title>
-  <meta name="description" data-i18n-content="notesPageDesc" content="Заметки zqwy в формате markdown">
+  <title data-i18n="notesPageTitle">zqwy — notes</title>
+  <meta name="description" data-i18n-content="notesPageDesc" content="ZQWY notes in markdown">
   <link rel="icon" href="../../../src/icons/favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="../../../styles/menu/menu.css">
   <link rel="stylesheet" href="../../../styles/menu/menu_logo.css">
@@ -34,8 +34,8 @@
             }
           }
         }
-        var language = s && s.language ? s.language : "ru";
-        document.documentElement.lang = ["en", "et", "de", "myv", "ru"].indexOf(language) >= 0 ? language : "ru";
+        var language = s && s.language ? s.language : "en";
+        document.documentElement.lang = ["en", "et", "de", "myv", "ru"].indexOf(language) >= 0 ? language : "en";
         if (s && s.disableAnimations) document.documentElement.dataset.motion = "off";
       } catch (e) { document.documentElement.dataset.theme = "dark"; document.documentElement.dataset.palette = "default"; }
     })();
@@ -47,25 +47,25 @@
     <div class="page-content notes-page">
       <div class="container menu-button-container" id="menuButtonContainer">
         <div class="menu-trigger-row">
-          <a class="menu-open-button" id="menuOpenButton" href="../../../" data-back aria-label="Назад" data-i18n-aria-label="back">
+          <a class="menu-open-button" id="menuOpenButton" href="../../../" data-back aria-label="Back" data-i18n-aria-label="back">
             <img class="menu-open-image" src="../../../src/icons/favicon.ico" alt="" aria-hidden="true">
           </a>
-          <form class="site-search" id="siteSearch" role="search" aria-label="Поиск" data-i18n-aria-label="siteSearch">
-            <label class="visually-hidden" for="siteSearchInput" data-i18n="siteSearchLabel">Общий поиск сайта</label>
-            <input class="menu-search-input" id="siteSearchInput" name="search" type="search" placeholder="Поиск" autocomplete="off" enterkeyhint="search" aria-keyshortcuts="Control+F Meta+F" title="Общий поиск сайта (Ctrl+F)" data-i18n-placeholder="searchPlaceholder" data-i18n-title="searchTitle">
+          <form class="site-search" id="siteSearch" role="search" aria-label="Search" data-i18n-aria-label="siteSearch">
+            <label class="visually-hidden" for="siteSearchInput" data-i18n="siteSearchLabel">Site-wide search</label>
+            <input class="menu-search-input" id="siteSearchInput" name="search" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-keyshortcuts="Control+F Meta+F" title="Site-wide search (Ctrl+F)" data-i18n-placeholder="searchPlaceholder" data-i18n-title="searchTitle">
           </form>
         </div>
       </div>
       <header class="home-head notes-head">
-        <h1 class="home-title" data-i18n="notesPageTitle">zqwy — заметки</h1>
-        <p class="home-heading" data-i18n="notesHeading">Заметки в формате markdown, собранные из src/notes/ru/.</p>
+        <h1 class="home-title" data-i18n="notesPageTitle">zqwy — notes</h1>
+        <p class="home-heading" data-i18n="notesHeading">Markdown notes collected from src/notes/.</p>
       </header>
       <article class="notes-article">
-<nav class="notes-tree" aria-label="Заметки">
+<nav class="notes-tree" aria-label="Notes">
           <details class="notes-folder">
-            <summary><span class="notes-folder-icon" aria-hidden="true">🎨</span><span class="notes-folder-name" data-i18n="noteSection.aesthics">aesthics</span></summary>
+            <summary><span class="notes-folder-icon" aria-hidden="true">🎨</span><span class="notes-folder-name" data-i18n="noteSection.aesthics">Aesthetics</span></summary>
             <div class="notes-folder-body">
-              <a class="note-tree-link" href="./aesthics-folk.html"><span class="note-tree-title" data-i18n="noteTitle.aesthics-folk">folk</span><span class="note-tree-date">2026-12-19</span><span class="note-tree-path">aesthics/folk.md</span></a>
+              <a class="note-tree-link" href="./aesthics-folk.html"><span class="note-tree-title" data-i18n="noteTitle.aesthics-folk">Aesthetics: Indie Folk</span><span class="note-tree-date">2026-12-21</span><span class="note-tree-path">aesthics/folk.md</span></a>
               <a class="note-tree-link" href="./aesthics-брутализм.html"><span class="note-tree-title" data-i18n="noteTitle.aesthics-брутализм">брутализм</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">aesthics/брутализм.md</span></a>
             </div>
           </details>
@@ -73,20 +73,20 @@
             <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.animals">animals</span></summary>
             <div class="notes-folder-body">
               <details class="notes-folder">
-                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.animals-birds">birds</span></summary>
+                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.animals-birds">animals / birds</span></summary>
                 <div class="notes-folder-body">
                   <a class="note-tree-link" href="./animals-birds-индийский-бегунок.html"><span class="note-tree-title" data-i18n="noteTitle.animals-birds-индийский-бегунок">Индийский бегунок</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">animals/birds/Индийский бегунок.md</span></a>
                 </div>
               </details>
               <details class="notes-folder">
-                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.animals-dino">dino</span></summary>
+                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.animals-dino">animals / dino</span></summary>
                 <div class="notes-folder-body">
                   <a class="note-tree-link" href="./animals-dino-диаблоцератлпс.html"><span class="note-tree-title" data-i18n="noteTitle.animals-dino-диаблоцератлпс">диаблоцератлпс</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">animals/dino/диаблоцератлпс.md</span></a>
                   <a class="note-tree-link" href="./animals-dino-синокаллиоптерикс.html"><span class="note-tree-title" data-i18n="noteTitle.animals-dino-синокаллиоптерикс">Синокаллиоптерикс</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">animals/dino/Синокаллиоптерикс.md</span></a>
                 </div>
               </details>
               <details class="notes-folder">
-                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.animals-fox">fox</span></summary>
+                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.animals-fox">animals / fox</span></summary>
                 <div class="notes-folder-body">
                   <a class="note-tree-link" href="./animals-fox-fox.html"><span class="note-tree-title" data-i18n="noteTitle.animals-fox-fox">fox</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">animals/fox/fox.md</span></a>
                 </div>
@@ -95,15 +95,15 @@
             </div>
           </details>
           <details class="notes-folder">
-            <summary><span class="notes-folder-icon" aria-hidden="true">🧬</span><span class="notes-folder-name" data-i18n="noteSection.bio">bio</span></summary>
+            <summary><span class="notes-folder-icon" aria-hidden="true">🧬</span><span class="notes-folder-name" data-i18n="noteSection.bio">Bio</span></summary>
             <div class="notes-folder-body">
               <details class="notes-folder">
-                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.bio-dna">dna</span></summary>
+                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.bio-dna">bio / dna</span></summary>
                 <div class="notes-folder-body">
                   <a class="note-tree-link" href="./bio-dna-dna-services.html"><span class="note-tree-title" data-i18n="noteTitle.bio-dna-dna-services">dna_services</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">bio/dna/dna_services.md</span></a>
                 </div>
               </details>
-              <a class="note-tree-link" href="./bio-whoami.html"><span class="note-tree-title" data-i18n="noteTitle.bio-whoami">Исходник: [удалено].</span><span class="note-tree-date">2026-11-24</span><span class="note-tree-path">bio/whoami.md</span></a>
+              <a class="note-tree-link" href="./bio-whoami.html"><span class="note-tree-title" data-i18n="noteTitle.bio-whoami">Source: [removed]</span><span class="note-tree-date">2026-11-24</span><span class="note-tree-path">bio/whoami.md</span></a>
             </div>
           </details>
           <details class="notes-folder">
@@ -117,7 +117,7 @@
             <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.forest">forest</span></summary>
             <div class="notes-folder-body">
               <details class="notes-folder">
-                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.forest-растения">растения</span></summary>
+                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.forest-растения">forest / растения</span></summary>
                 <div class="notes-folder-body">
                   <a class="note-tree-link" href="./forest-растения-картофель.html"><span class="note-tree-title" data-i18n="noteTitle.forest-растения-картофель">картофель</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">forest/растения/картофель.md</span></a>
                 </div>
@@ -131,17 +131,17 @@
             <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.games">games</span></summary>
             <div class="notes-folder-body">
               <details class="notes-folder">
-                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.games-kloyst">kloyst</span></summary>
+                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.games-kloyst">games / kloyst</span></summary>
                 <div class="notes-folder-body">
                   <a class="note-tree-link" href="./games-kloyst-kloyst.html"><span class="note-tree-title" data-i18n="noteTitle.games-kloyst-kloyst">kloyst</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">games/kloyst/kloyst.md</span></a>
                 </div>
               </details>
               <details class="notes-folder">
-                <summary><span class="notes-folder-icon" aria-hidden="true">📜</span><span class="notes-folder-name" data-i18n="noteSection.games-zemic">zemic</span></summary>
+                <summary><span class="notes-folder-icon" aria-hidden="true">📜</span><span class="notes-folder-name" data-i18n="noteSection.games-zemic">games / zemic</span></summary>
                 <div class="notes-folder-body">
-                  <a class="note-tree-link" href="./games-zemic-00-ветвь-лабиринта.html"><span class="note-tree-title" data-i18n="noteTitle.games-zemic-00-ветвь-лабиринта">00. Ветвь Лабиринта</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">games/zemic/00. Ветвь Лабиринта.md</span></a>
-                  <a class="note-tree-link" href="./games-zemic-01-1-пробуждение-у-скрижали.html"><span class="note-tree-title" data-i18n="noteTitle.games-zemic-01-1-пробуждение-у-скрижали">01.1 Пробуждение у Скрижали</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">games/zemic/01.1 Пробуждение у Скрижали.md</span></a>
-                  <a class="note-tree-link" href="./games-zemic-01-2-скрижаль.html"><span class="note-tree-title" data-i18n="noteTitle.games-zemic-01-2-скрижаль">01.2 Скрижаль</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">games/zemic/01.2 Скрижаль.md</span></a>
+                  <a class="note-tree-link" href="./games-zemic-00-ветвь-лабиринта.html"><span class="note-tree-title" data-i18n="noteTitle.games-zemic-00-ветвь-лабиринта">Ветвь Лабиринта</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">games/zemic/00. Ветвь Лабиринта.md</span></a>
+                  <a class="note-tree-link" href="./games-zemic-01-1-пробуждение-у-скрижали.html"><span class="note-tree-title" data-i18n="noteTitle.games-zemic-01-1-пробуждение-у-скрижали">У Скрижали</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">games/zemic/01.1 Пробуждение у Скрижали.md</span></a>
+                  <a class="note-tree-link" href="./games-zemic-01-2-скрижаль.html"><span class="note-tree-title" data-i18n="noteTitle.games-zemic-01-2-скрижаль">Скрижаль</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">games/zemic/01.2 Скрижаль.md</span></a>
                   <a class="note-tree-link" href="./games-zemic-aks.html"><span class="note-tree-title" data-i18n="noteTitle.games-zemic-aks">aks</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">games/zemic/aks.md</span></a>
                 </div>
               </details>
@@ -151,10 +151,10 @@
             <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it">it</span></summary>
             <div class="notes-folder-body">
               <details class="notes-folder">
-                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-datascience">datascience</span></summary>
+                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-datascience">it / datascience</span></summary>
                 <div class="notes-folder-body">
                   <details class="notes-folder">
-                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-datascience-python">python</span></summary>
+                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-datascience-python">it / datascience / python</span></summary>
                     <div class="notes-folder-body">
                       <a class="note-tree-link" href="./it-datascience-python-python.html"><span class="note-tree-title" data-i18n="noteTitle.it-datascience-python-python">python</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/datascience/python/python.md</span></a>
                     </div>
@@ -162,19 +162,19 @@
                 </div>
               </details>
               <details class="notes-folder">
-                <summary><span class="notes-folder-icon" aria-hidden="true">💻</span><span class="notes-folder-name" data-i18n="noteSection.it-dev">dev</span></summary>
+                <summary><span class="notes-folder-icon" aria-hidden="true">💻</span><span class="notes-folder-name" data-i18n="noteSection.it-dev">it / dev</span></summary>
                 <div class="notes-folder-body">
                   <details class="notes-folder">
-                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-dev-backend">backend</span></summary>
+                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-dev-backend">it / dev / backend</span></summary>
                     <div class="notes-folder-body">
                       <details class="notes-folder">
-                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-dev-backend-nodejs">nodejs</span></summary>
+                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-dev-backend-nodejs">it / dev / backend / nodejs</span></summary>
                         <div class="notes-folder-body">
                           <a class="note-tree-link" href="./it-dev-backend-nodejs-nodejs.html"><span class="note-tree-title" data-i18n="noteTitle.it-dev-backend-nodejs-nodejs">nodejs</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/dev/backend/nodejs/nodejs.md</span></a>
                         </div>
                       </details>
                       <details class="notes-folder">
-                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-dev-backend-php">php</span></summary>
+                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-dev-backend-php">it / dev / backend / php</span></summary>
                         <div class="notes-folder-body">
                           <a class="note-tree-link" href="./it-dev-backend-php-php.html"><span class="note-tree-title" data-i18n="noteTitle.it-dev-backend-php-php">Что такое PHP и подходит ли он для высоконагруженных сайтов?</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/dev/backend/php/php.md</span></a>
                         </div>
@@ -187,25 +187,25 @@
                 </div>
               </details>
               <details class="notes-folder">
-                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-os">os</span></summary>
+                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-os">it / os</span></summary>
                 <div class="notes-folder-body">
                   <details class="notes-folder">
-                    <summary><span class="notes-folder-icon" aria-hidden="true">🐧</span><span class="notes-folder-name" data-i18n="noteSection.it-os-linux">linux</span></summary>
+                    <summary><span class="notes-folder-icon" aria-hidden="true">🐧</span><span class="notes-folder-name" data-i18n="noteSection.it-os-linux">it / os / linux</span></summary>
                     <div class="notes-folder-body">
                       <details class="notes-folder">
-                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-os-linux-dist">dist</span></summary>
+                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-os-linux-dist">it / os / linux / dist</span></summary>
                         <div class="notes-folder-body">
                           <details class="notes-folder">
-                            <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-os-linux-dist-debian">debian</span></summary>
+                            <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-os-linux-dist-debian">it / os / linux / dist / debian</span></summary>
                             <div class="notes-folder-body">
                               <details class="notes-folder">
-                                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-os-linux-dist-debian-forks">forks</span></summary>
+                                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-os-linux-dist-debian-forks">it / os / linux / dist / debian / forks</span></summary>
                                 <div class="notes-folder-body">
                                   <details class="notes-folder">
-                                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-os-linux-dist-debian-forks-ubuntu">ubuntu</span></summary>
+                                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-os-linux-dist-debian-forks-ubuntu">it / os / linux / dist / debian / forks / ubuntu</span></summary>
                                     <div class="notes-folder-body">
                                       <details class="notes-folder">
-                                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-os-linux-dist-debian-forks-ubuntu-ubuntu-studio">ubuntu_studio</span></summary>
+                                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-os-linux-dist-debian-forks-ubuntu-ubuntu-studio">it / os / linux / dist / debian / forks / ubuntu / ubuntu_studio</span></summary>
                                         <div class="notes-folder-body">
                                           <a class="note-tree-link" href="./it-os-linux-dist-debian-forks-ubuntu-ubuntu-studio-ubuntu-studio.html"><span class="note-tree-title" data-i18n="noteTitle.it-os-linux-dist-debian-forks-ubuntu-ubuntu-studio-ubuntu-studio">ubuntu_studio</span><span class="note-tree-date">2026-12-04</span><span class="note-tree-path">it/os/linux/dist/debian/forks/ubuntu/ubuntu_studio/ubuntu_studio.md</span></a>
                                         </div>
@@ -218,7 +218,7 @@
                             </div>
                           </details>
                           <details class="notes-folder">
-                            <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-os-linux-dist-rhel">rhel</span></summary>
+                            <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-os-linux-dist-rhel">it / os / linux / dist / rhel</span></summary>
                             <div class="notes-folder-body">
                               <a class="note-tree-link" href="./it-os-linux-dist-rhel-centos.html"><span class="note-tree-title" data-i18n="noteTitle.it-os-linux-dist-rhel-centos">centos</span><span class="note-tree-date">2026-12-06</span><span class="note-tree-path">it/os/linux/dist/rhel/centos.md</span></a>
                             </div>
@@ -237,16 +237,16 @@
                 </div>
               </details>
               <details class="notes-folder">
-                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi">osi</span></summary>
+                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi">it / osi</span></summary>
                 <div class="notes-folder-body">
                   <details class="notes-folder">
-                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application">application</span></summary>
+                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application">it / osi / application</span></summary>
                     <div class="notes-folder-body">
                       <details class="notes-folder">
-                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-database">database</span></summary>
+                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-database">it / osi / application / database</span></summary>
                         <div class="notes-folder-body">
                           <details class="notes-folder">
-                            <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-database-postgres">postgres</span></summary>
+                            <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-database-postgres">it / osi / application / database / postgres</span></summary>
                             <div class="notes-folder-body">
                               <a class="note-tree-link" href="./it-osi-application-database-postgres-postgres.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-database-postgres-postgres">Что эти характеристики означают?</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/database/postgres/Postgres.md</span></a>
                             </div>
@@ -258,16 +258,16 @@
                         </div>
                       </details>
                       <details class="notes-folder">
-                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-devops">devops</span></summary>
+                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-devops">it / osi / application / devops</span></summary>
                         <div class="notes-folder-body">
                           <details class="notes-folder">
-                            <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-devops-containerization">containerization</span></summary>
+                            <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-devops-containerization">it / osi / application / devops / containerization</span></summary>
                             <div class="notes-folder-body">
                               <details class="notes-folder">
-                                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-devops-containerization-cluster">cluster</span></summary>
+                                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-devops-containerization-cluster">it / osi / application / devops / containerization / cluster</span></summary>
                                 <div class="notes-folder-body">
                                   <details class="notes-folder">
-                                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-devops-containerization-cluster-kuber">kuber</span></summary>
+                                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-devops-containerization-cluster-kuber">it / osi / application / devops / containerization / cluster / kuber</span></summary>
                                     <div class="notes-folder-body">
                                       <a class="note-tree-link" href="./it-osi-application-devops-containerization-cluster-kuber-k9s.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-devops-containerization-cluster-kuber-k9s">k9s</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/devops/containerization/cluster/kuber/k9s.md</span></a>
                                       <a class="note-tree-link" href="./it-osi-application-devops-containerization-cluster-kuber-tabernetes.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-devops-containerization-cluster-kuber-tabernetes">tabernetes</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/devops/containerization/cluster/kuber/tabernetes.md</span></a>
@@ -283,7 +283,7 @@
                             </div>
                           </details>
                           <details class="notes-folder">
-                            <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-devops-git">git</span></summary>
+                            <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-devops-git">it / osi / application / devops / git</span></summary>
                             <div class="notes-folder-body">
                               <a class="note-tree-link" href="./it-osi-application-devops-git-codeberg.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-devops-git-codeberg">codeberg</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/devops/git/codeberg.md</span></a>
                               <a class="note-tree-link" href="./it-osi-application-devops-git-git.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-devops-git-git">git</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/devops/git/git.md</span></a>
@@ -295,13 +295,13 @@
                         </div>
                       </details>
                       <details class="notes-folder">
-                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-dhcp">dhcp</span></summary>
+                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-dhcp">it / osi / application / dhcp</span></summary>
                         <div class="notes-folder-body">
                           <a class="note-tree-link" href="./it-osi-application-dhcp-dhcp.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-dhcp-dhcp">dhcp</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/dhcp/dhcp.md</span></a>
                         </div>
                       </details>
                       <details class="notes-folder">
-                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-domain-name-system-dns">domain name system (dns)</span></summary>
+                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-domain-name-system-dns">it / osi / application / domain name system (dns)</span></summary>
                         <div class="notes-folder-body">
                           <a class="note-tree-link" href="./it-osi-application-domain-name-system-dns-adguard.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-domain-name-system-dns-adguard">adguard</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/domain name system (dns)/adguard.md</span></a>
                           <a class="note-tree-link" href="./it-osi-application-domain-name-system-dns-bind9.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-domain-name-system-dns-bind9">bind9</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/domain name system (dns)/bind9.md</span></a>
@@ -309,10 +309,10 @@
                         </div>
                       </details>
                       <details class="notes-folder">
-                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-log">log</span></summary>
+                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-log">it / osi / application / log</span></summary>
                         <div class="notes-folder-body">
                           <details class="notes-folder">
-                            <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-log-openobserve">openobserve</span></summary>
+                            <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-log-openobserve">it / osi / application / log / openobserve</span></summary>
                             <div class="notes-folder-body">
                               <a class="note-tree-link" href="./it-osi-application-log-openobserve-openobserve.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-log-openobserve-openobserve">Что такое OpenObserve</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/log/openobserve/openobserve.md</span></a>
                               <a class="note-tree-link" href="./it-osi-application-log-openobserve-openobserve-review.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-log-openobserve-openobserve-review">Чтож, первое впечетление забавное. Написан открыто, но то что половина возможностей: в том числе даже инструкция по сборке входит в подписку в так называемый enterprise, cloud и так далее... Это крайне удручает, однако всё же сделан продукт на rust-lang, а это здорово. Так как, достаточно бинарника и начинает работать. Хотя проект всё ещё - эксприментальный, и действительно надёжней выбрать grafana/elk и так далее.</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/log/openobserve/openobserve_review.md</span></a>
@@ -321,23 +321,23 @@
                         </div>
                       </details>
                       <details class="notes-folder">
-                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-remote">remote</span></summary>
+                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-remote">it / osi / application / remote</span></summary>
                         <div class="notes-folder-body">
                           <a class="note-tree-link" href="./it-osi-application-remote-rustdesk.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-remote-rustdesk">rustdesk</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/remote/rustdesk.md</span></a>
                           <a class="note-tree-link" href="./it-osi-application-remote-vnc.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-remote-vnc">vnc</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/remote/vnc.md</span></a>
                         </div>
                       </details>
                       <details class="notes-folder">
-                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-software">software</span></summary>
+                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-software">it / osi / application / software</span></summary>
                         <div class="notes-folder-body">
                           <details class="notes-folder">
-                            <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-software-browsers">browsers</span></summary>
+                            <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-software-browsers">it / osi / application / software / browsers</span></summary>
                             <div class="notes-folder-body">
                               <details class="notes-folder">
-                                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-software-browsers-firefox">firefox</span></summary>
+                                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-software-browsers-firefox">it / osi / application / software / browsers / firefox</span></summary>
                                 <div class="notes-folder-body">
                                   <details class="notes-folder">
-                                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-software-browsers-firefox-forks">forks</span></summary>
+                                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-software-browsers-firefox-forks">it / osi / application / software / browsers / firefox / forks</span></summary>
                                     <div class="notes-folder-body">
                                       <a class="note-tree-link" href="./it-osi-application-software-browsers-firefox-forks-librewolf.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-software-browsers-firefox-forks-librewolf">librewolf</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/software/browsers/firefox/forks/librewolf.md</span></a>
                                       <a class="note-tree-link" href="./it-osi-application-software-browsers-firefox-forks-waterfox.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-software-browsers-firefox-forks-waterfox">waterfox</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/software/browsers/firefox/forks/waterfox.md</span></a>
@@ -349,14 +349,14 @@
                             </div>
                           </details>
                           <details class="notes-folder">
-                            <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-software-mediasort">mediasort</span></summary>
+                            <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-software-mediasort">it / osi / application / software / mediasort</span></summary>
                             <div class="notes-folder-body">
                               <a class="note-tree-link" href="./it-osi-application-software-mediasort-digikam.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-software-mediasort-digikam">digikam</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/software/mediasort/digikam.md</span></a>
                               <a class="note-tree-link" href="./it-osi-application-software-mediasort-immich.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-software-mediasort-immich">immich</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/software/mediasort/immich.md</span></a>
                             </div>
                           </details>
                           <details class="notes-folder">
-                            <summary><span class="notes-folder-icon" aria-hidden="true">💬</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-software-messangers">messangers</span></summary>
+                            <summary><span class="notes-folder-icon" aria-hidden="true">💬</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-software-messangers">it / osi / application / software / messangers</span></summary>
                             <div class="notes-folder-body">
                               <a class="note-tree-link" href="./it-osi-application-software-messangers-deltachat.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-software-messangers-deltachat">deltachat</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/software/messangers/deltachat.md</span></a>
                               <a class="note-tree-link" href="./it-osi-application-software-messangers-discord.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-software-messangers-discord">discord</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/software/messangers/discord.md</span></a>
@@ -371,7 +371,7 @@
                             </div>
                           </details>
                           <details class="notes-folder">
-                            <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-software-note-editor">note_editor</span></summary>
+                            <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-software-note-editor">it / osi / application / software / note_editor</span></summary>
                             <div class="notes-folder-body">
                               <a class="note-tree-link" href="./it-osi-application-software-note-editor-logseq.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-software-note-editor-logseq">logseq</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/software/note_editor/logseq.md</span></a>
                               <a class="note-tree-link" href="./it-osi-application-software-note-editor-obsidian.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-software-note-editor-obsidian">obsidian</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/software/note_editor/obsidian.md</span></a>
@@ -380,7 +380,7 @@
                         </div>
                       </details>
                       <details class="notes-folder">
-                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-web-server">web_server</span></summary>
+                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-application-web-server">it / osi / application / web_server</span></summary>
                         <div class="notes-folder-body">
                           <a class="note-tree-link" href="./it-osi-application-web-server-apache.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-web-server-apache">apache</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/web_server/apache.md</span></a>
                           <a class="note-tree-link" href="./it-osi-application-web-server-caddy.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-application-web-server-caddy">caddy</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/application/web_server/caddy.md</span></a>
@@ -392,13 +392,13 @@
                     </div>
                   </details>
                   <details class="notes-folder">
-                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-network">network</span></summary>
+                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-network">it / osi / network</span></summary>
                     <div class="notes-folder-body">
                       <details class="notes-folder">
-                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-network-tunnel">tunnel</span></summary>
+                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-network-tunnel">it / osi / network / tunnel</span></summary>
                         <div class="notes-folder-body">
                           <details class="notes-folder">
-                            <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-network-tunnel-virtual-private-network-vpn">virtual private network (vpn)</span></summary>
+                            <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-network-tunnel-virtual-private-network-vpn">it / osi / network / tunnel / virtual private network (vpn)</span></summary>
                             <div class="notes-folder-body">
                               <a class="note-tree-link" href="./it-osi-network-tunnel-virtual-private-network-vpn-karpo.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-network-tunnel-virtual-private-network-vpn-karpo">karpo</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/network/tunnel/virtual private network (vpn)/karpo.md</span></a>
                             </div>
@@ -408,7 +408,7 @@
                     </div>
                   </details>
                   <details class="notes-folder">
-                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-presentation">presentation</span></summary>
+                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.it-osi-presentation">it / osi / presentation</span></summary>
                     <div class="notes-folder-body">
                       <a class="note-tree-link" href="./it-osi-presentation-openssl.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-presentation-openssl">Реализация SSL/TLS с помощью OpenSSL</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/presentation/openssl.md</span></a>
                       <a class="note-tree-link" href="./it-osi-presentation-ssl.html"><span class="note-tree-title" data-i18n="noteTitle.it-osi-presentation-ssl">Что такое SSL</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">it/osi/presentation/ssl.md</span></a>
@@ -438,10 +438,10 @@
             </div>
           </details>
           <details class="notes-folder">
-            <summary><span class="notes-folder-icon" aria-hidden="true">🎵</span><span class="notes-folder-name" data-i18n="noteSection.music">music</span></summary>
+            <summary><span class="notes-folder-icon" aria-hidden="true">🎵</span><span class="notes-folder-name" data-i18n="noteSection.music">Music</span></summary>
             <div class="notes-folder-body">
               <details class="notes-folder">
-                <summary><span class="notes-folder-icon" aria-hidden="true">🎭</span><span class="notes-folder-name" data-i18n="noteSection.music-genres">genres</span></summary>
+                <summary><span class="notes-folder-icon" aria-hidden="true">🎭</span><span class="notes-folder-name" data-i18n="noteSection.music-genres">music / genres</span></summary>
                 <div class="notes-folder-body">
                   <a class="note-tree-link" href="./music-genres-дроун.html"><span class="note-tree-title" data-i18n="noteTitle.music-genres-дроун">Дроун</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">music/genres/дроун.md</span></a>
                   <a class="note-tree-link" href="./music-genres-музыкальные-жанры.html"><span class="note-tree-title" data-i18n="noteTitle.music-genres-музыкальные-жанры">Музыкальные жанры</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">music/genres/музыкальные жанры.md</span></a>
@@ -492,19 +492,19 @@
                 </div>
               </details>
               <details class="notes-folder">
-                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-instruments">instruments</span></summary>
+                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-instruments">music / instruments</span></summary>
                 <div class="notes-folder-body">
                   <details class="notes-folder">
-                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-instruments-acoustic">acoustic</span></summary>
+                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-instruments-acoustic">music / instruments / acoustic</span></summary>
                     <div class="notes-folder-body">
                       <a class="note-tree-link" href="./music-instruments-acoustic-guitar.html"><span class="note-tree-title" data-i18n="noteTitle.music-instruments-acoustic-guitar">guitar</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">music/instruments/acoustic/guitar.md</span></a>
                     </div>
                   </details>
                   <details class="notes-folder">
-                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-instruments-electronic">electronic</span></summary>
+                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-instruments-electronic">music / instruments / electronic</span></summary>
                     <div class="notes-folder-body">
                       <details class="notes-folder">
-                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-instruments-electronic-proprietary">proprietary</span></summary>
+                        <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-instruments-electronic-proprietary">music / instruments / electronic / proprietary</span></summary>
                         <div class="notes-folder-body">
                           <a class="note-tree-link" href="./music-instruments-electronic-proprietary-omnisphere.html"><span class="note-tree-title" data-i18n="noteTitle.music-instruments-electronic-proprietary-omnisphere">omnisphere</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">music/instruments/electronic/proprietary/omnisphere.md</span></a>
                           <a class="note-tree-link" href="./music-instruments-electronic-proprietary-phaseplant.html"><span class="note-tree-title" data-i18n="noteTitle.music-instruments-electronic-proprietary-phaseplant">phaseplant</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">music/instruments/electronic/proprietary/phaseplant.md</span></a>
@@ -517,7 +517,7 @@
                 </div>
               </details>
               <details class="notes-folder">
-                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-music-characters">music_characters</span></summary>
+                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-music-characters">music / music_characters</span></summary>
                 <div class="notes-folder-body">
                   <a class="note-tree-link" href="./music-music-characters-feelings.html"><span class="note-tree-title" data-i18n="noteTitle.music-music-characters-feelings">feelings</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">music/music_characters/feelings.md</span></a>
                   <a class="note-tree-link" href="./music-music-characters-propreties.html"><span class="note-tree-title" data-i18n="noteTitle.music-music-characters-propreties">propreties</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">music/music_characters/propreties.md</span></a>
@@ -525,22 +525,22 @@
                 </div>
               </details>
               <details class="notes-folder">
-                <summary><span class="notes-folder-icon" aria-hidden="true">🎚️</span><span class="notes-folder-name" data-i18n="noteSection.music-sound-design">sound_design</span></summary>
+                <summary><span class="notes-folder-icon" aria-hidden="true">🎚️</span><span class="notes-folder-name" data-i18n="noteSection.music-sound-design">music / sound_design</span></summary>
                 <div class="notes-folder-body">
                   <details class="notes-folder">
-                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-sound-design-arrange">arrange</span></summary>
+                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-sound-design-arrange">music / sound_design / arrange</span></summary>
                     <div class="notes-folder-body">
                       <a class="note-tree-link" href="./music-sound-design-arrange-аранжировка.html"><span class="note-tree-title" data-i18n="noteTitle.music-sound-design-arrange-аранжировка">Аранжировка</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">music/sound_design/arrange/Аранжировка.md</span></a>
                     </div>
                   </details>
                   <details class="notes-folder">
-                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-sound-design-daw">daw</span></summary>
+                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-sound-design-daw">music / sound_design / daw</span></summary>
                     <div class="notes-folder-body">
                       <a class="note-tree-link" href="./music-sound-design-daw-opendaw.html"><span class="note-tree-title" data-i18n="noteTitle.music-sound-design-daw-opendaw">opendaw</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">music/sound_design/daw/opendaw.md</span></a>
                     </div>
                   </details>
                   <details class="notes-folder">
-                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-sound-design-engines">engines</span></summary>
+                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-sound-design-engines">music / sound_design / engines</span></summary>
                     <div class="notes-folder-body">
                       <a class="note-tree-link" href="./music-sound-design-engines-clap.html"><span class="note-tree-title" data-i18n="noteTitle.music-sound-design-engines-clap">CLAP</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">music/sound_design/engines/CLAP.md</span></a>
                       <a class="note-tree-link" href="./music-sound-design-engines-vst.html"><span class="note-tree-title" data-i18n="noteTitle.music-sound-design-engines-vst">VST</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">music/sound_design/engines/VST.md</span></a>
@@ -550,13 +550,13 @@
                     </div>
                   </details>
                   <details class="notes-folder">
-                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-sound-design-mastering">mastering</span></summary>
+                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-sound-design-mastering">music / sound_design / mastering</span></summary>
                     <div class="notes-folder-body">
                       <a class="note-tree-link" href="./music-sound-design-mastering-bandcamp.html"><span class="note-tree-title" data-i18n="noteTitle.music-sound-design-mastering-bandcamp">bandcamp</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">music/sound_design/mastering/bandcamp.md</span></a>
                     </div>
                   </details>
                   <details class="notes-folder">
-                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-sound-design-plugins">plugins</span></summary>
+                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-sound-design-plugins">music / sound_design / plugins</span></summary>
                     <div class="notes-folder-body">
                       <a class="note-tree-link" href="./music-sound-design-plugins-phasex.html"><span class="note-tree-title" data-i18n="noteTitle.music-sound-design-plugins-phasex">PhaseX</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">music/sound_design/plugins/PhaseX.md</span></a>
                       <a class="note-tree-link" href="./music-sound-design-plugins-serum.html"><span class="note-tree-title" data-i18n="noteTitle.music-sound-design-plugins-serum">Serum</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">music/sound_design/plugins/Serum.md</span></a>
@@ -573,17 +573,17 @@
                   <a class="note-tree-link" href="./music-sound-design-sonicpi.html"><span class="note-tree-title" data-i18n="noteTitle.music-sound-design-sonicpi">sonicpi</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">music/sound_design/sonicpi.md</span></a>
                 </div>
               </details>
-              <a class="note-tree-link" href="./music-effects.html"><span class="note-tree-title" data-i18n="noteTitle.music-effects">Список музыкальных эффектов</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">music/effects.md</span></a>
+              <a class="note-tree-link" href="./music-effects.html"><span class="note-tree-title" data-i18n="noteTitle.music-effects">List of Music Effects</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">music/effects.md</span></a>
             </div>
           </details>
           <details class="notes-folder">
             <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-release">music_release</span></summary>
             <div class="notes-folder-body">
               <details class="notes-folder">
-                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-release-the-remaining-one">the_remaining_one</span></summary>
+                <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-release-the-remaining-one">music_release / the_remaining_one</span></summary>
                 <div class="notes-folder-body">
                   <details class="notes-folder">
-                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-release-the-remaining-one-barchanas">barchanas</span></summary>
+                    <summary><span class="notes-folder-icon" aria-hidden="true">📁</span><span class="notes-folder-name" data-i18n="noteSection.music-release-the-remaining-one-barchanas">music_release / the_remaining_one / barchanas</span></summary>
                     <div class="notes-folder-body">
                       <a class="note-tree-link" href="./music-release-the-remaining-one-barchanas-barchans.html"><span class="note-tree-title" data-i18n="noteTitle.music-release-the-remaining-one-barchanas-barchans">barchans</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">music_release/the_remaining_one/barchanas/barchans.md</span></a>
                     </div>
@@ -611,18 +611,18 @@
             </div>
           </details>
           <details class="notes-folder">
-            <summary><span class="notes-folder-icon" aria-hidden="true">🤔</span><span class="notes-folder-name" data-i18n="noteSection.phi">phi</span></summary>
+            <summary><span class="notes-folder-icon" aria-hidden="true">🤔</span><span class="notes-folder-name" data-i18n="noteSection.phi">Philosophy</span></summary>
             <div class="notes-folder-body">
               <a class="note-tree-link" href="./phi-децентрализация.html"><span class="note-tree-title" data-i18n="noteTitle.phi-децентрализация">децентрализация</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">phi/децентрализация.md</span></a>
-              <a class="note-tree-link" href="./phi-sound-but-text.html"><span class="note-tree-title" data-i18n="noteTitle.phi-sound-but-text">Звук как текст</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">phi/sound_but_text.md</span></a>
-              <a class="note-tree-link" href="./phi-author.html"><span class="note-tree-title" data-i18n="noteTitle.phi-author">author</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">phi/author.md</span></a>
-              <a class="note-tree-link" href="./phi-factory.html"><span class="note-tree-title" data-i18n="noteTitle.phi-factory">factory</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">phi/factory.md</span></a>
-              <a class="note-tree-link" href="./phi-oncology-in-russia.html"><span class="note-tree-title" data-i18n="noteTitle.phi-oncology-in-russia">oncology_in_russia</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">phi/oncology_in_russia.md</span></a>
-              <a class="note-tree-link" href="./phi-soc.html"><span class="note-tree-title" data-i18n="noteTitle.phi-soc">soc</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">phi/soc.md</span></a>
+              <a class="note-tree-link" href="./phi-sound-but-text.html"><span class="note-tree-title" data-i18n="noteTitle.phi-sound-but-text">Sound as Text</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">phi/sound_but_text.md</span></a>
+              <a class="note-tree-link" href="./phi-author.html"><span class="note-tree-title" data-i18n="noteTitle.phi-author">Authorship</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">phi/author.md</span></a>
+              <a class="note-tree-link" href="./phi-factory.html"><span class="note-tree-title" data-i18n="noteTitle.phi-factory">AI Production</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">phi/factory.md</span></a>
+              <a class="note-tree-link" href="./phi-oncology-in-russia.html"><span class="note-tree-title" data-i18n="noteTitle.phi-oncology-in-russia">Oncology in Russia</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">phi/oncology_in_russia.md</span></a>
+              <a class="note-tree-link" href="./phi-soc.html"><span class="note-tree-title" data-i18n="noteTitle.phi-soc">Socialization</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">phi/soc.md</span></a>
             </div>
           </details>
           <details class="notes-folder">
-            <summary><span class="notes-folder-icon" aria-hidden="true">✍️</span><span class="notes-folder-name" data-i18n="noteSection.rhymes">rhymes</span></summary>
+            <summary><span class="notes-folder-icon" aria-hidden="true">✍️</span><span class="notes-folder-name" data-i18n="noteSection.rhymes">Rhymes</span></summary>
             <div class="notes-folder-body">
               <a class="note-tree-link" href="./rhymes-белая-душа.html"><span class="note-tree-title" data-i18n="noteTitle.rhymes-белая-душа">белая_душа</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">rhymes/белая_душа.md</span></a>
               <a class="note-tree-link" href="./rhymes-было-дело.html"><span class="note-tree-title" data-i18n="noteTitle.rhymes-было-дело">было_дело</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">rhymes/было_дело.md</span></a>
@@ -633,16 +633,16 @@
               <a class="note-tree-link" href="./rhymes-ah-dela-dela.html"><span class="note-tree-title" data-i18n="noteTitle.rhymes-ah-dela-dela">ah. Dela-dela</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">rhymes/ah. Dela-dela.md</span></a>
               <a class="note-tree-link" href="./rhymes-robot.html"><span class="note-tree-title" data-i18n="noteTitle.rhymes-robot">robot</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">rhymes/robot.md</span></a>
               <a class="note-tree-link" href="./rhymes-stena-placha.html"><span class="note-tree-title" data-i18n="noteTitle.rhymes-stena-placha">stena placha</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">rhymes/stena placha.md</span></a>
-              <a class="note-tree-link" href="./rhymes-bedolapa.html"><span class="note-tree-title" data-i18n="noteTitle.rhymes-bedolapa">bedolapa</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">rhymes/bedolapa.md</span></a>
+              <a class="note-tree-link" href="./rhymes-bedolapa.html"><span class="note-tree-title" data-i18n="noteTitle.rhymes-bedolapa">The Poor Fellow</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">rhymes/bedolapa.md</span></a>
               <a class="note-tree-link" href="./rhymes-kudesno.html"><span class="note-tree-title" data-i18n="noteTitle.rhymes-kudesno">kudesno</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">rhymes/kudesno.md</span></a>
-              <a class="note-tree-link" href="./rhymes-whisper.html"><span class="note-tree-title" data-i18n="noteTitle.rhymes-whisper">Шёпот для Ушка</span><span class="note-tree-date">2026-11-25</span><span class="note-tree-path">rhymes/whisper.md</span></a>
+              <a class="note-tree-link" href="./rhymes-whisper.html"><span class="note-tree-title" data-i18n="noteTitle.rhymes-whisper">Whisper for an Ear</span><span class="note-tree-date">2026-11-25</span><span class="note-tree-path">rhymes/whisper.md</span></a>
             </div>
           </details>
           <details class="notes-folder">
-            <summary><span class="notes-folder-icon" aria-hidden="true">🧷</span><span class="notes-folder-name" data-i18n="noteSection.tiddly">tiddly</span></summary>
+            <summary><span class="notes-folder-icon" aria-hidden="true">🧷</span><span class="notes-folder-name" data-i18n="noteSection.tiddly">TiddlyWiki</span></summary>
             <div class="notes-folder-body">
               <details class="notes-folder">
-                <summary><span class="notes-folder-icon" aria-hidden="true">📝</span><span class="notes-folder-name" data-i18n="noteSection.tiddly-notes">notes</span></summary>
+                <summary><span class="notes-folder-icon" aria-hidden="true">📝</span><span class="notes-folder-name" data-i18n="noteSection.tiddly-notes">tiddly / notes</span></summary>
                 <div class="notes-folder-body">
                   <a class="note-tree-link" href="./tiddly-notes-огурцы.html"><span class="note-tree-title" data-i18n="noteTitle.tiddly-notes-огурцы">огурцы</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">tiddly/notes/огурцы.md</span></a>
                   <a class="note-tree-link" href="./tiddly-notes-предопределенность.html"><span class="note-tree-title" data-i18n="noteTitle.tiddly-notes-предопределенность">Предопределенность</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">tiddly/notes/Предопределенность.md</span></a>
@@ -658,15 +658,15 @@
                   <a class="note-tree-link" href="./tiddly-notes-novaya-skrizhal.html"><span class="note-tree-title" data-i18n="noteTitle.tiddly-notes-novaya-skrizhal">Novaya skrizhal'</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">tiddly/notes/Novaya skrizhal'.md</span></a>
                   <a class="note-tree-link" href="./tiddly-notes-skrizhal.html"><span class="note-tree-title" data-i18n="noteTitle.tiddly-notes-skrizhal">Skrizhal'</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">tiddly/notes/Skrizhal'.md</span></a>
                   <a class="note-tree-link" href="./tiddly-notes-v-lesu.html"><span class="note-tree-title" data-i18n="noteTitle.tiddly-notes-v-lesu">V lesu</span><span class="note-tree-date">2026-12-07</span><span class="note-tree-path">tiddly/notes/V lesu.md</span></a>
-                  <a class="note-tree-link" href="./tiddly-notes-pishu-muziku.html"><span class="note-tree-title" data-i18n="noteTitle.tiddly-notes-pishu-muziku">Мультижанр, мультикультура, мультиязык, это слияние в безобразный вид. Жанры, культура и язык сковывают! Использую все инструменты что попадаются в руки и изобретать стремлюсь😀</span><span class="note-tree-date">2025-08-19</span><span class="note-tree-path">tiddly/notes/Pishu muziku.md</span></a>
+                  <a class="note-tree-link" href="./tiddly-notes-pishu-muziku.html"><span class="note-tree-title" data-i18n="noteTitle.tiddly-notes-pishu-muziku">Пишу музыку, много-много разной музыки!</span><span class="note-tree-date">2025-08-19</span><span class="note-tree-path">tiddly/notes/Pishu muziku.md</span></a>
                 </div>
               </details>
             </div>
           </details>
           <details class="notes-folder">
-            <summary><span class="notes-folder-icon" aria-hidden="true">🗓️</span><span class="notes-folder-name" data-i18n="noteSection.updates">updates</span></summary>
+            <summary><span class="notes-folder-icon" aria-hidden="true">🗓️</span><span class="notes-folder-name" data-i18n="noteSection.updates">Updates</span></summary>
             <div class="notes-folder-body">
-              <a class="note-tree-link" href="./updates-1-1.html"><span class="note-tree-title" data-i18n="noteTitle.updates-1-1">Обновление 1.1</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">updates/1.1.md</span></a>
+              <a class="note-tree-link" href="./updates-1-1.html"><span class="note-tree-title" data-i18n="noteTitle.updates-1-1">Update 1.1</span><span class="note-tree-date">2026-12-18</span><span class="note-tree-path">updates/1.1.md</span></a>
             </div>
           </details>
           <details class="notes-folder">
@@ -677,31 +677,31 @@
           </details>
         </nav>
         <header class="blog-head">
-          <p class="home-heading blog-hint" data-i18n="blogHeading">Блог · хронология</p>
-          <p class="home-heading blog-hint dim" data-i18n="blogHint">Записи расположены по датам — от новых к старым.</p>
+          <p class="home-heading blog-hint" data-i18n="blogHeading">Blog · timeline</p>
+          <p class="home-heading blog-hint dim" data-i18n="blogHint">Entries are arranged by date, newest first.</p>
         </header>
         <div class="blog-feed">
           <article class="note-preview" id="note-aesthics-folk">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.aesthics">aesthics</p>
-              <p class="note-preview-date"><time datetime="2026-12-19">2026-12-19</time></p>
+              <p class="note-preview-section" data-i18n="noteSection.aesthics">Aesthetics</p>
+              <p class="note-preview-date"><time datetime="2026-12-21">2026-12-21</time></p>
             </header>
-            <h2 data-i18n="noteTitle.aesthics-folk">folk</h2>
+            <h2 data-i18n="noteTitle.aesthics-folk">Aesthetics: Indie Folk</h2>
             <div class="note-i18n-body" data-i18n-html="noteBody.aesthics-folk">
-          <p>Эстетика: Инди-Фолк;<br>
-          Слушать: Леонарда Коэна;<br>
-          Читать: Унесённые Ветром;<br>
-          Спорить: Навсегда ли потеряна культура, на которой и была построена прекрасная, но и в чём-то ужасная современность</p>
-          <p>Для которых мылые случаи неприемлемы чем гигантские</p>
-          <p>Ведь действительно: зачем читать, к примеру, «Войну и мир», когда можно с лёгкостью объявить его «устаревшим».<br>
-          Жить в ностальгии — это вовсе не решение проблемы наследования; это лишь воспоминание о прошлом, словно ядовитая сладость, которая сообщает только одну мысль: то, что было раньше, уже не будет никогда. Однако с этим утверждением можно заявить о том, что одна повестка сменится другой. И проблема именно в том, что это как маятник, а не решение, которое выстраивает баланс, который и создаёт ту гармонию, когда каждый элемент занимает собственное место в соответствии с реальностью наследия, а не с ирреальностью через мнимую справедливость, которую почему-то реализуют за чью-то утрату. Ведь реальность в том, что жажда не мести, а именно правосудия.<br>
-          Вопрос в том, кто первым откажется от языка возмездия в пользу языка признания, — и это уже вопрос не эстетический, а политический, что делает его значительно медленнее, но тем не менее за этим гораздо познавательнее созидать и учиться.</p>
-          <p>И всё благодаря устройству, сети, инфраструктуре, которую придумали конкретные люди конкретной культуры, конкретного воспитания и конкретного происхождения. Это не значит, что отличные хуже или лучше: на то они и другие, что не способны понять, как это всё существует, и быть благодарными за это.</p>
+          <p>Aesthetics: Indie Folk;<br>
+          Listen to: Leonard Cohen;<br>
+          Read: Gone with the Wind;<br>
+          Debate: Is the culture on which the beautiful, yet in some ways terrible modernity was built lost forever?</p>
+          <p>For those for whom small occurrences are more acceptable than gigantic ones</p>
+          <p>Indeed: why read, for example, &quot;War and Peace&quot;, when you can easily declare it &quot;outdated&quot;.<br>
+          Living in nostalgia is by no means a solution to the problem of inheritance; it is merely a memory of the past, like a poisonous sweetness that conveys only one thought: what came before will never return. Yet with this assertion one can claim that one agenda will give way to another. And the problem is precisely that this is like a pendulum, rather than a solution that builds a balance — the very balance that creates that harmony in which each element takes its own place in accordance with the reality of heritage, not with the unreality of an imagined justice that for some reason is enacted at someone else's loss. For the reality is that the longing is not for revenge, but for justice.<br>
+          The question is who will be the first to abandon the language of retribution in favor of the language of recognition — and that is no longer an aesthetic question but a political one, which makes it much slower, yet all the more rewarding to build and learn from.</p>
+          <p>And all this thanks to the device, the network, the infrastructure devised by specific people of a specific culture, a specific upbringing and a specific origin. This does not mean that those others are worse or better: what makes them different is precisely that they cannot understand how all of this exists and be grateful for it.</p>
             </div>
           </article>
           <article class="note-preview" id="note-aesthics-брутализм">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.aesthics">aesthics</p>
+              <p class="note-preview-section" data-i18n="noteSection.aesthics">Aesthetics</p>
               <p class="note-preview-date"><time datetime="2026-12-18">2026-12-18</time></p>
             </header>
             <h2 data-i18n="noteTitle.aesthics-брутализм">брутализм</h2>
@@ -777,15 +777,15 @@
           </article>
           <article class="note-preview" id="note-bio-whoami">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.bio">bio</p>
+              <p class="note-preview-section" data-i18n="noteSection.bio">Bio</p>
               <p class="note-preview-date"><time datetime="2026-11-24">2026-11-24</time></p>
             </header>
-            <h2 data-i18n="noteTitle.bio-whoami">Исходник: [удалено].</h2>
+            <h2 data-i18n="noteTitle.bio-whoami">Source: [removed]</h2>
             <div class="note-i18n-body" data-i18n-html="noteBody.bio-whoami">
           <p>date: 2026-11-24</p>
-          <p>Дословная выдержка из <code>src/notes/tiddly/notes/Kto ya_ Ili zhe moyo rezyume..tid:33-38</code>. Сохранена как первичный источник самоописания; аналитическая разборка — в <code>00. Профиль и персона.md</code>.</p>
-          <p>«Как системный администратор, DevOps, музыкант, фотограф, видеомонтажёр, вики-писатель, животновод-фермер и немножечко садоводник… не класть всё в одну корзину, а диверсифицировать навыки».</p>
-          <p>[удалено]</p>
+          <p>Verbatim excerpt from <code>src/notes/tiddly/notes/Kto ya_ Ili zhe moyo rezyume..tid:33-38</code>. Preserved as the primary source of self-description; analytical breakdown in <code>00. Профиль и персона.md</code>.</p>
+          <p>&quot;As a system administrator, DevOps, musician, photographer, video editor, wiki writer, livestock farmer and a bit of a gardener... don't put everything in one basket, but diversify your skills&quot;.</p>
+          <p>[removed]</p>
             </div>
           </article>
           <article class="note-preview" id="note-food-яичница">
@@ -878,7 +878,7 @@
               <p class="note-preview-section" data-i18n="noteSection.games-zemic">games / zemic</p>
               <p class="note-preview-date"><time datetime="2026-12-18">2026-12-18</time></p>
             </header>
-            <h2 data-i18n="noteTitle.games-zemic-00-ветвь-лабиринта">00. Ветвь Лабиринта</h2>
+            <h2 data-i18n="noteTitle.games-zemic-00-ветвь-лабиринта">Ветвь Лабиринта</h2>
             <div class="note-i18n-body" data-i18n-html="noteBody.games-zemic-00-ветвь-лабиринта">
           <p>---<br>
           kind: storyTree<br>
@@ -893,7 +893,7 @@
               <p class="note-preview-section" data-i18n="noteSection.games-zemic">games / zemic</p>
               <p class="note-preview-date"><time datetime="2026-12-18">2026-12-18</time></p>
             </header>
-            <h2 data-i18n="noteTitle.games-zemic-01-1-пробуждение-у-скрижали">01.1 Пробуждение у Скрижали</h2>
+            <h2 data-i18n="noteTitle.games-zemic-01-1-пробуждение-у-скрижали">У Скрижали</h2>
             <div class="note-i18n-body" data-i18n-html="noteBody.games-zemic-01-1-пробуждение-у-скрижали">
           <p>---<br>
           kind: storyNode<br>
@@ -915,7 +915,7 @@
               <p class="note-preview-section" data-i18n="noteSection.games-zemic">games / zemic</p>
               <p class="note-preview-date"><time datetime="2026-12-18">2026-12-18</time></p>
             </header>
-            <h2 data-i18n="noteTitle.games-zemic-01-2-скрижаль">01.2 Скрижаль</h2>
+            <h2 data-i18n="noteTitle.games-zemic-01-2-скрижаль">Скрижаль</h2>
             <div class="note-i18n-body" data-i18n-html="noteBody.games-zemic-01-2-скрижаль">
           <p>---<br>
           kind: storyNode<br>
@@ -3278,35 +3278,35 @@
           </article>
           <article class="note-preview" id="note-music-effects">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.music">music</p>
+              <p class="note-preview-section" data-i18n="noteSection.music">Music</p>
               <p class="note-preview-date"><time datetime="2026-12-07">2026-12-07</time></p>
             </header>
-            <h2 data-i18n="noteTitle.music-effects">Список музыкальных эффектов</h2>
+            <h2 data-i18n="noteTitle.music-effects">List of Music Effects</h2>
             <div class="note-i18n-body" data-i18n-html="noteBody.music-effects">
-          <p>Вот структурированный список основных музыкальных эффектов, сгруппированных по их назначению. Этот перечень охватывает как традиционные студийные обработчики, так и креативные инструменты звукового дизайна.</p>
-          <h3>🎛️ Динамическая обработка</h3>
-          <p>Эти эффекты управляют громкостью и динамическим диапазоном сигнала, делая звук более плотным, ровным или, наоборот, более выразительным.</p>
-          <ul><li><strong>Компрессор (Compressor)</strong>: Уменьшает разницу между самыми громкими и тихими частями сигнала, делая звучание более плотным и «спаянным».</li><li><strong>Лимитер (Limiter)</strong>: Разновидность компрессора с очень высоким соотношением сжатия. Используется для предотвращения перегрузки и подавления кратковременных пиков.</li><li><strong>Гейт (Gate) / Экспандер (Expander)</strong>: Гейт отключает или сильно ослабляет сигнал, когда его уровень падает ниже установленного порога. Экспандер, наоборот, увеличивает динамический диапазон, делая тихие звуки еще тише.</li><li><strong>Де-эссер (De-esser)</strong>: Специализированный компрессор, который избирательно подавляет резкие, свистящие звуки (сибилянты) в вокальной партии.</li><li><strong>Транзиент-дизайнер (Transient Designer)</strong>: Позволяет независимо усиливать или ослаблять атаку (начальный импульс) и сустейн (хвост) звука, делая его более «щелчковым» или более плавным.</li></ul>
-          <h3>🌊 Модуляционные эффекты</h3>
-          <p>Эти эффекты основаны на модуляции (изменении) одного или нескольких параметров звука во времени, что придает ему движение, объем и характер.</p>
-          <ul><li><strong>Хорус (Chorus)</strong>: Создает иллюзию нескольких одновременно звучащих инструментов или голосов, добавляя к исходному сигналу его копии с небольшим изменяющимся сдвигом по времени. Это делает звук более богатым и объемным.</li><li><strong>Флэнжер (Flanger)</strong>: Похож на хорус, но использует более короткую задержку (5–15 мс) и обратную связь. Создает характерный «свистящий» или «реактивный» эффект, напоминающий взлет самолета.</li><li><strong>Фейзер (Phaser)</strong>: В отличие от флэнжера, работает не со временем задержки, а с фазой сигнала. Создает «круговой», пульсирующий эффект, который как бы «сканирует» звук.</li><li><strong>Тремоло (Tremolo)</strong>: Быстрое и регулярное изменение громкости (амплитуды) сигнала. Создает эффект пульсации.</li><li><strong>Вибрато (Vibrato)</strong>: Регулярное изменение высоты тона (частоты) сигнала. Придает звуку «дрожащий» или колеблющийся характер.</li><li><strong>Авто-вау (Auto-Wah)</strong>: Эффект, имитирующий звук педали «вау-вау», но управляемый не ногой музыканта, а уровнем входного сигнала. При игре громче эффект открывается сильнее.</li></ul>
-          <h3>⏱️ Эффекты задержки и эха</h3>
-          <ul><li><strong>Дилэй (Delay / Echo)</strong>: Создает четкие, повторяющиеся копии исходного сигнала с определенным интервалом времени. Может использоваться для создания ритмических повторов или просто для придания звуку пространственной глубины.</li><li><strong>Многократный дилэй (Multitap Delay)</strong>: Разновидность дилэя, которая создает несколько повторов, каждый из которых может иметь свое собственное время задержки, уровень и панораму.</li></ul>
-          <h3>🏛️ Реверберация (Reverb)</h3>
-          <p>Это, пожалуй, самый важный эффект для создания пространства. Он имитирует акустические отражения звука от стен помещения, создавая ощущение объема.</p>
-          <ul><li><strong>Типы реверберации</strong>: Существует множество алгоритмов, имитирующих разные пространства: <strong>комната (Room)</strong>, <strong>зал (Hall)</strong>, <strong>пластина (Plate)</strong> (эмуляция старых пластинчатых ревербераторов), <strong>камера (Chamber)</strong> и другие.</li><li><strong>Ранние отражения (Early Reflections)</strong>: Отдельный тип обработки, который добавляет только самые первые, самые четкие отражения от стен. Это помогает «приклеить» звук к определенному месту в пространстве, не добавляя длинного «хвоста».</li></ul>
-          <h3>🔥 Искажение и насыщение</h3>
-          <p>Эти эффекты добавляют в звук нелинейные искажения, обогащая его дополнительными гармониками.</p>
-          <ul><li><strong>Дисторшн (Distortion) / Овердрайв (Overdrive)</strong>: Создают «грязное», перегруженное звучание. Овердрайв обычно более мягкий и музыкальный, в то время как дисторшн — более агрессивный. Широко используются для электрогитары.</li><li><strong>Фузз (Fuzz)</strong>: Экстремальная форма искажения, которая превращает сигнал почти в квадратную волну, придавая ему «жужжащий» и очень плотный характер.</li><li><strong>Сатурация (Saturation)</strong>: Мягкое, «аналоговое» искажение, которое имитирует насыщение магнитной ленты или лампового оборудования. Делает звук более теплым, плотным и «клеевым».</li><li><strong>Бит-крушер (Bit-Crusher)</strong>: Эффект, который намеренно снижает разрядность и/или частоту дискретизации сигнала. Создает «ретро», «лоу-фай» или цифровое, роботизированное звучание.</li></ul>
-          <h3>🎚️ Фильтрация и эквализация</h3>
-          <ul><li><strong>Эквалайзер (EQ / Equalizer)</strong>: Основной инструмент для коррекции частотного баланса. Позволяет усиливать или ослаблять определенные частотные диапазоны (низкие, средние, высокие).</li><li><strong>Фильтры (Filters)</strong>: Устройства, которые отсекают частоты выше (Low-Pass Filter) или ниже (High-Pass Filter) определенной точки среза. Часто используются в электронной музыке для создания эффектов «открытия» и «закрытия» звука.</li></ul>
-          <h3>🎼 Питч и гармония</h3>
-          <ul><li><strong>Питч-шифтер (Pitch Shifter)</strong>: Изменяет высоту тона сигнала без изменения его длительности. Может использоваться для создания гармоний, эффекта «чипмнк» или более глубоких трансформаций.</li><li><strong>Гармонайзер (Harmonizer)</strong>: Разновидность питч-шифтера, который автоматически добавляет к исходному звуку гармонические интервалы (например, терцию или квинту), создавая иллюзию хорового пения или игры нескольких инструментов.</li><li><strong>Вокодер (Vocoder)</strong>: Анализирует спектр одного сигнала (например, голоса) и переносит его характеристики на другой сигнал (например, синтезатор). Позволяет заставить синтезатор «говорить» голосом человека.</li></ul>
-          <h3>🎧 Пространственные и стерео-эффекты</h3>
-          <ul><li><strong>Панорамирование (Panning)</strong>: Размещение звука в стереополе (слева, справа, по центру).</li><li><strong>Стерео-расширение (Stereo Widening)</strong>: Техники, которые делают стереообраз шире, чем он есть на самом деле, путем манипуляций с фазой или разницей между каналами.</li></ul>
-          <h3>✨ Специальные и креативные эффекты</h3>
-          <ul><li><strong>Рин-модулятор (Ring Modulator)</strong>: Умножает два сигнала (например, ваш инструмент и внутренний генератор) друг на друга. Создает металлические, «неземные» и диссонирующие тембры.</li><li><strong>Lo-Fi</strong>: Собирательное название для эффектов, которые намеренно ухудшают качество звука, добавляя шум, «грязь», артефакты и ограничивая полосу частот.</li><li><strong>Шимер-реверберация (Shimmer Reverb)</strong>: Особый вид реверберации, в котором «хвост» эффекта обрабатывается питч-шифтером (обычно на октаву выше). Создает огромное, эфирное, «ангельское» звучание.</li></ul>
-          <p>Этот список не является исчерпывающим, но он охватывает подавляющее большинство эффектов, с которыми вы столкнетесь при работе со звуком. Если захотите подробнее разобрать какой-то конкретный эффект или его применение, спрашивайте.</p>
+          <p>Here is a structured list of the main musical effects, grouped by purpose. This overview covers both traditional studio processors and creative sound-design tools.</p>
+          <h3>🎛️ Dynamic Processing</h3>
+          <p>These effects control the loudness and dynamic range of a signal, making the sound denser, more even, or, conversely, more expressive.</p>
+          <ul><li><strong>Compressor</strong>: Reduces the difference between the loudest and quietest parts of a signal, making the sound denser and more &quot;glued&quot;.</li><li><strong>Limiter</strong>: A type of compressor with a very high compression ratio. Used to prevent overload and suppress short peaks.</li><li><strong>Gate / Expander</strong>: A gate mutes or strongly attenuates a signal when its level drops below a set threshold. An expander, by contrast, increases the dynamic range, making quiet sounds even quieter.</li><li><strong>De-esser</strong>: A specialized compressor that selectively suppresses harsh, hissing sounds (sibilants) in a vocal part.</li><li><strong>Transient Designer</strong>: Lets you independently boost or reduce the attack (initial impulse) and sustain (tail) of a sound, making it more &quot;punchy&quot; or smoother.</li></ul>
+          <h3>🌊 Modulation Effects</h3>
+          <p>These effects are based on modulating (changing) one or more sound parameters over time, giving the sound movement, depth and character.</p>
+          <ul><li><strong>Chorus</strong>: Creates the illusion of several instruments or voices sounding at once by adding copies of the original signal with small, varying time shifts. This makes the sound richer and fuller.</li><li><strong>Flanger</strong>: Similar to a chorus, but uses a shorter delay (5–15 ms) and feedback. Creates a characteristic &quot;whistling&quot; or &quot;jet-like&quot; effect reminiscent of an airplane taking off.</li><li><strong>Phaser</strong>: Unlike a flanger, it works not with delay time but with the phase of the signal. Creates a &quot;swirling&quot;, pulsating effect that seems to &quot;scan&quot; the sound.</li><li><strong>Tremolo</strong>: A fast, regular change in the loudness (amplitude) of a signal. Creates a pulsating effect.</li><li><strong>Vibrato</strong>: A regular change in the pitch (frequency) of a signal. Gives the sound a &quot;trembling&quot; or wavering character.</li><li><strong>Auto-Wah</strong>: An effect that mimics the sound of a wah-wah pedal but is controlled not by the musician's foot, but by the input signal level. Playing louder opens the effect further.</li></ul>
+          <h3>⏱️ Delay and Echo Effects</h3>
+          <ul><li><strong>Delay / Echo</strong>: Creates clear, repeating copies of the original signal at a set time interval. Can be used for rhythmic repeats or simply to give the sound spatial depth.</li><li><strong>Multitap Delay</strong>: A type of delay that creates several repeats, each with its own delay time, level and pan position.</li></ul>
+          <h3>🏛️ Reverb (Reverberation)</h3>
+          <p>This is arguably the most important effect for creating a sense of space. It simulates the acoustic reflections of sound from the walls of a room, creating a sense of volume.</p>
+          <ul><li><strong>Types of reverb</strong>: There are many algorithms simulating different spaces: <strong>room (Room)</strong>, <strong>hall (Hall)</strong>, <strong>plate (Plate)</strong> (emulation of old plate reverbs), <strong>chamber (Chamber)</strong> and others.</li><li><strong>Early Reflections</strong>: A separate type of processing that adds only the very first, clearest reflections from the walls. This helps &quot;glue&quot; a sound to a specific place in space without adding a long &quot;tail&quot;.</li></ul>
+          <h3>🔥 Distortion and Saturation</h3>
+          <p>These effects add nonlinear distortion to the sound, enriching it with additional harmonics.</p>
+          <ul><li><strong>Distortion / Overdrive</strong>: Create a &quot;dirty&quot;, overdriven sound. Overdrive is usually softer and more musical, while distortion is more aggressive. Widely used for electric guitar.</li><li><strong>Fuzz</strong>: An extreme form of distortion that turns the signal almost into a square wave, giving it a &quot;buzzing&quot; and very dense character.</li><li><strong>Saturation</strong>: Soft, &quot;analog&quot; distortion that simulates the saturation of magnetic tape or valve equipment. Makes the sound warmer, denser and more &quot;gluey&quot;.</li><li><strong>Bit-Crusher</strong>: An effect that deliberately reduces the bit depth and/or sample rate of a signal. Creates a &quot;retro&quot;, &quot;lo-fi&quot; or digital, robotic sound.</li></ul>
+          <h3>🎚️ Filtering and Equalization</h3>
+          <ul><li><strong>EQ / Equalizer</strong>: The main tool for correcting frequency balance. Lets you boost or attenuate specific frequency ranges (low, mid, high).</li><li><strong>Filters</strong>: Devices that cut off frequencies above (Low-Pass Filter) or below (High-Pass Filter) a certain cutoff point. Often used in electronic music to create &quot;opening&quot; and &quot;closing&quot; effects on a sound.</li></ul>
+          <h3>🎼 Pitch and Harmony</h3>
+          <ul><li><strong>Pitch Shifter</strong>: Changes the pitch of a signal without changing its duration. Can be used to create harmonies, a &quot;chipmunk&quot; effect, or more radical transformations.</li><li><strong>Harmonizer</strong>: A type of pitch shifter that automatically adds harmonic intervals (e.g. a third or a fifth) to the original sound, creating the illusion of choral singing or several instruments playing.</li><li><strong>Vocoder</strong>: Analyzes the spectrum of one signal (e.g. a voice) and transfers its characteristics to another signal (e.g. a synthesizer). Allows a synthesizer to &quot;speak&quot; with a human voice.</li></ul>
+          <h3>🎧 Spatial and Stereo Effects</h3>
+          <ul><li><strong>Panning</strong>: Placing a sound in the stereo field (left, right, center).</li><li><strong>Stereo Widening</strong>: Techniques that make the stereo image wider than it actually is by manipulating phase or the difference between channels.</li></ul>
+          <h3>✨ Special and Creative Effects</h3>
+          <ul><li><strong>Ring Modulator</strong>: Multiplies two signals (e.g. your instrument and an internal oscillator) by each other. Creates metallic, &quot;otherworldly&quot; and dissonant timbres.</li><li><strong>Lo-Fi</strong>: An umbrella term for effects that deliberately degrade audio quality, adding noise, &quot;dirt&quot;, artifacts and limiting the frequency range.</li><li><strong>Shimmer Reverb</strong>: A special kind of reverb in which the &quot;tail&quot; of the effect is processed by a pitch shifter (usually an octave up). Creates a huge, ethereal, &quot;angelic&quot; sound.</li></ul>
+          <p>This list is not exhaustive, but it covers the vast majority of effects you will encounter when working with sound. If you would like to explore a particular effect or its applications in more detail, just ask.</p>
             </div>
           </article>
           <article class="note-preview" id="note-music-release-the-remaining-one-barchanas-barchans">
@@ -3591,7 +3591,7 @@
           </article>
           <article class="note-preview" id="note-phi-децентрализация">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.phi">phi</p>
+              <p class="note-preview-section" data-i18n="noteSection.phi">Philosophy</p>
               <p class="note-preview-date"><time datetime="2026-12-18">2026-12-18</time></p>
             </header>
             <h2 data-i18n="noteTitle.phi-децентрализация">децентрализация</h2>
@@ -3602,85 +3602,85 @@
           </article>
           <article class="note-preview" id="note-phi-sound-but-text">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.phi">phi</p>
+              <p class="note-preview-section" data-i18n="noteSection.phi">Philosophy</p>
               <p class="note-preview-date"><time datetime="2026-12-07">2026-12-07</time></p>
             </header>
-            <h2 data-i18n="noteTitle.phi-sound-but-text">Звук как текст</h2>
+            <h2 data-i18n="noteTitle.phi-sound-but-text">Sound as Text</h2>
             <div class="note-i18n-body" data-i18n-html="noteBody.phi-sound-but-text">
-          <h3>В конкретно этой фразе действительно всё так. Однако моё определение более низкоуровневое, поскольку включает в себя элементы не лингвистической, а именно звуковой — пусть будет, фонетической — части. Хотя, в самом деле, фонетика не рассматривает весь аспект звука как уровень доязыка, который также является объектом, насыщенным информацией.</h3>
-          <h3>Так как человеческий звук возникает не только благодаря работе рта, но и, например, благодаря движению языка, его источником может быть практически любая часть тела. Человек может издавать звуки, часто моргая и хлопая глазами, или, например, благодаря работе сфинктера желудка. Именно поэтому изучение звука и, соответственно, музыки предполагает вполне нетривиальный уровень сложности.</h3>
-          <h3>Издавать звуки может что угодно, но их интерпретация — уже совсем другой вопрос. Исследование звука выходит за рамки любой структуры лингвистики, поскольку изучение языка как некой лимитированной формы ограничивает возможность познания всего спектра способов передачи собственной реакции.</h3>
-          <h3>Поэтому и существует музыкальная нотация. Однако звуковой агрегации до сих пор не существует вследствие крайней сложности анализа шума.</h3>
-          <h3>Но зачем вообще записывать звук в виде текста? Ведь звук на то и звук: его нужно слушать, а не читать. А теперь представь, что благодаря такой записи человек, который ничего не слышит, смог бы понять, что за звук перед ним. Или, например, тот, кто не может интерпретировать звук, потому что у него нет соответствующих знаний, получил бы возможность его понять.</h3>
+          <h3>In this particular phrase, that is indeed the case. However, my definition is more low-level, since it includes elements of the non-linguistic, specifically the sonic — let's call it phonetic — part. Although, in truth, phonetics does not consider the entire aspect of sound as a level of pre-language, which is likewise an information-rich object.</h3>
+          <h3>Since human sound arises not only from the work of the mouth but also, for example, from the movement of the tongue, virtually any part of the body can be its source. A person can make sounds by blinking frequently and flapping their eyes, or, for example, through the action of the stomach sphincter. That is why the study of sound — and, accordingly, of music — involves a decidedly non-trivial level of complexity.</h3>
+          <h3>Anything can produce sounds, but interpreting them is quite another matter. The study of sound goes beyond any structure of linguistics, since studying language as a limited form restricts the possibility of knowing the whole spectrum of ways to convey one's own reaction.</h3>
+          <h3>That is why musical notation exists. But there is still no sound aggregation, owing to the extreme complexity of analyzing noise.</h3>
+          <h3>But why write sound down as text at all? Sound is sound: it should be heard, not read. Now imagine that, thanks to such notation, a person who hears nothing could understand what sound is in front of them. Or, for example, someone who cannot interpret a sound because they lack the relevant knowledge would get the chance to understand it.</h3>
             </div>
           </article>
           <article class="note-preview" id="note-phi-author">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.phi">phi</p>
+              <p class="note-preview-section" data-i18n="noteSection.phi">Philosophy</p>
               <p class="note-preview-date"><time datetime="2026-12-07">2026-12-07</time></p>
             </header>
-            <h2 data-i18n="noteTitle.phi-author">author</h2>
+            <h2 data-i18n="noteTitle.phi-author">Authorship</h2>
             <div class="note-i18n-body" data-i18n-html="noteBody.phi-author">
-          <p>Приватизация — это когда достижения конкретных людей, находящиеся во владении государства, воруют частные компании.</p>
-          <p>Национализация — это когда достижения конкретных людей, находящиеся во владении частной компании, ворует государство.</p>
-          <p>Социализация — это когда достижения конкретных людей, находящиеся в самостоятельном владении на основании их естественного права на авторское право, ворует общество и объявляет общественным достижением. При том что даже если автор не объявлял это общедоступным, коллективное всегда стремится обесценить уникальное, исходя из мнимой справедливости в равенстве.</p>
-          <p>В сумме определил гибридную форму дискриминации.<br>
-          Во всех трёх случаях авторское право человека стоит ровным счётом ничего и одновременно всё.</p>
-          <p>Это не значит, что я поддерживаю это. Напротив, я написал о реальности, а не сгладил её бесполезными фантазиями о красоте.</p>
-          <p>Потому что для любого трезвого человека важно не отказываться становиться частью систем:</p>
-          <ul><li>государств;</li><li>корпораций;</li><li>обществ.</li></ul>
-          <p>Следовательно: создал дилемму об определении такого человека, который искренне может быть частью системы, а не только исходя из того, что для него предопределено. Ведь он не может выбрать это не потому, что оно не совпадает с идеологическим интересом, а потому, что не совпадает с масштабным интересом человека.</p>
-          <p>Существует ли для этого понятия определённая позиция?</p>
-          <p>С учётом того, что к каждому человеку невозможно приставить собственного полицейского, но возможно приставить ИИ и заставить использовать как минимум телефон, а как максимум — отслеживать действия каждого человека со спутника, остаётся сделать крайний, но значимый вывод: данное рассуждение — это мост между идеологиями. Это практический центризм, в котором изобретается собственный исход.</p>
-          <p>Однако можно обнаружить в этом непоследовательность и лицемерие, но это и не призыв, а описание механизма</p>
+          <p>Privatization is when private companies steal the achievements of specific people that are held in the ownership of the state.</p>
+          <p>Nationalization is when the state steals the achievements of specific people that are held in the ownership of a private company.</p>
+          <p>Socialization is when society steals the achievements of specific people held in independent ownership on the basis of their natural right to copyright and declares them a public achievement. Even if the author did not declare them publicly available, the collective always strives to devalue the unique, proceeding from an imagined justice of equality.</p>
+          <p>In sum, this defines a hybrid form of discrimination.<br>
+          In all three cases, a person's copyright is worth exactly nothing and, at the same time, everything.</p>
+          <p>This does not mean that I support this. On the contrary, I wrote about reality rather than smoothing it over with useless fantasies about beauty.</p>
+          <p>Because for any sober person it is important not to refuse to become part of systems:</p>
+          <ul><li>states;</li><li>corporations;</li><li>societies.</li></ul>
+          <p>Consequently: I have formulated a dilemma about defining such a person who can sincerely be part of a system, not merely on the basis of what is predetermined for them. After all, they cannot choose it not because it does not align with an ideological interest, but because it does not align with a person's large-scale interest.</p>
+          <p>Is there a definite position on this concept?</p>
+          <p>Given that it is impossible to assign a personal policeman to every person, but it is possible to assign AI and make people use at least a phone, or at most track every person's actions by satellite, one is left with an extreme but significant conclusion: this reasoning is a bridge between ideologies. It is a practical centrism in which one invents one's own outcome.</p>
+          <p>However, one can find inconsistency and hypocrisy in this, but this is not a call to action either — it is a description of a mechanism</p>
             </div>
           </article>
           <article class="note-preview" id="note-phi-factory">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.phi">phi</p>
+              <p class="note-preview-section" data-i18n="noteSection.phi">Philosophy</p>
               <p class="note-preview-date"><time datetime="2026-12-07">2026-12-07</time></p>
             </header>
-            <h2 data-i18n="noteTitle.phi-factory">factory</h2>
+            <h2 data-i18n="noteTitle.phi-factory">AI Production</h2>
             <div class="note-i18n-body" data-i18n-html="noteBody.phi-factory">
-          <p>ии производство</p>
-          <p>самое печальное что это увеличивает стоимость товара на каждом этапе производства, а вот качество остаётся таким же или даже хуже, поэтому конечный потребитель остаётся обманутым и поэтому тоже приходится уже изобретать инструмент для того чтобы это всё фильтровать</p>
+          <p>AI production</p>
+          <p>the saddest thing is that it raises the cost of a product at every stage of production, while quality stays the same or even gets worse, so the end consumer is left deceived and therefore has to invent a tool to filter all of this out</p>
             </div>
           </article>
           <article class="note-preview" id="note-phi-oncology-in-russia">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.phi">phi</p>
+              <p class="note-preview-section" data-i18n="noteSection.phi">Philosophy</p>
               <p class="note-preview-date"><time datetime="2026-12-07">2026-12-07</time></p>
             </header>
-            <h2 data-i18n="noteTitle.phi-oncology-in-russia">oncology_in_russia</h2>
+            <h2 data-i18n="noteTitle.phi-oncology-in-russia">Oncology in Russia</h2>
             <div class="note-i18n-body" data-i18n-html="noteBody.phi-oncology-in-russia">
-          <p>Чтобы картина была честной.</p>
-          <p>Онкология лишилась целевых денег. 140 млрд руб. в год, которые были закреплены за онкопомощью законодательно, из бюджета исчезли — вместо них 3,9 млрд на оборудование. Замещение через ОМС — это обещание Минздрава без механизма, который гарантировал бы, что эти деньги дойдут именно до онкопациентов. Целевая статья давала такую гарантию, общий котёл — нет.<br>
-          Фильтрация получила рост. Расходы на АСБИ и блокировки удвоились: с ~32 млрд за 2027–2029 до ~60 млрд, плюс 2,27 млрд на ИИ-систему фильтрации трафика и 10,2 млрд на новые ТСПУ в 2026 году. Это прямое увеличение.<br>
-          Эти процессы происходят одновременно в одном бюджете. Сократить онкопроект на 141 млрд и увеличить фильтрацию на 28 млрд можно было только осознанным выбором приоритетов — бюджетный процесс это не делает сам собой.</p>
+          <p>To make the picture honest.</p>
+          <p>Oncology has lost its earmarked funding. The 140 billion rubles a year that were legally assigned to cancer care have disappeared from the budget — replaced by 3.9 billion for equipment. Substituting funding through OMS (compulsory health insurance) is a promise by the Ministry of Health with no mechanism that would guarantee the money actually reaches cancer patients. A dedicated budget line provided such a guarantee; the general pot does not.<br>
+          Filtering got an increase. Spending on ASBI (automated blocking systems) and shutdowns has doubled: from ~32 billion for 2027–2029 to ~60 billion, plus 2.27 billion for an AI traffic-filtering system and 10.2 billion for new TSPU (systems for countering information threats) in 2026. That is a direct increase.<br>
+          These processes are taking place simultaneously within the same budget. Cutting the oncology program by 141 billion and increasing filtering by 28 billion could only have been a conscious choice of priorities — the budget process does not do that on its own.</p>
             </div>
           </article>
           <article class="note-preview" id="note-phi-soc">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.phi">phi</p>
+              <p class="note-preview-section" data-i18n="noteSection.phi">Philosophy</p>
               <p class="note-preview-date"><time datetime="2026-12-07">2026-12-07</time></p>
             </header>
-            <h2 data-i18n="noteTitle.phi-soc">soc</h2>
+            <h2 data-i18n="noteTitle.phi-soc">Socialization</h2>
             <div class="note-i18n-body" data-i18n-html="noteBody.phi-soc">
-          <p>Социализация не тождественна коммуникативности.<br>
-          Термин «социализация» происходит из гражданско-правового и политического процесса.</p>
-          <p>Однако если пройти детский дом, детский сад, интернат, лагерь, школу, высшую школу, армию, тюрьму и так далее, этих кругов возможно определить в достаточном количестве; Иногда они являются институциональными и каждый из них можно включить в термин  《социализация》.</p>
-          <p>Реальность такова: человек не становится от этого способным к общению.<br>
-          Время проведённое в каждом из этих мест, делает представление о человеческом мире более узким и приземлённым. За время, проведённое в этих местах, человек не исправляется, ведь каждая минута вне воли — отравленная минута;</p>
-          <p>Тем более совсем не обязательно испытывать на себе все характерные особенности этих мест;</p>
-          <p>Возможность заявить что в процессе социализации достигаются конкретные полезности, но резонансно отметить, что эти полезности не обязательно соответствуют: эстетике, этике и культуре, в том числе теологической;</p>
-          <p>И вот самая важная часть этой фактологической формулировки: социализация не определяет моральную сторону субъекта. Мораль прививается опытом, а не испытанием в искусственной среде</p>
-          <p>Это не значит, что важен исключительный и единственный опыт, но формирование личности — не обязанность, а лишь одна из интерпретаций «свой/чужой»</p>
-          <p>Поэтому обмен опытом — это о том, как человек выстраивает коммуникацию</p>
+          <p>Socialization is not the same as communicativeness.<br>
+          The term &quot;socialization&quot; comes from civil-law and political process.</p>
+          <p>However, if you go through an orphanage, kindergarten, boarding school, camp, school, university, army, prison and so on, you can identify enough of these circles; sometimes they are institutional, and each of them can be included under the term 《socialization》.</p>
+          <p>The reality is: a person does not become capable of communication as a result.<br>
+          Time spent in each of these places makes one's idea of the human world narrower and more down-to-earth. The time spent in these places does not improve a person, for every minute without free will is a poisoned minute;</p>
+          <p>Still less is it necessary to experience all the characteristic features of these places first-hand;</p>
+          <p>One can claim that socialization achieves specific benefits, but it is worth noting, with resonance, that these benefits do not necessarily correspond to: aesthetics, ethics and culture, including theology;</p>
+          <p>And here is the most important part of this factual formulation: socialization does not determine the moral side of the subject. Morality is instilled by experience, not by testing in an artificial environment.</p>
+          <p>This does not mean that exceptional and unique experience alone matters, but personality formation is not an obligation — it is just one interpretation of &quot;friend/foe&quot;.</p>
+          <p>Therefore, the exchange of experience is about how a person builds communication.</p>
             </div>
           </article>
           <article class="note-preview" id="note-rhymes-белая-душа">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.rhymes">rhymes</p>
+              <p class="note-preview-section" data-i18n="noteSection.rhymes">Rhymes</p>
               <p class="note-preview-date"><time datetime="2026-12-18">2026-12-18</time></p>
             </header>
             <h2 data-i18n="noteTitle.rhymes-белая-душа">белая_душа</h2>
@@ -3691,7 +3691,7 @@
           </article>
           <article class="note-preview" id="note-rhymes-было-дело">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.rhymes">rhymes</p>
+              <p class="note-preview-section" data-i18n="noteSection.rhymes">Rhymes</p>
               <p class="note-preview-date"><time datetime="2026-12-18">2026-12-18</time></p>
             </header>
             <h2 data-i18n="noteTitle.rhymes-было-дело">было_дело</h2>
@@ -3732,7 +3732,7 @@
           </article>
           <article class="note-preview" id="note-rhymes-всё-исчезло">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.rhymes">rhymes</p>
+              <p class="note-preview-section" data-i18n="noteSection.rhymes">Rhymes</p>
               <p class="note-preview-date"><time datetime="2026-12-18">2026-12-18</time></p>
             </header>
             <h2 data-i18n="noteTitle.rhymes-всё-исчезло">всё_исчезло</h2>
@@ -3742,7 +3742,7 @@
           </article>
           <article class="note-preview" id="note-rhymes-глаза">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.rhymes">rhymes</p>
+              <p class="note-preview-section" data-i18n="noteSection.rhymes">Rhymes</p>
               <p class="note-preview-date"><time datetime="2026-12-18">2026-12-18</time></p>
             </header>
             <h2 data-i18n="noteTitle.rhymes-глаза">глаза</h2>
@@ -3752,7 +3752,7 @@
           </article>
           <article class="note-preview" id="note-rhymes-погода">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.rhymes">rhymes</p>
+              <p class="note-preview-section" data-i18n="noteSection.rhymes">Rhymes</p>
               <p class="note-preview-date"><time datetime="2026-12-18">2026-12-18</time></p>
             </header>
             <h2 data-i18n="noteTitle.rhymes-погода">погода</h2>
@@ -3765,7 +3765,7 @@
           </article>
           <article class="note-preview" id="note-rhymes-ягоды-и-годы">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.rhymes">rhymes</p>
+              <p class="note-preview-section" data-i18n="noteSection.rhymes">Rhymes</p>
               <p class="note-preview-date"><time datetime="2026-12-18">2026-12-18</time></p>
             </header>
             <h2 data-i18n="noteTitle.rhymes-ягоды-и-годы">ягоды_и_годы</h2>
@@ -3776,7 +3776,7 @@
           </article>
           <article class="note-preview" id="note-rhymes-ah-dela-dela">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.rhymes">rhymes</p>
+              <p class="note-preview-section" data-i18n="noteSection.rhymes">Rhymes</p>
               <p class="note-preview-date"><time datetime="2026-12-18">2026-12-18</time></p>
             </header>
             <h2 data-i18n="noteTitle.rhymes-ah-dela-dela">ah. Dela-dela</h2>
@@ -3786,7 +3786,7 @@
           </article>
           <article class="note-preview" id="note-rhymes-robot">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.rhymes">rhymes</p>
+              <p class="note-preview-section" data-i18n="noteSection.rhymes">Rhymes</p>
               <p class="note-preview-date"><time datetime="2026-12-18">2026-12-18</time></p>
             </header>
             <h2 data-i18n="noteTitle.rhymes-robot">robot</h2>
@@ -3801,7 +3801,7 @@
           </article>
           <article class="note-preview" id="note-rhymes-stena-placha">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.rhymes">rhymes</p>
+              <p class="note-preview-section" data-i18n="noteSection.rhymes">Rhymes</p>
               <p class="note-preview-date"><time datetime="2026-12-18">2026-12-18</time></p>
             </header>
             <h2 data-i18n="noteTitle.rhymes-stena-placha">stena placha</h2>
@@ -3814,18 +3814,18 @@
           </article>
           <article class="note-preview" id="note-rhymes-bedolapa">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.rhymes">rhymes</p>
+              <p class="note-preview-section" data-i18n="noteSection.rhymes">Rhymes</p>
               <p class="note-preview-date"><time datetime="2026-12-07">2026-12-07</time></p>
             </header>
-            <h2 data-i18n="noteTitle.rhymes-bedolapa">bedolapa</h2>
+            <h2 data-i18n="noteTitle.rhymes-bedolapa">The Poor Fellow</h2>
             <div class="note-i18n-body" data-i18n-html="noteBody.rhymes-bedolapa">
-          <p>Не кормят бедолагу, а снизу надпись: «Стоит по воли»;<br>
-          Забирайте его — «Бедолапу», коли будет знать кого кусать!</p>
+          <p>Nobody feeds the poor fellow, but below it says: «He stands of his own free will»;<br>
+          Take him — «Poor Fellow» — if he ever learns whom to bite, he'll bite his fill!</p>
             </div>
           </article>
           <article class="note-preview" id="note-rhymes-kudesno">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.rhymes">rhymes</p>
+              <p class="note-preview-section" data-i18n="noteSection.rhymes">Rhymes</p>
               <p class="note-preview-date"><time datetime="2026-12-07">2026-12-07</time></p>
             </header>
             <h2 data-i18n="noteTitle.rhymes-kudesno">kudesno</h2>
@@ -3835,25 +3835,25 @@
           </article>
           <article class="note-preview" id="note-rhymes-whisper">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.rhymes">rhymes</p>
+              <p class="note-preview-section" data-i18n="noteSection.rhymes">Rhymes</p>
               <p class="note-preview-date"><time datetime="2026-11-25">2026-11-25</time></p>
             </header>
-            <h2 data-i18n="noteTitle.rhymes-whisper">Шёпот для Ушка</h2>
+            <h2 data-i18n="noteTitle.rhymes-whisper">Whisper for an Ear</h2>
             <div class="note-i18n-body" data-i18n-html="noteBody.rhymes-whisper">
           <p>date: 2026-11-25</p>
-          <p>Короткие фразы для игры «Ушко» (<code>/modules/game/whisper/</code>). Тон — добрый, тихий, без микрофона и без пользовательского текста.</p>
-          <p>Тише. Ушко уже дышит спокойнее.</p>
-          <p>Слушай, как шерсть слушает голос.</p>
-          <p>Я рядом. Я только шепчу.</p>
-          <p>Левое ухо слышит дождь, правое — шаги.</p>
-          <p>Не торопись. Ночь ещё не кончилась.</p>
-          <p>Слово легло, как ладонь.</p>
-          <p>Даже тишина здесь умеет слушать.</p>
-          <p>Пусть громкое останется за стеной.</p>
-          <p>Спи, Ушко. Я почитаю ещё чуть-чуть.</p>
-          <p>Звук на то и звук: его нужно слушать, а не читать.</p>
-          <p>Эстетика: инди-фолк. Слушать: Леонарда Коэна.</p>
-          <p>Не кормят бедолагу, а снизу надпись: «Стоит по воли».</p>
+          <p>Short phrases for the game «Little Ear» (<code>/modules/game/whisper/</code>). The tone is gentle and quiet, with no microphone and no user-supplied text.</p>
+          <p>Quieter. Little Ear is already breathing more calmly.</p>
+          <p>Listen to how fur listens to a voice.</p>
+          <p>I'm here. I'm only whispering.</p>
+          <p>The left ear hears rain, the right one — footsteps.</p>
+          <p>Don't hurry. The night isn't over yet.</p>
+          <p>The word settled like a palm.</p>
+          <p>Even silence here knows how to listen.</p>
+          <p>Let the loud parts stay beyond the wall.</p>
+          <p>Sleep, Little Ear. I'll read a little longer.</p>
+          <p>A sound is a sound for a reason: it should be heard, not read.</p>
+          <p>Aesthetic: indie folk. To listen to: Leonard Cohen.</p>
+          <p>Nobody feeds the poor fellow, but the sign below reads: «He stands of his own free will».</p>
             </div>
           </article>
           <article class="note-preview" id="note-tiddly-notes-огурцы">
@@ -4077,7 +4077,7 @@
               <p class="note-preview-section" data-i18n="noteSection.tiddly-notes">tiddly / notes</p>
               <p class="note-preview-date"><time datetime="2025-08-19">2025-08-19</time></p>
             </header>
-            <h2 data-i18n="noteTitle.tiddly-notes-pishu-muziku">Мультижанр, мультикультура, мультиязык, это слияние в безобразный вид. Жанры, культура и язык сковывают! Использую все инструменты что попадаются в руки и изобретать стремлюсь😀</h2>
+            <h2 data-i18n="noteTitle.tiddly-notes-pishu-muziku">Пишу музыку, много-много разной музыки!</h2>
             <div class="note-i18n-body" data-i18n-html="noteBody.tiddly-notes-pishu-muziku">
           <p>---<br>
           title: Пишу музыку, много-много разной музыки!<br>
@@ -4105,20 +4105,20 @@
           </article>
           <article class="note-preview" id="note-updates-1-1">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.updates">updates</p>
+              <p class="note-preview-section" data-i18n="noteSection.updates">Updates</p>
               <p class="note-preview-date"><time datetime="2026-12-18">2026-12-18</time></p>
             </header>
-            <h2 data-i18n="noteTitle.updates-1-1">Обновление 1.1</h2>
+            <h2 data-i18n="noteTitle.updates-1-1">Update 1.1</h2>
             <div class="note-i18n-body" data-i18n-html="noteBody.updates-1-1">
-          <p>Сводка изменений, собранных после патча радио и плеера.</p>
-          <h3>Радио</h3>
-          <ul><li>Добавлена подсказка в эфире: если воспроизведение ушло по времени, можно синхронизировать его вручную или настроить автоподстройку в настройках радио.</li><li>Добавлен блок «Настройки радио» на странице <code>/modules/radio/</code>: ручная синхронизация, включение/выключение автосинхронизации, порог отставания и минимальный интервал проверки.</li><li>Ручная синхронизация перематывает текущий трек к расчётному времени эфира. Автоподстройка по-прежнему работает только при большом отставании и не отматывает назад.</li></ul>
-          <h3>Плеер и эффекты</h3>
-          <ul><li>Дополнены аудиоэффекты из заметки об эффектах: сатурация, фейзер, тремоло, вибрато и ринг-модулятор. Новые эффекты работают в живом предпрослушивании и при запекании в WAV/ремикс.</li><li>В настройках эффектов добавлена ссылка на подробное описание в заметках: <a href="/modules/wiki/zqwy/music-effects.html" target="_blank" rel="noopener noreferrer">Эффекты</a>.</li><li>Кнопки управления плеером получили анимации наведения/нажатия и аккуратное появление.</li><li>Очередь треков, открываемая кнопкой очереди в плеере, теперь отображается на весь экран.</li></ul>
-          <h3>Музыка и сборка</h3>
-          <ul><li>Длительность треков определяется при сборке каталога по тому же опубликованному файлу, который играет плеер, поэтому <code>mm:ss</code> не пересчитывается при клике. Оригиналы <code>orig_*</code> не используются: они могут отличаться по длине.</li></ul>
-          <h3>Прочее</h3>
-          <ul><li>Исправлен путь к логотипу Zemic в игре: используется <code>./zqwy/assets/zemic-logo.svg</code>.</li><li>Версия проекта отмечена как 1.1; в настройках версия ведёт на эту заметку обновления.</li></ul>
+          <p>A summary of changes collected after the radio and player patch.</p>
+          <h3>Radio</h3>
+          <ul><li>Added an in-stream hint: if playback has drifted from the broadcast time, you can sync it manually or enable auto-sync in the radio settings.</li><li>Added a «Radio Settings» section on the <code>/modules/radio/</code> page: manual sync, auto-sync on/off, lag threshold, and minimum check interval.</li><li>Manual sync seeks the current track to the estimated broadcast time. Auto-sync still only kicks in when the lag is large and never rewinds.</li></ul>
+          <h3>Player and effects</h3>
+          <ul><li>Expanded the audio effects from the effects note: saturation, phaser, tremolo, vibrato, and ring modulator. The new effects work in live preview and when rendering to WAV/remix.</li><li>Added a link in the effects settings to the detailed description in the notes: <a href="/modules/wiki/zqwy/music-effects.html" target="_blank" rel="noopener noreferrer">Effects</a>.</li><li>Player control buttons now have hover/press animations and a subtle entrance.</li><li>The track queue opened from the player's queue button is now shown full-screen.</li></ul>
+          <h3>Music and build</h3>
+          <ul><li>Track duration is detected during the catalog build from the same published file the player loads, so <code>mm:ss</code> is not recalculated on click. <code>orig_*</code> masters are not used because they may have a different length.</li></ul>
+          <h3>Misc</h3>
+          <ul><li>Fixed the path to the Zemic logo in the game: it now uses <code>./zqwy/assets/zemic-logo.svg</code>.</li><li>The project version is marked as 1.1; in the settings the version links to this update note.</li></ul>
             </div>
           </article>
           <article class="note-preview" id="note-words-бесплатно">

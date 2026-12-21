@@ -6,7 +6,7 @@ export function install(P) {
 
 
   function pt(key, vars) {
-    const value = P.PLAYER_I18N[P.playerLanguage]?.[key] ?? P.PLAYER_I18N.ru[key] ?? key;
+    const value = P.PLAYER_I18N[P.playerLanguage]?.[key] ?? P.PLAYER_I18N.en[key] ?? key;
     if (!vars) return value;
     return value.replace(/\{(\w+)\}/g, (match, name) =>
       Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : match);
@@ -15,7 +15,7 @@ export function install(P) {
   // menu.js owns the site-wide EN/ET/DE/MYV/RU switch and announces it with this event.
   // The player is injected outside [data-i18n] markup, so it translates itself.
   function setPlayerLanguage(language) {
-    const next = ["en", "et", "de", "myv", "ru"].includes(language) ? language : "ru";
+    const next = ["en", "et", "de", "myv", "ru"].includes(language) ? language : "en";
     if (next !== P.playerLanguage) P.playerLanguage = next;
     P.applyPlayerLanguage();
   }

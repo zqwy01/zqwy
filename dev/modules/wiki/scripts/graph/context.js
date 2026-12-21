@@ -421,8 +421,8 @@ export function initContext(P) {
   };
   P.t = (key, vars) => {
     const value = document.documentElement.lang;
-    const lang = ["en", "et", "de", "myv", "ru"].includes(value) ? value : "ru";
-    let text = P.TEXT[lang][key] || P.TEXT.ru[key] || key;
+    const lang = ["en", "et", "de", "myv", "ru"].includes(value) ? value : "en";
+    let text = P.TEXT[lang][key] || P.TEXT.en[key] || key;
     if (vars) {
       for (const [name, value] of Object.entries(vars)) {
         text = text.replaceAll(`{${name}}`, String(value));
@@ -434,14 +434,14 @@ export function initContext(P) {
   // Note data keeps stable RU ids/slugs; labels are looked up per UI language.
   P.nodeText = (node, field, fallback = "") => {
     const value = document.documentElement.lang;
-    const lang = ["en", "et", "de", "myv", "ru"].includes(value) ? value : "ru";
+    const lang = ["en", "et", "de", "myv", "ru"].includes(value) ? value : "en";
     const map = node?.[`${field}I18n`];
-    return map?.[lang] || map?.ru || node?.[field] || fallback;
+    return map?.[lang] || map?.en || node?.[field] || fallback;
   };
   P.categoryText = (category, fallback = "") => {
     const value = document.documentElement.lang;
-    const lang = ["en", "et", "de", "myv", "ru"].includes(value) ? value : "ru";
-    return category?.labelI18n?.[lang] || category?.labelI18n?.ru || category?.label || fallback;
+    const lang = ["en", "et", "de", "myv", "ru"].includes(value) ? value : "en";
+    return category?.labelI18n?.[lang] || category?.labelI18n?.en || category?.label || fallback;
   };
 
   P.settings = {

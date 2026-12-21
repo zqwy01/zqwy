@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title data-i18n="notePageTitle.updates-1-1">zqwy — Обновление 1.1</title>
-  <meta name="description" data-i18n-content="noteDesc.updates-1-1" content="Сводка изменений, собранных после патча радио и плеера. Радио - Добавлена подсказка в эфире: если воспроизведение ушло по времени, можно синхронизиров">
+  <title data-i18n="notePageTitle.updates-1-1">zqwy — Update 1.1</title>
+  <meta name="description" data-i18n-content="noteDesc.updates-1-1" content="A summary of changes collected after the radio and player patch. Radio - Added an in-stream hint: if playback has drifted from the broadcast time, you">
   <link rel="icon" href="../../../src/icons/favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="../../../styles/menu/menu.css">
   <link rel="stylesheet" href="../../../styles/menu/menu_logo.css">
@@ -34,8 +34,8 @@
             }
           }
         }
-        var language = s && s.language ? s.language : "ru";
-        document.documentElement.lang = ["en", "et", "de", "myv", "ru"].indexOf(language) >= 0 ? language : "ru";
+        var language = s && s.language ? s.language : "en";
+        document.documentElement.lang = ["en", "et", "de", "myv", "ru"].indexOf(language) >= 0 ? language : "en";
         if (s && s.disableAnimations) document.documentElement.dataset.motion = "off";
       } catch (e) { document.documentElement.dataset.theme = "dark"; document.documentElement.dataset.palette = "default"; }
     })();
@@ -47,32 +47,32 @@
     <div class="page-content notes-page">
       <div class="container menu-button-container" id="menuButtonContainer">
         <div class="menu-trigger-row">
-          <a class="menu-open-button" id="menuOpenButton" href="../../../" data-back aria-label="Назад" data-i18n-aria-label="back">
+          <a class="menu-open-button" id="menuOpenButton" href="../../../" data-back aria-label="Back" data-i18n-aria-label="back">
             <img class="menu-open-image" src="../../../src/icons/favicon.ico" alt="" aria-hidden="true">
           </a>
-          <form class="site-search" id="siteSearch" role="search" aria-label="Поиск" data-i18n-aria-label="siteSearch">
-            <label class="visually-hidden" for="siteSearchInput" data-i18n="siteSearchLabel">Общий поиск сайта</label>
-            <input class="menu-search-input" id="siteSearchInput" name="search" type="search" placeholder="Поиск" autocomplete="off" enterkeyhint="search" aria-keyshortcuts="Control+F Meta+F" title="Общий поиск сайта (Ctrl+F)" data-i18n-placeholder="searchPlaceholder" data-i18n-title="searchTitle">
+          <form class="site-search" id="siteSearch" role="search" aria-label="Search" data-i18n-aria-label="siteSearch">
+            <label class="visually-hidden" for="siteSearchInput" data-i18n="siteSearchLabel">Site-wide search</label>
+            <input class="menu-search-input" id="siteSearchInput" name="search" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-keyshortcuts="Control+F Meta+F" title="Site-wide search (Ctrl+F)" data-i18n-placeholder="searchPlaceholder" data-i18n-title="searchTitle">
           </form>
         </div>
       </div>
       <header class="home-head notes-head">
-        <h1 class="home-title" data-i18n="notesPageTitle">zqwy — заметки</h1>
-        <p class="home-heading" data-i18n="notesHeading">Заметки в формате markdown, собранные из src/notes/ru/.</p>
-        <a class="notes-back" href="../../../modules/wiki/zqwy/"><span aria-hidden="true">←</span> <span data-i18n="notesBack">Назад к заметкам</span></a>
+        <h1 class="home-title" data-i18n="notesPageTitle">zqwy — notes</h1>
+        <p class="home-heading" data-i18n="notesHeading">Markdown notes collected from src/notes/.</p>
+        <a class="notes-back" href="../../../modules/wiki/zqwy/"><span aria-hidden="true">←</span> <span data-i18n="notesBack">Back to notes</span></a>
       </header>
       <article class="notes-article">
-        <header class="note-header"><p class="note-section" data-i18n="noteSection.updates">updates</p><h2 data-i18n="noteTitle.updates-1-1">Обновление 1.1</h2><p>updates/1.1.md</p></header>
+        <header class="note-header"><p class="note-section" data-i18n="noteSection.updates">Updates</p><h2 data-i18n="noteTitle.updates-1-1">Update 1.1</h2><p>updates/1.1.md</p></header>
         <div class="note-i18n-body" data-i18n-html="noteBody.updates-1-1">
-        <p>Сводка изменений, собранных после патча радио и плеера.</p>
-        <h3>Радио</h3>
-        <ul><li>Добавлена подсказка в эфире: если воспроизведение ушло по времени, можно синхронизировать его вручную или настроить автоподстройку в настройках радио.</li><li>Добавлен блок «Настройки радио» на странице <code>/modules/radio/</code>: ручная синхронизация, включение/выключение автосинхронизации, порог отставания и минимальный интервал проверки.</li><li>Ручная синхронизация перематывает текущий трек к расчётному времени эфира. Автоподстройка по-прежнему работает только при большом отставании и не отматывает назад.</li></ul>
-        <h3>Плеер и эффекты</h3>
-        <ul><li>Дополнены аудиоэффекты из заметки об эффектах: сатурация, фейзер, тремоло, вибрато и ринг-модулятор. Новые эффекты работают в живом предпрослушивании и при запекании в WAV/ремикс.</li><li>В настройках эффектов добавлена ссылка на подробное описание в заметках: <a href="/modules/wiki/zqwy/music-effects.html" target="_blank" rel="noopener noreferrer">Эффекты</a>.</li><li>Кнопки управления плеером получили анимации наведения/нажатия и аккуратное появление.</li><li>Очередь треков, открываемая кнопкой очереди в плеере, теперь отображается на весь экран.</li></ul>
-        <h3>Музыка и сборка</h3>
-        <ul><li>Длительность треков определяется при сборке каталога по тому же опубликованному файлу, который играет плеер, поэтому <code>mm:ss</code> не пересчитывается при клике. Оригиналы <code>orig_*</code> не используются: они могут отличаться по длине.</li></ul>
-        <h3>Прочее</h3>
-        <ul><li>Исправлен путь к логотипу Zemic в игре: используется <code>./zqwy/assets/zemic-logo.svg</code>.</li><li>Версия проекта отмечена как 1.1; в настройках версия ведёт на эту заметку обновления.</li></ul>
+        <p>A summary of changes collected after the radio and player patch.</p>
+        <h3>Radio</h3>
+        <ul><li>Added an in-stream hint: if playback has drifted from the broadcast time, you can sync it manually or enable auto-sync in the radio settings.</li><li>Added a «Radio Settings» section on the <code>/modules/radio/</code> page: manual sync, auto-sync on/off, lag threshold, and minimum check interval.</li><li>Manual sync seeks the current track to the estimated broadcast time. Auto-sync still only kicks in when the lag is large and never rewinds.</li></ul>
+        <h3>Player and effects</h3>
+        <ul><li>Expanded the audio effects from the effects note: saturation, phaser, tremolo, vibrato, and ring modulator. The new effects work in live preview and when rendering to WAV/remix.</li><li>Added a link in the effects settings to the detailed description in the notes: <a href="/modules/wiki/zqwy/music-effects.html" target="_blank" rel="noopener noreferrer">Effects</a>.</li><li>Player control buttons now have hover/press animations and a subtle entrance.</li><li>The track queue opened from the player's queue button is now shown full-screen.</li></ul>
+        <h3>Music and build</h3>
+        <ul><li>Track duration is detected during the catalog build from the same published file the player loads, so <code>mm:ss</code> is not recalculated on click. <code>orig_*</code> masters are not used because they may have a different length.</li></ul>
+        <h3>Misc</h3>
+        <ul><li>Fixed the path to the Zemic logo in the game: it now uses <code>./zqwy/assets/zemic-logo.svg</code>.</li><li>The project version is marked as 1.1; in the settings the version links to this update note.</li></ul>
         </div>
       </article>
     </div>

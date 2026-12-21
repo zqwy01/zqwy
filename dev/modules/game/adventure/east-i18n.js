@@ -602,13 +602,13 @@ export function pick(value, vars = {}) {
   if (value == null) return '';
   let text;
   if (typeof value === 'string') text = value;
-  else text = value[current] ?? value.ru ?? value.en ?? '';
+  else text = value[current] ?? value.en ?? value.ru ?? '';
   return interpolate(String(text), vars);
 }
 
 export function t(key, vars = {}) {
   const table = STRINGS[current] || STRINGS.ru;
-  const value = table[key] ?? STRINGS.ru[key] ?? key;
+  const value = table[key] ?? STRINGS.en[key] ?? key;
   return interpolate(value, vars);
 }
 

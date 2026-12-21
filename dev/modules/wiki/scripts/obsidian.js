@@ -43,15 +43,15 @@ const state = { notes: [], nodes: new Map(), query: "", section: "", selected: "
 
 function lang() {
   const value = document.documentElement.lang;
-  return LANGUAGES.includes(value) ? value : "ru";
+  return LANGUAGES.includes(value) ? value : "en";
 }
 function t(key) {
   const global = typeof window.zqwyT === "function" ? window.zqwyT(key) : null;
   if (global && global !== key) return global;
-  return TEXT[lang()][key] || TEXT.ru[key] || key;
+  return TEXT[lang()][key] || TEXT.en[key] || key;
 }
 function localized(map, fallback = "") {
-  return map?.[lang()] || map?.ru || fallback || "";
+  return map?.[lang()] || map?.en || fallback || "";
 }
 function isObsidianPage() {
   return Boolean(document.querySelector(".obsidian-page"));

@@ -61,13 +61,18 @@ function shell({ title, description, body, depth, isIndex = false, titleKey = ""
     .replace(/\u2029/g, "\\u2029");
   const titleAttr = titleKey ? ` data-i18n="${escapeHtml(titleKey)}"` : "";
   const descAttr = descKey ? ` data-i18n-content="${escapeHtml(descKey)}"` : "";
+  // Static markup is painted before menu.js applies translations. Use the
+  // same English wording as the i18n dictionary so the first frame never
+  // flashes Russian (and matches the site-wide default language).
+  const en = i18n.en || {};
+  const label = (key, fallback) => escapeHtml(en[key] || fallback);
   return `<!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title${titleAttr}>zqwy — ${escapeHtml(title)}</title>
-  <meta name="description"${descAttr} content="${escapeHtml(description)}">
+  <title${titleAttr}>${label(titleKey, `zqwy — ${title}`)}</title>
+  <meta name="description"${descAttr} content="${label(descKey, description)}">
   <link rel="icon" href="${base}src/icons/favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="${base}styles/menu/menu.css">
   <link rel="stylesheet" href="${base}styles/menu/menu_logo.css">
@@ -97,8 +102,8 @@ function shell({ title, description, body, depth, isIndex = false, titleKey = ""
             }
           }
         }
-        var language = s && s.language ? s.language : "ru";
-        document.documentElement.lang = ["en", "et", "de", "myv", "ru"].indexOf(language) >= 0 ? language : "ru";
+        var language = s && s.language ? s.language : "en";
+        document.documentElement.lang = ["en", "et", "de", "myv", "ru"].indexOf(language) >= 0 ? language : "en";
         if (s && s.disableAnimations) document.documentElement.dataset.motion = "off";
       } catch (e) { document.documentElement.dataset.theme = "dark"; document.documentElement.dataset.palette = "default"; }
     })();
@@ -110,19 +115,19 @@ function shell({ title, description, body, depth, isIndex = false, titleKey = ""
     <div class="page-content notes-page">
       <div class="container menu-button-container" id="menuButtonContainer">
         <div class="menu-trigger-row">
-          <a class="menu-open-button" id="menuOpenButton" href="${base}" data-back aria-label="Назад" data-i18n-aria-label="back">
+          <a class="menu-open-button" id="menuOpenButton" href="${base}" data-back aria-label="Back" data-i18n-aria-label="back">
             <img class="menu-open-image" src="${base}src/icons/favicon.ico" alt="" aria-hidden="true">
           </a>
-          <form class="site-search" id="siteSearch" role="search" aria-label="Поиск" data-i18n-aria-label="siteSearch">
-            <label class="visually-hidden" for="siteSearchInput" data-i18n="siteSearchLabel">Общий поиск сайта</label>
-            <input class="menu-search-input" id="siteSearchInput" name="search" type="search" placeholder="Поиск" autocomplete="off" enterkeyhint="search" aria-keyshortcuts="Control+F Meta+F" title="Общий поиск сайта (Ctrl+F)" data-i18n-placeholder="searchPlaceholder" data-i18n-title="searchTitle">
+          <form class="site-search" id="siteSearch" role="search" aria-label="Search" data-i18n-aria-label="siteSearch">
+            <label class="visually-hidden" for="siteSearchInput" data-i18n="siteSearchLabel">Site-wide search</label>
+            <input class="menu-search-input" id="siteSearchInput" name="search" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-keyshortcuts="Control+F Meta+F" title="Site-wide search (Ctrl+F)" data-i18n-placeholder="searchPlaceholder" data-i18n-title="searchTitle">
           </form>
         </div>
       </div>
       <header class="home-head notes-head">
-        <h1 class="home-title" data-i18n="notesPageTitle">zqwy — заметки</h1>
-        <p class="home-heading" data-i18n="notesHeading">Заметки в формате markdown, собранные из src/notes/ru/.</p>
-${isIndex ? "" : `        <a class="notes-back" href="${base}modules/wiki/zqwy/"><span aria-hidden="true">←</span> <span data-i18n="notesBack">Назад к заметкам</span></a>\n`}      </header>
+        <h1 class="home-title" data-i18n="notesPageTitle">${label("notesPageTitle", "zqwy — notes")}</h1>
+        <p class="home-heading" data-i18n="notesHeading">Markdown notes collected from src/notes/.</p>
+${isIndex ? "" : `        <a class="notes-back" href="${base}modules/wiki/zqwy/"><span aria-hidden="true">←</span> <span data-i18n="notesBack">${label("notesBack", "Back to notes")}</span></a>\n`}      </header>
       <article class="notes-article">
 ${body}
       </article>
@@ -192,15 +197,17 @@ function renderTree(node, depth = 0) {
   const pad = "  ".repeat(depth);
   let html = "";
   for (const child of sortedFolders(node)) {
+    const enLabel = translatedSectionLabel(child.path, "en", translationIndex) || child.name;
     html += `${pad}<details class="notes-folder">\n`;
-    html += `${pad}  <summary><span class="notes-folder-icon" aria-hidden="true">${folderIcon(child.name)}</span><span class="notes-folder-name" data-i18n="noteSection.${escapeHtml(sectionKey(child.path))}">${escapeHtml(child.name)}</span></summary>\n`;
+    html += `${pad}  <summary><span class="notes-folder-icon" aria-hidden="true">${folderIcon(child.name)}</span><span class="notes-folder-name" data-i18n="noteSection.${escapeHtml(sectionKey(child.path))}">${escapeHtml(enLabel)}</span></summary>\n`;
     html += `${pad}  <div class="notes-folder-body">\n`;
     html += renderTree(child, depth + 2);
     html += `${pad}  </div>\n`;
     html += `${pad}</details>\n`;
   }
   for (const note of sortedNotes(node)) {
-    html += `${pad}<a class="note-tree-link" href="./${escapeHtml(note.slug)}.html"><span class="note-tree-title" data-i18n="noteTitle.${escapeHtml(note.slug)}">${escapeHtml(note.title)}</span><span class="note-tree-date">${escapeHtml(note.date)}</span><span class="note-tree-path">${escapeHtml(note.relative)}</span></a>\n`;
+    const enTitle = variantFor(note.variants, "en").title || note.title;
+    html += `${pad}<a class="note-tree-link" href="./${escapeHtml(note.slug)}.html"><span class="note-tree-title" data-i18n="noteTitle.${escapeHtml(note.slug)}">${escapeHtml(enTitle)}</span><span class="note-tree-date">${escapeHtml(note.date)}</span><span class="note-tree-path">${escapeHtml(note.relative)}</span></a>\n`;
   }
   return html;
 }
@@ -307,24 +314,27 @@ const noteI18nKeys = (note) => [
 const indentLines = (html, spaces) => html.split("\n").map((line) => `${" ".repeat(spaces)}${line}`).join("\n");
 
 const treeHtml = notes.length
-  ? `        <nav class="notes-tree" aria-label="Заметки">\n${renderTree(tree, 5)}        </nav>`
-  : `        <p class="notes-empty" data-i18n="notesEmpty">Заметки пока не добавлены. Положите .md-файлы в src/notes/ru/.</p>`;
+  ? `        <nav class="notes-tree" aria-label="Notes">\n${renderTree(tree, 5)}        </nav>`
+  : `        <p class="notes-empty" data-i18n="notesEmpty">No notes yet. Put .md files into src/notes/ru/.</p>`;
 
-const previewsHtml = orderedNotes.map((note) => `          <article class="note-preview" id="note-${escapeHtml(note.slug)}">
+const previewsHtml = orderedNotes.map((note) => {
+  const preview = variantFor(note.variants, "en");
+  return `          <article class="note-preview" id="note-${escapeHtml(note.slug)}">
             <header class="note-preview-head">
-              <p class="note-preview-section" data-i18n="noteSection.${escapeHtml(sectionKey(note.section))}">${escapeHtml(sectionLabel(note.section))}</p>
+              <p class="note-preview-section" data-i18n="noteSection.${escapeHtml(sectionKey(note.section))}">${escapeHtml(translatedSectionLabel(note.section, "en", translationIndex) || sectionLabel(note.section))}</p>
               <p class="note-preview-date"><time datetime="${escapeHtml(note.date)}">${escapeHtml(note.date)}</time></p>
             </header>
-            <h2 data-i18n="noteTitle.${escapeHtml(note.slug)}">${escapeHtml(note.title)}</h2>
+            <h2 data-i18n="noteTitle.${escapeHtml(note.slug)}">${escapeHtml(preview.title || note.title)}</h2>
             <div class="note-i18n-body" data-i18n-html="noteBody.${escapeHtml(note.slug)}">
-${indentLines(note.variants.ru.html, 10)}
+${indentLines(preview.html || note.variants.ru.html, 10)}
             </div>
-          </article>`).join("\n");
+          </article>`;
+}).join("\n");
 
 const blogHeadingHtml = notes.length
   ? `        <header class="blog-head">
-          <p class="home-heading blog-hint" data-i18n="blogHeading">Блог · хронология</p>
-          <p class="home-heading blog-hint dim" data-i18n="blogHint">Записи расположены по датам — от новых к старым.</p>
+          <p class="home-heading blog-hint" data-i18n="blogHeading">Blog · timeline</p>
+          <p class="home-heading blog-hint dim" data-i18n="blogHint">Entries are arranged by date, newest first.</p>
         </header>`
   : "";
 const blogFeedHtml = previewsHtml
@@ -334,8 +344,8 @@ const blogFeedHtml = previewsHtml
 const indexBody = `${treeHtml}\n${blogHeadingHtml}\n${blogFeedHtml}`.trim();
 
 writeFileSafe(path.join(OUT_DIR, "index.html"), shell({
-  title: "заметки",
-  description: "Заметки zqwy в формате markdown",
+  title: "notes",
+  description: "ZQWY notes in markdown",
   body: indexBody,
   depth: 3,
   isIndex: true,
@@ -345,13 +355,14 @@ writeFileSafe(path.join(OUT_DIR, "index.html"), shell({
 }));
 
 for (const note of notes) {
-  const label = sectionLabel(note.section);
+  const label = translatedSectionLabel(note.section, "en", translationIndex) || sectionLabel(note.section);
+  const en = variantFor(note.variants, "en");
   writeFileSafe(path.join(OUT_DIR, `${note.slug}.html`), shell({
-    title: note.title,
-    description: variantFor(note.variants, "ru").description,
-    body: `        <header class="note-header"><p class="note-section" data-i18n="noteSection.${escapeHtml(sectionKey(note.section))}">${escapeHtml(label)}</p><h2 data-i18n="noteTitle.${escapeHtml(note.slug)}">${escapeHtml(note.title)}</h2><p>${escapeHtml(note.relative)}</p></header>
+    title: en.title || note.title,
+    description: en.description || variantFor(note.variants, "ru").description,
+    body: `        <header class="note-header"><p class="note-section" data-i18n="noteSection.${escapeHtml(sectionKey(note.section))}">${escapeHtml(label)}</p><h2 data-i18n="noteTitle.${escapeHtml(note.slug)}">${escapeHtml(en.title || note.title)}</h2><p>${escapeHtml(note.relative)}</p></header>
         <div class="note-i18n-body" data-i18n-html="noteBody.${escapeHtml(note.slug)}">
-${indentLines(note.variants.ru.html, 8)}
+${indentLines(en.html || note.variants.ru.html, 8)}
         </div>`,
     depth: 3,
     titleKey: `notePageTitle.${note.slug}`,

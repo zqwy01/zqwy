@@ -317,7 +317,7 @@
   function t(key, vars) {
     const table = DICT[lang] || DICT.ru;
     let text = table[key];
-    if (text === undefined) text = DICT.ru[key];
+    if (text === undefined) text = DICT.en[key];
     if (text === undefined) return key;
     if (vars) {
       text = text.replace(/\{(\w+)\}/g, function (m, name) {

@@ -5,7 +5,7 @@ export function install(P) {
 
   function lang() {
     const value = document.documentElement.lang;
-    return ["en", "et", "de", "myv", "ru"].includes(value) ? value : "ru";
+    return ["en", "et", "de", "myv", "ru"].includes(value) ? value : "en";
   }
 
   function text() {

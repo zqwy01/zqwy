@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title data-i18n="pageTitleObsidian">zqwy — obsidian</title>
-  <meta name="description" data-i18n-content="metaDescObsidian" content="Заметки в стиле Obsidian: дерево разделов, предпросмотр, обратные ссылки и граф заметок">
+  <meta name="description" data-i18n-content="metaDescObsidian" content="Obsidian-style notes: section tree, preview, backlinks and the notes graph">
   <link rel="icon" href="../../../src/icons/favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="../../../styles/menu/menu.css">
   <link rel="stylesheet" href="../../../styles/menu/menu_logo.css">
@@ -35,8 +35,8 @@
             }
           }
         }
-        var language = s && s.language ? s.language : "ru";
-        document.documentElement.lang = ["en", "et", "de", "myv", "ru"].indexOf(language) >= 0 ? language : "ru";
+        var language = s && s.language ? s.language : "en";
+        document.documentElement.lang = ["en", "et", "de", "myv", "ru"].indexOf(language) >= 0 ? language : "en";
         if (s && s.disableAnimations) document.documentElement.dataset.motion = "off";
       } catch (e) { document.documentElement.dataset.theme = "dark"; document.documentElement.dataset.palette = "default"; }
     })();
@@ -47,49 +47,49 @@
     <div class="page-content obsidian-page">
       <div class="container menu-button-container" id="menuButtonContainer">
         <div class="menu-trigger-row">
-          <a class="menu-open-button" id="menuOpenButton" href="../../../" data-back aria-label="Назад" data-i18n-aria-label="back">
+          <a class="menu-open-button" id="menuOpenButton" href="../../../" data-back aria-label="Back" data-i18n-aria-label="back">
             <img class="menu-open-image" src="../../../src/icons/favicon.ico" alt="" aria-hidden="true">
           </a>
-          <form class="site-search" id="siteSearch" role="search" aria-label="Поиск" data-i18n-aria-label="siteSearch">
-            <label class="visually-hidden" for="siteSearchInput" data-i18n="siteSearchLabel">Общий поиск сайта</label>
-            <input class="menu-search-input" id="siteSearchInput" name="search" type="search" placeholder="Поиск" autocomplete="off" enterkeyhint="search" aria-keyshortcuts="Control+F Meta+F" title="Общий поиск сайта (Ctrl+F)" data-i18n-placeholder="searchPlaceholder" data-i18n-title="searchTitle">
+          <form class="site-search" id="siteSearch" role="search" aria-label="Search" data-i18n-aria-label="siteSearch">
+            <label class="visually-hidden" for="siteSearchInput" data-i18n="siteSearchLabel">Site-wide search</label>
+            <input class="menu-search-input" id="siteSearchInput" name="search" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-keyshortcuts="Control+F Meta+F" title="Site-wide search (Ctrl+F)" data-i18n-placeholder="searchPlaceholder" data-i18n-title="searchTitle">
           </form>
         </div>
       </div>
 
       <header class="home-head obsidian-head">
         <h1 class="home-title" data-i18n="pageTitleObsidian">zqwy — obsidian</h1>
-        <p class="home-heading" data-i18n="obsidianHeading">Заметки как в Obsidian: дерево разделов, предпросмотр и обратные ссылки.</p>
+        <p class="home-heading" data-i18n="obsidianHeading">Notes like in Obsidian: a section tree, preview and backlinks.</p>
         <div class="dictionary-links">
-          <a class="notes-back" href="../zqwy/"><span aria-hidden="true">←</span> <span data-i18n="notesBack">Назад к заметкам</span></a>
+          <a class="notes-back" href="../zqwy/"><span aria-hidden="true">←</span> <span data-i18n="notesBack">Back to notes</span></a>
         </div>
       </header>
 
       <section class="obsidian-workspace">
         <aside class="obsidian-panel obsidian-sidebar">
           <label class="obsidian-field">
-            <span data-i18n="obsidianSearch">Поиск по заметкам</span>
-            <input id="obsidianSearch" type="search" placeholder="название или текст" autocomplete="off" data-i18n-placeholder="obsidianSearchPlaceholder">
+            <span data-i18n="obsidianSearch">Search notes</span>
+            <input id="obsidianSearch" type="search" placeholder="title or text" autocomplete="off" data-i18n-placeholder="obsidianSearchPlaceholder">
           </label>
           <label class="obsidian-field">
-            <span data-i18n="graphFilter">Раздел</span>
+            <span data-i18n="graphFilter">Filter</span>
             <select id="obsidianSection"></select>
           </label>
-          <p class="obsidian-status" id="obsidianStatus" aria-live="polite" data-i18n="dictionaryLoading">Загрузка заметок…</p>
+          <p class="obsidian-status" id="obsidianStatus" aria-live="polite" data-i18n="dictionaryLoading">Loading dictionary…</p>
           <div class="obsidian-tree" id="obsidianTree"></div>
         </aside>
         <article class="obsidian-panel obsidian-preview" id="obsidianPreview">
-          <p class="obsidian-placeholder" id="obsidianPlaceholder" data-i18n="obsidianSelect">Выберите заметку в дереве слева.</p>
+          <p class="obsidian-placeholder" id="obsidianPlaceholder" data-i18n="obsidianSelect">Pick a note from the tree on the left.</p>
           <div class="obsidian-note" id="obsidianNote" hidden>
             <p class="obsidian-note-section" id="obsidianNoteSection"></p>
             <h2 id="obsidianNoteTitle"></h2>
             <p class="obsidian-note-date" id="obsidianNoteDate"></p>
             <div class="obsidian-note-text" id="obsidianNoteText"></div>
             <div class="obsidian-note-actions">
-              <a class="obsidian-open" id="obsidianOpen" href="../zqwy/" data-i18n="obsidianOpen">Открыть заметку →</a>
-              <a class="obsidian-open" id="obsidianGraph" href="../graph/" data-i18n="obsidianInGraph">Показать в графе →</a>
+              <a class="obsidian-open" id="obsidianOpen" href="../zqwy/" data-i18n="obsidianOpen">Open note →</a>
+              <a class="obsidian-open" id="obsidianGraph" href="../graph/" data-i18n="obsidianInGraph">Show in graph →</a>
             </div>
-            <h3 data-i18n="obsidianBacklinks">Обратные ссылки</h3>
+            <h3 data-i18n="obsidianBacklinks">Backlinks</h3>
             <ul class="obsidian-backlinks" id="obsidianBacklinks"></ul>
           </div>
         </article>

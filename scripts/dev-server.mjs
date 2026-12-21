@@ -38,7 +38,7 @@ import {
 } from "./lib/notes-source.mjs";
 import { translationRelativeCandidates } from "./lib/note-translations.mjs";
 import { createNoteRebuildManager } from "./lib/note-rebuild.mjs";
-import { writeFileSafe } from "./lib/write-file-smb-safe.mjs";
+import { writeFileSafe } from "./lib/write-file-safe.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const PROJECT_ROOT = path.resolve(HERE, "..");

@@ -19,7 +19,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import { NOTES_DIR, PRIVATE_NOTE_DIR } from "./notes-source.mjs";
-import { writeFileSafe } from "./write-file-smb-safe.mjs";
+import { writeFileSafe } from "./write-file-safe.mjs";
 
 const execFileAsync = promisify(execFile);
 const HERE = path.dirname(fileURLToPath(import.meta.url));

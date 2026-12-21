@@ -3,7 +3,7 @@
 Генератор компактных обложек для сайта.
 
 Оригиналы (только читаются, никогда не меняются):
-    /home/zqwy/smb/sda/content/category/photo/sound_cover/<album>/...
+    <каталог_оригиналов>/<album>/...
 
 Результат (только сжатые веб-обложки):
     <project>/src/covers/<album>/<album>.webp

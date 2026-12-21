@@ -18,7 +18,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { writeFileSafe } from "./lib/write-file-smb-safe.mjs";
+import { writeFileSafe } from "./lib/write-file-safe.mjs";
 import { buildNoteGraph } from "./lib/note-graph.mjs";
 import { buildNoteDictionary } from "./lib/note-dictionary.mjs";
 import { expandLiveTables } from "./lib/live-tables.mjs";

@@ -24,9 +24,15 @@ export function install(P) {
     content.querySelectorAll("button[data-menu-view]").forEach((button) => {
       button.setAttribute("aria-pressed", String(button.dataset.menuView === view));
     });
-    // Icon-only mode hides text labels; expose them as native tooltips.
+    // Icon-only mode hides text labels; expose them as native tooltips and as
+    // data-labels so CSS can show a small caption for expanded sections.
     const iconMode = view === "icons";
     content.querySelectorAll(".site-menu-button").forEach((btn) => {
+      const label = Array.from(btn.querySelectorAll("span:not(.site-menu-button-icon):not(.menu-chevron)"))
+        .map((n) => (n.textContent || "").trim())
+        .filter(Boolean)
+        .join(" ");
+      if (label) btn.dataset.label = label;
       if (!iconMode) {
         if (btn.dataset.iconTitle === "1") {
           btn.removeAttribute("title");
@@ -34,12 +40,7 @@ export function install(P) {
         }
         return;
       }
-      if (btn.hasAttribute("title")) return;
-      const label = Array.from(btn.querySelectorAll("span:not(.site-menu-button-icon):not(.menu-chevron)"))
-        .map((n) => (n.textContent || "").trim())
-        .filter(Boolean)
-        .join(" ");
-      if (label) {
+      if (!btn.hasAttribute("title") && label) {
         btn.title = label;
         btn.dataset.iconTitle = "1";
       }

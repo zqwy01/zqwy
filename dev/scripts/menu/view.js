@@ -24,6 +24,26 @@ export function install(P) {
     content.querySelectorAll("button[data-menu-view]").forEach((button) => {
       button.setAttribute("aria-pressed", String(button.dataset.menuView === view));
     });
+    // Icon-only mode hides text labels; expose them as native tooltips.
+    const iconMode = view === "icons";
+    content.querySelectorAll(".site-menu-button").forEach((btn) => {
+      if (!iconMode) {
+        if (btn.dataset.iconTitle === "1") {
+          btn.removeAttribute("title");
+          delete btn.dataset.iconTitle;
+        }
+        return;
+      }
+      if (btn.hasAttribute("title")) return;
+      const label = Array.from(btn.querySelectorAll("span:not(.site-menu-button-icon):not(.menu-chevron)"))
+        .map((n) => (n.textContent || "").trim())
+        .filter(Boolean)
+        .join(" ");
+      if (label) {
+        btn.title = label;
+        btn.dataset.iconTitle = "1";
+      }
+    });
   }
 
   function setMenuView(view) {

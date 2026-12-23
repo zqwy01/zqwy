@@ -17,6 +17,78 @@ export function bindEvents(P) {
 
   /* ---------- one delegated listener set for the whole site ---------- */
 
+  // The logo glow is CSS :hover. During menu close the row is docked inside
+  // the overlay and then moved back into the page at the very end; that DOM
+  // move can drop native :hover even when the pointer never moved. Same when
+  // returning from a service page (the old logo node is replaced). Track the
+  // real pointer position and mirror it with a class so the glow persists.
+  const syncLogoHover = (x = P.pointerX, y = P.pointerY) => {
+    const logo = P.els?.logo;
+    if (!logo || !logo.isConnected) return;
+    let over = false;
+    if (typeof x === "number" && typeof y === "number") {
+      const hit = document.elementFromPoint(x, y);
+      over = !!(hit && (hit === logo || logo.contains(hit)));
+      // During menu close the overlay is pointer-events:none so hit-testing
+      // skips the (docked) logo; also DOM moves can drop :hover. Fall back to
+      // the logo's geometry when the pointer position is known.
+      if (!over) {
+        const r = logo.getBoundingClientRect();
+        over = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      }
+    } else {
+      over = !!logo.matches?.(":hover");
+    }
+    P.pointerOverLogo = over;
+    logo.classList.toggle("is-pointer-hover", over);
+  };
+  P.syncLogoHover = syncLogoHover;
+
+  document.addEventListener("pointermove", (ev) => {
+    P.pointerX = ev.clientX;
+    P.pointerY = ev.clientY;
+    if (!P.els?.logo) return;
+    const over = ev.target instanceof Element && !!ev.target.closest("#menuOpenButton");
+    if (over || P.pointerOverLogo) syncLogoHover(ev.clientX, ev.clientY);
+  }, { passive: true });
+
+  document.addEventListener("pointerover", (ev) => {
+    const target = ev.target instanceof Element ? ev.target : null;
+    if (target?.closest("#menuOpenButton")) {
+      P.pointerOverLogo = true;
+      P.els?.logo?.classList.add("is-pointer-hover");
+    }
+  });
+  document.addEventListener("pointerout", (ev) => {
+    const target = ev.target instanceof Element ? ev.target : null;
+    if (!target?.closest("#menuOpenButton")) return;
+    const related = ev.relatedTarget instanceof Element ? ev.relatedTarget : null;
+    if (related?.closest("#menuOpenButton")) return;
+    // Ignore spurious pointerout caused by overlay/pointer-events changes
+    // during menu transitions when the cursor is still physically over logo.
+    const x = typeof ev.clientX === "number" ? ev.clientX : P.pointerX;
+    const y = typeof ev.clientY === "number" ? ev.clientY : P.pointerY;
+    const logo = P.els?.logo;
+    if (logo && typeof x === "number" && typeof y === "number") {
+      const r = logo.getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+        P.pointerOverLogo = true;
+        logo.classList.add("is-pointer-hover");
+        return;
+      }
+    }
+    P.pointerOverLogo = false;
+    P.els?.logo?.classList.remove("is-pointer-hover");
+  });
+  document.addEventListener("pointerleave", () => {
+    P.pointerOverLogo = false;
+    P.els?.logo?.classList.remove("is-pointer-hover");
+  });
+  window.addEventListener("blur", () => {
+    P.pointerOverLogo = false;
+    P.els?.logo?.classList.remove("is-pointer-hover");
+  });
+
   // A link inside the catalog navigates with the SPA. Close first, in the
   // capture phase, so the logo/search block is back in the page before
   // transition.js replaces .page-content with the next document.

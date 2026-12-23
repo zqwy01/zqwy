@@ -28,6 +28,7 @@ export function install(P) {
     P.closing = false;
     if (P.closeTimer) { window.clearTimeout(P.closeTimer); P.closeTimer = null; }
     menu?.classList.remove("is-closing");
+    container?.querySelector(".menu-open-button")?.classList.remove("is-pointer-hover");
 
     // Remember where the row belongs in the document so it can be put back
     // after the catalog closes (and after SPA page swaps rebuild the DOM).
@@ -216,9 +217,19 @@ export function install(P) {
     P.closing = false;
     if (P.closeTimer) { window.clearTimeout(P.closeTimer); P.closeTimer = null; }
     P.els.menu?.classList.remove("is-closing");
+    // Closing leaves the backdrop under the cursor for the whole animation, so
+    // the button may lose native :hover at the end. Keep the glow while the
+    // pointer is still over the logo (and on the way back from notes/services).
+    if (P.els.logo) {
+      const hovered = P.els.logo.matches?.(":hover") || P.pointerOverLogo === true;
+      P.els.logo.classList.toggle("is-pointer-hover", hovered);
+    }
     if (P.lastFocus && typeof P.lastFocus.focus === "function" && document.contains(P.lastFocus)) P.lastFocus.focus();
     else P.els.logo?.focus();
     P.lastFocus = null;
+    // The DOM move above can drop :hover until the pointer moves; re-check once
+    // layout has settled so the glow survives the handoff.
+    requestAnimationFrame(() => P.syncLogoHover?.());
   }
 
   function openMenu(options = {}) {
@@ -261,6 +272,8 @@ export function install(P) {
     document.body.classList.add("menu-is-open");
     document.body.style.overflow = "hidden";
     P.els.panel.scrollTop = 0;
+    // Docking moves the logo node; re-sync hover so glow doesn't drop on open.
+    requestAnimationFrame(() => P.syncLogoHover?.());
   }
 
   /* Settings and other catalog groups are collapsible panels. Search results

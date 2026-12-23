@@ -11,7 +11,8 @@
   pointer-events: none;
 }
 
-.menu-button-container .menu-open-button:hover {
+.menu-button-container .menu-open-button:hover,
+.menu-button-container .menu-open-button.is-pointer-hover {
   background-color: rgba(255, 255, 255, 0.12);
   box-shadow:
     0 0 6px rgba(255, 255, 255, 1),

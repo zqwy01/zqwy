@@ -236,6 +236,15 @@ body.menu-is-open #menuButtonContainer .menu-open-button {
   opacity: 1 !important;
   pointer-events: auto !important;
 }
+/* Keep the row interactive during the close animation too: the overlay becomes
+   pointer-events:none (so backdrop clicks can't land), but the logo must keep
+   :hover so its glow doesn't drop while the cursor is still over it. */
+.site-menu-overlay.is-closing #menuButtonContainer,
+.site-menu-overlay.is-closing #menuButtonContainer .menu-trigger-row,
+.site-menu-overlay.is-closing #menuButtonContainer .site-search,
+.site-menu-overlay.is-closing #menuButtonContainer .menu-open-button {
+  pointer-events: auto !important;
+}
 body.menu-is-open #menuButtonContainer .menu-trigger-row {
   width: 100%;
   max-width: var(--logo-row-max);
@@ -637,8 +646,12 @@ body.menu-is-open {
 
 /* logo glow is theme-aware instead of hardcoded white.
    The copied menu_logo.css translates the logo using --search-push; cancel it
-   so the logo and the search field keep their coordinates in every state. */
-.menu-button-container .menu-open-button:hover {
+   so the logo and the search field keep their coordinates in every state.
+   `.is-pointer-hover` preserves the visual glow while the catalog is closing
+   and the overlay/backdrop are still under the pointer (the button would lose
+   :hover at the end of the animation even though the cursor never moved). */
+.menu-button-container .menu-open-button:hover,
+.menu-button-container .menu-open-button.is-pointer-hover {
   background-color: var(--menu-button-background-hover);
   box-shadow:
     0 0 6px var(--menu-logo-glow),

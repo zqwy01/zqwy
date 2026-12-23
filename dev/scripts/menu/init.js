@@ -145,6 +145,9 @@ export function install(P) {
     document.documentElement.classList.add("zqwy-palette-ready");
     P.syncThemeColorMeta?.();
     P.loadBuildInfo();
+    // SPA swaps replace the logo node; restore hover glow if the pointer is
+    // still over it (e.g. returning from notes/services via the back logo).
+    P.syncLogoHover?.();
 
     const catalogItems = Array.from(document.querySelectorAll(".menu-catalog > .site-menu-item"));
     catalogItems.forEach((el, i) => {

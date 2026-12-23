@@ -1,3 +1,7 @@
+---
+date: 2020-08-10
+---
+
 <div class="container">
 <div class="bg-image"></div>
 <div class="content">

@@ -60,6 +60,18 @@ export function install(P) {
       await P.preloadScripts(doc, url);
       await P.waitForFonts();
 
+      // Preserve the logo image element across swaps when it's the same asset.
+      // Replacing it with a fresh <img> can cause a brief decode/paint flash
+      // (visible when entering/leaving notes). Reusing the node keeps it shown.
+      const curLogo = current.querySelector(".menu-open-image");
+      const nextLogo = next.querySelector(".menu-open-image");
+      if (curLogo && nextLogo) {
+        const nextSrc = new URL(nextLogo.getAttribute("src") || "", url.href).href;
+        if (curLogo.src && nextSrc && curLogo.src === nextSrc) {
+          nextLogo.replaceWith(curLogo);
+        }
+      }
+
       if (push) window.history.pushState({ zqwy: true, url: url.href }, "", url.href);
 
       document.title = doc.title || document.title;

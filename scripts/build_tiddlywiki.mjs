@@ -53,20 +53,6 @@ function twDate(date) {
   return `${String(date || "1970-01-01").replace(/-/g, "")}000000000`;
 }
 
-// YAML front matter is metadata, not note text: without this it would turn
-// into two horizontal rules and a block of raw `key: value` lines. Keep the
-// values as tiddler fields with an `fm-` prefix instead.
-function splitFrontmatter(raw) {
-  const match = /^\s*---\s*\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n|$)/.exec(String(raw || ""));
-  if (!match) return { body: String(raw || ""), fields: {} };
-  const fields = {};
-  for (const line of match[1].split(/\r?\n/)) {
-    const pair = /^([A-Za-z_][\w-]*):\s*(.*)$/.exec(line.trim());
-    if (pair) fields[pair[1]] = pair[2].trim();
-  }
-  return { body: String(raw).slice(match[0].length), fields };
-}
-
 function tag(value) {
   return `[[${value}]]`;
 }
@@ -136,9 +122,9 @@ export function buildTiddlyWiki() {
   records.forEach((note, index) => {
     const tags = [tag("Заметки"), tag(noteCategory(note.section)), tag("markdown")]
       .filter((value, position, all) => all.indexOf(value) === position);
-    const { body, fields } = splitFrontmatter(note.rawBody);
+    const body = note.rawBody;
     const extraFields = Object.fromEntries(
-      Object.entries(fields)
+      Object.entries(note.fields || {})
         .filter(([name]) => name !== "title")
         .map(([name, value]) => [`fm-${name}`, value]),
     );

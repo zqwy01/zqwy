@@ -33,8 +33,10 @@
 
 ## API (только dev-сервер)
 
-- `GET /__dev/api/note?slug=…&lang=…` → `{slug, relative, lang, fallback, path, title, text}`
-- `POST /__dev/api/note` → `{slug, relative, lang, text}` — запись в исходник
+- `GET /__dev/api/note?slug=…&lang=…` → `{slug, relative, lang, fallback, path, title, date, text}`
+- `POST /__dev/api/note` → `{slug, relative, lang, text}` — запись в исходник;
+  дата создания из front matter (`date: YYYY-MM-DD`) сохраняется при правке,
+  а при создании новой заметки проставляется автоматически
 - `POST /__dev/api/preview` → `{text}` → `{html}` (общий `markdownToHtml`)
 - `GET /__dev/api/sections` → `{sections: [...]}`
 - `POST /__dev/api/note/create` → `{section, title, text}` — новый `.md`

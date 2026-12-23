@@ -30,11 +30,14 @@ import {
   NOTE_LANG_DIRS,
   NOTES_DIR,
   NOTES_RU_DIR,
+  frontmatterDate,
   isPrivateNote,
   markdownToHtml,
+  parseFrontmatter,
   parseNote,
   slugify,
   walkNotes,
+  withFrontmatterDate,
 } from "./lib/notes-source.mjs";
 import { translationRelativeCandidates } from "./lib/note-translations.mjs";
 import { createNoteRebuildManager } from "./lib/note-rebuild.mjs";
@@ -353,7 +356,7 @@ export function newNoteSpec({ section = "", title = "", text = "" } = {}) {
     relative,
     slug,
     target: path.join(NOTES_DIR, "ru", relative),
-    content: `# ${cleanTitle}\n\n${body}\n`,
+    content: withFrontmatterDate(`# ${cleanTitle}\n\n${body}\n`, new Date().toISOString().slice(0, 10)),
   };
 }
 
@@ -375,7 +378,8 @@ export function noteFilesForDeletion(entry) {
 
 /** Предпросмотр использует тот же рендерер, что и сборка заметок. */
 export function renderNotePreview(raw) {
-  const body = String(raw || "").replace(/^#\s+.+\n?/m, "");
+  const { body: withoutFrontmatter } = parseFrontmatter(raw);
+  const body = withoutFrontmatter.replace(/^#\s+.+\n?/m, "");
   return markdownToHtml(body);
 }
 
@@ -557,6 +561,7 @@ async function handleApi(req, res, url, config, rebuildManager = null) {
       fallback: source.fallback,
       path: path.relative(PROJECT_ROOT, source.file).split(path.sep).join("/"),
       title: entry.title,
+      date: entry.date,
       text: fs.readFileSync(source.file, "utf8"),
     });
   }
@@ -579,7 +584,12 @@ async function handleApi(req, res, url, config, rebuildManager = null) {
     if (target !== source.file || !fs.existsSync(target)) {
       return sendJson(res, 400, { error: "Путь заметки вне известных исходников запрещён" });
     }
-    writeFileSafe(target, body.text);
+    // Сохраняем дату создания: правка без date: в front matter не должна
+    // сбрасывать дату к времени модификации при следующей пересборке.
+    const previous = fs.readFileSync(target, "utf8");
+    const { fields: previousFields } = parseFrontmatter(previous);
+    const creationDate = frontmatterDate(previousFields) || entry.date;
+    writeFileSafe(target, withFrontmatterDate(body.text, creationDate));
     return finishMutation(res, "update", { relative, lang: source.lang }, rebuildManager);
   }
 

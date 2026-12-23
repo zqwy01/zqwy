@@ -249,6 +249,13 @@
                           <span data-i18n="build">Build version</span>
                           <span id="build-version" class="settings-build-value">—</span>
                         </p>
+                        <div class="settings-pwa" data-pwa-install-block>
+                          <p class="catalog-hint" data-i18n="pwaInstallHint">Install the app for offline access and local music playback.</p>
+                          <div class="settings-actions">
+                            <button type="button" id="pwa-install-btn" class="menu-action-btn secondary" data-i18n="pwaInstall">Install app</button>
+                          </div>
+                          <p class="settings-saved" id="pwa-install-status" aria-live="polite"></p>
+                        </div>
                         <div class="settings-actions">
                           <button type="button" id="settings-reset" class="menu-action-btn secondary" data-i18n="reset">Reset</button>
                           <button type="submit" class="menu-action-btn" data-i18n="save">Save</button>

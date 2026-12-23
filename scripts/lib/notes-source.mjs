@@ -162,6 +162,63 @@ export function slugify(value) {
     .slice(0, 80) || "note";
 }
 
+const FRONTMATTER_RE = /^\uFEFF?\s*---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
+
+/** Accept `YYYY-MM-DD` and TiddlyWiki's `YYYYMMDDhhmmssnnn` dates. */
+export function normalizeNoteDate(value) {
+  const text = String(value || "").trim().replace(/^["']|["']$/g, "");
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  const compact = iso ? null : /^(\d{4})(\d{2})(\d{2})\d*$/.exec(text);
+  const candidate = iso ? iso[0] : compact ? `${compact[1]}-${compact[2]}-${compact[3]}` : "";
+  if (!candidate) return "";
+  const parsed = new Date(`${candidate}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === candidate ? candidate : "";
+}
+
+export function isoDate(ms) {
+  const time = Number(ms);
+  if (!Number.isFinite(time) || time <= 0) return "";
+  const date = new Date(time);
+  return Number.isNaN(date.getTime()) ? "" : date.toISOString().slice(0, 10);
+}
+
+export function parseFrontmatter(raw) {
+  const text = String(raw || "");
+  const match = FRONTMATTER_RE.exec(text);
+  if (!match) return { fields: {}, body: text, frontmatter: "" };
+  const fields = {};
+  for (const line of match[1].split(/\r?\n/)) {
+    const field = /^([A-Za-z0-9_-]+)\s*:\s*(.*)$/.exec(line.trim());
+    if (!field) continue;
+    fields[field[1].toLowerCase()] = field[2].trim().replace(/^["']|["']$/g, "");
+  }
+  return { fields, body: text.slice(match[0].length), frontmatter: match[0] };
+}
+
+export function frontmatterDate(fields) {
+  return normalizeNoteDate(fields?.date || fields?.created || "");
+}
+
+/**
+ * Pin the creation date in YAML front matter without changing the note body.
+ * An existing date always wins, so edits and rebuilds never replace it with
+ * the modification time.
+ */
+export function withFrontmatterDate(raw, fallbackDate) {
+  const text = String(raw || "").replace(/^\uFEFF/, "");
+  const date = normalizeNoteDate(fallbackDate) || isoDate(Date.now());
+  const { fields, body, frontmatter } = parseFrontmatter(text);
+  if (frontmatterDate(fields)) return text;
+  if (!frontmatter) return `---\ndate: ${date}\n---\n\n${text}`;
+  const lines = frontmatter.split(/\r?\n/);
+  const closeIndex = lines.findIndex((line, i) => i > 0 && /^---\s*$/.test(line));
+  if (closeIndex > 0) {
+    lines.splice(closeIndex, 0, `date: ${date}`);
+    return `${lines.join("\n")}${body}`;
+  }
+  return `---\ndate: ${date}\n---\n\n${body}`;
+}
+
 export function sectionOf(relative) {
   const dir = path.posix.dirname(String(relative || "").replace(/\\/g, "/"));
   return dir === "." ? "" : dir;
@@ -178,13 +235,14 @@ export function noteCategory(section) {
 export function parseNote(file, notesRoot = NOTES_RU_DIR) {
   notesRoot = typeof notesRoot === "string" ? notesRoot : NOTES_RU_DIR;
   const raw = fs.readFileSync(file, "utf8");
-  // A date in the YAML front matter wins; otherwise use the file's mtime so
-  // the blog timeline still has a stable newest-first order.
-  const dateMatch = /(?:^|\n)\s*date:\s*(\d{4}-\d{2}-\d{2})/.exec(raw);
-  const date = dateMatch ? dateMatch[1] : new Date(fs.statSync(file).mtimeMs).toISOString().slice(0, 10);
-  const firstHeading = /^#\s+(.+)$/m.exec(raw);
+  const { fields, body: withoutFrontmatter } = parseFrontmatter(raw);
+  const stat = fs.statSync(file);
+  // A date pinned in YAML front matter wins so edits/rebuilds keep the original
+  // creation date; fall back to birthtime/mtime only for legacy notes.
+  const date = frontmatterDate(fields) || isoDate(stat.birthtimeMs) || isoDate(stat.mtimeMs) || "1970-01-01";
+  const firstHeading = /^#\s+(.+)$/m.exec(withoutFrontmatter);
   const title = (firstHeading?.[1] || path.basename(file, ".md")).trim();
-  const body = firstHeading ? raw.replace(/^#\s+.+\n?/m, "") : raw;
+  const body = firstHeading ? withoutFrontmatter.replace(/^#\s+.+\n?/m, "") : withoutFrontmatter;
   const relative = noteRelative(file, notesRoot);
   const section = sectionOf(relative);
   const baseSlug = slugify(path.basename(file, ".md"));
@@ -193,6 +251,7 @@ export function parseNote(file, notesRoot = NOTES_RU_DIR) {
     title,
     slug,
     date,
+    fields,
     relative,
     section,
     text: body.replace(/[#*`\[\]()>]/g, " ").replace(/\s+/g, " ").trim(),

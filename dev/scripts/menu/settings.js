@@ -8,6 +8,8 @@ export function install(P) {
     saveSettings,
     loadSettings,
     previewAnimationsChoice,
+    syncPwaInstallUI,
+    handlePwaInstall,
   });
 
 
@@ -22,6 +24,61 @@ export function install(P) {
         if (P.els.saved) P.els.saved.textContent = "";
         P.savedTimer = 0;
       }, timeout);
+    }
+  }
+
+  function syncPwaInstallUI() {
+    const btn = P.els?.pwaInstallBtn;
+    const status = P.els?.pwaInstallStatus;
+    if (!btn) return;
+    const api = window.zqwyPWA;
+    const state = api?.getState?.() || { canInstall: false, installed: false };
+    const installed = !!state.installed || !!api?.isInstalled?.();
+    const canInstall = !!state.canInstall && !installed;
+
+    btn.hidden = false;
+    btn.disabled = installed || !canInstall;
+    btn.dataset.pwaInstalled = installed ? "true" : "false";
+    btn.dataset.pwaCanInstall = canInstall ? "true" : "false";
+
+    if (status) {
+      if (installed) status.textContent = P.t("pwaInstalled");
+      else if (canInstall) status.textContent = P.t("pwaInstallReady");
+      else status.textContent = P.t("pwaInstallUnavailable");
+    }
+  }
+
+  async function handlePwaInstall() {
+    const btn = P.els?.pwaInstallBtn;
+    const status = P.els?.pwaInstallStatus;
+    const api = window.zqwyPWA;
+    if (!btn || !api) {
+      if (status) status.textContent = P.t("pwaInstallUnavailable");
+      return;
+    }
+    if (api.isInstalled?.()) {
+      P.syncPwaInstallUI();
+      return;
+    }
+    if (!api.canInstall?.()) {
+      P.syncPwaInstallUI();
+      return;
+    }
+    btn.disabled = true;
+    if (status) status.textContent = P.t("pwaInstalling");
+    try {
+      const result = await api.promptInstall();
+      if (result?.outcome === "accepted") {
+        if (status) status.textContent = P.t("pwaInstalled");
+      } else if (result?.outcome === "dismissed") {
+        if (status) status.textContent = P.t("pwaInstallDismissed");
+      } else {
+        P.syncPwaInstallUI();
+      }
+    } catch {
+      if (status) status.textContent = P.t("pwaInstallUnavailable");
+    } finally {
+      P.syncPwaInstallUI();
     }
   }
 

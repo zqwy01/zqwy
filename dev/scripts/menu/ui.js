@@ -53,6 +53,8 @@ export function install(P) {
       settingsForm: document.getElementById("site-settings-form"),
       saved: document.getElementById("settings-saved"),
       reset: document.getElementById("settings-reset"),
+      pwaInstallBtn: document.getElementById("pwa-install-btn"),
+      pwaInstallStatus: document.getElementById("pwa-install-status"),
     };
 
     // The dropdown lives inside the form so it follows search to every page;
@@ -129,6 +131,7 @@ export function install(P) {
 
     P.els.hasMenu = !!(P.els.menu && P.els.panel && P.els.logo && P.els.logo.tagName === "BUTTON");
     P.updateMenuOrigin();
+    P.syncPwaInstallUI?.();
     if (!P._searchMotionBound) {
       P._searchMotionBound = true;
       window.addEventListener("zqwy:motionchange", () => {

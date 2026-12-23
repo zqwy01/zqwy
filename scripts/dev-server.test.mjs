@@ -156,13 +156,20 @@ test("раздел новой заметки очищается от «..» и �
   assert.equal(normalizeSection("a\\b"), "a/b");
 });
 
-test("spec новой заметки совпадает со slug генератора", () => {
+test("spec новой заметки совпадает со slug генератора и содержит дату создания", () => {
   const spec = newNoteSpec({ section: "animals/birds", title: "Тестовая заметка", text: "**тело**" });
   assert.ok(spec);
   assert.equal(spec.relative, "animals/birds/тестовая-заметка.md");
   assert.equal(spec.slug, "animals-birds-тестовая-заметка");
-  assert.equal(spec.content, "# Тестовая заметка\n\n**тело**\n");
+  assert.match(spec.content, /^---\ndate: \d{4}-\d{2}-\d{2}\n---\n\n# Тестовая заметка\n\n\*\*тело\*\*\n$/);
   assert.equal(newNoteSpec({ title: "   " }), null);
+});
+
+test("предпросмотр не показывает front matter заметки", () => {
+  const html = renderNotePreview("---\ndate: 2024-01-02\ntitle: Тест\n---\n# Заголовок\n\nТекст");
+  assert.ok(html.includes("Текст"));
+  assert.ok(!html.includes("date:"));
+  assert.ok(!html.includes("---"));
 });
 
 test("удаление собирает RU-исходник и существующие переводы", () => {
@@ -420,6 +427,26 @@ test("HTTP: успешная запись возвращает общий ста
   assert.equal(data.status, "published");
   assert.equal(data.rebuild.version, "abc123");
   assert.deepEqual(calls, ["update"]);
+});
+
+test("HTTP: правка заметки сохраняет дату создания из front matter", async (t) => {
+  const entry = noteIndexEntries()[0];
+  const { server, port } = await startTestServer(WRITE_CONFIG, {
+    rebuildManager: { async request() { return { ok: true, status: "published" }; } },
+  });
+  t.after(() => stopTestServer(server));
+
+  const original = fs.readFileSync(entry.file, "utf8");
+  t.after(() => fs.writeFileSync(entry.file, original));
+  const edited = `# ${entry.title}\n\nПравка без front matter\n`;
+  const response = await postJson(port, "/__dev/api/note", {
+    body: { slug: entry.slug, relative: entry.relative, lang: "ru", text: edited },
+    headers: { "X-Zqwy-Dev-Token": TEST_TOKEN },
+  });
+  assert.equal(response.status, 200);
+  const saved = fs.readFileSync(entry.file, "utf8");
+  assert.match(saved, new RegExp(`^---\\ndate: ${entry.date}\\n---\\n`));
+  assert.ok(saved.includes("Правка без front matter"));
 });
 
 test("HTTP: падение пересборки возвращает сохранение и понятную ошибку", async (t) => {

@@ -25,7 +25,8 @@ test("parseNoteVariant separates front matter from searchable text and prefers t
   assert.equal(parsed.description, "Aesthetics: Indie Folk;");
   assert.ok(!parsed.text.includes("---"));
   assert.ok(!parsed.text.includes("tags:"));
-  assert.ok(parsed.html.includes("tags:"));
+  assert.ok(!parsed.html.includes("tags:"));
+  assert.ok(parsed.html.includes("Aesthetics: Indie Folk"));
 });
 
 test("real EN/ET/DE/MYV variants exist for translated notes", () => {

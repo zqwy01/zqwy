@@ -1,3 +1,7 @@
+---
+date: 2026-11-27
+---
+
 <div class="container">
 <div class="bg-image"></div>
 <div class="content">

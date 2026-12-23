@@ -49,7 +49,9 @@ const SHELL_CACHE = CACHE_PREFIX + "shell-" + VERSION;
 const HTML_CACHE = CACHE_PREFIX + "html-" + VERSION;
 const JSON_CACHE = CACHE_PREFIX + "json-" + VERSION;
 const STATIC_CACHE = CACHE_PREFIX + "static-" + VERSION;
-const RUNTIME_CACHES = [HTML_CACHE, JSON_CACHE, STATIC_CACHE];
+// Музыка кэшируется по факту прослушивания, чтобы PWA работал локально офлайн.
+const MEDIA_CACHE = CACHE_PREFIX + "media";
+const RUNTIME_CACHES = [HTML_CACHE, JSON_CACHE, STATIC_CACHE, MEDIA_CACHE];
 
 // Только оболочка и критические модули обязательны для установки PWA.
 const CRITICAL = ${JSON.stringify(critical)};
@@ -59,6 +61,7 @@ const CACHE_LIMITS = {
   [HTML_CACHE]: { maxEntries: 30, maxAge: 7 * 24 * 60 * 60 * 1000, maxBytes: 5 * 1024 * 1024 },
   [JSON_CACHE]: { maxEntries: 100, maxAge: 24 * 60 * 60 * 1000, maxBytes: 8 * 1024 * 1024 },
   [STATIC_CACHE]: { maxEntries: 250, maxAge: 30 * 24 * 60 * 60 * 1000, maxBytes: 20 * 1024 * 1024 },
+  [MEDIA_CACHE]: { maxEntries: 400, maxAge: 365 * 24 * 60 * 60 * 1000, maxBytes: 2 * 1024 * 1024 * 1024 },
 };
 
 self.addEventListener("install", (event) => {
@@ -86,11 +89,47 @@ self.addEventListener("message", (event) => {
 
 function cleanRequest(request) {
   // Cache API запрещает no-store, а SPA-переходы и часть данных используют его.
+  // Range-запросы (медиа) нельзя класть в Cache API как есть, поэтому кэшируем
+  // их по базовому URL без Range.
+  const headers = new Headers(request.headers);
+  headers.delete("range");
   return new Request(request.url, {
     method: "GET",
+    headers,
     credentials: "same-origin",
     redirect: "follow",
   });
+}
+
+function parseRange(rangeHeader, total) {
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(String(rangeHeader || "").trim());
+  if (!match) return null;
+  let start = match[1] === "" ? NaN : Number(match[1]);
+  let end = match[2] === "" ? NaN : Number(match[2]);
+  if (Number.isNaN(start)) {
+    const suffix = Number.isNaN(end) ? 0 : end;
+    start = Math.max(0, total - suffix);
+    end = total - 1;
+  } else if (Number.isNaN(end)) {
+    end = total - 1;
+  }
+  if (start < 0 || end < start || start >= total) return null;
+  return { start, end: Math.min(end, total - 1) };
+}
+
+async function rangeResponse(request, response) {
+  const range = request.headers.get("range");
+  if (!range || !response || response.status !== 200) return response;
+  const buffer = await response.arrayBuffer();
+  const total = buffer.byteLength;
+  const parsed = parseRange(range, total);
+  if (!parsed) return response;
+  const body = buffer.slice(parsed.start, parsed.end + 1);
+  const headers = new Headers(response.headers);
+  headers.set("Content-Range", "bytes " + parsed.start + "-" + parsed.end + "/" + total);
+  headers.set("Content-Length", String(body.byteLength));
+  headers.set("Accept-Ranges", "bytes");
+  return new Response(body, { status: 206, statusText: "Partial Content", headers });
 }
 
 async function putInRuntime(request, response, cacheName) {
@@ -154,8 +193,9 @@ async function matchFresh(cacheName, request) {
   const cache = await caches.open(cacheName);
   const response = await cache.match(cleanRequest(request), { ignoreSearch: true });
   if (!response) return null;
+  const maxAge = CACHE_LIMITS[cacheName]?.maxAge;
+  if (!maxAge) return response;
   const cachedAt = Number(response.headers.get("X-Zqwy-Cached-At") || 0);
-  const maxAge = CACHE_LIMITS[cacheName].maxAge;
   if (cachedAt && Date.now() - cachedAt > maxAge) {
     await cache.delete(cleanRequest(request));
     return null;
@@ -218,6 +258,29 @@ async function cacheFirst(event) {
   }
 }
 
+async function mediaCacheFirst(event) {
+  const request = event.request;
+  const cached = await caches.match(cleanRequest(request), { ignoreSearch: true });
+  if (cached) {
+    if (request.headers.has("range")) return rangeResponse(request, cached.clone());
+    return cached;
+  }
+  try {
+    const response = await fetch(request);
+    if (response && (response.ok || response.status === 206) && response.type === "basic") {
+      const full = response.status === 206 ? await fetch(cleanRequest(request)) : response.clone();
+      if (full && full.ok) event.waitUntil(putInRuntime(request, full.clone(), MEDIA_CACHE));
+    }
+    return response;
+  } catch (error) {
+    if (cached) {
+      if (request.headers.has("range")) return rangeResponse(request, cached.clone());
+      return cached;
+    }
+    return Response.error();
+  }
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -225,10 +288,13 @@ self.addEventListener("fetch", (event) => {
   try { url = new URL(request.url); } catch (error) { return; }
   if (url.origin !== self.location.origin) return;
 
-  // Музыка и тяжёлые ассеты игр остаются онлайн.
-  if (MEDIA_RE.test(url.pathname)
-    || url.pathname.includes("/src/tracks/")
-    || url.pathname.includes("/modules/game/")) return;
+  // Музыка: при онлайне грузим из сети, но сохраняем ответ для локального
+  // офлайн-прослушивания. Тяжёлые ассеты игр по-прежнему остаются онлайн.
+  if (MEDIA_RE.test(url.pathname) || url.pathname.includes("/src/tracks/")) {
+    event.respondWith(mediaCacheFirst(event));
+    return;
+  }
+  if (url.pathname.includes("/modules/game/")) return;
 
   if (isDocumentRequest(request, url)) {
     event.respondWith(networkFirst(event));

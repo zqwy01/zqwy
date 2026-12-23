@@ -132,6 +132,11 @@ export function bindEvents(P) {
       return;
     }
 
+    if (target.closest("#pwa-install-btn")) {
+      P.handlePwaInstall?.();
+      return;
+    }
+
     if (target.closest("#settings-reset")) {
       localStorage.removeItem(P.SETTINGS_KEY);
       P.menuView = "list";
@@ -157,6 +162,7 @@ export function bindEvents(P) {
       }
       P.updateSearchLayout();
       P.setSavedMessage(P.t("resetDone"));
+      P.syncPwaInstallUI?.();
       return;
     }
 

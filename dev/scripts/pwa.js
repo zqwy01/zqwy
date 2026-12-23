@@ -19,6 +19,65 @@ function syncHeadLinks() {
 syncHeadLinks();
 window.addEventListener("zqwy:pagechange", syncHeadLinks);
 
+let deferredInstallPrompt = null;
+const installListeners = new Set();
+
+function isStandalone() {
+  return window.matchMedia?.("(display-mode: standalone)")?.matches
+    || window.matchMedia?.("(display-mode: window-controls-overlay)")?.matches
+    || navigator.standalone === true;
+}
+
+function emitInstallState() {
+  const detail = {
+    canInstall: !!deferredInstallPrompt,
+    installed: isStandalone(),
+  };
+  window.dispatchEvent(new CustomEvent("zqwy:pwa-install-change", { detail }));
+  installListeners.forEach((fn) => {
+    try { fn(detail); } catch {}
+  });
+}
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  emitInstallState();
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  emitInstallState();
+});
+
+window.zqwyPWA = {
+  canInstall: () => !!deferredInstallPrompt && !isStandalone(),
+  isInstalled: () => isStandalone(),
+  async promptInstall() {
+    if (!deferredInstallPrompt) return { outcome: "unavailable" };
+    const prompt = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    emitInstallState();
+    try {
+      await prompt.prompt();
+      const choice = await prompt.userChoice;
+      emitInstallState();
+      return choice || { outcome: "dismissed" };
+    } catch {
+      emitInstallState();
+      return { outcome: "error" };
+    }
+  },
+  onChange(fn) {
+    if (typeof fn !== "function") return () => {};
+    installListeners.add(fn);
+    return () => installListeners.delete(fn);
+  },
+  getState() {
+    return { canInstall: !!deferredInstallPrompt && !isStandalone(), installed: isStandalone() };
+  },
+};
+
 const STRINGS = {
   ru: { message: "Доступна новая версия", update: "Обновить", later: "Позже" },
   en: { message: "A new version is available", update: "Update", later: "Later" },

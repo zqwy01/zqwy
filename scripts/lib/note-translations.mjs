@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { markdownToHtml, sectionLabel, slugify } from "./notes-source.mjs";
+import { markdownToHtml, parseFrontmatter, sectionLabel, slugify } from "./notes-source.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const NOTES_ROOT = path.resolve(HERE, "../..", "src", "notes");
@@ -58,18 +58,6 @@ export function translatedSectionLabel(section, lang, index = loadNoteTranslatio
   return index.sections?.[String(section || "")]?.[lang] || sectionLabel(section);
 }
 
-function parseFrontmatter(raw) {
-  const match = /^\s*---\s*\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n|$)/.exec(raw);
-  if (!match) return { body: raw, fields: {} };
-  const fields = {};
-  for (const line of match[1].split(/\r?\n/)) {
-    const field = /^([A-Za-z0-9_-]+)\s*:\s*(.*)$/.exec(line.trim());
-    if (!field) continue;
-    fields[field[1].toLowerCase()] = field[2].trim().replace(/^["']|["']$/g, "");
-  }
-  return { body: raw.slice(match[0].length), fields };
-}
-
 function cleanText(body) {
   return body.replace(/[#*`\[\]()>]/g, " ").replace(/\s+/g, " ").trim();
 }
@@ -84,15 +72,12 @@ export function parseNoteVariant(raw, { fallbackTitle = "", indexTitle = "" } = 
   const title = (fields.title || indexTitle || heading?.[1] || fallbackTitle || "").trim();
   const body = heading ? withoutFrontmatter.replace(heading[0], "") : withoutFrontmatter;
   const text = cleanText(body);
-  // Front matter is metadata for search/titles, but note pages render it as
-  // text; keep the original rendering in every language.
-  const displaySource = heading ? raw.replace(heading[0], "") : raw;
   return {
     title,
     description: (fields.description || text.slice(0, 150)).trim(),
     text,
     body,
-    html: markdownToHtml(displaySource),
+    html: markdownToHtml(body),
   };
 }
 

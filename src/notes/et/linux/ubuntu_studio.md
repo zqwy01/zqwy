@@ -1,3 +1,8 @@
+---
+date: 2026-12-07
+modified: 2026-12-07
+---
+
 ### Ubuntu 26.10: kas LTS-ilt tasub uuendada? Isiklik kogemus ja järeldused
 
 Ubuntu 26.10 („Stonking Stingray") ilmumine vaid pool aastat pärast 26.04 LTS-i tõstatab paratamatult küsimuse: kas tasub minna vaheversioonile? Testisin seda päris töös ja jagan oma järeldusi.

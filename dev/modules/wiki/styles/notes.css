@@ -115,6 +115,7 @@
 .note-header .note-section,
 .note-preview-section { margin: 0 0 4px; color: var(--muted); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.04em; }
 .note-preview-date { margin: 0 0 4px; color: var(--muted); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.note-preview-modified { opacity: 0.8; }
 /* The dated feed is a stack of independent cards: every entry reads as a
    separate post instead of a section of one long article. */
 .blog-feed {

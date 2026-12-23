@@ -1,3 +1,8 @@
+---
+date: 2026-11-27
+modified: 2026-12-23
+---
+
 # Heli kui tekst
 
 ## Selles konkreetses fraasis on tõesti nii. Mu definitsioon on aga madalamal tasemel, sest see hõlmab keeleväliseid elemente, täpsemalt helilist — nimetame seda foneetiliseks — osa. Tegelikult ei käsitle foneetika kogu heli aspekti kui keeleeelset tasandit, mis on samuti infoga rikas objekt.

@@ -1,4 +1,6 @@
 ---
+date: 2025-08-07
+modified: 2025-08-07
 title: Why Not
 description:
 icon: FasQuestion
@@ -9,7 +11,6 @@ tags:
   - neoclassical
   - someone
   - zqwy_music
-date: 2025-08-07
 cssclasses:
 aliases:
 author: ZQWY

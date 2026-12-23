@@ -1,3 +1,8 @@
+---
+date: 2026-11-27
+modified: 2026-12-23
+---
+
 # Muusikaefektide loend
 
 Siin on struktureeritud loend peamistest muusikaefektidest, rühmitatud eesmärgi järgi. Ülevaade hõlmab nii traditsioonilisi stuudio protsessoreid kui ka loovaid helidisaini vahendeid.

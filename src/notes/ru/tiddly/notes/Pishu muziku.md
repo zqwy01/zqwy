@@ -1,7 +1,8 @@
 ---
+date: 2025-08-19
+modified: 2025-08-19
 title: Пишу музыку, много-много разной музыки!
 description:
-date: 2025-08-19
 author: ZQWY
 tags:
   - zqwy

@@ -31,14 +31,16 @@ import {
   NOTES_DIR,
   NOTES_RU_DIR,
   frontmatterDate,
+  isoDate,
   isPrivateNote,
   markdownToHtml,
   parseFrontmatter,
   parseNote,
   slugify,
   walkNotes,
-  withFrontmatterDate,
+  withNoteDates,
 } from "./lib/notes-source.mjs";
+import { syncNoteDates, watchNoteDates } from "./lib/note-date-watcher.mjs";
 import { translationRelativeCandidates } from "./lib/note-translations.mjs";
 import { createNoteRebuildManager } from "./lib/note-rebuild.mjs";
 import { writeFileSafe } from "./lib/write-file-safe.mjs";
@@ -350,13 +352,14 @@ export function newNoteSpec({ section = "", title = "", text = "" } = {}) {
   const relative = cleanSection ? `${cleanSection}/${base}.md` : `${base}.md`;
   const slug = cleanSection ? `${slugify(cleanSection.replace(/\//g, "-"))}-${base}` : base;
   const body = String(text || "").replace(/\r\n?/g, "\n").replace(/\s*$/, "");
+  const today = isoDate(Date.now()) || "1970-01-01";
   return {
     title: cleanTitle,
     section: cleanSection,
     relative,
     slug,
     target: path.join(NOTES_DIR, "ru", relative),
-    content: withFrontmatterDate(`# ${cleanTitle}\n\n${body}\n`, new Date().toISOString().slice(0, 10)),
+    content: withNoteDates(`# ${cleanTitle}\n\n${body}\n`, { created: today, modified: today }),
   };
 }
 
@@ -562,6 +565,7 @@ async function handleApi(req, res, url, config, rebuildManager = null) {
       path: path.relative(PROJECT_ROOT, source.file).split(path.sep).join("/"),
       title: entry.title,
       date: entry.date,
+      modified: entry.modified,
       text: fs.readFileSync(source.file, "utf8"),
     });
   }
@@ -584,12 +588,12 @@ async function handleApi(req, res, url, config, rebuildManager = null) {
     if (target !== source.file || !fs.existsSync(target)) {
       return sendJson(res, 400, { error: "Путь заметки вне известных исходников запрещён" });
     }
-    // Сохраняем дату создания: правка без date: в front matter не должна
-    // сбрасывать дату к времени модификации при следующей пересборке.
+    // Дата создания сохраняется, а modified обновляется при каждой правке.
     const previous = fs.readFileSync(target, "utf8");
     const { fields: previousFields } = parseFrontmatter(previous);
     const creationDate = frontmatterDate(previousFields) || entry.date;
-    writeFileSafe(target, withFrontmatterDate(body.text, creationDate));
+    const today = isoDate(Date.now()) || "1970-01-01";
+    writeFileSafe(target, withNoteDates(body.text, { created: creationDate, modified: today }));
     return finishMutation(res, "update", { relative, lang: source.lang }, rebuildManager);
   }
 
@@ -777,6 +781,7 @@ if (isMain) {
       process.exit(1);
     }
 
+    const healed = syncNoteDates();
     const rebuildManager = getRebuildManager();
     try {
       await rebuildManager.request("startup");
@@ -785,10 +790,26 @@ if (isMain) {
       process.exit(1);
     }
 
+    const watcher = watchNoteDates({
+      onHealed: () => {
+        void rebuildManager.request("note-dates").catch((error) => {
+          console.error(`zqwy dev-сервер: пересборка после правки дат не удалась: ${error.message}`);
+        });
+      },
+    });
+    for (const signal of ["SIGINT", "SIGTERM"]) {
+      process.once(signal, () => {
+        watcher.close();
+        process.exit(0);
+      });
+    }
+
     createServer({ config, rebuildManager }).listen(config.port, config.host, () => {
       const shownHost = config.host === "0.0.0.0" || config.host === "::" ? "localhost" : config.host;
       console.log(`zqwy dev-сервер с редактором заметок: http://${shownHost}:${config.port}/dev/`);
+      if (healed.length) console.log(`Даты добавлены в front matter заметок: ${healed.length}`);
       console.log("Правки пишутся в src/notes/<en|et|de|myv|ru>/ и пересобирают dev/modules/wiki/zqwy + dev/data.");
+      console.log("Наблюдение за src/notes/ поддерживает date и modified в front matter при создании и правке файлов.");
       console.log("Собранная версия (npm run build) редактор не содержит.");
       console.log(config.writeEnabled
         ? "Write API: включён, только localhost, обязателен токен из HTML редактора."

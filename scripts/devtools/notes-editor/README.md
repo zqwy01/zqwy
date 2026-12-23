@@ -33,10 +33,12 @@
 
 ## API (только dev-сервер)
 
-- `GET /__dev/api/note?slug=…&lang=…` → `{slug, relative, lang, fallback, path, title, date, text}`
+- `GET /__dev/api/note?slug=…&lang=…` → `{slug, relative, lang, fallback, path, title, date, modified, text}`
 - `POST /__dev/api/note` → `{slug, relative, lang, text}` — запись в исходник;
-  дата создания из front matter (`date: YYYY-MM-DD`) сохраняется при правке,
-  а при создании новой заметки проставляется автоматически
+  `date: YYYY-MM-DD` сохраняется при правке, `modified: YYYY-MM-DD` обновляется,
+  а при создании новой заметки обе даты проставляются автоматически;
+  наблюдатель за `src/notes/` (`scripts/lib/note-date-watcher.mjs`) делает то же
+  для файлов, созданных или изменённых вне редактора
 - `POST /__dev/api/preview` → `{text}` → `{html}` (общий `markdownToHtml`)
 - `GET /__dev/api/sections` → `{sections: [...]}`
 - `POST /__dev/api/note/create` → `{section, title, text}` — новый `.md`

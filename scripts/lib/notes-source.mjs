@@ -199,24 +199,34 @@ export function frontmatterDate(fields) {
   return normalizeNoteDate(fields?.date || fields?.created || "");
 }
 
+export function frontmatterModified(fields) {
+  return normalizeNoteDate(fields?.modified || fields?.updated || "");
+}
+
 /**
- * Pin the creation date in YAML front matter without changing the note body.
- * An existing date always wins, so edits and rebuilds never replace it with
- * the modification time.
+ * Pin creation (`date`) and last modification (`modified`) dates in YAML front
+ * matter without changing the note body. An existing creation date always wins,
+ * so edits and rebuilds never replace it with the modification time.
  */
-export function withFrontmatterDate(raw, fallbackDate) {
+export function withNoteDates(raw, { created = "", modified = "", preferCreated = false } = {}) {
   const text = String(raw || "").replace(/^\uFEFF/, "");
-  const date = normalizeNoteDate(fallbackDate) || isoDate(Date.now());
+  const today = isoDate(Date.now()) || "1970-01-01";
   const { fields, body, frontmatter } = parseFrontmatter(text);
-  if (frontmatterDate(fields)) return text;
-  if (!frontmatter) return `---\ndate: ${date}\n---\n\n${text}`;
-  const lines = frontmatter.split(/\r?\n/);
+  const proposedDate = normalizeNoteDate(created);
+  const date = (preferCreated && proposedDate) || frontmatterDate(fields) || proposedDate || today;
+  const proposedModified = normalizeNoteDate(modified) || frontmatterModified(fields) || normalizeNoteDate(created) || today;
+  const updated = proposedModified < date ? date : proposedModified;
+  const lines = frontmatter ? frontmatter.split(/\r?\n/) : ["---", "---", ""];
   const closeIndex = lines.findIndex((line, i) => i > 0 && /^---\s*$/.test(line));
-  if (closeIndex > 0) {
-    lines.splice(closeIndex, 0, `date: ${date}`);
-    return `${lines.join("\n")}${body}`;
-  }
-  return `---\ndate: ${date}\n---\n\n${body}`;
+  const end = closeIndex > 0 ? closeIndex : lines.length - 1;
+  const head = lines.slice(1, end)
+    .filter((line) => !/^\s*(date|created|modified|updated)\s*:/i.test(line));
+  const out = ["---", `date: ${date}`, `modified: ${updated}`, ...head, "---", ""];
+  return `${out.join("\n")}${frontmatter ? "" : "\n"}${body}`;
+}
+
+export function withFrontmatterDate(raw, fallbackDate) {
+  return withNoteDates(raw, { created: fallbackDate });
 }
 
 export function sectionOf(relative) {
@@ -240,6 +250,10 @@ export function parseNote(file, notesRoot = NOTES_RU_DIR) {
   // A date pinned in YAML front matter wins so edits/rebuilds keep the original
   // creation date; fall back to birthtime/mtime only for legacy notes.
   const date = frontmatterDate(fields) || isoDate(stat.birthtimeMs) || isoDate(stat.mtimeMs) || "1970-01-01";
+  const fileModified = isoDate(stat.mtimeMs) || date;
+  const fmModified = frontmatterModified(fields);
+  let modified = fmModified && fmModified >= date ? fmModified : fileModified;
+  if (modified < date) modified = date;
   const firstHeading = /^#\s+(.+)$/m.exec(withoutFrontmatter);
   const title = (firstHeading?.[1] || path.basename(file, ".md")).trim();
   const body = firstHeading ? withoutFrontmatter.replace(/^#\s+.+\n?/m, "") : withoutFrontmatter;
@@ -251,6 +265,7 @@ export function parseNote(file, notesRoot = NOTES_RU_DIR) {
     title,
     slug,
     date,
+    modified,
     fields,
     relative,
     section,

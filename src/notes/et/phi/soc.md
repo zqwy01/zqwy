@@ -1,3 +1,8 @@
+---
+date: 2026-11-27
+modified: 2026-12-23
+---
+
 Sotsialiseerimine ei ole sama mis suhtlemisoskus.
 Termin „sotsialiseerimine" pärineb tsiviilõigusest ja poliitilisest protsessist.
 

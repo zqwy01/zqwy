@@ -1,3 +1,8 @@
+---
+date: 2026-11-27
+modified: 2026-12-23
+---
+
 Et pilt oleks aus.
 
 Onkoloogia kaotas oma sihtotstarbelise rahastuse. 140 miljardit rubla aastas, mis olid seadusega määratud vähiravile, kadusid eelarvest — asendati 3,9 miljardiga varustuse jaoks. Rahastuse asendamine OMS-i (kohustuslik tervisekindlustus) kaudu on tervishoiuministeeriumi lubadus ilma mehhanismita, mis tagaks raha jõudmise vähihaigeteni. Eraldi eelarverida andis sellise garantii; üldine kassa seda ei anna.

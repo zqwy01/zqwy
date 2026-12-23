@@ -1,3 +1,8 @@
+---
+date: 2026-11-27
+modified: 2026-12-23
+---
+
 # Sound as Text
 
 ## In this particular phrase, that is indeed the case. However, my definition is more low-level, since it includes elements of the non-linguistic, specifically the sonic — let's call it phonetic — part. Although, in truth, phonetics does not consider the entire aspect of sound as a level of pre-language, which is likewise an information-rich object.

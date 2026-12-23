@@ -1,3 +1,8 @@
+---
+date: 2026-12-07
+modified: 2026-12-07
+---
+
 Delta Chat ist ein Messenger, der auf normaler E-Mail aufbaut und Nachrichten in Chats verwandelt. Sein größter Vorteil: Zur Registrierung ist keine Telefonnummer nötig, und die Unterhaltungen sind Ende-zu-Ende-verschlüsselt.
 
 Hier ist eine Schritt-für-Schritt-Anleitung zur Installation und Einrichtung von Delta Chat.

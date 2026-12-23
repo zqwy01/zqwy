@@ -1,3 +1,8 @@
+---
+date: 2026-11-27
+modified: 2026-12-23
+---
+
 # List of Musical Effects
 
 Here is a structured list of the main musical effects, grouped by purpose. This overview covers both traditional studio processors and creative sound-design tools.

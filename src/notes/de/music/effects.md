@@ -1,3 +1,8 @@
+---
+date: 2026-11-27
+modified: 2026-12-23
+---
+
 # Liste der Musik-Effekte
 
 Hier ist eine strukturierte Liste der wichtigsten Musikeffekte, gruppiert nach ihrer Funktion. Sie umfasst sowohl klassische Studio-Prozessoren als auch kreative Werkzeuge des Sound-Designs.

@@ -1,3 +1,8 @@
+---
+date: 2026-11-27
+modified: 2026-12-23
+---
+
 Damit das Bild ehrlich ist.
 
 Der Onkologie sind die zweckgebundenen Mittel entzogen worden. Die 140 Mrd. Rubel pro Jahr, die gesetzlich für die Krebsversorgung festgelegt waren, sind aus dem Haushalt verschwunden – stattdessen 3,9 Mrd. für Ausrüstung. Der Ausgleich über OMS (Pflichtkrankenversicherung) ist ein Versprechen des Gesundheitsministeriums ohne einen Mechanismus, der garantieren würde, dass das Geld tatsächlich bei Onkologiepatienten ankommt. Eine zweckgebundene Haushaltslinie bot diese Garantie; der allgemeine Topf nicht.

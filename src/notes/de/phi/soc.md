@@ -1,3 +1,8 @@
+---
+date: 2026-11-27
+modified: 2026-12-23
+---
+
 Sozialisation ist nicht dasselbe wie Kommunikationsfähigkeit.
 Der Begriff „Sozialisation“ stammt aus dem zivilrechtlichen und politischen Prozess.
 

@@ -1,3 +1,8 @@
+---
+date: 2026-12-23
+modified: 2026-12-23
+---
+
 Esteetika: indie folk
 Kuula: Leonard Cohen
 Loe: Tuulest viidud

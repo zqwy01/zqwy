@@ -261,22 +261,27 @@ const allI18n = {
   ru: {
     notesPageTitle: "zqwy — заметки", notesPageDesc: "Заметки zqwy в формате markdown",
     notesDictionaryLink: "словарь", notesGraphLink: "граф", notesWordGraphLink: "граф слов",
+    noteUpdated: "обновлено",
   },
   en: {
     notesPageTitle: "zqwy — notes", notesPageDesc: "ZQWY notes in markdown",
     notesDictionaryLink: "Dictionary", notesGraphLink: "Graph", notesWordGraphLink: "Word graph",
+    noteUpdated: "updated",
   },
   et: {
     notesPageTitle: "zqwy — märkmed", notesPageDesc: "ZQWY märkmed markdown-vormingus",
     notesDictionaryLink: "Sõnastik", notesGraphLink: "Graaf", notesWordGraphLink: "Sõnagraaf",
+    noteUpdated: "uuendatud",
   },
   de: {
     notesPageTitle: "zqwy — Notizen", notesPageDesc: "ZQWY-Notizen im Markdown-Format",
     notesDictionaryLink: "Wörterbuch", notesGraphLink: "Graph", notesWordGraphLink: "Wortgraph",
+    noteUpdated: "aktualisiert",
   },
   myv: {
     notesPageTitle: "zqwy — сёрмадовкст", notesPageDesc: "zqwy-нень markdown сёрмадовкст",
     notesDictionaryLink: "Валкс", notesGraphLink: "граф", notesWordGraphLink: "Валтнэнь граф",
+    noteUpdated: "одолгавтозь",
   },
 };
 for (const note of notes) {
@@ -319,10 +324,13 @@ const treeHtml = notes.length
 
 const previewsHtml = orderedNotes.map((note) => {
   const preview = variantFor(note.variants, "en");
+  const modifiedHtml = note.modified > note.date
+    ? ` · <span class="note-preview-modified"><span data-i18n="noteUpdated">обновлено</span> <time datetime="${escapeHtml(note.modified)}">${escapeHtml(note.modified)}</time></span>`
+    : "";
   return `          <article class="note-preview" id="note-${escapeHtml(note.slug)}">
             <header class="note-preview-head">
               <p class="note-preview-section" data-i18n="noteSection.${escapeHtml(sectionKey(note.section))}">${escapeHtml(translatedSectionLabel(note.section, "en", translationIndex) || sectionLabel(note.section))}</p>
-              <p class="note-preview-date"><time datetime="${escapeHtml(note.date)}">${escapeHtml(note.date)}</time></p>
+              <p class="note-preview-date"><time datetime="${escapeHtml(note.date)}">${escapeHtml(note.date)}</time>${modifiedHtml}</p>
             </header>
             <h2 data-i18n="noteTitle.${escapeHtml(note.slug)}">${escapeHtml(preview.title || note.title)}</h2>
             <div class="note-i18n-body" data-i18n-html="noteBody.${escapeHtml(note.slug)}">

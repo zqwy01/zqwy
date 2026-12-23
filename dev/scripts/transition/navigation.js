@@ -63,11 +63,15 @@ export function install(P) {
       // Preserve the logo image element across swaps when it's the same asset.
       // Replacing it with a fresh <img> can cause a brief decode/paint flash
       // (visible when entering/leaving notes). Reusing the node keeps it shown.
+      // Pin the absolute resolved URL: `pushState` below changes document.baseURI,
+      // and the old node's relative `src` (./src/... on home, ../../../src/...
+      // on notes) would otherwise resolve against the new page and 404.
       const curLogo = current.querySelector(".menu-open-image");
       const nextLogo = next.querySelector(".menu-open-image");
       if (curLogo && nextLogo) {
         const nextSrc = new URL(nextLogo.getAttribute("src") || "", url.href).href;
         if (curLogo.src && nextSrc && curLogo.src === nextSrc) {
+          curLogo.src = nextSrc;
           nextLogo.replaceWith(curLogo);
         }
       }

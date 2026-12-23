@@ -1,3 +1,8 @@
+---
+date: 2026-11-27
+modified: 2026-12-23
+---
+
 To make the picture honest.
 
 Oncology has lost its earmarked funding. The 140 billion rubles a year that were legally assigned to cancer care have disappeared from the budget — replaced by 3.9 billion for equipment. Substituting funding through OMS (compulsory health insurance) is a promise by the Ministry of Health with no mechanism that would guarantee the money actually reaches cancer patients. A dedicated budget line provided such a guarantee; the general pot does not.

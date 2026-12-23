@@ -1,3 +1,8 @@
+---
+date: 2026-12-07
+modified: 2026-12-07
+---
+
 ### Ubuntu 26.10: Lohnt sich das Upgrade von LTS? Persönliche Erfahrungen und Fazit
 
 Das Erscheinen von Ubuntu 26.10 („Stonking Stingray") nur ein halbes Jahr nach dem LTS-Release 26.04 wirft zwangsläufig die Frage auf: Lohnt der Wechsel auf eine Zwischenversion? Ich habe sie im Arbeitsalltag getestet und teile gerne meine Erkenntnisse.

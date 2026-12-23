@@ -1,3 +1,8 @@
+---
+date: 2026-12-23
+modified: 2026-12-23
+---
+
 Ästhetik: Indie-Folk;
 Hören: Leonard Cohen;
 Lesen: Vom Winde verweht;

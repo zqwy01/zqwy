@@ -266,6 +266,7 @@ export function buildNoteGraph(notes, options = {}) {
         lang === "ru" ? categoryLabel : (note.sectionI18n?.[lang] || categoryLabel),
       ])),
       date: note.date || "",
+      modified: note.modified || note.date || "",
       chars: String(note.text || "").length,
       excerpt,
       excerptI18n: Object.fromEntries(["en", "et", "de", "myv", "ru"].map((lang) => [

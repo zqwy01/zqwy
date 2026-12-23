@@ -156,12 +156,12 @@ test("раздел новой заметки очищается от «..» и �
   assert.equal(normalizeSection("a\\b"), "a/b");
 });
 
-test("spec новой заметки совпадает со slug генератора и содержит дату создания", () => {
+test("spec новой заметки совпадает со slug генератора и содержит обе даты", () => {
   const spec = newNoteSpec({ section: "animals/birds", title: "Тестовая заметка", text: "**тело**" });
   assert.ok(spec);
   assert.equal(spec.relative, "animals/birds/тестовая-заметка.md");
   assert.equal(spec.slug, "animals-birds-тестовая-заметка");
-  assert.match(spec.content, /^---\ndate: \d{4}-\d{2}-\d{2}\n---\n\n# Тестовая заметка\n\n\*\*тело\*\*\n$/);
+  assert.match(spec.content, /^---\ndate: \d{4}-\d{2}-\d{2}\nmodified: \d{4}-\d{2}-\d{2}\n---\n\n# Тестовая заметка\n\n\*\*тело\*\*\n$/);
   assert.equal(newNoteSpec({ title: "   " }), null);
 });
 
@@ -429,7 +429,7 @@ test("HTTP: успешная запись возвращает общий ста
   assert.deepEqual(calls, ["update"]);
 });
 
-test("HTTP: правка заметки сохраняет дату создания из front matter", async (t) => {
+test("HTTP: правка заметки сохраняет date и обновляет modified", async (t) => {
   const entry = noteIndexEntries()[0];
   const { server, port } = await startTestServer(WRITE_CONFIG, {
     rebuildManager: { async request() { return { ok: true, status: "published" }; } },
@@ -438,6 +438,7 @@ test("HTTP: правка заметки сохраняет дату создан
 
   const original = fs.readFileSync(entry.file, "utf8");
   t.after(() => fs.writeFileSync(entry.file, original));
+  const today = new Date().toISOString().slice(0, 10);
   const edited = `# ${entry.title}\n\nПравка без front matter\n`;
   const response = await postJson(port, "/__dev/api/note", {
     body: { slug: entry.slug, relative: entry.relative, lang: "ru", text: edited },
@@ -445,8 +446,14 @@ test("HTTP: правка заметки сохраняет дату создан
   });
   assert.equal(response.status, 200);
   const saved = fs.readFileSync(entry.file, "utf8");
-  assert.match(saved, new RegExp(`^---\\ndate: ${entry.date}\\n---\\n`));
+  assert.match(saved, new RegExp(`^---\\ndate: ${entry.date}\\nmodified: ${today}\\n---\\n`));
   assert.ok(saved.includes("Правка без front matter"));
+
+  const loaded = await fetch(`http://127.0.0.1:${port}/__dev/api/note?slug=${encodeURIComponent(entry.slug)}&lang=ru`);
+  assert.equal(loaded.status, 200);
+  const note = await loaded.json();
+  assert.equal(note.date, entry.date);
+  assert.equal(note.modified, today);
 });
 
 test("HTTP: падение пересборки возвращает сохранение и понятную ошибку", async (t) => {

@@ -1,3 +1,8 @@
+---
+date: 2026-12-07
+modified: 2026-12-07
+---
+
 Delta Chat is a messenger that runs on top of ordinary email, turning messages into chats. Its main advantage is that no phone number is needed to sign up, and conversations are protected by end-to-end encryption.
 
 Here is a step-by-step guide to installing and setting up Delta Chat.

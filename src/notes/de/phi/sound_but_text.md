@@ -1,3 +1,8 @@
+---
+date: 2026-11-27
+modified: 2026-12-23
+---
+
 # Klang als Text
 
 ## In genau dieser Formulierung stimmt das tatsächlich. Meine Definition ist jedoch niedrigschwelliger, denn sie schließt Elemente des nicht-linguistischen, sondern des klanglichen – sagen wir: phonetischen – Anteils ein. Obwohl die Phonetik wiederum nicht den gesamten Aspekt des Klangs als eine Ebene des Vor-Sprachlichen betrachtet, die ebenfalls ein informationstragendes Objekt ist.

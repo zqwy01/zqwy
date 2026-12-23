@@ -1,3 +1,8 @@
+---
+date: 2026-11-27
+modified: 2026-12-23
+---
+
 Privatiseerimine on see, kui eraettevõtted varastavad konkreetsete inimeste saavutusi, mis on riigi omandis.
 
 Natsionaliseerimine on see, kui riik varastab konkreetsete inimeste saavutusi, mis on eraettevõtte omandis.

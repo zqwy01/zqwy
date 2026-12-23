@@ -1,3 +1,8 @@
+---
+date: 2026-11-24
+modified: 2026-12-23
+---
+
 # Quelle: [entfernt].
 
 date: 2026-11-24

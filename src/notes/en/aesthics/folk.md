@@ -1,3 +1,8 @@
+---
+date: 2026-12-23
+modified: 2026-12-23
+---
+
 Aesthetics: Indie Folk;
 Listen to: Leonard Cohen;
 Read: Gone with the Wind;

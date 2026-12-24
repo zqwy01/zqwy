@@ -2,6 +2,17 @@
 
 set -Eeuo pipefail
 
+# Vercel CI открывает stdout в неблокируемом режиме. При большом потоке
+# логов (например, статистика минификации тысяч страниц) встроенные
+# echo/printf получают EAGAIN и при set -e прерывают сборку. Возвращаем
+# fd 1 в блокирующий режим: запись подождёт читателя вместо ошибки.
+if command -v python3 >/dev/null 2>&1; then
+    python3 -c 'import fcntl, os
+flags = fcntl.fcntl(1, fcntl.F_GETFL)
+if flags & os.O_NONBLOCK:
+    fcntl.fcntl(1, fcntl.F_SETFL, flags & ~os.O_NONBLOCK)' 2>/dev/null || true
+fi
+
 # Директория, в которой находится этот скрипт
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -295,8 +306,8 @@ done
 # PWA-слой создаётся после минификации: service worker со списком precache
 # и registration-теги в HTML (иначе минификатор может изменить разметку).
 if [[ -f "$PROJECT_DIR/scripts/build_pwa.mjs" ]]; then
-    echo
-    echo "Генерация PWA-слоя..."
+    echo || true
+    echo "Генерация PWA-слоя..." || true
     node "$PROJECT_DIR/scripts/build_pwa.mjs"
 fi
 

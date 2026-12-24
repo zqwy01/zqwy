@@ -48,9 +48,11 @@ test('note-preview full-screen button opens the note and links to the editor', a
   const toggle = editor.locator('[data-ze-action="fullscreen"]');
   await toggle.click();
   await expect(editor).toHaveClass(/is-fullscreen/);
+  await expect(editor).toHaveAttribute('data-ze-reveal', 'expand');
   await expectFullViewport(editor);
   await toggle.click();
   await expect(editor).not.toHaveClass(/is-fullscreen/);
+  await expect(editor).not.toHaveAttribute('data-ze-reveal');
 
   await page.keyboard.press('Escape');
   await expect(page.locator('.ze-dialog')).toHaveCount(0);

@@ -132,22 +132,76 @@ function noteSource(slug) {
   };
 }
 
-const state = { backdrop: null, slug: "" };
+const FULL_CLIP = "inset(0px 0px 0px 0px round 0px)";
+const FALLBACK_CLIP = "inset(40% 40% 40% 40% round 12px)";
+const EXPAND_MS = 340;
+const COLLAPSE_MS = 230;
 
-function lockScroll(locked) {
+function reducedMotion() {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+}
+
+function animate(el, keyframes, options) {
+  if (reducedMotion() || typeof el?.animate !== "function") return null;
+  try { return el.animate(keyframes, options); } catch { return null; }
+}
+
+function insetFromRect(rect) {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const left = Math.max(0, Math.min(vw, Math.floor(rect.left) - 6));
+  const top = Math.max(0, Math.min(vh, Math.floor(rect.top) - 6));
+  const right = Math.max(0, Math.min(vw - left, Math.ceil(vw - rect.right) - 6));
+  const bottom = Math.max(0, Math.min(vh - top, Math.ceil(vh - rect.bottom) - 6));
+  return `inset(${top}px ${right}px ${bottom}px ${left}px round 12px)`;
+}
+
+function originInset(origin, fallback) {
+  if (origin?.isConnected) {
+    const rect = origin.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0 && rect.bottom > 0 &&
+        rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth) {
+      return insetFromRect(rect);
+    }
+  }
+  return fallback || FALLBACK_CLIP;
+}
+
+const state = { backdrop: null, slug: "", origin: null, originInset: "" };
+
+function setScrollLock(locked) {
   document.documentElement.classList.toggle("ze-overlay-open", locked);
   document.body.classList.toggle("ze-overlay-open", locked);
 }
 
 function closeFullscreenNote() {
-  if (!state.backdrop) return;
-  state.backdrop.remove();
+  const backdrop = state.backdrop;
+  if (!backdrop) return;
   state.backdrop = null;
   state.slug = "";
-  lockScroll(false);
+  const dialog = backdrop.querySelector(".ze-view-dialog");
+  const targetClip = originInset(state.origin, state.originInset);
+  state.origin = null;
+  state.originInset = "";
+  backdrop.style.pointerEvents = "none";
+
+  const finish = () => {
+    backdrop.remove();
+    // A dev editor may have opened from the READ overlay; keep the lock if another dialog remains.
+    if (!document.querySelector(".ze-backdrop, .ze-dialog")) setScrollLock(false);
+  };
+  const fade = animate(backdrop, [{ opacity: 1 }, { opacity: 0 }],
+    { duration: COLLAPSE_MS, easing: "ease-in", fill: "forwards" });
+  const clip = animate(dialog, [{ clipPath: FULL_CLIP }, { clipPath: targetClip }],
+    { duration: COLLAPSE_MS, easing: "cubic-bezier(.4, 0, .8, 1)", fill: "forwards" });
+  if (fade || clip) backdrop.dataset.zqwyReveal = "collapse";
+  const pending = [fade, clip].filter(Boolean).map((anim) => anim.finished);
+
+  if (!pending.length) { finish(); return; }
+  Promise.allSettled(pending).then(finish);
 }
 
-function openFullscreenNote(slug) {
+function openFullscreenNote(slug, origin = null) {
   if (state.backdrop || !slug) return;
   const note = noteSource(slug);
   if (!note) return;
@@ -193,7 +247,21 @@ function openFullscreenNote(slug) {
 
   state.backdrop = backdrop;
   state.slug = slug;
-  lockScroll(true);
+  state.origin = origin;
+  state.originInset = originInset(origin);
+  setScrollLock(true);
+
+  // Reveal from the clicked button to the full viewport. clip-path keeps the
+  // dialog's layout box already full-screen, so scrolling and hit-testing stay exact.
+  const clip = animate(dialog,
+    [{ clipPath: state.originInset }, { clipPath: FULL_CLIP }],
+    { duration: EXPAND_MS, easing: "cubic-bezier(.22, .85, .2, 1)", fill: "backwards" });
+  if (clip) backdrop.dataset.zqwyReveal = "expand";
+  animate(backdrop, [{ opacity: 0 }, { opacity: 1 }],
+    { duration: Math.round(EXPAND_MS * 0.7), easing: "ease-out", fill: "backwards" });
+  animate(body, [{ opacity: 0 }, { opacity: 1 }],
+    { duration: Math.round(EXPAND_MS * 0.6), delay: 80, easing: "ease-out", fill: "backwards" });
+
   backdrop.addEventListener("mousedown", (event) => {
     if (event.target === backdrop) closeFullscreenNote();
   });
@@ -207,7 +275,7 @@ document.addEventListener("click", (event) => {
   if (button && !button.closest(".ze-dialog")) {
     event.preventDefault();
     event.stopPropagation();
-    openFullscreenNote(button.dataset.zqwySlug || "");
+    openFullscreenNote(button.dataset.zqwySlug || "", button);
     return;
   }
   if (!state.backdrop) return;

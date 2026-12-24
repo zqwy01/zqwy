@@ -79,3 +79,30 @@ test('full-screen reading also opens from a note page and closes with the close 
   await expect(view).toHaveCount(0);
   await expect(page.locator('html')).not.toHaveClass(/ze-overlay-open/);
 });
+
+test('full-screen reading expands from the button and honours reduced motion', async ({ page }) => {
+  await page.goto('./modules/wiki/zqwy/');
+  const preview = page.locator('.note-preview[id="note-it-osi-application-software-note-editor-zqwy-structure"]');
+  await expect(preview).toBeVisible({ timeout: 15000 });
+  const button = preview.locator('button[data-zqwy-action="fullscreen"]');
+  await button.click();
+
+  const backdrop = page.locator('.ze-view-backdrop');
+  await expect(backdrop).toHaveAttribute('data-zqwy-reveal', 'expand');
+  const clips = await page.evaluate(() => document.querySelector('.ze-view-dialog')
+    .getAnimations()
+    .flatMap((anim) => anim.effect.getKeyframes().map((frame) => frame.clipPath).filter(Boolean)));
+  expect(clips.some((clip) => clip.startsWith('inset('))).toBe(true);
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ze-view-dialog')).toHaveCount(0);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await button.click();
+  const view = page.locator('.ze-view-dialog');
+  await expect(view).toBeVisible();
+  await expect(backdrop).not.toHaveAttribute('data-zqwy-reveal');
+  await expectFullViewport(view);
+  await page.keyboard.press('Escape');
+  await expect(view).toHaveCount(0);
+});

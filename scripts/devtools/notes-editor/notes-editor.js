@@ -239,7 +239,7 @@ const NOTE_ACTIONS = [
 const state = {
   dialog: null, textarea: null, preview: null, status: null, saveButton: null,
   undoButton: null, redoButton: null, titleInput: null, sectionInput: null,
-  fullscreen: false,
+  fullscreen: false, toggleAnim: null,
   mode: "edit",
   slug: "", relative: "", lang: "ru", original: "", saving: false,
   history: [], hIndex: -1, previewTimer: 0, previewSeq: 0,
@@ -354,23 +354,93 @@ async function renderMarkdown(text) {
   }
 }
 
+const FULL_CLIP = "inset(0px 0px 0px 0px round 0px)";
+const TOGGLE_MS = 280;
+
+function reducedMotion() {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+}
+
+function animateClip(el, keyframes, options) {
+  if (reducedMotion() || typeof el?.animate !== "function") return null;
+  try { return el.animate(keyframes, options); } catch { return null; }
+}
+
+function insetFromRect(rect) {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const left = Math.max(0, Math.min(vw, Math.floor(rect.left) - 6));
+  const top = Math.max(0, Math.min(vh, Math.floor(rect.top) - 6));
+  const right = Math.max(0, Math.min(vw - left, Math.ceil(vw - rect.right) - 6));
+  const bottom = Math.max(0, Math.min(vh - top, Math.ceil(vh - rect.bottom) - 6));
+  return `inset(${top}px ${right}px ${bottom}px ${left}px round 12px)`;
+}
+
+function updateFullscreenButton(fullscreen) {
+  const button = state.dialog?.querySelector('[data-ze-action="fullscreen"]');
+  if (!button) return;
+  button.setAttribute("aria-pressed", String(fullscreen));
+  button.textContent = fullscreen ? "⤡" : "⛶";
+  button.title = tr(fullscreen ? "exitFullscreen" : "enterFullscreen");
+}
+
 function syncOverlayLock() {
-  const locked = !!state.dialog;
+  const locked = !!state.dialog || !!document.querySelector(".ze-backdrop, .ze-dialog");
   document.documentElement.classList.toggle("ze-overlay-open", locked);
   document.body.classList.toggle("ze-overlay-open", locked);
 }
 
-function toggleFullscreen() {
-  if (!state.dialog) return;
-  state.fullscreen = !state.fullscreen;
-  state.dialog.classList.toggle("is-fullscreen", state.fullscreen);
-  state.dialog.querySelector(".ze-dialog")?.classList.toggle("is-fullscreen", state.fullscreen);
-  const button = state.dialog.querySelector('[data-ze-action="fullscreen"]');
-  if (button) {
-    button.setAttribute("aria-pressed", String(state.fullscreen));
-    button.textContent = state.fullscreen ? "⤡" : "⛶";
-    button.title = tr(state.fullscreen ? "exitFullscreen" : "enterFullscreen");
+async function toggleFullscreen() {
+  const backdrop = state.dialog;
+  if (!backdrop) return;
+  const dialog = backdrop.querySelector(".ze-dialog");
+  state.toggleAnim?.cancel();
+  state.toggleAnim = null;
+  const expanding = !state.fullscreen;
+  const before = dialog?.getBoundingClientRect();
+
+  if (expanding) {
+    backdrop.classList.add("is-fullscreen");
+    dialog?.classList.add("is-fullscreen");
+    state.fullscreen = true;
+    updateFullscreenButton(true);
+    // Reveal from the previous dialog rect; boundingBox is already full viewport.
+    if (dialog && before) {
+      state.toggleAnim = animateClip(dialog,
+        [{ clipPath: insetFromRect(before) }, { clipPath: FULL_CLIP }],
+        { duration: TOGGLE_MS, easing: "cubic-bezier(.22, .85, .2, 1)", fill: "backwards" });
+      if (state.toggleAnim) dialog.dataset.zeReveal = "expand";
+    }
+    return;
   }
+
+  // Collapse: measure the compact target rect without painting it, then clip down to it.
+  let targetClip = "";
+  if (dialog) {
+    backdrop.classList.remove("is-fullscreen");
+    dialog.classList.remove("is-fullscreen");
+    const after = dialog.getBoundingClientRect();
+    backdrop.classList.add("is-fullscreen");
+    dialog.classList.add("is-fullscreen");
+    targetClip = insetFromRect(after);
+  }
+  state.fullscreen = false;
+  updateFullscreenButton(false);
+  const applyCollapsed = () => {
+    backdrop.classList.remove("is-fullscreen");
+    dialog?.classList.remove("is-fullscreen");
+    delete dialog?.dataset.zeReveal;
+    state.toggleAnim = null;
+  };
+  if (!dialog || !targetClip || reducedMotion()) { applyCollapsed(); return; }
+  const anim = animateClip(dialog,
+    [{ clipPath: FULL_CLIP }, { clipPath: targetClip }],
+    { duration: Math.round(TOGGLE_MS * 0.85), easing: "cubic-bezier(.4, 0, .8, 1)", fill: "forwards" });
+  if (!anim) { applyCollapsed(); return; }
+  dialog.dataset.zeReveal = "collapse";
+  state.toggleAnim = anim;
+  try { await anim.finished; } catch { /* superseded by a newer toggle */ }
+  if (state.toggleAnim === anim) applyCollapsed();
 }
 
 function toolbarHtml() {
@@ -523,6 +593,8 @@ function closeEditor(force = false) {
   if (!state.dialog) return;
   if (!force && isDirty() && !window.confirm(tr("discard"))) return;
   window.clearTimeout(state.previewTimer);
+  state.toggleAnim?.cancel();
+  state.toggleAnim = null;
   state.dialog.remove();
   state.dialog = null;
   state.textarea = null;

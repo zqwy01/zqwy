@@ -13,6 +13,7 @@ async function expectFullViewport(locator) {
 
 test('note-preview full-screen button opens the note and links to the editor', async ({ page }) => {
   await page.goto('./modules/wiki/zqwy/');
+  await page.evaluate(() => window.scrollTo(0, 0));
   const preview = page.locator('.note-preview[id="note-animals-spider"]');
   await expect(preview).toBeVisible({ timeout: 15000 });
 
@@ -24,6 +25,18 @@ test('note-preview full-screen button opens the note and links to the editor', a
   await expect(view).toBeVisible();
   await expectFullViewport(view);
   await expect(view.locator('.ze-view-body')).toContainText('ползают ли паучки');
+
+  // The sticky logo/search row must never pop above the full-screen note.
+  await expect(page.locator('body')).toHaveClass(/ze-overlay-open/);
+  const menuOnTop = await page.evaluate(() => {
+    const menu = document.querySelector('#menuButtonContainer');
+    if (!menu) return false;
+    const rect = menu.getBoundingClientRect();
+    if (rect.bottom <= 0 || rect.top >= window.innerHeight) return false;
+    const top = document.elementsFromPoint(Math.round(rect.left + rect.width / 2), Math.round(rect.top + rect.height / 2));
+    return top.includes(menu) || top.some((el) => menu.contains(el));
+  });
+  expect(menuOnTop).toBe(false);
 
   // Full-screen reading opens the markdown editor for the same note.
   await view.locator('[data-zv-action="edit"]').click();
@@ -41,6 +54,7 @@ test('note-preview full-screen button opens the note and links to the editor', a
 
   await page.keyboard.press('Escape');
   await expect(page.locator('.ze-dialog')).toHaveCount(0);
+  await expect(page.locator('body')).not.toHaveClass(/ze-overlay-open/);
 });
 
 test('Escape closes the full-screen note view', async ({ page }) => {

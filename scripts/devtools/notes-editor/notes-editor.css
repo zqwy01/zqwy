@@ -45,16 +45,19 @@
 .note-create-button,
 .note-fullscreen-button { border-style: solid; }
 
+/* Above the sticky logo/search row (z-index 1000000), site menu (999999),
+   search suggestions (1000002) and theme wash (1000009) in dev/styles/base.css. */
 .ze-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 10000;
+  z-index: 1000010;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 18px;
   background: rgba(0, 0, 0, .68);
 }
+body.ze-overlay-open { overflow: hidden; }
 .ze-backdrop.is-fullscreen,
 .ze-view-backdrop { padding: 0; }
 .ze-dialog {
@@ -92,6 +95,17 @@
   font-size: var(--fs-base, 15px);
 }
 .ze-view-body > :first-child { margin-top: 0; }
+.ze-view-meta {
+  margin: 0 0 18px;
+  color: var(--muted, #9aa0aa);
+  font-size: var(--fs-xs, 12px);
+  font-variant-numeric: tabular-nums;
+}
+.ze-view-body h1,
+.ze-view-body h2,
+.ze-view-body h3 { line-height: 1.25; }
+.ze-view-body table { max-width: 100%; border-collapse: collapse; }
+.ze-view-body img { max-width: 100%; height: auto; }
 .ze-header,
 .ze-footer {
   display: flex;
@@ -271,7 +285,7 @@
   position: fixed;
   right: 18px;
   bottom: 18px;
-  z-index: 10001;
+  z-index: 1000011;
   max-width: min(420px, calc(100% - 36px));
   padding: 10px 14px;
   border: 1px solid var(--accent, #6ea8fe);

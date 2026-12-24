@@ -355,22 +355,31 @@ async function renderMarkdown(text) {
   }
 }
 
+function syncOverlayLock() {
+  document.body.classList.toggle("ze-overlay-open", !!(state.dialog || state.viewDialog));
+}
+
 async function openFullscreenNote(slug) {
   if (state.dialog || state.viewDialog || !slug) return;
   let data;
   try { data = await fetchNote(slug); }
   catch (error) { window.alert(`${tr("loadError")}: ${error?.message || error}`); return; }
   const html = await renderMarkdown(data.text);
+  const dates = [data.date, data.modified && data.modified !== data.date ? data.modified : ""].filter(Boolean);
   const backdrop = document.createElement("div");
   backdrop.className = "ze-backdrop ze-view-backdrop";
   backdrop.innerHTML = `
     <section class="ze-dialog ze-view-dialog" role="dialog" aria-modal="true" aria-label="${esc(data.title || slug)}">
       ${dialogHeader(data.title || slug, data.path || data.relative || slug, true)}
-      <div class="ze-view-body note-i18n-body">${html}</div>
+      <div class="ze-view-body note-i18n-body">
+        ${dates.length ? `<p class="ze-view-meta">${esc(dates.join(" · "))}</p>` : ""}
+        ${html}
+      </div>
     </section>`;
   document.body.appendChild(backdrop);
   state.viewDialog = backdrop;
   state.viewSlug = data.slug || slug;
+  syncOverlayLock();
   backdrop.addEventListener("mousedown", (event) => {
     if (event.target === backdrop) closeFullscreenNote();
   });
@@ -382,6 +391,7 @@ function closeFullscreenNote() {
   state.viewDialog.remove();
   state.viewDialog = null;
   state.viewSlug = "";
+  syncOverlayLock();
 }
 
 function toggleFullscreen() {
@@ -440,6 +450,7 @@ function dialogPanes() {
 function attachDialog(backdrop) {
   document.body.appendChild(backdrop);
   state.dialog = backdrop;
+  syncOverlayLock();
   state.textarea = backdrop.querySelector(".ze-textarea");
   state.preview = backdrop.querySelector(".ze-preview");
   state.status = backdrop.querySelector(".ze-status");
@@ -567,6 +578,7 @@ function closeEditor(force = false) {
   state.mode = "edit";
   state.saving = false;
   state.fullscreen = false;
+  syncOverlayLock();
   scanPage();
 }
 

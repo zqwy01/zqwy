@@ -230,7 +230,6 @@ const TOOLBAR = [
 ];
 
 const NOTE_ACTIONS = [
-  { name: "fullscreen", glyph: "⛶", title: "fullscreenTitle", label: "fullscreen" },
   { name: "edit", glyph: "✎", title: "editTitle", label: "edit" },
   { name: "copy", glyph: "⧉", title: "copyTitle", label: "copy" },
   { name: "download", glyph: "↓", title: "downloadTitle", label: "download" },
@@ -240,7 +239,7 @@ const NOTE_ACTIONS = [
 const state = {
   dialog: null, textarea: null, preview: null, status: null, saveButton: null,
   undoButton: null, redoButton: null, titleInput: null, sectionInput: null,
-  viewDialog: null, viewSlug: "", fullscreen: false,
+  fullscreen: false,
   mode: "edit",
   slug: "", relative: "", lang: "ru", original: "", saving: false,
   history: [], hIndex: -1, previewTimer: 0, previewSeq: 0,
@@ -286,7 +285,7 @@ function makeCreateButton() {
 }
 
 function scanPage() {
-  if (state.dialog || state.viewDialog) return;
+  if (state.dialog) return;
   const content = document.querySelector(".page-content") || document;
 
   // общая кнопка создания — и на главной, и на странице заметки.
@@ -334,7 +333,7 @@ function fetchNote(slug) {
 }
 
 async function openEditor(slug) {
-  if (state.dialog || state.viewDialog || !slug) return;
+  if (state.dialog || !slug) return;
   let data;
   try { data = await fetchNote(slug); }
   catch (error) { window.alert(`${tr("loadError")}: ${error?.message || error}`); return; }
@@ -356,44 +355,9 @@ async function renderMarkdown(text) {
 }
 
 function syncOverlayLock() {
-  const locked = !!(state.dialog || state.viewDialog);
+  const locked = !!state.dialog;
   document.documentElement.classList.toggle("ze-overlay-open", locked);
   document.body.classList.toggle("ze-overlay-open", locked);
-}
-
-async function openFullscreenNote(slug) {
-  if (state.dialog || state.viewDialog || !slug) return;
-  let data;
-  try { data = await fetchNote(slug); }
-  catch (error) { window.alert(`${tr("loadError")}: ${error?.message || error}`); return; }
-  const html = await renderMarkdown(data.text);
-  const dates = [data.date, data.modified && data.modified !== data.date ? data.modified : ""].filter(Boolean);
-  const backdrop = document.createElement("div");
-  backdrop.className = "ze-backdrop ze-view-backdrop";
-  backdrop.innerHTML = `
-    <section class="ze-dialog ze-view-dialog" role="dialog" aria-modal="true" aria-label="${esc(data.title || slug)}">
-      ${dialogHeader(data.title || slug, data.path || data.relative || slug, true)}
-      <div class="ze-view-body note-i18n-body">
-        ${dates.length ? `<p class="ze-view-meta">${esc(dates.join(" · "))}</p>` : ""}
-        ${html}
-      </div>
-    </section>`;
-  document.body.appendChild(backdrop);
-  state.viewDialog = backdrop;
-  state.viewSlug = data.slug || slug;
-  syncOverlayLock();
-  backdrop.addEventListener("mousedown", (event) => {
-    if (event.target === backdrop) closeFullscreenNote();
-  });
-  backdrop.querySelector('[data-zv-action="close"]')?.focus({ preventScroll: true });
-}
-
-function closeFullscreenNote() {
-  if (!state.viewDialog) return;
-  state.viewDialog.remove();
-  state.viewDialog = null;
-  state.viewSlug = "";
-  syncOverlayLock();
 }
 
 function toggleFullscreen() {
@@ -416,21 +380,17 @@ function toolbarHtml() {
   }).join("");
 }
 
-function dialogHeader(title, path, view = false) {
-  const actions = view
-    ? `<button type="button" class="ze-tool" data-zv-action="edit" title="${esc(tr("editTitle"))}">✎</button>
-       <button type="button" class="ze-tool" data-zv-action="close" title="${esc(tr("close"))}">✕</button>`
-    : `<button type="button" class="ze-tool" data-ze-action="fullscreen" aria-pressed="false" title="${esc(tr("enterFullscreen"))}">⛶</button>
-       <button type="button" class="ze-tool" data-ze-action="close" title="${esc(tr("close"))}">✕</button>`;
+function dialogHeader(title, path) {
   return `
        <header class="ze-header">
          <div class="ze-title">
-           <span class="ze-badge">${view ? "READ" : "DEV"}</span>
+           <span class="ze-badge">DEV</span>
            <strong>${esc(title)}</strong>
            <span class="ze-path">${esc(path)}</span>
          </div>
          <span class="ze-spacer"></span>
-         ${actions}
+         <button type="button" class="ze-tool" data-ze-action="fullscreen" aria-pressed="false" title="${esc(tr("enterFullscreen"))}">⛶</button>
+         <button type="button" class="ze-tool" data-ze-action="close" title="${esc(tr("close"))}">✕</button>
        </header>`;
 }
 
@@ -872,24 +832,10 @@ function bindOnce() {
       const action = noteButton.dataset.zqwyAction;
       const slug = noteButton.dataset.zqwySlug;
       if (action === "create") void openCreateDialog();
-      else if (action === "fullscreen") void openFullscreenNote(slug);
       else if (action === "edit") void openEditor(slug);
       else if (action === "copy") void copyNote(slug);
       else if (action === "download") void downloadNote(slug);
       else if (action === "delete") void deleteNote(slug);
-      return;
-    }
-    const viewAction = target.closest("[data-zv-action]");
-    if (viewAction && state.viewDialog) {
-      event.preventDefault();
-      event.stopPropagation();
-      const action = viewAction.dataset.zvAction;
-      if (action === "close") closeFullscreenNote();
-      else if (action === "edit") {
-        const slug = state.viewSlug;
-        closeFullscreenNote();
-        void openEditor(slug);
-      }
       return;
     }
     const actionButton = target.closest("[data-ze-action]");
@@ -917,12 +863,6 @@ function bindOnce() {
   // Capture phase: menu.js registers its own document keydown handler earlier
   // and would otherwise steal Ctrl+F (and plain typing) from the editor.
   document.addEventListener("keydown", (event) => {
-    if (state.viewDialog && event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      closeFullscreenNote();
-      return;
-    }
     if (!state.dialog) return;
     const target = event.target;
     if (!(target instanceof Node) || !state.dialog.contains(target)) return;
@@ -946,9 +886,13 @@ function bindOnce() {
     }
   }, true);
 
+  // Кнопка «✎» в полноэкранном режиме чтения приходит из note-fullscreen.js.
+  document.addEventListener("zqwy:note-edit", (event) => {
+    void openEditor(event.detail?.slug || "");
+  });
+
   // SPA-навигация меняет .page-content, но не перезапускает модуль.
   window.addEventListener("zqwy:pagechange", () => {
-    closeFullscreenNote();
     if (!state.dialog) window.setTimeout(scanPage, 0);
   });
 

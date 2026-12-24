@@ -41,9 +41,11 @@ dev/modules/wiki/scripts/*
 !dev/modules/wiki/scripts/graph/
 !dev/modules/wiki/scripts/wiki-dictionary.js
 !dev/modules/wiki/scripts/obsidian.js
+!dev/modules/wiki/scripts/note-fullscreen.js
 !dev/modules/wiki/styles/
 dev/modules/wiki/styles/*
 !dev/modules/wiki/styles/graph.css
+!dev/modules/wiki/styles/note-fullscreen.css
 !dev/modules/wiki/styles/wiki-dictionary.css
 !dev/modules/wiki/styles/obsidian.css
 !dev/modules/wiki/styles/notes.css

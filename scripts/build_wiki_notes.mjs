@@ -79,6 +79,7 @@ function shell({ title, description, body, depth, isIndex = false, titleKey = ""
   <link rel="stylesheet" href="${base}styles/base.css">
   <link rel="stylesheet" href="${base}styles/home.css">
   <link rel="stylesheet" href="${base}modules/wiki/styles/notes.css">
+  <link rel="stylesheet" href="${base}modules/wiki/styles/note-fullscreen.css">
   <link rel="stylesheet" href="${base}modules/music/styles/player.css">
   <script>
     (function () {
@@ -135,6 +136,7 @@ ${body}
   </main>
   <script src="${base}scripts/transition.js" type="module"></script>
   <script src="${base}scripts/menu.js" type="module"></script>
+  <script src="${base}modules/wiki/scripts/note-fullscreen.js" type="module"></script>
   <script src="${base}modules/music/scripts/player.js" type="module"></script>
 </body>
 </html>

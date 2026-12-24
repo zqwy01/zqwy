@@ -1,6 +1,6 @@
 ---
 date: 2026-12-07
-modified: 2026-12-07
+modified: 2026-12-23
 ---
 
 Nobody feeds the poor fellow, but below it says: «He stands of his own free will»; 

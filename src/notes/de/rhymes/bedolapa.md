@@ -1,6 +1,6 @@
 ---
 date: 2026-12-07
-modified: 2026-12-07
+modified: 2026-12-23
 ---
 
 Man füttert den Armen nicht, doch unten steht: «Er steht aus eigenem Willen»; 

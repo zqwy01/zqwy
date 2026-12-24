@@ -1,6 +1,6 @@
 ---
 date: 2026-12-07
-modified: 2026-12-07
+modified: 2026-12-23
 ---
 
 ### Ubuntu 26.10: kas LTS-ilt tasub uuendada? Isiklik kogemus ja järeldused

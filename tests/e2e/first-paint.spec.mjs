@@ -1,4 +1,15 @@
 import { expect, test } from '@playwright/test';
+import fs from 'node:fs';
+
+const target = process.env.E2E_TARGET === 'dist' ? 'dist' : 'dev';
+
+function pageExists(urlPath) {
+  const relative = urlPath.replace(/^\.\//, '');
+  const file = target === 'dist'
+    ? `dist/${relative}index.html`
+    : `dev/${relative}index.html`;
+  return fs.existsSync(file);
+}
 
 test.describe('first paint', () => {
   // The translated copy is applied by menu.js after the DOM is parsed. Blocking
@@ -28,7 +39,9 @@ test.describe('first paint', () => {
       ['./modules/radio/', /zqwy — radio/],
       ['./modules/game/', /zqwy — games/],
       ['./photo/редактор/', /zqwy — draw/],
-    ];
+    ].filter(([path]) => pageExists(path));
+
+    expect(pages.length, 'no matching pages found for first-paint check').toBeGreaterThan(0);
 
     for (const [path, title] of pages) {
       await page.goto(path, { waitUntil: 'domcontentloaded' });

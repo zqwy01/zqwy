@@ -13,6 +13,7 @@ import {
   NOTE_LANG_DIRS,
   NOTES_DIR,
   frontmatterDate,
+  normalizeNoteDate,
   frontmatterModified,
   isoDate,
   isPrivateNote,
@@ -60,7 +61,7 @@ function canonicalDatesFor(file, notesDir = NOTES_DIR) {
  */
 export function syncNoteFileDates(file, {
   notesDir = NOTES_DIR,
-  now = isoDate(Date.now()) || "1970-01-01",
+  now,
   refreshModified = false,
 } = {}) {
   let stat;
@@ -73,11 +74,16 @@ export function syncNoteFileDates(file, {
     if (error?.code === "ENOENT") return null;
     throw error;
   }
+  const today = isoDate(Date.now()) || "1970-01-01";
+  // An explicitly supplied `now` overrides filesystem timestamps (e.g. in
+  // tests or deterministic rebuilds); otherwise real birthtime/mtime wins so
+  // legacy notes keep their original creation date.
+  const fixedNow = now ? normalizeNoteDate(now) : "";
   const { fields } = parseFrontmatter(raw);
   const canonical = canonicalDatesFor(file, notesDir);
-  const created = canonical?.date || isoDate(stat.birthtimeMs) || isoDate(stat.mtimeMs) || now;
+  const created = canonical?.date || fixedNow || isoDate(stat.birthtimeMs) || isoDate(stat.mtimeMs) || today;
   const date = canonical?.date || frontmatterDate(fields) || created;
-  const mtimeDate = isoDate(stat.mtimeMs) || now;
+  const mtimeDate = fixedNow || isoDate(stat.mtimeMs) || today;
   const proposedModified = refreshModified
     ? mtimeDate
     : (canonical?.modified || frontmatterModified(fields) || date);

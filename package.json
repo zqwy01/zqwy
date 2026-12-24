@@ -21,6 +21,8 @@
     "verify:docs": "node scripts/verify_docs.mjs",
     "payload": "node scripts/packaging/prepare_release_payload.mjs",
     "package:deb": "node scripts/packaging/package.mjs --target deb",
+    "package:rpm": "node scripts/packaging/package.mjs --target rpm",
+    "package:exe": "node scripts/packaging/package.mjs --target exe",
     "serve:dev": "node scripts/dev-server.mjs",
     "serve:dev:static": "python3 -m http.server 8080",
     "serve:dist": "python3 -m http.server 8080 --directory dist",

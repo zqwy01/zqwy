@@ -87,8 +87,11 @@ PWA и упаковки под платформы хранится в
   dev-режим с редактором или статический `dist/` (подробности в `structure.md`).
 - **GitHub Pages**: `.github/workflows/deploy-pages.yml` публикует `dist/` без
   dev-редактора.
-- **Десктоп**: `npm run package:deb` собирает `.deb`-пакет с Electron-обёрткой,
-  которая открывает `dist/` через локальный HTTP-сервер.
+- **Десктоп**: `npm run package:deb` / `package:rpm` / `package:exe` собирают
+  пакеты с Electron-обёрткой, которая открывает `dist/` через локальный HTTP-сервер.
+- **GitHub Releases**: `.github/workflows/release.yml` по push в `main`/`master`/`work`,
+  тегу `v*` или вручную собирает `.deb`, `.rpm`, `.exe`, Docker-образ (GHCR + архив)
+  и публикует их в релиз с `SHA256SUMS`.
 - **Vercel**: конфигурация в `vercel.json`, сборка через `npm run build`.
 
 ## Лицензия и происхождение

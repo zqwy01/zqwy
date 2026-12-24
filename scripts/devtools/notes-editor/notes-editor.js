@@ -34,6 +34,8 @@ const I18N = {
     previewError: "Предпросмотр недоступен",
     copy: "Копировать MD", copyTitle: "Копировать markdown в буфер", copied: "Markdown скопирован",
     copyError: "Не удалось скопировать", download: "Скачать .md", downloadTitle: "Скачать исходный .md",
+    fullscreen: "На весь экран", fullscreenTitle: "Открыть заметку на весь экран",
+    enterFullscreen: "Развернуть на весь экран", exitFullscreen: "Свернуть окно",
     delete: "Удалить", deleteTitle: "Удалить заметку со всеми переводами",
     deleteConfirm: "Удалить заметку «{title}»?\nИсходники ({path}) и все переводы будут удалены безвозвратно.",
     deleted: "Заметка удалена", deleteError: "Не удалось удалить заметку",
@@ -63,6 +65,8 @@ const I18N = {
     previewError: "Preview unavailable",
     copy: "Copy MD", copyTitle: "Copy markdown to clipboard", copied: "Markdown copied",
     copyError: "Could not copy", download: "Download .md", downloadTitle: "Download the source .md",
+    fullscreen: "Full screen", fullscreenTitle: "Open note full screen",
+    enterFullscreen: "Expand to full screen", exitFullscreen: "Exit full screen",
     delete: "Delete", deleteTitle: "Delete the note with all translations",
     deleteConfirm: "Delete note “{title}”?\nThe sources ({path}) and all translations will be removed permanently.",
     deleted: "Note deleted", deleteError: "Could not delete the note",
@@ -92,6 +96,8 @@ const I18N = {
     previewError: "Eelvaade pole saadaval",
     copy: "Kopeeri MD", copyTitle: "Kopeeri markdown lõikelauale", copied: "Markdown kopeeritud",
     copyError: "Kopeerimine ebaõnnestus", download: "Laadi alla .md", downloadTitle: "Laadi alla lähtefail .md",
+    fullscreen: "Täisekraan", fullscreenTitle: "Ava märge täisekraanil",
+    enterFullscreen: "Laienda täisekraanile", exitFullscreen: "Välju täisekraanist",
     delete: "Kustuta", deleteTitle: "Kustuta märge koos kõigi tõlgetega",
     deleteConfirm: "Kas kustutada märge „{title}“?\nAllikad ({path}) ja kõik tõlked kustutatakse jäädavalt.",
     deleted: "Märge kustutatud", deleteError: "Märkme kustutamine ebaõnnestus",
@@ -121,6 +127,8 @@ const I18N = {
     previewError: "Vorschau nicht verfügbar",
     copy: "MD kopieren", copyTitle: "Markdown in die Zwischenablage kopieren", copied: "Markdown kopiert",
     copyError: "Kopieren fehlgeschlagen", download: ".md herunterladen", downloadTitle: "Quell-.md herunterladen",
+    fullscreen: "Vollbild", fullscreenTitle: "Notiz im Vollbild öffnen",
+    enterFullscreen: "Auf Vollbild erweitern", exitFullscreen: "Vollbild beenden",
     delete: "Löschen", deleteTitle: "Notiz mit allen Übersetzungen löschen",
     deleteConfirm: "Notiz „{title}“ löschen?\nDie Quellen ({path}) und alle Übersetzungen werden dauerhaft entfernt.",
     deleted: "Notiz gelöscht", deleteError: "Notiz konnte nicht gelöscht werden",
@@ -150,6 +158,8 @@ const I18N = {
     previewError: "Икелепелев ванномась а саты",
     copy: "Копиямс MD", copyTitle: "Копиямс markdown буферс", copied: "Markdown копиязь",
     copyError: "Эзь лисе копиямс", download: "Таргамс .md", downloadTitle: "Таргамс лисьмапря .md",
+    fullscreen: "Весе экранс", fullscreenTitle: "Панжомс сёрмадовксонть весе экранс",
+    enterFullscreen: "Панжомс весе экранс", exitFullscreen: "Лоткавтомс весе экрансто",
     delete: "Нардамс", deleteTitle: "Нардамс сёрмадовксонть весе ютавтозь марто",
     deleteConfirm: "Нардамс сёрмадовксонть «{title}»?\nЛисьмапрят ({path}) ды весе ютавтозь нардазь свал.",
     deleted: "Сёрмадовксось нардазь", deleteError: "Эзь лисе нардамс сёрмадовксонть",
@@ -220,6 +230,7 @@ const TOOLBAR = [
 ];
 
 const NOTE_ACTIONS = [
+  { name: "fullscreen", glyph: "⛶", title: "fullscreenTitle", label: "fullscreen" },
   { name: "edit", glyph: "✎", title: "editTitle", label: "edit" },
   { name: "copy", glyph: "⧉", title: "copyTitle", label: "copy" },
   { name: "download", glyph: "↓", title: "downloadTitle", label: "download" },
@@ -229,6 +240,7 @@ const NOTE_ACTIONS = [
 const state = {
   dialog: null, textarea: null, preview: null, status: null, saveButton: null,
   undoButton: null, redoButton: null, titleInput: null, sectionInput: null,
+  viewDialog: null, viewSlug: "", fullscreen: false,
   mode: "edit",
   slug: "", relative: "", lang: "ru", original: "", saving: false,
   history: [], hIndex: -1, previewTimer: 0, previewSeq: 0,
@@ -274,7 +286,7 @@ function makeCreateButton() {
 }
 
 function scanPage() {
-  if (state.dialog) return;
+  if (state.dialog || state.viewDialog) return;
   const content = document.querySelector(".page-content") || document;
 
   // общая кнопка создания — и на главной, и на странице заметки.
@@ -322,11 +334,67 @@ function fetchNote(slug) {
 }
 
 async function openEditor(slug) {
-  if (state.dialog || !slug) return;
+  if (state.dialog || state.viewDialog || !slug) return;
   let data;
   try { data = await fetchNote(slug); }
   catch (error) { window.alert(`${tr("loadError")}: ${error?.message || error}`); return; }
   buildDialog(data);
+}
+
+async function renderMarkdown(text) {
+  try {
+    const response = await fetch(`${API}/preview`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: String(text || "") }),
+    });
+    const data = await response.json().catch(() => ({}));
+    return response.ok ? (data.html || "") : `<p>${esc(tr("previewError"))}</p>`;
+  } catch {
+    return `<p>${esc(tr("previewError"))}</p>`;
+  }
+}
+
+async function openFullscreenNote(slug) {
+  if (state.dialog || state.viewDialog || !slug) return;
+  let data;
+  try { data = await fetchNote(slug); }
+  catch (error) { window.alert(`${tr("loadError")}: ${error?.message || error}`); return; }
+  const html = await renderMarkdown(data.text);
+  const backdrop = document.createElement("div");
+  backdrop.className = "ze-backdrop ze-view-backdrop";
+  backdrop.innerHTML = `
+    <section class="ze-dialog ze-view-dialog" role="dialog" aria-modal="true" aria-label="${esc(data.title || slug)}">
+      ${dialogHeader(data.title || slug, data.path || data.relative || slug, true)}
+      <div class="ze-view-body note-i18n-body">${html}</div>
+    </section>`;
+  document.body.appendChild(backdrop);
+  state.viewDialog = backdrop;
+  state.viewSlug = data.slug || slug;
+  backdrop.addEventListener("mousedown", (event) => {
+    if (event.target === backdrop) closeFullscreenNote();
+  });
+  backdrop.querySelector('[data-zv-action="close"]')?.focus({ preventScroll: true });
+}
+
+function closeFullscreenNote() {
+  if (!state.viewDialog) return;
+  state.viewDialog.remove();
+  state.viewDialog = null;
+  state.viewSlug = "";
+}
+
+function toggleFullscreen() {
+  if (!state.dialog) return;
+  state.fullscreen = !state.fullscreen;
+  state.dialog.classList.toggle("is-fullscreen", state.fullscreen);
+  state.dialog.parentElement?.classList.toggle("is-fullscreen", state.fullscreen);
+  const button = state.dialog.querySelector('[data-ze-action="fullscreen"]');
+  if (button) {
+    button.setAttribute("aria-pressed", String(state.fullscreen));
+    button.textContent = state.fullscreen ? "⤡" : "⛶";
+    button.title = tr(state.fullscreen ? "exitFullscreen" : "enterFullscreen");
+  }
 }
 
 function toolbarHtml() {
@@ -336,16 +404,21 @@ function toolbarHtml() {
   }).join("");
 }
 
-function dialogHeader(title, path) {
+function dialogHeader(title, path, view = false) {
+  const actions = view
+    ? `<button type="button" class="ze-tool" data-zv-action="edit" title="${esc(tr("editTitle"))}">✎</button>
+       <button type="button" class="ze-tool" data-zv-action="close" title="${esc(tr("close"))}">✕</button>`
+    : `<button type="button" class="ze-tool" data-ze-action="fullscreen" aria-pressed="false" title="${esc(tr("enterFullscreen"))}">⛶</button>
+       <button type="button" class="ze-tool" data-ze-action="close" title="${esc(tr("close"))}">✕</button>`;
   return `
        <header class="ze-header">
          <div class="ze-title">
-           <span class="ze-badge">DEV</span>
+           <span class="ze-badge">${view ? "READ" : "DEV"}</span>
            <strong>${esc(title)}</strong>
            <span class="ze-path">${esc(path)}</span>
          </div>
          <span class="ze-spacer"></span>
-         <button type="button" class="ze-tool" data-ze-action="close" title="${esc(tr("close"))}">✕</button>
+         ${actions}
        </header>`;
 }
 
@@ -493,6 +566,7 @@ function closeEditor(force = false) {
   state.original = "";
   state.mode = "edit";
   state.saving = false;
+  state.fullscreen = false;
   scanPage();
 }
 
@@ -615,19 +689,9 @@ const ACTIONS = {
 async function renderPreview() {
   if (!state.textarea || !state.preview) return;
   const seq = ++state.previewSeq;
-  const text = state.textarea.value;
-  try {
-    const response = await fetch(`${API}/preview`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
-    });
-    const data = await response.json().catch(() => ({}));
-    if (seq !== state.previewSeq || !state.preview) return;
-    state.preview.innerHTML = response.ok ? (data.html || "") : esc(tr("previewError"));
-  } catch {
-    if (seq === state.previewSeq && state.preview) state.preview.textContent = tr("previewError");
-  }
+  const html = await renderMarkdown(state.textarea.value);
+  if (seq !== state.previewSeq || !state.preview) return;
+  state.preview.innerHTML = html;
 }
 
 function schedulePreview() {
@@ -794,10 +858,24 @@ function bindOnce() {
       const action = noteButton.dataset.zqwyAction;
       const slug = noteButton.dataset.zqwySlug;
       if (action === "create") void openCreateDialog();
+      else if (action === "fullscreen") void openFullscreenNote(slug);
       else if (action === "edit") void openEditor(slug);
       else if (action === "copy") void copyNote(slug);
       else if (action === "download") void downloadNote(slug);
       else if (action === "delete") void deleteNote(slug);
+      return;
+    }
+    const viewAction = target.closest("[data-zv-action]");
+    if (viewAction && state.viewDialog) {
+      event.preventDefault();
+      event.stopPropagation();
+      const action = viewAction.dataset.zvAction;
+      if (action === "close") closeFullscreenNote();
+      else if (action === "edit") {
+        const slug = state.viewSlug;
+        closeFullscreenNote();
+        void openEditor(slug);
+      }
       return;
     }
     const actionButton = target.closest("[data-ze-action]");
@@ -806,6 +884,7 @@ function bindOnce() {
       event.stopPropagation();
       const action = actionButton.dataset.zeAction;
       if (action === "close" || action === "cancel") closeEditor();
+      else if (action === "fullscreen") toggleFullscreen();
       else if (action === "save") void save();
       else if (action === "create") void createNote();
       else if (action === "copy") {
@@ -824,6 +903,12 @@ function bindOnce() {
   // Capture phase: menu.js registers its own document keydown handler earlier
   // and would otherwise steal Ctrl+F (and plain typing) from the editor.
   document.addEventListener("keydown", (event) => {
+    if (state.viewDialog && event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      closeFullscreenNote();
+      return;
+    }
     if (!state.dialog) return;
     const target = event.target;
     if (!(target instanceof Node) || !state.dialog.contains(target)) return;
@@ -849,6 +934,7 @@ function bindOnce() {
 
   // SPA-навигация меняет .page-content, но не перезапускает модуль.
   window.addEventListener("zqwy:pagechange", () => {
+    closeFullscreenNote();
     if (!state.dialog) window.setTimeout(scanPage, 0);
   });
 

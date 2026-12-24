@@ -1,6 +1,6 @@
 ---
 date: 2026-11-27
-modified: 2026-12-23
+modified: 2026-12-24
 ---
 
 Privatisierung ist, wenn private Unternehmen die Errungenschaften bestimmter Menschen stehlen, die sich im Besitz des Staates befinden.

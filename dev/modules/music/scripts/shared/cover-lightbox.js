@@ -8,6 +8,42 @@
 
 const SITE_ROOT = new URL("../../../../", import.meta.url).href;
 
+/* Swap artwork without ever leaving the previous release's cover on screen.
+ * Browsers keep painting the old decoded frame after img.src changes, so the
+ * image is hidden and only revealed by the load of the exact requested URL.
+ * This covers cached images too: cache hits still dispatch load asynchronously. */
+export function setCoverImage(image, letter, src, fallbackLetter = "♪") {
+  if (!image || !letter) return;
+  const url = src || "";
+  const letterText = String(fallbackLetter || "♪").trim() || "♪";
+  image.onload = null;
+  image.onerror = null;
+  image.hidden = true;
+  letter.hidden = false;
+  letter.textContent = letterText;
+  if (!url) {
+    image.removeAttribute("src");
+    return;
+  }
+  const isCurrent = () => image.getAttribute("src") === url;
+  const reveal = () => {
+    if (!isCurrent()) return;
+    image.hidden = false;
+    letter.hidden = true;
+  };
+  const fail = () => {
+    if (!isCurrent()) return;
+    image.hidden = true;
+    letter.hidden = false;
+    letter.textContent = letterText;
+  };
+  image.onload = reveal;
+  image.onerror = fail;
+  image.src = url;
+  // A complete cached image may already be decoded before load is dispatched.
+  if (image.complete && image.naturalWidth > 0) reveal();
+}
+
 let ui = null;
 let openTimer = 0;
 let copyTimer = 0;
@@ -177,16 +213,8 @@ function openCover(source, options = {}) {
   }
 
   const hasImage = image && image.getAttribute("src") && !image.hidden;
-  if (hasImage) {
-    ui.img.src = image.currentSrc || image.src;
-    ui.img.hidden = false;
-    ui.letter.hidden = true;
-  } else {
-    ui.img.removeAttribute("src");
-    ui.img.hidden = true;
-    ui.letter.hidden = false;
-    ui.letter.textContent = (options.letter || letterNode?.textContent || "♪").trim() || "♪";
-  }
+  const letter = (options.letter || letterNode?.textContent || "♪").trim() || "♪";
+  setCoverImage(ui.img, ui.letter, hasImage ? (image.currentSrc || image.src) : "", letter);
   if (ui.caption) ui.caption.textContent = caption;
 
   lastTrigger = source instanceof Element ? source : null;

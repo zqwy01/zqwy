@@ -76,7 +76,81 @@ window.zqwyPWA = {
   getState() {
     return { canInstall: !!deferredInstallPrompt && !isStandalone(), installed: isStandalone() };
   },
+  offline: {
+    getStatus: () => ({ ...offlineStatus }),
+    download: () => sendOfflineCommand("DOWNLOAD_OFFLINE"),
+    cancel: () => sendOfflineCommand("CANCEL_OFFLINE_DOWNLOAD", false),
+    clear: () => sendOfflineCommand("CLEAR_OFFLINE"),
+    onChange(fn) {
+      if (typeof fn !== "function") return () => {};
+      offlineListeners.add(fn);
+      return () => offlineListeners.delete(fn);
+    },
+  },
 };
+
+/* ---------- полная локальная библиотека (скачивание всего src/ и не только) ---------- */
+
+let offlineStatus = {
+  status: "idle",
+  version: "",
+  totalFiles: 0,
+  doneFiles: 0,
+  totalBytes: 0,
+  doneBytes: 0,
+  failedFiles: 0,
+  error: "",
+};
+const offlineListeners = new Set();
+const statusWaiters = [];
+
+function emitOfflineStatus(detail) {
+  offlineStatus = { ...offlineStatus, ...detail };
+  window.dispatchEvent(new CustomEvent("zqwy:pwa-offline-change", { detail: offlineStatus }));
+  offlineListeners.forEach((fn) => {
+    try { fn(offlineStatus); } catch {}
+  });
+}
+
+async function getActiveWorker() {
+  if (!("serviceWorker" in navigator)) return null;
+  try {
+    if (navigator.serviceWorker.controller) return navigator.serviceWorker.controller;
+    const registration = await navigator.serviceWorker.ready;
+    return registration.active || navigator.serviceWorker.controller;
+  } catch {
+    return null;
+  }
+}
+
+async function sendOfflineCommand(type, waitForStatus = true) {
+  const worker = await getActiveWorker();
+  if (!worker) {
+    const detail = { status: "error", error: "Service worker недоступен" };
+    emitOfflineStatus(detail);
+    return detail;
+  }
+  const reply = waitForStatus
+    ? new Promise((resolve) => statusWaiters.push(resolve))
+    : Promise.resolve(null);
+  worker.postMessage({ type });
+  return reply;
+}
+
+async function initOfflineStatus() {
+  if (!("serviceWorker" in navigator)) return;
+  navigator.serviceWorker.addEventListener("message", (event) => {
+    const data = event.data;
+    if (!data || typeof data !== "object") return;
+    if (data.type === "ZQWY_OFFLINE_PROGRESS") {
+      emitOfflineStatus(data.detail || {});
+    } else if (data.type === "ZQWY_OFFLINE_STATUS") {
+      if (statusWaiters.length) statusWaiters.shift()(data.detail || {});
+      emitOfflineStatus(data.detail || {});
+    }
+  });
+  await sendOfflineCommand("GET_OFFLINE_STATUS");
+}
 
 const STRINGS = {
   ru: { message: "Доступна новая версия", update: "Обновить", later: "Позже" },
@@ -141,6 +215,7 @@ async function registerServiceWorker() {
     const registration = await navigator.serviceWorker.register(swUrl, {
       scope: appBase.pathname,
     });
+    initOfflineStatus();
 
     registration.addEventListener("updatefound", () => {
       const worker = registration.installing;

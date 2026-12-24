@@ -28,3 +28,16 @@ test("PWA precache contains only the supplied shell and critical modules", () =>
   assert.match(source, /maxEntries: 100/);
   assert.match(source, /maxEntries: 250/);
 });
+
+test("PWA service worker supports downloading the full offline library", () => {
+  const source = swSource("1.0.0.1", ["./index.html"]);
+
+  assert.match(source, /const OFFLINE_CACHE = CACHE_PREFIX \+ "library"/);
+  assert.match(source, /const OFFLINE_MANIFEST = new URL\("data\/offline-manifest\.json"/);
+  assert.match(source, /event\.data\.type === "DOWNLOAD_OFFLINE"/);
+  assert.match(source, /event\.data\.type === "CANCEL_OFFLINE_DOWNLOAD"/);
+  assert.match(source, /event\.data\.type === "CLEAR_OFFLINE"/);
+  assert.match(source, /ZQWY_OFFLINE_PROGRESS/);
+  assert.match(source, /rangeResponse/);
+  assert.match(source, /X-Zqwy-Offline-Version/);
+});

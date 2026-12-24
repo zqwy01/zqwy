@@ -10,6 +10,10 @@ export function install(P) {
     previewAnimationsChoice,
     syncPwaInstallUI,
     handlePwaInstall,
+    syncPwaOfflineUI,
+    handlePwaOfflineDownload,
+    handlePwaOfflineCancel,
+    handlePwaOfflineClear,
   });
 
 
@@ -80,6 +84,82 @@ export function install(P) {
     } finally {
       P.syncPwaInstallUI();
     }
+  }
+
+  function formatBytes(bytes) {
+    const value = Number(bytes) || 0;
+    if (value < 1024) return value + " B";
+    const units = ["KB", "MB", "GB"];
+    let size = value / 1024;
+    let unit = 0;
+    while (size >= 1024 && unit < units.length - 1) {
+      size /= 1024;
+      unit += 1;
+    }
+    return size.toFixed(size >= 100 ? 0 : 1) + " " + units[unit];
+  }
+
+  function syncPwaOfflineUI(detail) {
+    const status = P.els?.pwaOfflineStatus;
+    if (!status) return;
+    const downloadBtn = P.els?.pwaOfflineDownloadBtn;
+    const cancelBtn = P.els?.pwaOfflineCancelBtn;
+    const clearBtn = P.els?.pwaOfflineClearBtn;
+    const progress = P.els?.pwaOfflineProgress;
+    const bar = P.els?.pwaOfflineBar;
+    const api = window.zqwyPWA?.offline;
+    const state = detail || api?.getStatus?.() || { status: "idle", totalFiles: 0, doneFiles: 0, totalBytes: 0 };
+    const running = state.status === "downloading";
+    const totalFiles = Number(state.totalFiles) || 0;
+    const doneFiles = Number(state.doneFiles) || 0;
+    const totalBytes = Number(state.totalBytes) || 0;
+    const failedFiles = Number(state.failedFiles) || 0;
+    const percent = totalFiles ? Math.min(100, Math.round((doneFiles / totalFiles) * 100)) : 0;
+    const supported = "serviceWorker" in navigator;
+
+    if (downloadBtn) {
+      downloadBtn.hidden = running;
+      downloadBtn.disabled = !supported;
+    }
+    if (cancelBtn) cancelBtn.hidden = !running;
+    if (clearBtn) clearBtn.hidden = !(state.status === "done" || state.status === "error" || state.status === "cancelled");
+    if (progress) progress.hidden = !running;
+    if (bar) bar.value = percent;
+
+    if (!supported) status.textContent = P.t("pwaOfflineNoSw");
+    else if (running) status.textContent = P.t("pwaOfflineDownloading", { files: doneFiles, total: totalFiles, percent });
+    else if (state.status === "done") status.textContent = P.t("pwaOfflineReady", { files: totalFiles, size: formatBytes(totalBytes) });
+    else if (state.status === "cancelled") status.textContent = P.t("pwaOfflineCancelled");
+    else if (state.status === "error") {
+      status.textContent = failedFiles > 0
+        ? P.t("pwaOfflineFailed", { failed: failedFiles, total: totalFiles })
+        : (state.error || P.t("pwaOfflineFailed", { failed: 1, total: totalFiles }));
+    } else status.textContent = P.t("pwaOfflineIdle");
+  }
+
+  async function handlePwaOfflineDownload() {
+    const api = window.zqwyPWA?.offline;
+    if (!api) {
+      P.syncPwaOfflineUI({ status: "error" });
+      return;
+    }
+    P.syncPwaOfflineUI({ ...api.getStatus(), status: "downloading" });
+    try {
+      await api.download();
+    } catch {
+      P.syncPwaOfflineUI({ ...api.getStatus(), status: "error" });
+    }
+  }
+
+  async function handlePwaOfflineCancel() {
+    await window.zqwyPWA?.offline?.cancel?.();
+  }
+
+  async function handlePwaOfflineClear() {
+    const api = window.zqwyPWA?.offline;
+    if (!api) return;
+    await api.clear();
+    P.syncPwaOfflineUI();
   }
 
   function readSettings() {

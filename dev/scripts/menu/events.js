@@ -136,6 +136,18 @@ export function bindEvents(P) {
       P.handlePwaInstall?.();
       return;
     }
+    if (target.closest("#pwa-offline-download-btn")) {
+      P.handlePwaOfflineDownload?.();
+      return;
+    }
+    if (target.closest("#pwa-offline-cancel-btn")) {
+      P.handlePwaOfflineCancel?.();
+      return;
+    }
+    if (target.closest("#pwa-offline-clear-btn")) {
+      P.handlePwaOfflineClear?.();
+      return;
+    }
 
     if (target.closest("#settings-reset")) {
       localStorage.removeItem(P.SETTINGS_KEY);
@@ -163,6 +175,7 @@ export function bindEvents(P) {
       P.updateSearchLayout();
       P.setSavedMessage(P.t("resetDone"));
       P.syncPwaInstallUI?.();
+      P.syncPwaOfflineUI?.();
       return;
     }
 

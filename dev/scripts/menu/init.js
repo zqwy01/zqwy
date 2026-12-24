@@ -123,8 +123,12 @@ export function install(P) {
   }
 
   window.addEventListener("zqwy:languagechange", handleLanguageChange);
-  window.addEventListener("zqwy:languagechange", () => P.syncPwaInstallUI?.());
+  window.addEventListener("zqwy:languagechange", () => {
+    P.syncPwaInstallUI?.();
+    P.syncPwaOfflineUI?.();
+  });
   window.addEventListener("zqwy:pwa-install-change", () => P.syncPwaInstallUI?.());
+  window.addEventListener("zqwy:pwa-offline-change", (event) => P.syncPwaOfflineUI?.(event.detail));
   window.setInterval(applyMusicKaomoji, MUSIC_KAOMOJI_INTERVAL);
 
   Object.assign(P, { initPage, applyMusicKaomoji });

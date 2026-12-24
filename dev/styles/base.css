@@ -1303,6 +1303,11 @@ body.menu-returning .page-content > :not(#menuButtonContainer):not(.site-menu-ov
 .menu-action-btn:hover { background: var(--menu-button-background-hover); }
 .menu-action-btn.secondary { background: transparent; }
 .settings-saved { margin: 0; color: var(--accent); font-size: var(--fs-sm); min-height: 1.2em; }
+.settings-pwa { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.settings-offline-block { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.settings-offline-progress { margin: 6px 0; }
+.settings-offline-progress progress { width: 100%; height: 8px; accent-color: var(--accent); }
+.settings-pwa [hidden] { display: none !important; }
 .settings-build {
   display: flex;
   align-items: baseline;

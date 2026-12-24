@@ -255,6 +255,18 @@
                             <button type="button" id="pwa-install-btn" class="menu-action-btn secondary" data-i18n="pwaInstall">Install app</button>
                           </div>
                           <p class="settings-saved" id="pwa-install-status" aria-live="polite"></p>
+                          <div class="settings-offline-block">
+                            <p class="catalog-hint" data-i18n="pwaOfflineHint">Download the entire library (music, notes, projects and all files) so everything works offline without the internet.</p>
+                            <p class="settings-saved" id="pwa-offline-status" aria-live="polite"></p>
+                            <div class="settings-offline-progress" id="pwa-offline-progress" hidden>
+                              <progress id="pwa-offline-bar" max="100" value="0"></progress>
+                            </div>
+                            <div class="settings-actions">
+                              <button type="button" id="pwa-offline-download-btn" class="menu-action-btn secondary" data-i18n="pwaOfflineDownload">Download full library</button>
+                              <button type="button" id="pwa-offline-cancel-btn" class="menu-action-btn secondary" data-i18n="pwaOfflineCancel" hidden>Cancel</button>
+                              <button type="button" id="pwa-offline-clear-btn" class="menu-action-btn secondary" data-i18n="pwaOfflineClear" hidden>Remove offline library</button>
+                            </div>
+                          </div>
                         </div>
                         <div class="settings-actions">
                           <button type="button" id="settings-reset" class="menu-action-btn secondary" data-i18n="reset">Reset</button>

@@ -55,6 +55,12 @@ export function install(P) {
       reset: document.getElementById("settings-reset"),
       pwaInstallBtn: document.getElementById("pwa-install-btn"),
       pwaInstallStatus: document.getElementById("pwa-install-status"),
+      pwaOfflineStatus: document.getElementById("pwa-offline-status"),
+      pwaOfflineProgress: document.getElementById("pwa-offline-progress"),
+      pwaOfflineBar: document.getElementById("pwa-offline-bar"),
+      pwaOfflineDownloadBtn: document.getElementById("pwa-offline-download-btn"),
+      pwaOfflineCancelBtn: document.getElementById("pwa-offline-cancel-btn"),
+      pwaOfflineClearBtn: document.getElementById("pwa-offline-clear-btn"),
     };
 
     // The dropdown lives inside the form so it follows search to every page;
@@ -132,6 +138,7 @@ export function install(P) {
     P.els.hasMenu = !!(P.els.menu && P.els.panel && P.els.logo && P.els.logo.tagName === "BUTTON");
     P.updateMenuOrigin();
     P.syncPwaInstallUI?.();
+    P.syncPwaOfflineUI?.();
     if (!P._searchMotionBound) {
       P._searchMotionBound = true;
       window.addEventListener("zqwy:motionchange", () => {

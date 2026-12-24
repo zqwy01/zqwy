@@ -204,7 +204,7 @@ export function install(P) {
       disableAnimations: form
         ? !!form.querySelector('input[name="disableAnimations"]')?.checked
         : !!base.disableAnimations,
-      language: form?.querySelector('input[name="language"]:checked')?.value || base.language || "en",
+      language: form?.querySelector('select[name="language"]')?.value || base.language || "en",
       graphEngines,
       ...extra,
     };
@@ -252,8 +252,8 @@ export function install(P) {
       if (remember) remember.checked = !!settings.rememberQuery;
       const disableAnimations = P.els.settingsForm.querySelector('input[name="disableAnimations"]');
       if (disableAnimations) disableAnimations.checked = effectiveAnimations;
-      const langRadio = P.els.settingsForm.querySelector(`input[name="language"][value="${effectiveLanguage}"]`);
-      if (langRadio) langRadio.checked = true;
+      const langSelect = P.els.settingsForm.querySelector('select[name="language"]');
+      if (langSelect) langSelect.value = effectiveLanguage;
       const graphEngines = settings.graphEngines || {};
       P.els.settingsForm.querySelectorAll("input[data-graph-engine]").forEach((input) => {
         const id = input.dataset.graphEngine || input.value;

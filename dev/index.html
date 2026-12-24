@@ -155,11 +155,13 @@
                         <p class="catalog-hint" data-i18n="settingsHint">Settings apply to the whole site.</p>
                         <fieldset class="settings-group">
                           <legend data-i18n="language">Language</legend>
-                          <label><input type="radio" name="language" value="en" checked> <span data-i18n="languageEn">English</span></label>
-                          <label><input type="radio" name="language" value="et"> <span data-i18n="languageEt">Eesti</span></label>
-                          <label><input type="radio" name="language" value="de"> <span data-i18n="languageDe">Deutsch</span></label>
-                          <label><input type="radio" name="language" value="myv"> <span data-i18n="languageMyv">Эрзянь кель</span></label>
-                          <label><input type="radio" name="language" value="ru"> <span data-i18n="languageRu">Русский</span></label>
+                          <select name="language" data-i18n-aria-label="language">
+                            <option value="en" selected data-i18n="languageEn">English</option>
+                            <option value="et" data-i18n="languageEt">Eesti</option>
+                            <option value="de" data-i18n="languageDe">Deutsch</option>
+                            <option value="myv" data-i18n="languageMyv">Эрзянь кель</option>
+                            <option value="ru" data-i18n="languageRu">Русский</option>
+                          </select>
                         </fieldset>
 
                         <div class="site-menu-item nested">

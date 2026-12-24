@@ -305,7 +305,7 @@ export function install(P) {
 
   function openSettingsResult(id) {
     const fields = {
-      "settings-language": 'input[name="language"]',
+      "settings-language": 'select[name="language"]',
       "settings-theme": 'input[name="theme"]',
       "settings-palette": 'input[name="palette"]',
       "settings-animations": 'input[name="disableAnimations"]',

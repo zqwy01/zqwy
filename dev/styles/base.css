@@ -1188,6 +1188,23 @@ body.menu-returning .page-content > :not(#menuButtonContainer):not(.site-menu-ov
 .settings-group label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .settings-group input[type="radio"],
 .settings-group input[type="checkbox"] { accent-color: var(--text); }
+/* Language picker: one select instead of stacked radio rows. */
+.settings-group select {
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elevated-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.settings-group select:focus {
+  outline: none;
+  border-color: var(--focus-border);
+  box-shadow: 0 0 0 2px rgba(128, 128, 128, 0.28);
+}
 /* Full colour picker for the custom palette: saturation/value field, hue
    slider, HEX field and the browser's own eyedropper where available. */
 .color-palette-controls[hidden] { display: none; }

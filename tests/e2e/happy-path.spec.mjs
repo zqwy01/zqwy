@@ -69,8 +69,10 @@ test.describe('critical user flows', () => {
     await lightTheme.scrollIntoViewIfNeeded();
     await lightTheme.click();
     await expect(page.locator('input[name="theme"][value="light"]')).toBeChecked();
-    await page.locator('label:has(input[name="language"][value="ru"])').click();
-    await expect(page.locator('input[name="language"][value="ru"]')).toBeChecked();
+    const languageSelect = page.locator('select[name="language"]');
+    await languageSelect.scrollIntoViewIfNeeded();
+    await languageSelect.selectOption('ru');
+    await expect(languageSelect).toHaveValue('ru');
     const remember = page.locator('input[name="rememberQuery"]');
     if (!(await remember.isChecked())) {
       await page.locator('label:has(input[name="rememberQuery"])').click();

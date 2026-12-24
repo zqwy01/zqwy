@@ -165,8 +165,8 @@ export function bindEvents(P) {
       P.applyLanguage("en", true);
       P.loadBuildInfo();
       if (P.els.settingsForm) {
-        const langRadio = P.els.settingsForm.querySelector('input[name="language"][value="en"]');
-        if (langRadio) langRadio.checked = true;
+        const langSelect = P.els.settingsForm.querySelector('select[name="language"]');
+        if (langSelect) langSelect.value = "en";
         const paletteRadio = P.els.settingsForm.querySelector('input[name="palette"][value="default"]');
         if (paletteRadio) paletteRadio.checked = true;
         P.els.settingsForm.querySelectorAll("[data-custom-palette-controls]").forEach((el) => { el.hidden = true; });
@@ -251,7 +251,7 @@ export function bindEvents(P) {
       });
       if (target.value === "custom") P.drawColorPicker?.();
     }
-    if (target.matches('input[name="language"]')) P.previewLanguageChoice(target.value);
+    if (target.matches('select[name="language"]')) P.previewLanguageChoice(target.value);
     if (target.matches('input[name="disableAnimations"]')) P.previewAnimationsChoice(target.checked);
   });
 

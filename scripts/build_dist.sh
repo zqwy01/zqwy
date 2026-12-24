@@ -282,11 +282,14 @@ for ((i = 0; i + 2 < ${#minify_stats[@]}; i += 3)); do
     total_reduced_lines=$((total_reduced_lines + reduced_lines))
     processed_files=$((processed_files + 1))
 
+    # В CI поток логов может быть неблокируемым: при переполнении буфера
+    # printf может вернуть EAGAIN. Печать статистики не должна прерывать
+    # сборку, поэтому ошибки записи в лог игнорируются.
     printf '      %s: строк %d → %d, уменьшено: %d\n' \
         "$relative_path" \
         "$before" \
         "$after" \
-        "$reduced_lines"
+        "$reduced_lines" || true
 done
 
 # PWA-слой создаётся после минификации: service worker со списком precache

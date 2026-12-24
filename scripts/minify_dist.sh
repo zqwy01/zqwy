@@ -90,7 +90,7 @@ for file in "${files[@]}"; do
     # Игры — самостоятельные статические приложения. Минификация ломает
     # шаблонные строки, инлайн-скрипты и шейдеры, поэтому копируем их как есть.
     if [[ "$relative_path" == modules/game/* ]]; then
-        echo "ПРОПУСК (игры): $relative_path"
+        echo "ПРОПУСК (игры): $relative_path" || true
         continue
     fi
 
@@ -98,7 +98,7 @@ for file in "${files[@]}"; do
     # tiddlers. html-minifier-terser ломает его встроенные скрипты, поэтому
     # файл попадает в сборку без изменений.
     if [[ "$relative_path" == modules/wiki/tiddlywiki/* ]]; then
-        echo "ПРОПУСК (TiddlyWiki): $relative_path"
+        echo "ПРОПУСК (TiddlyWiki): $relative_path" || true
         continue
     fi
 
@@ -106,13 +106,13 @@ for file in "${files[@]}"; do
     # (sha256 + bytes). Already minified upstream files must be copied verbatim:
     # terser would change their checksums and invalidate the manifest.
     if [[ "$relative_path" == scripts/vendor/* ]]; then
-        echo "ПРОПУСК (vendor): $relative_path"
+        echo "ПРОПУСК (vendor): $relative_path" || true
         continue
     fi
 
     # Если файл пустой, оставляем его пустым
     if [[ ! -s "$file" ]]; then
-        echo "ПУСТОЙ: $relative_path — пропуск минификации"
+        echo "ПУСТОЙ: $relative_path — пропуск минификации" || true
         continue
     fi
 
@@ -292,7 +292,7 @@ minify_one() {
                 # удаляла файл, который регулярно берут из кэша.
                 touch -- "$cache_path" 2>/dev/null || true
                 cache_hit=1
-                printf 'КЭШ %-4s %s\n' "$(printf '%s' "$kind" | tr '[:lower:]' '[:upper:]')" "$relative_path"
+                printf 'КЭШ %-4s %s\n' "$(printf '%s' "$kind" | tr '[:lower:]' '[:upper:]')" "$relative_path" || true
             else
                 # Повреждённый кэш не должен ни заменять исходник, ни ломать
                 # сборку: отбрасываем его и минифицируем файл заново.
@@ -306,9 +306,9 @@ minify_one() {
 
     if (( ! cache_hit )); then
         case "$kind" in
-            js) printf 'JS:   %s\n' "$relative_path" ;;
-            css) printf 'CSS:  %s\n' "$relative_path" ;;
-            html) printf 'HTML: %s\n' "$relative_path" ;;
+            js) printf 'JS:   %s\n' "$relative_path" || true ;;
+            css) printf 'CSS:  %s\n' "$relative_path" || true ;;
+            html) printf 'HTML: %s\n' "$relative_path" || true ;;
         esac
 
         # if не даёт set -e прервать воркер до того, как мы напечатаем

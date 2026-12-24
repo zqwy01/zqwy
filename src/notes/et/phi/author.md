@@ -1,6 +1,6 @@
 ---
 date: 2026-11-27
-modified: 2026-12-23
+modified: 2026-12-24
 ---
 
 Privatiseerimine on see, kui eraettevõtted varastavad konkreetsete inimeste saavutusi, mis on riigi omandis.

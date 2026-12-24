@@ -1,6 +1,6 @@
 ---
 date: 2026-12-07
-modified: 2026-12-23
+modified: 2026-12-24
 ---
 
 ### Ubuntu 26.10: Lohnt sich das Upgrade von LTS? Persönliche Erfahrungen und Fazit

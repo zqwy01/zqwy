@@ -1,6 +1,6 @@
 ---
 date: 2026-12-07
-modified: 2026-12-23
+modified: 2026-12-24
 ---
 
 Delta Chat on sõnumside rakendus, mis töötab tavalise e-posti peal ja muudab kirjad vestlusteks. Selle peamine eelis on see, et registreerumiseks ei ole vaja telefoninumbrit ja vestlused on kaitstud otspunktist otspunkti krüpteerimisega.

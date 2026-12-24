@@ -388,7 +388,7 @@ function toggleFullscreen() {
   if (!state.dialog) return;
   state.fullscreen = !state.fullscreen;
   state.dialog.classList.toggle("is-fullscreen", state.fullscreen);
-  state.dialog.parentElement?.classList.toggle("is-fullscreen", state.fullscreen);
+  state.dialog.querySelector(".ze-dialog")?.classList.toggle("is-fullscreen", state.fullscreen);
   const button = state.dialog.querySelector('[data-ze-action="fullscreen"]');
   if (button) {
     button.setAttribute("aria-pressed", String(state.fullscreen));

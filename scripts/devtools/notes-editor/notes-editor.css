@@ -57,9 +57,13 @@
   padding: 18px;
   background: rgba(0, 0, 0, .68);
 }
+/* Lock the root scroll container too: in Chrome body overflow alone does not
+   stop wheel scrolling when html uses `overflow-x: clip` (see dev/styles/base.css). */
+html.ze-overlay-open,
 body.ze-overlay-open { overflow: hidden; }
 .ze-backdrop.is-fullscreen,
 .ze-view-backdrop { padding: 0; }
+.ze-backdrop { overscroll-behavior: contain; }
 .ze-dialog {
   display: flex;
   flex-direction: column;
@@ -90,6 +94,7 @@ body.ze-overlay-open { overflow: hidden; }
   max-width: min(110ch, 100%);
   margin: 0 auto;
   overflow: auto;
+  overscroll-behavior: contain;
   padding: clamp(16px, 3vw, 40px) clamp(16px, 4vw, 56px);
   line-height: 1.65;
   font-size: var(--fs-base, 15px);

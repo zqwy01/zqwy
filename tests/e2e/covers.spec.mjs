@@ -14,6 +14,10 @@ async function waitForLoadedImage(page, selector, srcPart) {
 }
 
 test.describe('album cover switching', () => {
+  // The PWA service worker in dist/ serves cached covers before page.route can
+  // delay them; block it so both dev and dist exercise the same network path.
+  test.use({ serviceWorkers: 'block' });
+
   test('catalog cover, full-screen viewer and player cover all switch to the new release', async ({ page }) => {
     await page.goto('./modules/music/');
     await expect(page.locator(`button[data-album="${firstAlbum}"]`)).toBeVisible({ timeout: 15000 });

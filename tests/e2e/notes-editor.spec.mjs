@@ -66,3 +66,32 @@ test('Escape closes the full-screen note view', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.locator('.ze-view-dialog')).toHaveCount(0);
 });
+
+test('blog stays frozen while a full-screen note scrolls', async ({ page }) => {
+  await page.goto('./modules/wiki/zqwy/');
+  const preview = page.locator('.note-preview[id="note-it-osi-application-software-note-editor-zqwy-structure"]');
+  await expect(preview).toBeVisible({ timeout: 15000 });
+  await preview.locator('button[data-zqwy-action="fullscreen"]').click();
+  await expect(page.locator('.ze-view-dialog')).toBeVisible();
+  await expect(page.locator('html')).toHaveClass(/ze-overlay-open/);
+
+  const blogY = await page.evaluate(() => window.scrollY);
+  const box = await page.locator('.ze-view-body').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, 600);
+  await expect.poll(() => page.evaluate(() => document.querySelector('.ze-view-body').scrollTop)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(blogY);
+
+  // Wheel over the outer edge must not chain into the frozen blog either.
+  await page.mouse.move(2, 2);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => window.scrollY)).toBe(blogY);
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ze-view-dialog')).toHaveCount(0);
+  await expect(page.locator('html')).not.toHaveClass(/ze-overlay-open/);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(blogY);
+});

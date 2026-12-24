@@ -356,7 +356,9 @@ async function renderMarkdown(text) {
 }
 
 function syncOverlayLock() {
-  document.body.classList.toggle("ze-overlay-open", !!(state.dialog || state.viewDialog));
+  const locked = !!(state.dialog || state.viewDialog);
+  document.documentElement.classList.toggle("ze-overlay-open", locked);
+  document.body.classList.toggle("ze-overlay-open", locked);
 }
 
 async function openFullscreenNote(slug) {

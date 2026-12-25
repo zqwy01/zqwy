@@ -60,6 +60,8 @@ FROM test AS build
 # параллельно, не пересобирая всю цепочку.
 COPY --link dev ./dev
 COPY --link src ./src
+# scripts/verify_docs.mjs из npm run build проверяет README.md и package.json.
+COPY --link README.md ./README.md
 
 # BUILD_NUMBER можно передать снаружи, чтобы не менять счётчик в образе:
 #   docker compose build --build-arg BUILD_NUMBER=42

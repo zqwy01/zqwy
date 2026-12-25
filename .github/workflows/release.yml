@@ -1,0 +1,321 @@
+name: Release artifacts
+
+# Собирает все артефакты и публикует их в GitHub Releases:
+#   .deb (Debian/Ubuntu), .rpm (Fedora/RHEL), .exe (Windows NSIS),
+#   Docker-образ (GHCR + tar.gz-архив в релизе).
+# Пакеты не подписаны: для подписи потребуются секреты GPG / Authenticode.
+
+on:
+  push:
+    branches: [main, master, work]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: 'Профиль сборки: full (с музыкой) или lite (без треков)'
+        required: true
+        default: full
+        type: choice
+        options: [full, lite]
+
+permissions:
+  contents: write
+  packages: write
+
+# Одна очередь на репозиторий: push в ветку и тег не должны одновременно
+# создавать/перезаписывать один и тот же Release.
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: 22
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      build_number: ${{ steps.version.outputs.build_number }}
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+      profile: ${{ steps.version.outputs.profile }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      # Номер сборки должен совпадать во всех job-ах, чтобы имя файла в
+      # манифесте, тег релиза и build-info.json ссылались на одну сборку.
+      - name: Compute release identity
+        id: version
+        env:
+          INPUT_PROFILE: ${{ inputs.profile || 'full' }}
+        run: |
+          base="$(node -p "Number(require('./dev/data/build-info.json').build) || 0")"
+          attempt="${GITHUB_RUN_ATTEMPT:-1}"
+          build=$((base + GITHUB_RUN_NUMBER + attempt - 1))
+          version="$(node -p "require('./package.json').version")"
+          tag="v${version}-b${build}"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            tag="${GITHUB_REF_NAME}"
+          fi
+          echo "build_number=${build}" >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "profile=${INPUT_PROFILE}" >> "$GITHUB_OUTPUT"
+
+  deb:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      ELECTRON_CACHE: .cache/electron
+      ELECTRON_BUILDER_CACHE: .cache/electron-builder
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Cache Electron / electron-builder
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache/electron
+            .cache/electron-builder
+          key: electron-linux-${{ hashFiles('package-lock.json') }}
+
+      # fpm использует системные ar (binutils) и xz для сборки .deb.
+      - name: Install deb system tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends binutils xz-utils
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build dist
+        env:
+          BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
+        run: npm run build
+
+      - name: Package .deb
+        run: node scripts/packaging/package.mjs --target deb --profile "${{ needs.prepare.outputs.profile }}" --out release-out
+
+      - name: Upload .deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-deb
+          path: release-out/
+          if-no-files-found: error
+
+  rpm:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      ELECTRON_CACHE: .cache/electron
+      ELECTRON_BUILDER_CACHE: .cache/electron-builder
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Cache Electron / electron-builder
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache/electron
+            .cache/electron-builder
+          key: electron-linux-${{ hashFiles('package-lock.json') }}
+
+      # electron-builder вызывает fpm/rpmbuild для сборки .rpm.
+      - name: Install RPM tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rpm binutils xz-utils
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build dist
+        env:
+          BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
+        run: npm run build
+
+      - name: Package .rpm
+        run: node scripts/packaging/package.mjs --target rpm --profile "${{ needs.prepare.outputs.profile }}" --out release-out
+
+      - name: Upload .rpm
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-rpm
+          path: release-out/
+          if-no-files-found: error
+
+  exe:
+    needs: prepare
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      ELECTRON_CACHE: .cache/electron
+      ELECTRON_BUILDER_CACHE: .cache/electron-builder
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Cache Electron / electron-builder
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache/electron
+            .cache/electron-builder
+          key: electron-win-${{ hashFiles('package-lock.json') }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build dist
+        env:
+          BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
+        run: npm run build
+
+      - name: Package .exe (NSIS)
+        run: node scripts/packaging/package.mjs --target exe --profile "${{ needs.prepare.outputs.profile }}" --out release-out
+
+      - name: Upload .exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-exe
+          path: release-out/
+          if-no-files-found: error
+
+  docker:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Compute image name
+        id: image
+        env:
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          echo "name=ghcr.io/${REPO,,}:${TAG}" >> "$GITHUB_OUTPUT"
+          echo "repo=ghcr.io/${REPO,,}" >> "$GITHUB_OUTPUT"
+
+      # Стадия runtime — автономный образ с dist/ внутри (docker build .).
+      - name: Build Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runtime
+          load: true
+          push: false
+          tags: ${{ steps.image.outputs.name }}
+          build-args: BUILD_NUMBER=${{ needs.prepare.outputs.build_number }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Save image archive and push to GHCR
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}
+          IMAGE_REPO: ${{ steps.image.outputs.repo }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          mkdir -p release-out
+          docker save "$IMAGE" | gzip -1 > "release-out/zqwy-docker-${TAG}.tar.gz"
+          docker push "$IMAGE"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            docker tag "$IMAGE" "${IMAGE_REPO}:latest"
+            docker push "${IMAGE_REPO}:latest"
+          fi
+          printf '%s\n' "$IMAGE" > release-out/docker-image.txt
+
+      - name: Upload Docker archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-docker
+          path: release-out/
+          if-no-files-found: error
+
+  release:
+    needs: [prepare, deb, rpm, exe, docker]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: Generate SHA256SUMS
+        working-directory: release-assets
+        run: |
+          find . -maxdepth 1 -type f ! -name 'SHA256SUMS' -printf '%f\n' | sort | xargs sha256sum > SHA256SUMS
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          BUILD: ${{ needs.prepare.outputs.build_number }}
+          PROFILE: ${{ needs.prepare.outputs.profile }}
+        run: |
+          IMAGE_REPO="ghcr.io/${GITHUB_REPOSITORY,,}"
+          {
+            echo "## zqwy v${VERSION} · сборка ${BUILD}"
+            echo
+            echo "Профиль сборки: \`${PROFILE}\`. Контрольные суммы всех файлов — в \`SHA256SUMS\`."
+            echo
+            echo "### Установка"
+            echo "- **Windows:** \`zqwy_*_x64.exe\` (установщик NSIS, без подписи)"
+            echo "- **Debian/Ubuntu:** \`sudo apt install ./zqwy_*_amd64.deb\`"
+            echo "- **Fedora/RHEL:** \`sudo dnf install ./zqwy_*_x86_64.rpm\`"
+            echo "- **Docker:** \`${IMAGE_REPO}:${TAG}\` (также архив \`zqwy-docker-${TAG}.tar.gz\`, загружается через \`docker load -f\`)"
+          } > release-notes.md
+
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            prerelease=""
+          else
+            prerelease="--prerelease"
+          fi
+
+          if gh release view "$TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --repo "$GH_REPO" --clobber
+          else
+            gh release create "$TAG" release-assets/* \
+              --repo "$GH_REPO" \
+              --title "zqwy v${VERSION} · build ${BUILD}" \
+              --notes-file release-notes.md \
+              --target "$GITHUB_SHA" \
+              $prerelease
+          fi

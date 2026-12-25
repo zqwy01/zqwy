@@ -126,8 +126,9 @@
 /* --- entrance of the links page ---
    The links page runs its own cascade instead of the generic page fade from
    base.css: the heading settles first, the section pills pop in, then every
-   card rises and scales into place while its icon unwraps. The per-card
-   delays below make the wave travel through each section without JS. */
+   .link-card rises and scales into place while its icon unwraps. Delays are
+   derived from each section's start and the card's position in the grid, so
+   all cards get a sequential wave without a fragile per-card delay table. */
 @keyframes links-head-in {
   from { opacity: 0; transform: translateY(-10px); }
   to { opacity: 1; transform: none; }
@@ -172,70 +173,59 @@
   .links-nav a:nth-child(2) { animation-delay: 85ms; }
   .links-nav a:nth-child(3) { animation-delay: 130ms; }
   .links-nav a:nth-child(4) { animation-delay: 175ms; }
+  .links-nav a:nth-child(5) { animation-delay: 220ms; }
+  .links-nav a:nth-child(6) { animation-delay: 265ms; }
 
   .links-section-title {
     animation: links-title-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
-  .links-section:nth-of-type(1) .links-section-title { animation-delay: 140ms; }
-  .links-section:nth-of-type(2) .links-section-title { animation-delay: 360ms; }
-  .links-section:nth-of-type(3) .links-section-title { animation-delay: 620ms; }
-  .links-section:nth-of-type(4) .links-section-title { animation-delay: 860ms; }
+  #social .links-section-title { animation-delay: 140ms; }
+  #images .links-section-title { animation-delay: 560ms; }
+  #streaming .links-section-title { animation-delay: 720ms; }
+  #music .links-section-title { animation-delay: 1080ms; }
+  #stocks .links-section-title { animation-delay: 1380ms; }
+  #git .links-section-title { animation-delay: 1520ms; }
 
-  /* Cards rise one after another; each icon follows its card by 70 ms. */
-  .links-grid li {
-    --links-delay: 180ms;
+  /* Card index within its grid (up to 24 cards per section). */
+  .links-grid li { --links-i: 1; }
+  .links-grid li:nth-child(2) { --links-i: 2; }
+  .links-grid li:nth-child(3) { --links-i: 3; }
+  .links-grid li:nth-child(4) { --links-i: 4; }
+  .links-grid li:nth-child(5) { --links-i: 5; }
+  .links-grid li:nth-child(6) { --links-i: 6; }
+  .links-grid li:nth-child(7) { --links-i: 7; }
+  .links-grid li:nth-child(8) { --links-i: 8; }
+  .links-grid li:nth-child(9) { --links-i: 9; }
+  .links-grid li:nth-child(10) { --links-i: 10; }
+  .links-grid li:nth-child(11) { --links-i: 11; }
+  .links-grid li:nth-child(12) { --links-i: 12; }
+  .links-grid li:nth-child(13) { --links-i: 13; }
+  .links-grid li:nth-child(14) { --links-i: 14; }
+  .links-grid li:nth-child(15) { --links-i: 15; }
+  .links-grid li:nth-child(16) { --links-i: 16; }
+  .links-grid li:nth-child(17) { --links-i: 17; }
+  .links-grid li:nth-child(18) { --links-i: 18; }
+  .links-grid li:nth-child(19) { --links-i: 19; }
+  .links-grid li:nth-child(20) { --links-i: 20; }
+  .links-grid li:nth-child(21) { --links-i: 21; }
+  .links-grid li:nth-child(22) { --links-i: 22; }
+  .links-grid li:nth-child(23) { --links-i: 23; }
+  .links-grid li:nth-child(24) { --links-i: 24; }
+
+  /* Every .link-card animates on its own; each icon follows its card by 70 ms.
+     Section starts are spaced to let the previous section's cards finish. */
+  .link-card {
+    --links-delay: calc(var(--links-start, 180ms) + (var(--links-i, 1) - 1) * 20ms);
     animation: links-card-in 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--links-delay) backwards;
   }
-  .links-grid li .link-icon {
+  .link-card .link-icon {
     animation: links-icon-in 0.44s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--links-delay) + 70ms) backwards;
   }
 
-  /* Social networks and content. */
-  .links-section:nth-of-type(1) .links-grid li:nth-child(1) { --links-delay: 180ms; }
-  .links-section:nth-of-type(1) .links-grid li:nth-child(2) { --links-delay: 200ms; }
-  .links-section:nth-of-type(1) .links-grid li:nth-child(3) { --links-delay: 220ms; }
-  .links-section:nth-of-type(1) .links-grid li:nth-child(4) { --links-delay: 240ms; }
-  .links-section:nth-of-type(1) .links-grid li:nth-child(5) { --links-delay: 260ms; }
-  .links-section:nth-of-type(1) .links-grid li:nth-child(6) { --links-delay: 280ms; }
-  .links-section:nth-of-type(1) .links-grid li:nth-child(7) { --links-delay: 300ms; }
-  .links-section:nth-of-type(1) .links-grid li:nth-child(8) { --links-delay: 320ms; }
-  .links-section:nth-of-type(1) .links-grid li:nth-child(9) { --links-delay: 340ms; }
-  .links-section:nth-of-type(1) .links-grid li:nth-child(10) { --links-delay: 360ms; }
-  .links-section:nth-of-type(1) .links-grid li:nth-child(11) { --links-delay: 380ms; }
-  .links-section:nth-of-type(1) .links-grid li:nth-child(12) { --links-delay: 400ms; }
-  .links-section:nth-of-type(1) .links-grid li:nth-child(13) { --links-delay: 420ms; }
-  .links-section:nth-of-type(1) .links-grid li:nth-child(14) { --links-delay: 440ms; }
-  .links-section:nth-of-type(1) .links-grid li:nth-child(15) { --links-delay: 460ms; }
-  .links-section:nth-of-type(1) .links-grid li:nth-child(16) { --links-delay: 480ms; }
-  .links-section:nth-of-type(1) .links-grid li:nth-child(17) { --links-delay: 500ms; }
-
-  /* Music platforms. */
-  .links-section:nth-of-type(2) .links-grid li:nth-child(1) { --links-delay: 400ms; }
-  .links-section:nth-of-type(2) .links-grid li:nth-child(2) { --links-delay: 418ms; }
-  .links-section:nth-of-type(2) .links-grid li:nth-child(3) { --links-delay: 436ms; }
-  .links-section:nth-of-type(2) .links-grid li:nth-child(4) { --links-delay: 454ms; }
-  .links-section:nth-of-type(2) .links-grid li:nth-child(5) { --links-delay: 472ms; }
-  .links-section:nth-of-type(2) .links-grid li:nth-child(6) { --links-delay: 490ms; }
-  .links-section:nth-of-type(2) .links-grid li:nth-child(7) { --links-delay: 508ms; }
-  .links-section:nth-of-type(2) .links-grid li:nth-child(8) { --links-delay: 526ms; }
-  .links-section:nth-of-type(2) .links-grid li:nth-child(9) { --links-delay: 544ms; }
-  .links-section:nth-of-type(2) .links-grid li:nth-child(10) { --links-delay: 562ms; }
-  .links-section:nth-of-type(2) .links-grid li:nth-child(11) { --links-delay: 580ms; }
-  .links-section:nth-of-type(2) .links-grid li:nth-child(12) { --links-delay: 598ms; }
-  .links-section:nth-of-type(2) .links-grid li:nth-child(13) { --links-delay: 616ms; }
-  .links-section:nth-of-type(2) .links-grid li:nth-child(14) { --links-delay: 634ms; }
-  .links-section:nth-of-type(2) .links-grid li:nth-child(15) { --links-delay: 652ms; }
-  .links-section:nth-of-type(2) .links-grid li:nth-child(16) { --links-delay: 670ms; }
-  .links-section:nth-of-type(2) .links-grid li:nth-child(17) { --links-delay: 688ms; }
-  .links-section:nth-of-type(2) .links-grid li:nth-child(18) { --links-delay: 706ms; }
-  .links-section:nth-of-type(2) .links-grid li:nth-child(19) { --links-delay: 724ms; }
-  .links-section:nth-of-type(2) .links-grid li:nth-child(20) { --links-delay: 742ms; }
-  .links-section:nth-of-type(2) .links-grid li:nth-child(21) { --links-delay: 760ms; }
-
-  /* Stocks. */
-  .links-section:nth-of-type(3) .links-grid li:nth-child(1) { --links-delay: 680ms; }
-
-  /* Git. */
-  .links-section:nth-of-type(4) .links-grid li:nth-child(1) { --links-delay: 900ms; }
-  .links-section:nth-of-type(4) .links-grid li:nth-child(2) { --links-delay: 918ms; }
+  #social { --links-start: 180ms; }
+  #images { --links-start: 600ms; }
+  #streaming { --links-start: 760ms; }
+  #music { --links-start: 1120ms; }
+  #stocks { --links-start: 1420ms; }
+  #git { --links-start: 1560ms; }
 }

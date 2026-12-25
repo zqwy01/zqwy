@@ -1322,8 +1322,47 @@ body.menu-returning .page-content > :not(#menuButtonContainer):not(.site-menu-ov
 .settings-saved { margin: 0; color: var(--accent); font-size: var(--fs-sm); min-height: 1.2em; }
 .settings-pwa { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
 .settings-offline-block { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
-.settings-offline-progress { margin: 6px 0; }
+.settings-offline-progress {
+  margin: 8px 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--menu-button-background);
+}
+.settings-offline-progress-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: var(--fs-sm);
+  color: var(--accent);
+}
 .settings-offline-progress progress { width: 100%; height: 8px; accent-color: var(--accent); }
+.settings-offline-current,
+.settings-offline-detail {
+  margin: 6px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.settings-offline-detail { font-variant-numeric: tabular-nums; }
+.settings-offline-files {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 108px;
+  overflow: hidden;
+  font-size: var(--fs-xs, var(--fs-sm));
+  color: var(--muted);
+}
+.settings-offline-files li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.5;
+}
 .settings-pwa [hidden] { display: none !important; }
 .settings-build {
   display: flex;

@@ -136,6 +136,14 @@ export function bindEvents(P) {
       P.handlePwaInstall?.();
       return;
     }
+    if (target.closest("#pwa-offline-folder-btn")) {
+      P.handlePwaOfflineChooseFolder?.();
+      return;
+    }
+    if (target.closest("#pwa-offline-permission-btn")) {
+      P.handlePwaOfflineGrantAccess?.();
+      return;
+    }
     if (target.closest("#pwa-offline-download-btn")) {
       P.handlePwaOfflineDownload?.();
       return;

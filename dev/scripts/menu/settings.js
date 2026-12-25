@@ -11,6 +11,8 @@ export function install(P) {
     syncPwaInstallUI,
     handlePwaInstall,
     syncPwaOfflineUI,
+    handlePwaOfflineChooseFolder,
+    handlePwaOfflineGrantAccess,
     handlePwaOfflineDownload,
     handlePwaOfflineCancel,
     handlePwaOfflineClear,
@@ -86,6 +88,25 @@ export function install(P) {
     }
   }
 
+  const OFFLINE_GROUPS = {
+    music: "pwaOfflineGroupMusic",
+    covers: "pwaOfflineGroupCovers",
+    projects: "pwaOfflineGroupProjects",
+    notes: "pwaOfflineGroupNotes",
+    assets: "pwaOfflineGroupAssets",
+    games: "pwaOfflineGroupGames",
+    wiki: "pwaOfflineGroupWiki",
+    modules: "pwaOfflineGroupModules",
+    data: "pwaOfflineGroupData",
+    app: "pwaOfflineGroupApp",
+  };
+  const OFFLINE_ACTIONS = {
+    saved: "pwaOfflineActionSaved",
+    skipped: "pwaOfflineActionSkipped",
+    edited: "pwaOfflineActionEdited",
+    failed: "pwaOfflineActionFailed",
+  };
+
   function formatBytes(bytes) {
     const value = Number(bytes) || 0;
     if (value < 1024) return value + " B";
@@ -99,42 +120,163 @@ export function install(P) {
     return size.toFixed(size >= 100 ? 0 : 1) + " " + units[unit];
   }
 
+  function formatEta(ms) {
+    const sec = Math.max(0, Math.round((Number(ms) || 0) / 1000));
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+  }
+
+  function setActionLabel(btn, key) {
+    if (!btn) return;
+    btn.dataset.i18n = key;
+    btn.textContent = P.t(key);
+  }
+
   function syncPwaOfflineUI(detail) {
     const status = P.els?.pwaOfflineStatus;
     if (!status) return;
+    const folderBtn = P.els?.pwaOfflineFolderBtn;
+    const permissionBtn = P.els?.pwaOfflinePermissionBtn;
     const downloadBtn = P.els?.pwaOfflineDownloadBtn;
     const cancelBtn = P.els?.pwaOfflineCancelBtn;
     const clearBtn = P.els?.pwaOfflineClearBtn;
     const progress = P.els?.pwaOfflineProgress;
+    const phase = P.els?.pwaOfflinePhase;
+    const percentEl = P.els?.pwaOfflinePercent;
     const bar = P.els?.pwaOfflineBar;
+    const current = P.els?.pwaOfflineCurrent;
+    const details = P.els?.pwaOfflineDetail;
+    const filesList = P.els?.pwaOfflineFiles;
     const api = window.zqwyPWA?.offline;
-    const state = detail || api?.getStatus?.() || { status: "idle", totalFiles: 0, doneFiles: 0, totalBytes: 0 };
+    const state = detail || api?.getStatus?.() || {
+      status: "idle", mode: "cache", totalFiles: 0, doneFiles: 0, totalBytes: 0, doneBytes: 0,
+    };
     const running = state.status === "downloading";
     const totalFiles = Number(state.totalFiles) || 0;
     const doneFiles = Number(state.doneFiles) || 0;
     const totalBytes = Number(state.totalBytes) || 0;
+    const doneBytes = Number(state.doneBytes) || 0;
     const failedFiles = Number(state.failedFiles) || 0;
-    const percent = totalFiles ? Math.min(100, Math.round((doneFiles / totalFiles) * 100)) : 0;
+    const keptEdited = Number(state.keptEditedFiles) || 0;
+    const percent = totalBytes
+      ? Math.min(100, Math.round((doneBytes / totalBytes) * 100))
+      : (totalFiles ? Math.min(100, Math.round((doneFiles / totalFiles) * 100)) : 0);
     const supported = "serviceWorker" in navigator;
+    const folderSupported = !!api?.hasFolderSupport?.();
+    const folderName = state.folderName || (state.mode === "folder" ? api?.getFolderName?.() : "") || "";
+    const permissionRequired = state.error === "PERMISSION_REQUIRED";
 
+    if (folderBtn) {
+      folderBtn.hidden = !folderSupported;
+      folderBtn.disabled = running;
+      setActionLabel(folderBtn, folderName ? "pwaOfflineChangeFolder" : "pwaOfflineChooseFolder");
+    }
+    if (permissionBtn) {
+      permissionBtn.hidden = !folderName || !permissionRequired || running;
+      permissionBtn.disabled = folderBtn?.disabled;
+      setActionLabel(permissionBtn, "pwaOfflineGrantAccess");
+    }
     if (downloadBtn) {
       downloadBtn.hidden = running;
       downloadBtn.disabled = !supported;
+      setActionLabel(downloadBtn, folderName ? "pwaOfflineSync" : "pwaOfflineDownload");
     }
     if (cancelBtn) cancelBtn.hidden = !running;
-    if (clearBtn) clearBtn.hidden = !(state.status === "done" || state.status === "error" || state.status === "cancelled");
+    if (clearBtn) {
+      clearBtn.hidden = !(state.status === "done" || state.status === "error"
+        || state.status === "cancelled" || (folderName && state.status === "idle"));
+      clearBtn.disabled = running;
+      setActionLabel(clearBtn, folderName ? "pwaOfflineClearFolder" : "pwaOfflineClear");
+    }
     if (progress) progress.hidden = !running;
     if (bar) bar.value = percent;
+    if (percentEl) percentEl.textContent = percent + "%";
+
+    const groupLabel = state.currentGroup
+      ? P.t(OFFLINE_GROUPS[state.currentGroup] || "pwaOfflineGroupApp")
+      : "";
+    if (phase) phase.textContent = groupLabel || P.t("pwaOfflineDownloading", { files: doneFiles, total: totalFiles, percent });
+    if (current) {
+      if (state.phase === "finalizing" || (!state.currentFile && doneFiles >= totalFiles && totalFiles > 0)) {
+        current.textContent = P.t("pwaOfflineFinalizing");
+        current.title = "";
+      } else if (state.currentFile) {
+        current.textContent = P.t("pwaOfflineCurrent", { group: groupLabel, file: state.currentFile });
+        current.title = state.currentFile;
+      } else {
+        current.textContent = "";
+        current.title = "";
+      }
+    }
+    if (details) {
+      details.textContent = P.t("pwaOfflineProgressDetail", {
+        files: doneFiles,
+        total: totalFiles,
+        done: formatBytes(doneBytes),
+        size: formatBytes(totalBytes),
+        speed: formatBytes(state.speed) + "/s",
+        eta: formatEta(state.eta),
+      });
+    }
+    if (filesList) {
+      const recent = Array.isArray(state.recentFiles) ? state.recentFiles.slice(0, 6) : [];
+      filesList.replaceChildren(...recent.map((item) => {
+        const li = document.createElement("li");
+        const action = P.t(OFFLINE_ACTIONS[item.action] || "pwaOfflineActionSaved");
+        li.textContent = action + " · " + (item.path || item.name);
+        li.title = item.path || "";
+        return li;
+      }));
+    }
 
     if (!supported) status.textContent = P.t("pwaOfflineNoSw");
     else if (running) status.textContent = P.t("pwaOfflineDownloading", { files: doneFiles, total: totalFiles, percent });
+    else if (permissionRequired) status.textContent = P.t("pwaOfflinePermissionRequired", { folder: folderName });
+    else if (state.error === "FOLDER_UNSUPPORTED") status.textContent = P.t("pwaOfflineFolderUnsupported");
+    else if (state.error === "NO_FOLDER") status.textContent = P.t("pwaOfflineNoFolder");
+    else if (state.error === "MANIFEST_ERROR") status.textContent = P.t("pwaOfflineManifestError");
+    else if (folderName && state.status === "done") {
+      let text = P.t("pwaOfflineFolderReady", { folder: folderName, files: totalFiles, size: formatBytes(totalBytes) });
+      if (keptEdited) text += " " + P.t("pwaOfflineKeptEdited", { files: keptEdited });
+      status.textContent = text;
+    } else if (folderName && state.status === "cancelled") status.textContent = P.t("pwaOfflineCancelled");
+    else if (folderName) status.textContent = P.t("pwaOfflineFolderChosen", { folder: folderName });
     else if (state.status === "done") status.textContent = P.t("pwaOfflineReady", { files: totalFiles, size: formatBytes(totalBytes) });
     else if (state.status === "cancelled") status.textContent = P.t("pwaOfflineCancelled");
     else if (state.status === "error") {
       status.textContent = failedFiles > 0
         ? P.t("pwaOfflineFailed", { failed: failedFiles, total: totalFiles })
-        : (state.error || P.t("pwaOfflineFailed", { failed: 1, total: totalFiles }));
-    } else status.textContent = P.t("pwaOfflineIdle");
+        : (P.I18N[P.language]?.[state.error] || state.error || P.t("pwaOfflineFailed", { failed: 1, total: totalFiles }));
+    } else status.textContent = (folderSupported ? P.t("pwaOfflineIdleFolder") : P.t("pwaOfflineIdle"));
+  }
+
+  async function handlePwaOfflineChooseFolder() {
+    const api = window.zqwyPWA?.offline;
+    if (!api) return;
+    try {
+      const chosen = await api.chooseFolder();
+      if (!chosen || chosen.status === "error") {
+        P.syncPwaOfflineUI(api.getStatus());
+        return;
+      }
+      if (chosen.permission === "granted") await api.syncFolder();
+      else P.syncPwaOfflineUI(api.getStatus());
+    } catch (error) {
+      // Пользователь закрыл диалог выбора папки — это не ошибка.
+      if (error?.name === "AbortError") return;
+      P.syncPwaOfflineUI({ ...api.getStatus(), status: "error", error: "FOLDER_ERROR" });
+    }
+  }
+
+  async function handlePwaOfflineGrantAccess() {
+    const api = window.zqwyPWA?.offline;
+    if (!api) return;
+    const permission = await api.grantFolderAccess();
+    if (permission === "granted") await api.syncFolder();
+    else P.syncPwaOfflineUI(api.getStatus());
   }
 
   async function handlePwaOfflineDownload() {
@@ -143,7 +285,6 @@ export function install(P) {
       P.syncPwaOfflineUI({ status: "error" });
       return;
     }
-    P.syncPwaOfflineUI({ ...api.getStatus(), status: "downloading" });
     try {
       await api.download();
     } catch {
@@ -158,7 +299,8 @@ export function install(P) {
   async function handlePwaOfflineClear() {
     const api = window.zqwyPWA?.offline;
     if (!api) return;
-    await api.clear();
+    if (!window.confirm(P.t("pwaOfflineClearConfirm"))) return;
+    await api.clear({ deleteFiles: true });
     P.syncPwaOfflineUI();
   }
 

@@ -261,9 +261,18 @@
                             <p class="catalog-hint" data-i18n="pwaOfflineHint">Download the entire library (music, notes, projects and all files) so everything works offline without the internet.</p>
                             <p class="settings-saved" id="pwa-offline-status" aria-live="polite"></p>
                             <div class="settings-offline-progress" id="pwa-offline-progress" hidden>
+                              <div class="settings-offline-progress-head">
+                                <span id="pwa-offline-phase"></span>
+                                <span id="pwa-offline-percent"></span>
+                              </div>
                               <progress id="pwa-offline-bar" max="100" value="0"></progress>
+                              <p class="settings-offline-current" id="pwa-offline-current"></p>
+                              <p class="settings-offline-detail" id="pwa-offline-detail"></p>
+                              <ul class="settings-offline-files" id="pwa-offline-files"></ul>
                             </div>
                             <div class="settings-actions">
+                              <button type="button" id="pwa-offline-folder-btn" class="menu-action-btn secondary" data-i18n="pwaOfflineChooseFolder" hidden>Choose folder…</button>
+                              <button type="button" id="pwa-offline-permission-btn" class="menu-action-btn secondary" data-i18n="pwaOfflineGrantAccess" hidden>Allow access</button>
                               <button type="button" id="pwa-offline-download-btn" class="menu-action-btn secondary" data-i18n="pwaOfflineDownload">Download full library</button>
                               <button type="button" id="pwa-offline-cancel-btn" class="menu-action-btn secondary" data-i18n="pwaOfflineCancel" hidden>Cancel</button>
                               <button type="button" id="pwa-offline-clear-btn" class="menu-action-btn secondary" data-i18n="pwaOfflineClear" hidden>Remove offline library</button>

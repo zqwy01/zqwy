@@ -259,6 +259,14 @@ for private_dir in "$DIST_DIR"/src/notes/*/bio/job; do
     fi
 done
 
+# Netlify (и URL в браузере) отклоняют `#` и `?` в именах публикуемых файлов.
+# Проверяем весь dist до публикации, чтобы деплой не падал на загрузке.
+if find "$DIST_DIR" -name '*[#?]*' -print -quit | grep -q .; then
+    echo "Ошибка: в dist есть файлы с # или ? в имени:" >&2
+    find "$DIST_DIR" -name '*[#?]*' -print >&2
+    exit 1
+fi
+
 # Tracks are served from dist/src/tracks (and /dev/src/tracks in dev-server).
 # Nested games reference them with enough ../ segments to reach site-root src/.
 

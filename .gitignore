@@ -106,6 +106,10 @@ dev/data/*
 !dev/data/search-synonyms.json
 !dev/data/wiki-notes.json
 # Локальные заметки bio/job и их копии в сборке — во всех языках
+
+# Netlify локальная линковка/кеш CLI.
+.netlify/
+
 src/notes/bio/job/
 src/notes/*/bio/job/
 dist/src/notes/*/bio/job/

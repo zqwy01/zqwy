@@ -42,6 +42,57 @@ function readVersion() {
   }
 }
 
+const MIME_TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".htm": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json",
+  ".xml": "application/xml",
+  ".md": "text/markdown; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".ico": "image/x-icon",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+  ".ttf": "font/ttf",
+  ".otf": "font/otf",
+  ".opus": "audio/opus",
+  ".mp3": "audio/mpeg",
+  ".wav": "audio/wav",
+  ".ogg": "audio/ogg",
+  ".oga": "audio/ogg",
+  ".m4a": "audio/mp4",
+  ".aac": "audio/aac",
+  ".flac": "audio/flac",
+  ".wasm": "application/wasm",
+  ".pdf": "application/pdf",
+};
+
+function mimeFor(relative) {
+  return MIME_TYPES[path.extname(relative).toLowerCase()] || "application/octet-stream";
+}
+
+function groupFor(relative) {
+  if (relative.startsWith("src/tracks/")) return "music";
+  if (relative.startsWith("src/covers/") || relative.startsWith("photo/")) return "covers";
+  if (relative.startsWith("src/projects/")) return "projects";
+  if (relative.startsWith("src/notes/")) return "notes";
+  if (relative.startsWith("src/")) return "assets";
+  if (relative.startsWith("modules/game/")) return "games";
+  if (relative.startsWith("modules/wiki/")) return "wiki";
+  if (relative.startsWith("modules/")) return "modules";
+  if (relative.startsWith("data/")) return "data";
+  return "app";
+}
+
 export function swSource(version, critical) {
   return `/* Сгенерировано scripts/build_pwa.mjs — не редактировать вручную. */
 const VERSION = ${JSON.stringify(version)};
@@ -57,6 +108,7 @@ const OFFLINE_CACHE = CACHE_PREFIX + "library";
 const RUNTIME_CACHES = [HTML_CACHE, JSON_CACHE, STATIC_CACHE, MEDIA_CACHE, OFFLINE_CACHE];
 const OFFLINE_MANIFEST = new URL("data/offline-manifest.json", self.location.href).href;
 const OFFLINE_STATE = new URL("data/zqwy-offline-state.json", self.location.href).href;
+const ROOT_PATH = new URL("./", self.location.href).pathname;
 
 // Только оболочка и критические модули обязательны для установки PWA.
 const CRITICAL = ${JSON.stringify(critical)};
@@ -77,66 +129,36 @@ self.addEventListener("install", (event) => {
   })());
 });
 
-self.addEventListener("activate", (event) => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys
-      .filter((key) => key.startsWith(CACHE_PREFIX) && key !== SHELL_CACHE && !RUNTIME_CACHES.includes(key))
-      .map((key) => caches.delete(key)));
-    // Полная библиотека привязана к версии сборки: при обновлении её нужно
-    // скачать заново, иначе браузер продолжит отдавать устаревшие файлы.
-    const state = await readOfflineState();
-    if (state && state.version !== VERSION) await caches.delete(OFFLINE_CACHE);
-    await self.clients.claim();
-  })());
-});
+/* ---------- состояние офлайн-библиотеки ---------- */
 
-/* ---------- полная офлайн-библиотека ---------- */
+// Кэш состояния и индекс путей держатся в памяти: не открываем Cache API
+// и не ищем по тысячам записей на каждый рядовой запрос.
+let stateCache = null;
+let offlineIndex = new Map(); // relative path -> mime
+let offlineIndexReady = false;
 
-let download = {
-  running: false,
-  cancelled: false,
-  version: VERSION,
-  totalFiles: 0,
-  doneFiles: 0,
-  totalBytes: 0,
-  doneBytes: 0,
-  failedFiles: 0,
-  error: "",
-  startedAt: 0,
-};
-let lastBroadcast = 0;
-
-function downloadDetail(extra = {}) {
-  return {
-    status: download.running ? "downloading" : (download.cancelled ? "cancelled" : (download.error ? "error" : (download.doneFiles && download.doneFiles >= download.totalFiles && download.totalFiles > 0 ? "done" : "idle"))),
-    version: download.version,
-    totalFiles: download.totalFiles,
-    doneFiles: download.doneFiles,
-    totalBytes: download.totalBytes,
-    doneBytes: download.doneBytes,
-    failedFiles: download.failedFiles,
-    error: download.error,
-    ...extra,
-  };
-}
-
-async function broadcastProgress(force = false) {
-  const now = Date.now();
-  if (!force && now - lastBroadcast < 250) return;
-  lastBroadcast = now;
-  const detail = downloadDetail();
-  const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-  for (const client of clients) client.postMessage({ type: "ZQWY_OFFLINE_PROGRESS", detail });
+function setOfflineState(state) {
+  stateCache = state || null;
+  offlineIndex = new Map();
+  if (state && Array.isArray(state.files)) {
+    for (const item of state.files) {
+      const file = typeof item === "string" ? { p: item, m: "" } : item;
+      if (file && file.p) offlineIndex.set(file.p, file.m || "");
+    }
+  }
+  offlineIndexReady = true;
 }
 
 async function readOfflineState() {
+  if (offlineIndexReady) return stateCache;
   try {
     const cache = await caches.open(OFFLINE_CACHE);
     const response = await cache.match(OFFLINE_STATE);
-    if (!response) return null;
-    return await response.json();
+    const state = response ? await response.json() : null;
+    setOfflineState(state);
+    return state;
   } catch {
+    setOfflineState(null);
     return null;
   }
 }
@@ -147,15 +169,23 @@ async function writeOfflineState(detail) {
     await cache.put(OFFLINE_STATE, new Response(JSON.stringify(detail), {
       headers: { "Content-Type": "application/json" },
     }));
+    setOfflineState(detail);
   } catch {}
 }
 
 async function getOfflineStatus() {
   const stored = await readOfflineState();
-  if (download.running || download.error || download.cancelled) return downloadDetail();
-  if (stored && stored.version === VERSION) return { ...stored, status: stored.failedFiles ? "error" : "done" };
+  if (download.running || download.error || download.cancelled) {
+    return { ...downloadDetail(), mode: "cache" };
+  }
+  // Папка на диске принадлежит пользователю: её файлы не привязаны к версии
+  // сборки и продолжают работать после обновления приложения.
+  if (stored && (stored.mode === "folder" || stored.version === VERSION)) {
+    return { ...stored, status: stored.failedFiles ? "error" : (stored.status || "done") };
+  }
   return {
     status: "idle",
+    mode: "cache",
     version: VERSION,
     totalFiles: stored?.totalFiles || 0,
     doneFiles: 0,
@@ -166,13 +196,122 @@ async function getOfflineStatus() {
   };
 }
 
-async function cacheOfflineFile(entry, version) {
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys
+      .filter((key) => key.startsWith(CACHE_PREFIX) && key !== SHELL_CACHE && !RUNTIME_CACHES.includes(key))
+      .map((key) => caches.delete(key)));
+    // Полная библиотека в кэше привязана к версии сборки: при обновлении её
+    // нужно скачать заново. Папка пользователя при этом сохраняется.
+    const state = await readOfflineState();
+    if (state && state.version !== VERSION) {
+      if (state.mode === "folder") {
+        const cache = await caches.open(OFFLINE_CACHE);
+        const entries = await cache.keys();
+        await Promise.all(entries.filter((req) => req.url !== OFFLINE_STATE).map((req) => cache.delete(req)));
+        const refreshed = { ...state, version: VERSION };
+        await writeOfflineState(refreshed);
+      } else {
+        await caches.delete(OFFLINE_CACHE);
+        setOfflineState(null);
+      }
+    }
+    await self.clients.claim();
+  })());
+});
+
+/* ---------- полная офлайн-библиотека в Cache API ---------- */
+
+let download = {
+  running: false,
+  cancelled: false,
+  version: VERSION,
+  totalFiles: 0,
+  doneFiles: 0,
+  totalBytes: 0,
+  doneBytes: 0,
+  savedFiles: 0,
+  skippedFiles: 0,
+  failedFiles: 0,
+  currentFile: "",
+  currentGroup: "",
+  currentName: "",
+  phase: "idle",
+  error: "",
+  startedAt: 0,
+  abort: null,
+};
+let lastBroadcast = 0;
+
+function downloadStatus() {
+  if (download.running) return "downloading";
+  if (download.cancelled) return "cancelled";
+  if (download.error) return "error";
+  return download.doneFiles && download.doneFiles >= download.totalFiles && download.totalFiles > 0 ? "done" : "idle";
+}
+
+function downloadDetail(extra = {}) {
+  const elapsed = download.startedAt ? Math.max(1, Date.now() - download.startedAt) : 1;
+  const speed = download.doneBytes / (elapsed / 1000);
+  const eta = speed > 0 ? Math.max(0, Math.round((download.totalBytes - download.doneBytes) / speed)) : 0;
+  return {
+    status: downloadStatus(),
+    mode: "cache",
+    version: download.version,
+    totalFiles: download.totalFiles,
+    doneFiles: download.doneFiles,
+    totalBytes: download.totalBytes,
+    doneBytes: download.doneBytes,
+    savedFiles: download.savedFiles,
+    skippedFiles: download.skippedFiles,
+    failedFiles: download.failedFiles,
+    currentFile: download.currentFile,
+    currentGroup: download.currentGroup,
+    currentName: download.currentName,
+    phase: download.phase,
+    speed: Math.round(speed),
+    eta,
+    error: download.error,
+    ...extra,
+  };
+}
+
+async function broadcastProgress(force = false) {
+  const now = Date.now();
+  if (!force && now - lastBroadcast < 150) return;
+  lastBroadcast = now;
+  const detail = downloadDetail();
+  const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  for (const client of clients) client.postMessage({ type: "ZQWY_OFFLINE_PROGRESS", detail });
+}
+
+function relativePath(url) {
+  if (!url.pathname.startsWith(ROOT_PATH)) return "";
+  try { return decodeURIComponent(url.pathname.slice(ROOT_PATH.length)); } catch { return ""; }
+}
+
+function cleanRequest(request) {
+  // Cache API запрещает no-store, а SPA-переходы и часть данных используют его.
+  // Range-запросы (медиа) нельзя класть в Cache API как есть, поэтому кэшируем
+  // их по базовому URL без Range.
+  const headers = new Headers(request.headers);
+  headers.delete("range");
+  return new Request(request.url, {
+    method: "GET",
+    headers,
+    credentials: "same-origin",
+    redirect: "follow",
+  });
+}
+
+async function cacheOfflineFile(entry, version, signal) {
   const url = new URL(entry.url, self.location.href).href;
   const request = new Request(url, { credentials: "same-origin", redirect: "follow" });
   const cache = await caches.open(OFFLINE_CACHE);
-  const existing = await cache.match(request);
+  const existing = await cache.match(url);
   if (existing && existing.headers.get("X-Zqwy-Offline-Version") === version) return "skipped";
-  const response = await fetch(request);
+  const response = await fetch(request, { credentials: "same-origin", redirect: "follow", signal });
   if (!response || !response.ok || response.type !== "basic") {
     throw new Error("HTTP " + (response ? response.status : 0));
   }
@@ -201,6 +340,7 @@ async function startOfflineDownload() {
   }
 
   const files = Array.isArray(manifest.files) ? manifest.files : [];
+  const controller = new AbortController();
   download = {
     running: true,
     cancelled: false,
@@ -209,25 +349,46 @@ async function startOfflineDownload() {
     doneFiles: 0,
     totalBytes: files.reduce((sum, f) => sum + (Number(f.bytes) || 0), 0),
     doneBytes: 0,
+    savedFiles: 0,
+    skippedFiles: 0,
     failedFiles: 0,
+    currentFile: "",
+    currentGroup: "",
+    currentName: "",
+    phase: "downloading",
     error: "",
     startedAt: Date.now(),
+    abort: controller,
   };
-  await writeOfflineState(downloadDetail());
   await broadcastProgress(true);
 
-  const CONCURRENCY = 6;
+  const CONCURRENCY = 10;
   let next = 0;
   async function worker() {
     while (next < files.length) {
-      if (download.cancelled) return;
-      const index = next++;
-      const entry = files[index];
-      try {
-        await cacheOfflineFile(entry, download.version);
-      } catch (error) {
-        download.failedFiles += 1;
+      if (download.cancelled || controller.signal.aborted) return;
+      const entry = files[next++];
+      const url = new URL(entry.url, self.location.href);
+      const rel = relativePath(url);
+      download.currentFile = rel;
+      download.currentGroup = entry.group || "";
+      download.currentName = rel.split("/").pop() || rel;
+
+      let lastError = null;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          const action = await cacheOfflineFile(entry, download.version, controller.signal);
+          if (action === "saved") download.savedFiles += 1;
+          else download.skippedFiles += 1;
+          lastError = null;
+          break;
+        } catch (error) {
+          lastError = error;
+          if (download.cancelled || controller.signal.aborted) return;
+          if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 250));
+        }
       }
+      if (lastError) download.failedFiles += 1;
       download.doneFiles += 1;
       download.doneBytes += Number(entry.bytes) || 0;
       await broadcastProgress();
@@ -237,58 +398,147 @@ async function startOfflineDownload() {
     await Promise.all(Array.from({ length: Math.min(CONCURRENCY, files.length) }, worker));
   } finally {
     download.running = false;
+    download.abort = null;
+    download.phase = "finalizing";
+    download.currentFile = "";
+    download.currentGroup = "";
+    download.currentName = "";
     if (download.cancelled) download.error = "Загрузка отменена";
     const detail = downloadDetail();
-    await writeOfflineState(detail);
+    await writeOfflineState({
+      ...detail,
+      mode: "cache",
+      files: files.map((entry) => ({
+        p: relativePath(new URL(entry.url, self.location.href)),
+        m: entry.mime || "",
+      })),
+    });
+    download.phase = downloadStatus();
     await broadcastProgress(true);
   }
   return downloadDetail();
 }
 
 async function clearOfflineLibrary() {
+  download.abort?.abort();
   download.cancelled = false;
   download.running = false;
   download.error = "";
   download.doneFiles = 0;
   download.doneBytes = 0;
+  download.savedFiles = 0;
+  download.skippedFiles = 0;
   download.failedFiles = 0;
+  download.currentFile = "";
+  download.currentGroup = "";
+  download.currentName = "";
+  download.phase = "idle";
   await caches.delete(OFFLINE_CACHE);
+  setOfflineState(null);
   await broadcastProgress(true);
   return downloadDetail();
 }
 
+/* ---------- мост к выбранной пользователем папке ---------- */
+
+const folderRequests = new Map();
+let folderRequestSeq = 0;
+
+function askFolderClient(rel, range, contentType) {
+  return new Promise((resolve) => {
+    const requestId = ++folderRequestSeq;
+    const timer = setTimeout(() => {
+      folderRequests.delete(requestId);
+      resolve(null);
+    }, 8000);
+    folderRequests.set(requestId, { resolve, timer });
+    self.clients.matchAll({ type: "window" }).then((clients) => {
+      if (!clients.length) {
+        clearTimeout(timer);
+        folderRequests.delete(requestId);
+        resolve(null);
+        return;
+      }
+      // Несколько открытых вкладок могут держать папку: FIRST ответивший побеждает.
+      for (const client of clients.slice(0, 2)) {
+        client.postMessage({ type: "ZQWY_FOLDER_READ", requestId, path: rel, range, contentType });
+      }
+    }).catch(() => {
+      clearTimeout(timer);
+      folderRequests.delete(requestId);
+      resolve(null);
+    });
+  });
+}
+
+function folderResponse(result, fallbackType) {
+  if (!result || !result.ok || !result.data) return null;
+  const headers = new Headers();
+  headers.set("Content-Type", result.contentType || fallbackType || "application/octet-stream");
+  headers.set("Accept-Ranges", "bytes");
+  headers.set("X-Zqwy-Source", "folder");
+  if (result.lastModified) headers.set("Last-Modified", new Date(result.lastModified).toUTCString());
+  if (result.status === 206) {
+    headers.set("Content-Range", "bytes " + result.start + "-" + result.end + "/" + result.total);
+    headers.set("Content-Length", String(result.data.byteLength));
+    return new Response(result.data, { status: 206, statusText: "Partial Content", headers });
+  }
+  headers.set("Content-Length", String(result.data.byteLength));
+  return new Response(result.data, { status: 200, headers });
+}
+
 self.addEventListener("message", (event) => {
   if (!event.data) return;
+  const data = event.data;
   const reply = (type, detail) => {
     try { event.source?.postMessage({ type, detail }); } catch {}
   };
-  if (event.data.type === "SKIP_WAITING") {
+  if (data.type === "SKIP_WAITING") {
     self.skipWaiting();
-  } else if (event.data.type === "GET_OFFLINE_STATUS") {
+  } else if (data.type === "ZQWY_FOLDER_READ_RESULT") {
+    const pending = folderRequests.get(data.requestId);
+    if (pending) {
+      clearTimeout(pending.timer);
+      folderRequests.delete(data.requestId);
+      pending.resolve(data);
+    }
+  } else if (data.type === "GET_OFFLINE_STATUS") {
     event.waitUntil(getOfflineStatus().then((detail) => reply("ZQWY_OFFLINE_STATUS", detail)));
-  } else if (event.data.type === "DOWNLOAD_OFFLINE") {
+  } else if (data.type === "DOWNLOAD_OFFLINE") {
     event.waitUntil(startOfflineDownload().then((detail) => reply("ZQWY_OFFLINE_STATUS", detail)));
-  } else if (event.data.type === "CANCEL_OFFLINE_DOWNLOAD") {
+  } else if (data.type === "CANCEL_OFFLINE_DOWNLOAD") {
     download.cancelled = true;
+    download.abort?.abort();
     event.waitUntil(broadcastProgress(true));
-  } else if (event.data.type === "CLEAR_OFFLINE") {
+  } else if (data.type === "CLEAR_OFFLINE") {
     event.waitUntil(clearOfflineLibrary().then((detail) => reply("ZQWY_OFFLINE_STATUS", detail)));
+  } else if (data.type === "UPDATE_OFFLINE_STATE") {
+    const detail = data.detail || {};
+    event.waitUntil((async () => {
+      if (detail.mode === "folder") {
+        const state = {
+          status: detail.status || "done",
+          mode: "folder",
+          folderName: detail.folderName || "",
+          version: detail.version || VERSION,
+          totalFiles: Number(detail.totalFiles) || 0,
+          doneFiles: Number(detail.doneFiles) || 0,
+          totalBytes: Number(detail.totalBytes) || 0,
+          doneBytes: Number(detail.doneBytes) || 0,
+          savedFiles: Number(detail.savedFiles) || 0,
+          skippedFiles: Number(detail.skippedFiles) || 0,
+          failedFiles: Number(detail.failedFiles) || 0,
+          error: detail.error || "",
+          files: Array.isArray(detail.files) ? detail.files : [],
+        };
+        await writeOfflineState(state);
+      }
+      await broadcastProgress(true);
+    })());
   }
 });
 
-function cleanRequest(request) {
-  // Cache API запрещает no-store, а SPA-переходы и часть данных используют его.
-  // Range-запросы (медиа) нельзя класть в Cache API как есть, поэтому кэшируем
-  // их по базовому URL без Range.
-  const headers = new Headers(request.headers);
-  headers.delete("range");
-  return new Request(request.url, {
-    method: "GET",
-    headers,
-    credentials: "same-origin",
-    redirect: "follow",
-  });
-}
+/* ---------- стратегии кэширования ---------- */
 
 function parseRange(rangeHeader, total) {
   const match = /^bytes=(\\d*)-(\\d*)$/i.exec(String(rangeHeader || "").trim());
@@ -309,16 +559,43 @@ function parseRange(rangeHeader, total) {
 async function rangeResponse(request, response) {
   const range = request.headers.get("range");
   if (!range || !response || response.status !== 200) return response;
-  const buffer = await response.arrayBuffer();
-  const total = buffer.byteLength;
+  // Blob.slice читает только запрошенный участок: раньше response.arrayBuffer()
+  // поднимал в память весь трек (до ~100 МБ) на КАЖДЫЙ Range-запрос плеера.
+  const blob = await response.blob();
+  const total = blob.size;
   const parsed = parseRange(range, total);
-  if (!parsed) return response;
-  const body = buffer.slice(parsed.start, parsed.end + 1);
+  if (!parsed) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + total } });
+  const body = await blob.slice(parsed.start, parsed.end + 1).arrayBuffer();
   const headers = new Headers(response.headers);
   headers.set("Content-Range", "bytes " + parsed.start + "-" + parsed.end + "/" + total);
   headers.set("Content-Length", String(body.byteLength));
   headers.set("Accept-Ranges", "bytes");
   return new Response(body, { status: 206, statusText: "Partial Content", headers });
+}
+
+// Обрезка кэшей раньше запускалась на КАЖДОМ запросе и обходила сотни записей
+// в event.waitUntil, из-за чего локальная навигация подтормаживала. Теперь она
+// отложенная, объединённая и запускается не чаще раза в минуту.
+let pruneTimer = 0;
+let lastPruneAt = 0;
+const pruneQueue = new Set();
+
+function schedulePrune(cacheName) {
+  pruneQueue.add(cacheName);
+  if (pruneTimer) return;
+  const run = async () => {
+    pruneTimer = 0;
+    const wait = 60000 - (Date.now() - lastPruneAt);
+    if (wait > 0) {
+      pruneTimer = setTimeout(run, wait);
+      return;
+    }
+    lastPruneAt = Date.now();
+    const names = [...pruneQueue];
+    pruneQueue.clear();
+    await Promise.all(names.map(pruneRuntimeCache));
+  };
+  pruneTimer = setTimeout(run, 2000);
 }
 
 async function putInRuntime(request, response, cacheName) {
@@ -327,15 +604,14 @@ async function putInRuntime(request, response, cacheName) {
     const cache = await caches.open(cacheName);
     const headers = new Headers(response.headers);
     headers.set("X-Zqwy-Cached-At", String(Date.now()));
-    const body = await response.arrayBuffer();
-    headers.set("Content-Length", String(body.byteLength));
-    const cachedResponse = new Response(body, {
+    // ПотоковыйResponseBody напрямую в Cache API: без полного копирования
+    // Workers/ArrayBuffer на каждый ассет.
+    await cache.put(cleanRequest(request), new Response(response.body, {
       status: response.status,
       statusText: response.statusText,
       headers,
-    });
-    await cache.put(cleanRequest(request), cachedResponse);
-    await pruneRuntimeCache(cacheName);
+    }));
+    schedulePrune(cacheName);
   } catch (error) {}
 }
 
@@ -366,9 +642,7 @@ async function pruneRuntimeCache(cacheName) {
   kept.sort((a, b) => (b.cachedAt || 0) - (a.cachedAt || 0));
   const allowed = kept.slice(0, limits.maxEntries);
   for (const entry of kept.slice(limits.maxEntries)) await cache.delete(entry.request);
-  for (const entry of allowed) {
-    totalBytes += entry.size;
-  }
+  for (const entry of allowed) totalBytes += entry.size;
   if (totalBytes > limits.maxBytes) {
     for (const entry of allowed.reverse()) {
       await cache.delete(entry.request);
@@ -380,13 +654,14 @@ async function pruneRuntimeCache(cacheName) {
 
 async function matchFresh(cacheName, request) {
   const cache = await caches.open(cacheName);
-  const response = await cache.match(cleanRequest(request), { ignoreSearch: true });
+  // Поиск по URL-строке не создаёт новый Request/Headers на каждый запрос.
+  const response = await cache.match(request.url, { ignoreSearch: true });
   if (!response) return null;
   const maxAge = CACHE_LIMITS[cacheName]?.maxAge;
   if (!maxAge) return response;
   const cachedAt = Number(response.headers.get("X-Zqwy-Cached-At") || 0);
   if (cachedAt && Date.now() - cachedAt > maxAge) {
-    await cache.delete(cleanRequest(request));
+    await cache.delete(request.url);
     return null;
   }
   return response;
@@ -397,61 +672,38 @@ function isDocumentRequest(request, url) {
   return url.pathname.endsWith("/") || url.pathname.endsWith(".html") || url.pathname.endsWith(".htm");
 }
 
-async function networkFirst(event, offlineCached = null) {
-  const request = event.request;
-  try {
-    const response = await fetch(request);
-    if (response && response.ok) event.waitUntil(putInRuntime(request, response.clone(), HTML_CACHE));
-    return response;
-  } catch (error) {
-    const url = new URL(request.url);
-    const cached = await matchFresh(HTML_CACHE, request);
-    if (cached) return cached;
-    if (offlineCached) return offlineCached;
-    const indexUrl = url.pathname.endsWith("/")
-      ? new URL("index.html", url)
-      : new URL(url.pathname + "/index.html", url);
-    const index = await caches.match(indexUrl.href);
-    if (index) return index;
-    const root = await caches.match(new URL("index.html", self.location.href).href);
-    return root || Response.error();
-  }
+async function offlineMatch(request) {
+  const cache = await caches.open(OFFLINE_CACHE);
+  return await cache.match(request.url, { ignoreSearch: true });
 }
 
-// Стили и мелкие метаданные должны обновляться в первый же заход после
-// публикации: layout-правки и номер сборки в build-info.json иначе остаются
-// в старом кэше до второй перезагрузки. Офлайн работает из precache/runtime.
-async function networkFirstCached(event, offlineCached = null) {
+// Кэши версионированы номером сборки: если файл есть в кэше текущей версии,
+// он уже актуален. Network-first здесь давал только лишнюю задержку (особенно
+// заметную при медленной/пропадающей сети), поэтому отдаём локальный файл сразу.
+async function cacheFirstRuntime(event, cacheName) {
   const request = event.request;
+  const cached = await matchFresh(cacheName, request);
+  if (cached) return cached;
   try {
     const response = await fetch(request);
-    if (response && response.ok) event.waitUntil(putInRuntime(request, response.clone(), JSON_CACHE));
+    if (response && response.ok) event.waitUntil(putInRuntime(request, response.clone(), cacheName));
     return response;
   } catch (error) {
-    return await matchFresh(JSON_CACHE, request) || offlineCached || Response.error();
-  }
-}
-
-async function cacheFirst(event, offlineCached = null) {
-  const request = event.request;
-  const shellCache = await caches.open(SHELL_CACHE);
-  const shellResponse = await shellCache.match(cleanRequest(request));
-  if (shellResponse) return shellResponse;
-  const responseFromCache = await matchFresh(STATIC_CACHE, request);
-  if (responseFromCache) return responseFromCache;
-  if (offlineCached) return offlineCached;
-  try {
-    const response = await fetch(request);
-    if (response && response.ok) event.waitUntil(putInRuntime(request, response.clone(), STATIC_CACHE));
-    return response;
-  } catch (error) {
+    const any = await caches.open(cacheName)
+      .then((cache) => cache.match(request.url, { ignoreSearch: true }))
+      .catch(() => null);
+    if (any) return any;
+    if (isDocumentRequest(request, new URL(request.url))) {
+      const index = await caches.match(new URL("index.html", self.location.href).href);
+      if (index) return index;
+    }
     return Response.error();
   }
 }
 
 async function mediaCacheFirst(event, offlineCached = null) {
   const request = event.request;
-  const cached = offlineCached || await caches.match(cleanRequest(request), { ignoreSearch: true });
+  const cached = offlineCached || await caches.match(request.url, { ignoreSearch: true });
   if (cached) {
     if (request.headers.has("range")) return rangeResponse(request, cached.clone());
     return cached;
@@ -468,6 +720,16 @@ async function mediaCacheFirst(event, offlineCached = null) {
   }
 }
 
+async function runtimeStrategy(event, url) {
+  const request = event.request;
+  const isMedia = MEDIA_RE.test(url.pathname) || url.pathname.includes("/src/tracks/");
+  if (isMedia) return mediaCacheFirst(event);
+  if (url.pathname.includes("/modules/game/")) return fetch(request);
+  if (isDocumentRequest(request, url)) return cacheFirstRuntime(event, HTML_CACHE);
+  if (url.pathname.endsWith(".json")) return cacheFirstRuntime(event, JSON_CACHE);
+  return cacheFirstRuntime(event, STATIC_CACHE);
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -475,25 +737,31 @@ self.addEventListener("fetch", (event) => {
   try { url = new URL(request.url); } catch (error) { return; }
   if (url.origin !== self.location.origin) return;
 
-  // Полная офлайн-библиотека (скачанная по кнопке) имеет приоритет при
-  // отсутствии сети и не вытесняется ограничениями runtime-кэшей.
-  const offlinePromise = caches.open(OFFLINE_CACHE)
-    .then((cache) => cache.match(cleanRequest(request), { ignoreSearch: true }))
-    .catch(() => null);
+  event.respondWith((async () => {
+    // Индекс офлайн-библиотеки загружается один раз в память и не требует
+    // обращения к Cache API для посторонних URL.
+    const state = await readOfflineState();
+    const rel = relativePath(url);
+    const mime = rel ? offlineIndex.get(rel) : "";
+    const isOfflineFile = !!rel && !!mime;
 
-  event.respondWith(offlinePromise.then((offlineCached) => {
-    const isMedia = MEDIA_RE.test(url.pathname) || url.pathname.includes("/src/tracks/");
-    if (isMedia) return mediaCacheFirst(event, offlineCached);
-    if (url.pathname.includes("/modules/game/") && offlineCached) {
-      return request.headers.has("range")
-        ? rangeResponse(request, offlineCached.clone())
-        : offlineCached;
+    if (isOfflineFile && state?.mode === "folder") {
+      // Выбранная пользователем папка — источник правды: правки на диске видны сразу,
+      // а Range-запросы читаются с диска точечно (без загрузки всего трека в память).
+      const fromFolder = await askFolderClient(rel, request.headers.get("range") || "", mime);
+      const response = folderResponse(fromFolder, mime);
+      if (response) return response;
+      const cached = await offlineMatch(request);
+      if (cached) return cached;
+      return runtimeStrategy(event, url);
     }
-    if (url.pathname.includes("/modules/game/")) return fetch(request);
-    if (isDocumentRequest(request, url)) return networkFirst(event, offlineCached);
-    if (url.pathname.endsWith(".json")) return networkFirstCached(event, offlineCached);
-    return cacheFirst(event, offlineCached);
-  }));
+    if (isOfflineFile) {
+      const cached = await offlineMatch(request);
+      if (cached) return cached;
+      return runtimeStrategy(event, url);
+    }
+    return runtimeStrategy(event, url);
+  })());
 });
 `;
 }
@@ -529,10 +797,14 @@ function buildOfflineManifest(files, version) {
     .sort((a, b) => a.relative.localeCompare(b.relative))
     .map((file) => ({
       url: "./" + file.relative.split("/").map(encodeURIComponent).join("/"),
+      name: path.basename(file.relative),
+      group: groupFor(file.relative),
+      mime: mimeFor(file.relative),
       bytes: file.size,
     }));
   const manifest = {
     version,
+    generatedAt: Date.now(),
     totalFiles: list.length,
     totalBytes: list.reduce((sum, entry) => sum + entry.bytes, 0),
     files: list,

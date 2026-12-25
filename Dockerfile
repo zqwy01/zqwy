@@ -46,6 +46,9 @@ FROM deps AS test
 # весь остальной src/ (прежде всего tracks/) копируется уже на этапе build.
 COPY scripts ./scripts
 COPY src/notes ./src/notes
+# npm test включает scripts/lib/vendor-manifest.test.mjs, который сверяет
+# контрольные суммы vendored-библиотек с dev/scripts/vendor/vendor-manifest.json.
+COPY --link dev/scripts/vendor ./dev/scripts/vendor
 RUN npm test
 
 

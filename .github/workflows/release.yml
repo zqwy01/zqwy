@@ -30,6 +30,10 @@ concurrency:
 
 env:
   NODE_VERSION: 22
+  # Фиксируем движок TiddlyWiki: Windows-раннер не может выполнить `npm.cmd view`
+  # из scripts/fetch_tiddlywiki.mjs, а фиксированная версия ещё и делает
+  # артефакты всех платформ идентичными.
+  TIDDLYWIKI_VERSION: 5.4.1
 
 jobs:
   prepare:
@@ -168,6 +172,11 @@ jobs:
       ELECTRON_CACHE: .cache/electron
       ELECTRON_BUILDER_CACHE: .cache/electron-builder
     steps:
+      # По умолчанию Git for Windows при checkout превращает LF в CRLF и
+      # ломает sha256/размеры vendored-библиотек из vendor-manifest.json.
+      - name: Disable CRLF conversion
+        run: git config --global core.autocrlf false
+
       - name: Checkout
         uses: actions/checkout@v6
 
@@ -239,7 +248,9 @@ jobs:
           load: true
           push: false
           tags: ${{ steps.image.outputs.name }}
-          build-args: BUILD_NUMBER=${{ needs.prepare.outputs.build_number }}
+          build-args: |
+            BUILD_NUMBER=${{ needs.prepare.outputs.build_number }}
+            TIDDLYWIKI_VERSION=${{ env.TIDDLYWIKI_VERSION }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

@@ -65,11 +65,16 @@ export function installedVersion() {
   }
 }
 
+// На Windows запускается npm.cmd (пакетный файл): Node 22 запрещает
+// execFileSync без shell: true и бросает EINVAL.
+const EXEC_OPTIONS = process.platform === "win32" ? { shell: true } : {};
+
 function latestVersion() {
   const raw = execFileSync(NPM, ["view", "tiddlywiki", "version", "--json"], {
     cwd: PROJECT,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
+    ...EXEC_OPTIONS,
   });
   return JSON.parse(raw);
 }
@@ -77,15 +82,16 @@ function latestVersion() {
 function install(version) {
   fs.mkdirSync(CACHE_DIR, { recursive: true });
   console.log(`TiddlyWiki: загрузка ${version} в ${path.relative(PROJECT, CACHE_DIR)}/ ...`);
+  const prefix = process.platform === "win32" ? `"${CACHE_DIR}"` : CACHE_DIR;
   execFileSync(NPM, [
     "install",
-    "--prefix", CACHE_DIR,
+    "--prefix", prefix,
     "--no-save",
     "--no-audit",
     "--no-fund",
     "--loglevel=error",
     `tiddlywiki@${version}`,
-  ], { cwd: PROJECT, stdio: "inherit" });
+  ], { cwd: PROJECT, stdio: "inherit", ...EXEC_OPTIONS });
 }
 
 export function ensureTiddlyWiki() {

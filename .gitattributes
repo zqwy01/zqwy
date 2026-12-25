@@ -1,0 +1,4 @@
+# Vendored-библиотеки проверяются по точному размеру и sha256 из
+# dev/scripts/vendor/vendor-manifest.json. Запрещаем Git менять переводы строк
+# при checkout на Windows (иначе сборка падает на проверке манифеста).
+dev/scripts/vendor/** -text

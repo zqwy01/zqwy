@@ -21,11 +21,18 @@ export function install(P) {
     document.title = nextTitle;
   }
 
+  function stripFrontmatter(text) {
+    const normalized = String(text || "").replace(/^\uFEFF/, "");
+    if (!normalized.startsWith("---")) return normalized;
+    const match = normalized.match(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/);
+    return match ? normalized.slice(match[0].length) : normalized;
+  }
+
   function parseMusicKaomoji(text) {
-    return text
+    return stripFrontmatter(text)
       .split(/\r?\n/)
       .map((line) => line.trim().replace(/^[-*+]\s+/, "").trim())
-      .filter((line) => line && !line.startsWith("#"));
+      .filter((line) => line && !line.startsWith("#") && line !== "---");
   }
 
   function loadMusicKaomoji() {

@@ -3,6 +3,8 @@
  * Persists to dev/data/links.json via localhost-gated dev API. */
 (function () {
   "use strict";
+  if (window.__zqwyLinksEditorInstalled) return;
+  window.__zqwyLinksEditorInstalled = true;
 
   const LINKS_API = "/__dev/api/links";
   const ICON_API = "/__dev/api/links/icon";
@@ -602,22 +604,37 @@
 
   function mount() {
     syncDevConfig();
-    if (document.getElementById("linksEditorRoot")) return;
-    const host = document.querySelector(".links-page") || document.querySelector("main") || document.body;
+    const existing = document.getElementById("linksEditorRoot");
+    const host = document.querySelector(".links-page");
+    const linksRoot = document.getElementById("linksRoot");
+    // Only mount on the links page, and only inside its page content.
+    if (!host || !linksRoot) {
+      if (existing) existing.remove();
+      return;
+    }
+    if (existing) {
+      // If a stale editor ended up outside .links-page (old bug), move/remove it.
+      if (!host.contains(existing)) {
+        existing.remove();
+      } else {
+        return;
+      }
+    }
     const panel = document.createElement("section");
     panel.id = "linksEditorRoot";
     panel.className = "links-editor";
     panel.setAttribute("data-zqwy-links-editor", "");
-    host.insertBefore(panel, host.firstChild);
+    // Insert after the header/nav area but before the links list.
+    const before = host.querySelector("#linksRoot") || host.firstChild;
+    host.insertBefore(panel, before);
     render();
     void loadSpriteIcons();
     waitForLinksRenderer(() => { void load(); });
   }
 
-  // SPA-навигация заменяет .page-content, но не перезапускает уже загруженный модуль.
+  // SPA navigation replaces .page-content but does not re-run this module.
   window.addEventListener("zqwy:pagechange", () => {
-    syncDevConfig();
-    if (document.getElementById("linksRoot")) mount();
+    mount();
   });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, { once: true });

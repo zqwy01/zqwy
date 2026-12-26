@@ -169,6 +169,13 @@
   .links-head {
     animation: links-head-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
+
+  /* Dev-only editor panel (injected by dev-server) should enter like the rest
+     of the page instead of popping in. Mounted by JS after pagechange, so
+     animate on insertion too (not only .page-entering). */
+  .page-content.links-page .links-editor {
+    animation: links-head-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
   .links-nav a {
     animation: links-nav-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
@@ -240,20 +247,85 @@
 }
 
 /* --- leaving the links page (back to the main menu) ---
-   The card cascade above has delays of over a second. Without these rules the
-   cards, nav pills and icons kept playing their entrance while .page-leaving
-   faded the page out, so returning to the menu looked broken (cards popping in
-   as the page disappeared). Pause the cascade where it is, and let the shared
-   page-leave fade win even if .page-entering is still present. */
-html.zqwy-motion.page-leaving .page-content.links-page > :not(#menuButtonContainer) {
-  animation: page-leave var(--catalog-open-duration) var(--catalog-open-ease) both;
+   The entrance cascade uses long staggered delays (over 1s). Replaying or
+   pausing it during leave looked broken, and fading only the direct children
+   missed the cards because #linksRoot is display:contents. Animate links out
+   with a compact reverse stagger so they disappear the same way they appeared. */
+@keyframes links-card-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(10px) scale(0.96); }
 }
-html.zqwy-motion.page-leaving .page-content.links-page .links-nav a,
-html.zqwy-motion.page-leaving .page-content.links-page .links-section-title,
-html.zqwy-motion.page-leaving .page-content.links-page .link-card,
+@keyframes links-icon-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: scale(0.5) rotate(-16deg); }
+}
+@keyframes links-nav-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(-6px) scale(0.96); }
+}
+@keyframes links-title-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateX(-8px); }
+}
+@keyframes links-head-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(-8px); }
+}
+
+/* Suppress the generic whole-block page-leave on direct children so the
+   staggered card exit below is visible (base rule uses :not(#id) specificity). */
+html.zqwy-motion.page-leaving .page-content.links-page > #linksRoot,
+html.zqwy-motion.page-leaving .page-content.links-page > #linksNav.links-nav,
+html.zqwy-motion.page-leaving .page-content.links-page > .links-head,
+html.zqwy-motion.page-leaving .page-content.links-page > .links-editor {
+  animation: none !important;
+}
+
+html.zqwy-motion.page-leaving .page-content.links-page > .links-head {
+  animation: links-head-out 0.26s cubic-bezier(0.4, 0, 1, 1) both !important;
+}
+html.zqwy-motion.page-leaving .page-content.links-page > .links-editor {
+  animation: links-head-out 0.22s cubic-bezier(0.4, 0, 1, 1) both !important;
+}
+html.zqwy-motion.page-leaving .page-content.links-page #linksNav.links-nav a {
+  animation: links-nav-out 0.22s cubic-bezier(0.4, 0, 1, 1) both !important;
+  animation-delay: calc((var(--links-nav-i, 1) - 1) * 14ms);
+}
+html.zqwy-motion.page-leaving .page-content.links-page #linksNav.links-nav a:nth-child(1) { --links-nav-i: 1; }
+html.zqwy-motion.page-leaving .page-content.links-page #linksNav.links-nav a:nth-child(2) { --links-nav-i: 2; }
+html.zqwy-motion.page-leaving .page-content.links-page #linksNav.links-nav a:nth-child(3) { --links-nav-i: 3; }
+html.zqwy-motion.page-leaving .page-content.links-page #linksNav.links-nav a:nth-child(4) { --links-nav-i: 4; }
+html.zqwy-motion.page-leaving .page-content.links-page #linksNav.links-nav a:nth-child(5) { --links-nav-i: 5; }
+html.zqwy-motion.page-leaving .page-content.links-page #linksNav.links-nav a:nth-child(6) { --links-nav-i: 6; }
+
+html.zqwy-motion.page-leaving .page-content.links-page .links-section-title {
+  animation: links-title-out 0.2s cubic-bezier(0.4, 0, 1, 1) both !important;
+  animation-delay: var(--links-leave-start, 10ms);
+}
+html.zqwy-motion.page-leaving .page-content.links-page .link-card {
+  animation: links-card-out 0.22s cubic-bezier(0.4, 0, 1, 1) both !important;
+  animation-delay: calc(var(--links-leave-start, 10ms) + (var(--links-i, 1) - 1) * 6ms);
+}
 html.zqwy-motion.page-leaving .page-content.links-page .link-card .link-icon {
-  animation-play-state: paused;
+  animation: links-icon-out 0.18s cubic-bezier(0.4, 0, 1, 1) both !important;
+  animation-delay: calc(var(--links-leave-start, 10ms) + (var(--links-i, 1) - 1) * 6ms);
 }
+
+html.zqwy-motion.page-leaving .page-content.links-page .links-section { --links-leave-start: 10ms; }
+html.zqwy-motion.page-leaving .page-content.links-page .links-section:nth-of-type(1) { --links-leave-start: 10ms; }
+html.zqwy-motion.page-leaving .page-content.links-page .links-section:nth-of-type(2) { --links-leave-start: 35ms; }
+html.zqwy-motion.page-leaving .page-content.links-page .links-section:nth-of-type(3) { --links-leave-start: 60ms; }
+html.zqwy-motion.page-leaving .page-content.links-page .links-section:nth-of-type(4) { --links-leave-start: 85ms; }
+html.zqwy-motion.page-leaving .page-content.links-page .links-section:nth-of-type(5) { --links-leave-start: 110ms; }
+html.zqwy-motion.page-leaving .page-content.links-page .links-section:nth-of-type(6) { --links-leave-start: 135ms; }
+html.zqwy-motion.page-leaving .page-content.links-page .links-section:nth-of-type(7) { --links-leave-start: 160ms; }
+html.zqwy-motion.page-leaving .page-content.links-page .links-section:nth-of-type(8) { --links-leave-start: 185ms; }
+html.zqwy-motion.page-leaving .page-content.links-page .links-section:nth-of-type(n+9) { --links-leave-start: 210ms; }
+
+/* --- return to menu (logo -> catalog) ---
+   When leaving via the logo, menu.js adds body.menu-returning while
+   transition.js opens the home catalog. Keep the same exit motion; the
+   menu-returning page fade is handled globally in base.css. */
 
 
 /* Per-link highlight (set by data/editor) */

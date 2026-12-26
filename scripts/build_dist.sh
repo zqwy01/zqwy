@@ -225,11 +225,15 @@ cp -a -- "$SRC_DIR"/. "$DIST_DIR"/
 # вид /modules/music/, /modules/wiki/ и т.д. Так относительные пути внутри
 # страниц совпадают в dev и в собранной версии.
 
-# Редактор заметок живёт только в scripts/devtools/ и подключается dev-сервером на лету.
-# Fail-closed: если его файлы/теги случайно окажутся в dev/, сборка должна
-# прерваться, а не выложить инструменты правки в собранную версию.
+# Редакторы заметок/ссылок живут только в scripts/devtools/ и подключаются
+# dev-сервером на лету. Fail-closed: если их файлы/теги случайно окажутся в
+# dev/, сборка должна прерваться, а не выложить инструменты правки в собранную версию.
 if grep -R -I -q -e 'data-zqwy-dev-editor' -e '/__dev/notes-editor' -e 'notes-editor\.js' -e 'notes-editor\.css' "$DIST_DIR"; then
     echo "Ошибка: dev-редактор заметок попал в dist" >&2
+    exit 1
+fi
+if grep -R -I -q -e 'data-zqwy-links-editor' -e '/__dev/links-editor' -e 'links-editor\.js' -e 'links-editor\.css' "$DIST_DIR"; then
+    echo "Ошибка: dev-редактор ссылок попал в dist" >&2
     exit 1
 fi
 

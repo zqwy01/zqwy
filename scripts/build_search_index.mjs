@@ -210,6 +210,40 @@ function musicKeywords(text) {
 /* ---------- ссылки со страницы /modules/links/ ---------- */
 
 function collectLinks() {
+  const jsonFile = path.join(DEV, "data", "links.json");
+  if (fs.existsSync(jsonFile)) {
+    try {
+      const data = JSON.parse(fs.readFileSync(jsonFile, "utf8"));
+      const sections = Array.isArray(data?.sections) ? data.sections : [];
+      const items = [];
+      for (const section of sections) {
+        const sectionId = String(section?.id || "").trim();
+        const sectionTitle = stripTags(String(section?.title || sectionId));
+        const links = Array.isArray(section?.items) ? section.items : [];
+        for (const link of links) {
+          const name = stripTags(String(link?.name || link?.title || ""));
+          const href = decodeAttr(String(link?.href || link?.url || "").trim());
+          if (!name || !href) continue;
+          const host = (() => { try { return new URL(href).hostname; } catch { return ""; } })();
+          const note = stripTags(String(link?.note || ""));
+          items.push({
+            title: name,
+            path: href,
+            text: `${sectionTitle} ${name} ${note} ${href}`.trim(),
+            tags: [sectionId, host, String(link?.highlight || "").trim() ? "highlighted" : ""].filter(Boolean),
+            category: "Ссылки",
+            type: "link",
+            keywords: [name, host, sectionTitle, note].filter(Boolean),
+          });
+        }
+      }
+      return items;
+    } catch (error) {
+      console.warn(`search-index: failed to read links.json: ${error.message}`);
+    }
+  }
+
+  // Backward-compatible fallback for legacy static markup.
   const html = fs.readFileSync(LINKS_FILE, "utf8");
   const items = [];
   const sectionRe = /<section class="links-section" id="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g;
@@ -226,9 +260,7 @@ function collectLinks() {
       const body = card[2];
       const nameMatch = body.match(/<span class="link-name"[^>]*>([\s\S]*?)<\/span>/);
       const name = stripTags(nameMatch ? nameMatch[1] : href);
-      const host = (() => {
-        try { return new URL(href).hostname; } catch { return ""; }
-      })();
+      const host = (() => { try { return new URL(href).hostname; } catch { return ""; } })();
       items.push({
         title: name,
         path: href,
@@ -351,7 +383,7 @@ const PAGES = [
   { title: "zqwy — музыка", path: "./modules/music/", text: "Музыкальный плеер zqwy: релизы, эффекты, эквалайзер и запекание ремиксов", tags: ["музыка", "плеер"], keywords: ["zqwy музыка", "zqwy music", "music", "музыка", "плеер", "player", "альбомы", "треки", "ремикс", "эффекты"] },
   { title: "zqwy — радио", path: "./modules/radio/", text: "Круглосуточный музыкальный эфир zqwy: треки идут строго по фиксированной программе", tags: ["радио", "музыка", "эфир"], keywords: ["zqwy радио", "zqwy radio", "radio", "радио", "эфир", "broadcast", "music", "программа"] },
   { title: "zqwy — ссылки", path: "./modules/links/", text: "Все ссылки zqwy: соцсети, музыкальные площадки", tags: ["ссылки", "контакты"], keywords: ["zqwy ссылки", "zqwy links", "links", "ссылки", "соцсети", "платформы"] },
-  { title: "zqwy — рисовать", path: "./photo/%D1%80%D0%B5%D0%B4%D0%B0%D0%BA%D1%82%D0%BE%D1%80/", text: "Редактор рисунков: растровое и пиксельное рисование на холсте, сохранение PNG", tags: ["фото", "рисовать", "редактор"], keywords: ["zqwy рисовать", "zqwy draw", "draw", "рисовать", "редактор", "paint", "editor", "pixel", "пиксель", "холст"] },
+  { title: "zqwy — рисовать", path: "./photo/draw/", text: "Редактор рисунков: растровое и пиксельное рисование на холсте, сохранение PNG", tags: ["фото", "рисовать", "редактор"], keywords: ["zqwy рисовать", "zqwy draw", "draw", "рисовать", "редактор", "paint", "editor", "pixel", "пиксель", "холст"] },
   { title: "zqwy — wiki", path: "./modules/wiki/tiddlywiki/", text: "Текстовая информация в формате markdown", tags: ["вики", "текст"], keywords: ["zqwy wiki", "zqwy вики", "wiki", "вики", "markdown", "tiddlywiki"] },
   { title: "zqwy — заметки", path: "./modules/wiki/zqwy/", text: "Заметки zqwy в формате markdown из src/notes/", tags: ["заметки", "вики"], keywords: ["zqwy заметки", "zqwy notes", "zqwy", "заметки", "notes", "markdown"] },
   { title: "zqwy — граф заметок", path: "./modules/wiki/graph/", text: "Интерактивный граф связей между заметками: несколько движков, поиск, фильтры и прогулка по заметкам", tags: ["граф", "заметки"], keywords: ["zqwy граф", "zqwy notes graph", "graph", "граф", "заметки", "notes", "связи", "констелляция", "визуализация", "движки"] },

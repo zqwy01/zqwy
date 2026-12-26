@@ -21,4 +21,7 @@ export function bindEvents(P) {
   }, { passive: true });
 
   P.applyAccents();
-  window.addEventListener("zqwy:pagechange", () => P.applyAccents());}
+  window.addEventListener("zqwy:pagechange", () => P.applyAccents());
+  // The links catalog renders asynchronously from dev/data/links.json, so
+  // cards appear after this module loads (and again on editor edits).
+  document.addEventListener("zqwy:links-rendered", () => P.applyAccents());}

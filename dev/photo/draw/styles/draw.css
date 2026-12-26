@@ -1,0 +1,315 @@
+/* zqwy рисовать — editor styles */
+.draw-page {
+  padding-bottom: 48px;
+}
+.draw-head {
+  margin-top: 8px;
+  margin-bottom: 14px;
+}
+.draw-head .home-title { font-size: clamp(1.7rem, 3vw, 2.3rem); }
+.draw-head .home-heading { margin-top: 2px; }
+
+.draw-app {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.draw-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-elevated);
+}
+
+.draw-tool-group {
+  display: inline-flex;
+  gap: 8px;
+}
+.draw-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm, 0.9rem);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.draw-tool svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+.draw-tool:hover,
+.draw-tool:focus-visible {
+  border-color: var(--focus-border);
+  background: var(--bg-elevated-2);
+  outline: none;
+}
+.draw-tool.is-active {
+  border-color: var(--accent, #7c6cff);
+  background: color-mix(in srgb, var(--accent, #7c6cff) 16%, transparent);
+  color: var(--text);
+}
+
+.draw-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: var(--fs-sm, 0.9rem);
+}
+.draw-control[hidden] { display: none !important; }
+.draw-control-label {
+  white-space: nowrap;
+}
+.draw-control input[type="color"] {
+  width: 42px;
+  height: 40px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elevated-2);
+  cursor: pointer;
+}
+.draw-control input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+.draw-control input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 5px; }
+
+.draw-select {
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elevated-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm, 0.9rem);
+}
+.draw-number {
+  width: 72px;
+  min-height: 40px;
+  padding: 8px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elevated-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm, 0.9rem);
+}
+.draw-export-format .draw-select { min-width: 92px; }
+
+.draw-colors {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.draw-swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  background: var(--sw);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.draw-swatch:hover,
+.draw-swatch:focus-visible {
+  transform: scale(1.12);
+  border-color: var(--focus-border);
+  outline: none;
+}
+.draw-swatch.is-active {
+  border-color: var(--accent, #7c6cff);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #7c6cff) 35%, transparent);
+}
+
+.draw-size input[type="range"] {
+  width: min(180px, 36vw);
+  accent-color: var(--accent, #7c6cff);
+  cursor: pointer;
+}
+.draw-size output {
+  min-width: 2ch;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.draw-zoom-btn {
+  min-width: 40px;
+  padding: 8px 10px;
+}
+.draw-zoom-value {
+  min-width: 52px;
+  text-align: center;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.draw-toggle input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent, #7c6cff);
+  cursor: pointer;
+}
+.draw-control.is-disabled { opacity: 0.55; }
+.draw-symmetry { gap: 8px; }
+.draw-sym-btn {
+  min-width: 52px;
+  padding: 8px 10px;
+  font-variant-numeric: tabular-nums;
+}
+.draw-sym-btn.is-active {
+  border-color: var(--accent, #7c6cff);
+  background: color-mix(in srgb, var(--accent, #7c6cff) 16%, transparent);
+}
+
+.draw-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+.draw-action {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm, 0.9rem);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+}
+.draw-action:hover,
+.draw-action:focus-visible {
+  border-color: var(--focus-border);
+  background: var(--bg-elevated-2);
+  outline: none;
+}
+.draw-action:active { transform: translateY(1px); }
+.draw-action-primary {
+  border-color: color-mix(in srgb, var(--accent, #7c6cff) 55%, var(--border));
+  background: color-mix(in srgb, var(--accent, #7c6cff) 14%, transparent);
+}
+
+.draw-viewport {
+  position: relative;
+  width: 100%;
+  height: min(72vh, 760px);
+  min-height: 340px;
+  max-height: min(78vh, 900px);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background:
+    linear-gradient(45deg, #80808010 25%, transparent 25%),
+    linear-gradient(-45deg, #80808010 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #80808010 75%),
+    linear-gradient(-45deg, transparent 75%, #80808010 75%);
+  background-size: 24px 24px;
+  background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.draw-viewport.is-panning { cursor: grabbing; }
+.draw-viewport.is-drawing { cursor: crosshair; }
+
+.draw-canvas-wrap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  width: 100%;
+  border: 0;
+  border-radius: 4px;
+  background:
+    linear-gradient(45deg, #80808018 25%, transparent 25%),
+    linear-gradient(-45deg, #80808018 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #80808018 75%),
+    linear-gradient(-45deg, transparent 75%, #80808018 75%);
+  background-size: 24px 24px;
+  background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--border), 0 6px 24px rgba(0, 0, 0, 0.22);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.draw-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  background: #ffffff;
+}
+.draw-canvas.eraser-cursor {
+  cursor: cell;
+}
+.draw-canvas.pixel-mode {
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+/* Raster mode renders directly at viewport resolution; wrap is only a layer. */
+.draw-viewport.raster-view .draw-canvas-wrap {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none !important;
+  background: none;
+}
+.draw-viewport.raster-view .draw-canvas {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.draw-grid-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: none;
+}
+.draw-grid-overlay.is-visible {
+  display: block;
+}
+
+.draw-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm, 0.9rem);
+}
+
+@media (max-width: 720px) {
+  .draw-toolbar {
+    padding: 12px;
+    gap: 10px 12px;
+  }
+  .draw-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+  .draw-action { flex: 1 1 auto; }
+  .draw-tool span { display: none; }
+  .draw-tool { padding: 8px 10px; }
+}

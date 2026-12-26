@@ -43,7 +43,7 @@ export function initContext(P) {
     [/audiomack/i, "255, 160, 0"],
     [/apple[_ -]?music/i, "250, 75, 95"],
     [/amazon[_ -]?music/i, "255, 153, 0"],
-    // sumbit_hub is a deliberately purple icon/name, not a red one.
+    // Submit Hub is a deliberately purple icon/name, not a red one.
     [/submit[_ -]?hub|sumbit/i, "165, 48, 255"],
     [/soundclick/i, "255, 130, 0"],
     [/soundcloud/i, "255, 85, 0"],

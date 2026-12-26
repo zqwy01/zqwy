@@ -1,0 +1,405 @@
+{
+  "version": 1,
+  "sections": [
+    {
+      "id": "social",
+      "title": "Social & content",
+      "titleI18n": "linksSectionSocial",
+      "navI18n": "linksNavSocial",
+      "items": [
+        {
+          "id": "youtube",
+          "name": "YouTube",
+          "href": "https://www.youtube.com/@zqwy",
+          "icon": "youtube",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "my-toks",
+          "name": "My toks",
+          "href": "https://www.tiktok.com/@_zqwy_",
+          "icon": "tiktok",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "my-toks-live",
+          "name": "My toks live",
+          "href": "https://www.tiktok.com/@zqwy.live",
+          "icon": "tiktok",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "text-blog-notification-and-chat",
+          "name": "Telegram",
+          "href": "https://t.me/z_q_w_y",
+          "icon": "telegram",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "universal-chat",
+          "name": "Universal Chat",
+          "href": "https://matrix.to/#/#zqwy:matrix.org",
+          "icon": "matrix",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "linktree",
+          "name": "Linktree",
+          "href": "https://linktr.ee/zqwy",
+          "icon": "linktree",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "instagram",
+          "name": "Instagram",
+          "href": "https://www.instagram.com/zqwy_music?igsh=Y2o1c2YyMmJlcDhz",
+          "icon": "instagram",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "facebook",
+          "name": "Facebook",
+          "href": "https://www.facebook.com/people/ZQWY-music/",
+          "icon": "facebook",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "mastodon",
+          "name": "Mastodon",
+          "href": "https://mastodon.social/@zqwy",
+          "icon": "mastodon",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "x",
+          "name": "X",
+          "href": "https://x.com/Z_Q_W_Y",
+          "icon": "x",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "bluesky",
+          "name": "BlueSky",
+          "href": "https://bsky.app/profile/z-q-w-y.bsky.social",
+          "icon": "bluesky",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "vk",
+          "name": "VK",
+          "href": "https://vk.com/z_q_w_y",
+          "icon": "vk",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "substack",
+          "name": "Substack",
+          "href": "https://substack.com/@zqwy",
+          "icon": "substack",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "reddit",
+          "name": "Reddit",
+          "href": "https://www.reddit.com/user/_zqwy_/",
+          "icon": "reddit",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "itch-io",
+          "name": "itch.io",
+          "href": "https://zqwy.itch.io",
+          "icon": "itchdotio",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "duolingo",
+          "name": "Duolingo",
+          "href": "https://www.duolingo.com/profile/z_q_w_y",
+          "icon": "duolingo",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "archive-org",
+          "name": "Archive.org",
+          "href": "https://archive.org/details/@zqwy",
+          "icon": "internetarchive",
+          "highlight": "",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "images",
+      "title": "Art & images",
+      "titleI18n": "linksSectionImages",
+      "navI18n": "linksNavImages",
+      "items": [
+        {
+          "id": "my-paintings-pinterest",
+          "name": "Pintrest",
+          "href": "https://pinterest.com/z_q_w_y/my-paints/",
+          "icon": "pinterest",
+          "highlight": "",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "streaming",
+      "title": "Streaming",
+      "titleI18n": "linksSectionStreaming",
+      "navI18n": "linksNavStreaming",
+      "items": [
+        {
+          "id": "spotify",
+          "name": "Spotify",
+          "href": "https://open.spotify.com/artist/2Efoy3CvUkMYDApH06FALw",
+          "icon": "spotify",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "apple-music",
+          "name": "Apple Music",
+          "href": "https://music.apple.com/ru/artist/zqwy/1524644220",
+          "icon": "applemusic",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "amazon-music",
+          "name": "Amazon Music",
+          "href": "https://music.amazon.com/artists/B08FXPSYSW/zqwy",
+          "icon": "amazonmusic",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "yandex-music",
+          "name": "Yandex Music",
+          "href": "https://music.yandex.ru/artist/9811686",
+          "icon": "yandexmusic",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "mts-music",
+          "name": "MTS Music",
+          "href": "https://music.mts.ru/artist/9811686",
+          "icon": "mtsmusic",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "sber-zvuk",
+          "name": "Sber Zvuk",
+          "href": "https://zvuk.com/artist/211125232",
+          "icon": "sberzvuk",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "deezer",
+          "name": "Deezer",
+          "href": "https://www.deezer.com/ru/artist/104037322",
+          "icon": "deezer",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "pandora",
+          "name": "Pandora",
+          "href": "https://www.pandora.com/artist/zqwy/ARlndnxfh6fpnqg",
+          "icon": "pandora",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "qobuz",
+          "name": "Qobuz",
+          "href": "https://www.qobuz.com/us-en/interpreter/zqwy/13364978",
+          "icon": "qobuz",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "ok",
+          "name": "OK",
+          "href": "https://ok.ru/music/artist/122906744693434",
+          "icon": "odnoklassniki",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "tidal",
+          "name": "Tidal",
+          "href": "https://tidal.com/browse/artist/20930958?u",
+          "icon": "tidal",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "flo",
+          "name": "Flo",
+          "href": "https://www.music-flo.com/detail/artist/406541046",
+          "icon": "flo",
+          "highlight": "",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "music",
+      "title": "Music platforms",
+      "titleI18n": "linksSectionMusic",
+      "navI18n": "linksNavMusic",
+      "items": [
+        {
+          "id": "audiomack",
+          "name": "Audiomack",
+          "href": "https://audiomack.com/zqwy",
+          "icon": "audiomack",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "soundcloud",
+          "name": "SoundCloud",
+          "href": "https://soundcloud.com/zqwy-sc",
+          "icon": "soundcloud",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "bandcamp",
+          "name": "Bandcamp",
+          "href": "https://zqwy.bandcamp.com/",
+          "icon": "bandcamp",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "audius",
+          "name": "Audius",
+          "href": "https://audius.co/_zqwy_",
+          "icon": "audius",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "sumbit-hub",
+          "name": "Submit Hub",
+          "href": "https://www.submithub.com/link/zqwy",
+          "icon": "submithub",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "soundclick",
+          "name": "SoundClick",
+          "href": "https://www.soundclick.com/zqwy",
+          "icon": "soundclick",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "rapchat",
+          "name": "Rapchat",
+          "href": "https://rapchat.com/profile/340DB690-9E23-11EB-8017-D314B4DFDD5D",
+          "icon": "rapchat",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "shazam",
+          "name": "Shazam",
+          "href": "https://www.shazam.com/artist/zqwy/1524644220",
+          "icon": "shazam",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "email",
+          "name": "Email",
+          "href": "mailto:zqwymusic@gmail.com",
+          "icon": "gmail",
+          "highlight": "",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "stocks",
+      "title": "Stocks",
+      "titleI18n": "linksSectionStocks",
+      "navI18n": "linksNavStocks",
+      "items": [
+        {
+          "id": "pond5",
+          "name": "Pond5",
+          "href": "https://www.pond5.com/ru/artist/zqwy_music",
+          "icon": "pond5",
+          "highlight": "",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "git",
+      "title": "Git",
+      "titleI18n": "linksSectionGit",
+      "navI18n": "linksNavGit",
+      "items": [
+        {
+          "id": "github",
+          "name": "GitHub",
+          "href": "https://github.com/zqwy01/zqwy",
+          "icon": "github",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "github-pages",
+          "name": "GitHub Pages",
+          "href": "https://zqwy01.github.io/zqwy",
+          "icon": "githubpages",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "vercel",
+          "name": "Vercel",
+          "href": "https://zqwy.vercel.app/",
+          "icon": "vercel",
+          "highlight": "",
+          "note": ""
+        },
+        {
+          "id": "cloudflare",
+          "name": "Cloudflare",
+          "href": "https://zqwy.zqwymusic.workers.dev/",
+          "icon": "cloudflare",
+          "highlight": "",
+          "note": ""
+        }
+      ]
+    }
+  ]
+}

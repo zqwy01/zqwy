@@ -2,6 +2,8 @@
 .links-page {
   padding-bottom: 56px;
 }
+.links-root { display: contents; }
+
 
 /* the logo + search row is the shared base element (base.css); the page
    heading simply follows it */
@@ -179,12 +181,14 @@
   .links-section-title {
     animation: links-title-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
-  #social .links-section-title { animation-delay: 140ms; }
-  #images .links-section-title { animation-delay: 560ms; }
-  #streaming .links-section-title { animation-delay: 720ms; }
-  #music .links-section-title { animation-delay: 1080ms; }
-  #stocks .links-section-title { animation-delay: 1380ms; }
-  #git .links-section-title { animation-delay: 1520ms; }
+  .links-section:nth-of-type(1) .links-section-title { animation-delay: 140ms; }
+  .links-section:nth-of-type(2) .links-section-title { animation-delay: 260ms; }
+  .links-section:nth-of-type(3) .links-section-title { animation-delay: 380ms; }
+  .links-section:nth-of-type(4) .links-section-title { animation-delay: 500ms; }
+  .links-section:nth-of-type(5) .links-section-title { animation-delay: 620ms; }
+  .links-section:nth-of-type(6) .links-section-title { animation-delay: 740ms; }
+  .links-section:nth-of-type(7) .links-section-title { animation-delay: 860ms; }
+  .links-section:nth-of-type(8) .links-section-title { animation-delay: 980ms; }
 
   /* Card index within its grid (up to 24 cards per section). */
   .links-grid li { --links-i: 1; }
@@ -222,10 +226,40 @@
     animation: links-icon-in 0.44s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--links-delay) + 70ms) backwards;
   }
 
-  #social { --links-start: 180ms; }
-  #images { --links-start: 600ms; }
-  #streaming { --links-start: 760ms; }
-  #music { --links-start: 1120ms; }
-  #stocks { --links-start: 1420ms; }
-  #git { --links-start: 1560ms; }
+  .links-section { --links-start: 180ms; }
+  .links-section:nth-of-type(1) { --links-start: 180ms; }
+  .links-section:nth-of-type(2) { --links-start: 320ms; }
+  .links-section:nth-of-type(3) { --links-start: 460ms; }
+  .links-section:nth-of-type(4) { --links-start: 600ms; }
+  .links-section:nth-of-type(5) { --links-start: 740ms; }
+  .links-section:nth-of-type(6) { --links-start: 880ms; }
+  .links-section:nth-of-type(7) { --links-start: 1020ms; }
+  .links-section:nth-of-type(8) { --links-start: 1160ms; }
+  .links-section:nth-of-type(n+9) { --links-start: 1300ms; }
+}
+
+
+/* Per-link highlight (set by data/editor) */
+.link-card.has-highlight {
+  border-color: color-mix(in srgb, var(--link-highlight) 58%, var(--border));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--link-highlight) 28%, transparent),
+    0 10px 24px color-mix(in srgb, var(--link-highlight) 14%, transparent);
+}
+.link-card.has-highlight .link-icon {
+  color: var(--link-highlight);
+  border-color: color-mix(in srgb, var(--link-highlight) 42%, var(--border));
+  background: color-mix(in srgb, var(--link-highlight) 10%, var(--bg-elevated));
+}
+.link-card.has-highlight:hover {
+  border-color: color-mix(in srgb, var(--link-highlight) 72%, var(--accent));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--link-highlight) 34%, transparent),
+    0 14px 30px color-mix(in srgb, var(--link-highlight) 18%, transparent);
+}
+.link-icon-image {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
 }

@@ -48,6 +48,10 @@ import { writeFileSafe } from "./lib/write-file-safe.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const PROJECT_ROOT = path.resolve(HERE, "..");
 const EDITOR_DIR = path.join(HERE, "devtools", "notes-editor");
+const LINKS_EDITOR_DIR = path.join(HERE, "devtools", "links-editor");
+const LINKS_DATA_FILE = path.join(PROJECT_ROOT, "dev", "data", "links.json");
+const LINKS_ICONS_DIR = path.join(PROJECT_ROOT, "src", "icons", "links");
+const MAX_ICON_BODY = 2 * 1024 * 1024;
 const DEFAULT_HOST = "127.0.0.1";
 const DEFAULT_PORT = 8080;
 const MAX_BODY = 8 * 1024 * 1024;
@@ -57,6 +61,8 @@ const WRITE_PATHS = new Set([
   "/__dev/api/note",
   "/__dev/api/note/create",
   "/__dev/api/note/delete",
+  "/__dev/api/links",
+  "/__dev/api/links/icon",
 ]);
 
 /** Флаги окружения: включён только явный «да», всё остальное — «нет». */
@@ -302,6 +308,130 @@ export function moduleResolve(urlPath) {
   return sharedSourcePath(urlPath) || legacyModulePath(urlPath) || urlPath;
 }
 
+function normalizeHexColor(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  if (/^#[0-9a-fA-F]{3}$/.test(raw)) {
+    return "#" + raw.slice(1).split("").map((c) => c + c).join("").toLowerCase();
+  }
+  if (/^#[0-9a-fA-F]{6}$/.test(raw)) return raw.toLowerCase();
+  if (/^#[0-9a-fA-F]{8}$/.test(raw)) return raw.slice(0, 7).toLowerCase();
+  if (/^(?:rgb|hsl)a?\([^\n()]{1,40}\)$/.test(raw)) return raw;
+  if (/^[a-zA-Z]{2,24}$/.test(raw)) return raw.toLowerCase();
+  return "";
+}
+
+function slugifyId(value, fallback = "item") {
+  const slug = String(value || "")
+    .toLowerCase()
+    .trim()
+    .replace(/['"`]/g, "")
+    .replace(/[^a-z0-9\u0400-\u04ff]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64);
+  return slug || fallback;
+}
+
+function normalizeLinksData(input) {
+  const src = input && typeof input === "object" ? input : {};
+  const sectionsIn = Array.isArray(src.sections) ? src.sections : [];
+  const usedSectionIds = new Set();
+  const sections = sectionsIn.map((s, si) => {
+    const section = s && typeof s === "object" ? s : {};
+    const title = String(section.title || section.name || "").trim() || `Section ${si + 1}`;
+    let id = slugifyId(section.id || title, `section-${si + 1}`);
+    let base = id; let n = 2;
+    while (usedSectionIds.has(id)) { id = `${base}-${n++}`; }
+    usedSectionIds.add(id);
+    const titleI18n = String(section.titleI18n || "").trim();
+    const navI18n = String(section.navI18n || titleI18n || "").trim();
+    const itemsIn = Array.isArray(section.items) ? section.items : [];
+    const usedItemIds = new Set();
+    const items = itemsIn.map((it, ii) => {
+      const item = it && typeof it === "object" ? it : {};
+      const name = String(item.name || item.title || "").trim() || "Link";
+      let itemId = slugifyId(item.id || name, `item-${ii + 1}`);
+      const baseId = itemId; let k = 2;
+      while (usedItemIds.has(itemId)) { itemId = `${baseId}-${k++}`; }
+      usedItemIds.add(itemId);
+      const href = String(item.href || item.url || "").trim();
+      const icon = String(item.icon || "").trim();
+      const highlight = normalizeHexColor(item.highlight || item.color || "");
+      const note = String(item.note || item.description || "").trim();
+      return { id: itemId, name, href, icon, highlight, note };
+    }).filter((item) => item.name || item.href);
+    return { id, title, titleI18n, navI18n, items };
+  });
+  return { version: 1, sections };
+}
+
+async function readLinksData() {
+  try {
+    const raw = await fsp.readFile(LINKS_DATA_FILE, "utf8");
+    return normalizeLinksData(JSON.parse(raw));
+  } catch (error) {
+    if (error && error.code === "ENOENT") return { version: 1, sections: [] };
+    throw error;
+  }
+}
+
+async function writeLinksData(data) {
+  const normalized = normalizeLinksData(data);
+  await fsp.mkdir(path.dirname(LINKS_DATA_FILE), { recursive: true });
+  await writeFileSafe(LINKS_DATA_FILE, `${JSON.stringify(normalized, null, 2)}\n`);
+  return normalized;
+}
+
+function iconExtFromMime(mime, name) {
+  const extByMime = {
+    "image/svg+xml": ".svg",
+    "image/png": ".png",
+    "image/jpeg": ".jpg",
+    "image/webp": ".webp",
+    "image/gif": ".gif",
+    "image/avif": ".avif",
+  };
+  const m = String(mime || "").toLowerCase();
+  const ext = extByMime[m];
+  if (ext) return ext;
+  // Only when the data URL has no recognised MIME, fall back to the filename.
+  const lower = String(name || "").toLowerCase();
+  if (lower.endsWith(".svg")) return ".svg";
+  if (lower.endsWith(".png")) return ".png";
+  if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return ".jpg";
+  if (lower.endsWith(".webp")) return ".webp";
+  if (lower.endsWith(".gif")) return ".gif";
+  if (lower.endsWith(".avif")) return ".avif";
+  return "";
+}
+
+async function saveLinksIcon(body) {
+  const name = String(body?.name || "icon").trim();
+  const dataUrl = String(body?.dataUrl || "").trim();
+  const match = dataUrl.match(/^data:([^;,]+);base64,([a-zA-Z0-9+/=\s]+)$/);
+  if (!match) throw new Error("Некорректные данные иконки");
+  const mime = match[1].toLowerCase();
+  const ext = iconExtFromMime(mime, name);
+  if (!ext) throw new Error("Поддерживаются иконки SVG, PNG, JPG, WEBP, GIF, AVIF");
+  const buf = Buffer.from(match[2].replace(/\s+/g, ""), "base64");
+  if (!buf.length) throw new Error("Пустой файл иконки");
+  if (buf.length > MAX_ICON_BODY) throw new Error("Иконка слишком большая (максимум 2 МБ)");
+  if (ext === ".svg") {
+    const text = buf.toString("utf8");
+    if (/<script[\s/>]/i.test(text) || /\son[a-z]+\s*=/i.test(text) || /javascript:/i.test(text)) {
+      throw new Error("SVG содержит небезопасный код");
+    }
+  }
+  await fsp.mkdir(LINKS_ICONS_DIR, { recursive: true });
+  const base = slugifyId(name.replace(/\.[^.]+$/, ""), "icon");
+  let file = `${base}${ext}`;
+  let n = 2;
+  while (fs.existsSync(path.join(LINKS_ICONS_DIR, file))) file = `${base}-${n++}${ext}`;
+  await fsp.writeFile(path.join(LINKS_ICONS_DIR, file), buf);
+  const rel = `/src/icons/links/${file}`;
+  return { path: rel, name: file };
+}
+
 /** slug → запись с путём к исходному .md (тот же slug, что у генератора). */
 export function buildNoteIndex() {
   const index = new Map();
@@ -406,6 +536,27 @@ export function injectEditor(html, config = null) {
   return text
     .replace("</head>", `  ${link}\n</head>`)
     .replace("</body>", `  ${configScript}\n  ${script}\n</body>`);
+}
+
+function injectLinksEditor(html, config = null) {
+  const text = String(html || "");
+  if (text.includes("data-zqwy-links-editor")) return text;
+  const link = '<link rel="stylesheet" href="/__dev/links-editor.css" data-zqwy-links-editor>';
+  const script = '<script type="module" src="/__dev/links-editor.js" data-zqwy-links-editor></script>';
+  const writeEnabled = Boolean(config?.writeEnabled);
+  const devConfig = {
+    writeEnabled,
+    writeToken: writeEnabled ? String(config?.writeToken || "") : "",
+  };
+  const json = JSON.stringify(devConfig).replace(/</g, "\\u003c");
+  // JSON script (not inline executable code): SPA navigation replaces
+  // .page-content via DOMParser + replaceWith, which does not run inline
+  // scripts, but the editor module can read this config on zqwy:pagechange.
+  const configScript = `<script type="application/json" id="zqwyLinksDevConfig" data-zqwy-links-editor>${json}</script>`;
+  return text
+    .replace("</head>", `  ${link}\n</head>`)
+    .replace('<div id="linksRoot" class="links-root" aria-live="off"></div>',
+      `${configScript}\n      ${script}\n      <div id="linksRoot" class="links-root" aria-live="off"></div>`);
 }
 
 function sendJson(res, status, value) {
@@ -551,6 +702,23 @@ async function handleApi(req, res, url, config, rebuildManager = null) {
     return sendJson(res, 200, { sections: [...sections].sort((a, b) => a.localeCompare(b, "ru")) });
   }
 
+  if (pathname === "/__dev/api/links" && req.method === "GET") {
+    return sendJson(res, 200, await readLinksData());
+  }
+
+  if (pathname === "/__dev/api/links" && req.method === "POST") {
+    const body = await readJsonBody(req);
+    const data = normalizeLinksData(body.data ?? body);
+    await writeLinksData(data);
+    return sendJson(res, 200, { ok: true, saved: true, data });
+  }
+
+  if (pathname === "/__dev/api/links/icon" && req.method === "POST") {
+    const body = await readJsonBody(req);
+    const saved = await saveLinksIcon(body);
+    return sendJson(res, 200, { ok: true, ...saved });
+  }
+
   if (pathname === "/__dev/api/note" && req.method === "GET") {
     const slug = url.searchParams.get("slug");
     const entry = resolveNoteSlug(slug);
@@ -661,6 +829,19 @@ async function serveEditorAsset(res, pathname) {
   }
 }
 
+async function serveLinksEditorAsset(res, pathname) {
+  const name = path.basename(pathname);
+  const file = path.join(LINKS_EDITOR_DIR, name);
+  if (!file.startsWith(`${LINKS_EDITOR_DIR}${path.sep}`)) return sendText(res, 403, "Forbidden");
+  try {
+    const data = await fsp.readFile(file);
+    const type = name.endsWith(".css") ? "text/css; charset=utf-8" : "text/javascript; charset=utf-8";
+    return sendText(res, 200, data, type, { "Cache-Control": "no-store" });
+  } catch {
+    return sendText(res, 404, "Not found");
+  }
+}
+
 function parseRange(rangeHeader, size) {
   if (!rangeHeader || !rangeHeader.startsWith("bytes=")) return null;
   const [startRaw, endRaw] = rangeHeader.slice(6).split("-", 2);
@@ -699,16 +880,20 @@ async function serveStatic(req, res, url, config) {
   const type = MIME[ext] || "application/octet-stream";
   const cacheControl = isCacheableStatic(file) ? "no-cache" : "no-store";
 
-  const isNotesPage = decodeURIComponent(url.pathname).startsWith("/dev/wiki/zqwy/")
-    || decodeURIComponent(url.pathname).startsWith("/dev/modules/wiki/zqwy/");
-  if ((ext === ".html" || ext === ".htm") && isNotesPage) {
+  const decodedPath = decodeURIComponent(url.pathname);
+  const isNotesPage = decodedPath.startsWith("/dev/wiki/zqwy/") || decodedPath.startsWith("/dev/modules/wiki/zqwy/");
+  const isLinksPage = decodedPath === "/dev/modules/links/" || decodedPath === "/dev/modules/links/index.html";
+  if ((ext === ".html" || ext === ".htm") && (isNotesPage || isLinksPage)) {
     let data = await fsp.readFile(file);
     // Токен выдаётся только локальному клиенту. Сетевой посетитель получает
     // редактор без права записи даже при включённом на сервере write API.
     const editorConfig = isLocalClient(req, config)
       ? config
       : { writeEnabled: false, writeToken: "" };
-    data = Buffer.from(injectEditor(data.toString("utf8"), editorConfig), "utf8");
+    let html = data.toString("utf8");
+    if (isNotesPage) html = injectEditor(html, editorConfig);
+    if (isLinksPage) html = injectLinksEditor(html, editorConfig);
+    data = Buffer.from(html, "utf8");
     return sendText(res, 200, data, type, { "Cache-Control": cacheControl });
   }
 
@@ -752,6 +937,9 @@ async function requestHandler(req, res, config, rebuildManager = null) {
     if (url.pathname.startsWith("/__dev/api/")) return await handleApi(req, res, url, config, rebuildManager);
     if (url.pathname === "/__dev/notes-editor.js" || url.pathname === "/__dev/notes-editor.css") {
       return await serveEditorAsset(res, url.pathname);
+    }
+    if (url.pathname === "/__dev/links-editor.js" || url.pathname === "/__dev/links-editor.css") {
+      return await serveLinksEditorAsset(res, url.pathname);
     }
     const legacy = legacyModulePath(url.pathname);
     if (legacy && legacy !== url.pathname) {

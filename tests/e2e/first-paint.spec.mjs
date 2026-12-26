@@ -38,7 +38,7 @@ test.describe('first paint', () => {
       ['./modules/music/', /zqwy — music/],
       ['./modules/radio/', /zqwy — radio/],
       ['./modules/game/', /zqwy — games/],
-      ['./photo/редактор/', /zqwy — draw/],
+      ['./photo/draw/', /zqwy — draw/],
     ].filter(([path]) => pageExists(path));
 
     expect(pages.length, 'no matching pages found for first-paint check').toBeGreaterThan(0);

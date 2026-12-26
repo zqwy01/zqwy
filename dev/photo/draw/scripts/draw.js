@@ -127,7 +127,7 @@ function initDraw() {
     try {
       const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
       for (let i = 0; i < data.length; i += 4) {
-        if (data[i] !== 255 || data[i + 1] !== 255 || data[i + 2] !== 255) return true;
+        if (data[i + 3] !== 0) return true;
       }
     } catch (_) {}
     return false;
@@ -439,8 +439,7 @@ function initDraw() {
     const vr = visibleDocRect();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (const cmd of modes.raster.strokes) {
       if (cmd.t === "fill") {
         floodFillAt(cmd.x, cmd.y, cmd.color, transform.s, transform.tx, transform.ty, ctx);
@@ -459,8 +458,7 @@ function initDraw() {
     out.height = RASTER_H;
     const octx = out.getContext("2d", { willReadFrequently: true });
     const transform = { s: 1, tx: 0, ty: 0 };
-    octx.fillStyle = "#ffffff";
-    octx.fillRect(0, 0, RASTER_W, RASTER_H);
+    octx.clearRect(0, 0, RASTER_W, RASTER_H);
     for (const cmd of modes.raster.strokes) {
       if (cmd.t === "fill") floodFillAt(cmd.x, cmd.y, cmd.color, 1, 0, 0, octx);
       else paintRasterCommand(octx, cmd, transform);
@@ -479,8 +477,7 @@ function initDraw() {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
 
   function loadImage(src) {
@@ -545,8 +542,7 @@ function initDraw() {
     if (state.mode === "pixel") {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
     } else {
       modes.raster.strokes = [];
       state.activeStroke = null;
@@ -655,8 +651,7 @@ function initDraw() {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalCompositeOperation = "source-over";
       ctx.imageSmoothingEnabled = false;
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       ctx.restore();
       cb(true);
@@ -829,10 +824,11 @@ function initDraw() {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = "source-over";
     ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = erase ? "#ffffff" : state.color;
+    ctx.fillStyle = state.color;
     for (const [x, y] of mirroredCells(px, py)) {
       if (x < 0 || y < 0 || x >= canvas.width || y >= canvas.height) continue;
-      ctx.fillRect(x, y, 1, 1);
+      if (erase) ctx.clearRect(x, y, 1, 1);
+      else ctx.fillRect(x, y, 1, 1);
     }
     ctx.restore();
   }
@@ -842,6 +838,7 @@ function initDraw() {
     const y = Math.max(0, Math.min(canvas.height - 1, py));
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const d = ctx.getImageData(x, y, 1, 1).data;
+    if (d[3] === 0) return null;
     const toHex = (n) => n.toString(16).padStart(2, "0");
     return "#" + toHex(d[0]) + toHex(d[1]) + toHex(d[2]);
   }
@@ -853,6 +850,7 @@ function initDraw() {
     if (x < 0 || y < 0 || x >= canvas.width || y >= canvas.height) return null;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const d = ctx.getImageData(x, y, 1, 1).data;
+    if (d[3] === 0) return null;
     const toHex = (n) => n.toString(16).padStart(2, "0");
     return "#" + toHex(d[0]) + toHex(d[1]) + toHex(d[2]);
   }
@@ -1196,8 +1194,7 @@ function initDraw() {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalCompositeOperation = "source-over";
       ctx.imageSmoothingEnabled = smooth === true;
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       ctx.restore();
       scheduleSave();

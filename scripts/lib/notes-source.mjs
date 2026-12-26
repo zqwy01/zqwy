@@ -196,7 +196,7 @@ export function parseFrontmatter(raw) {
 }
 
 export function frontmatterDate(fields) {
-  return normalizeNoteDate(fields?.date || fields?.created || "");
+  return normalizeNoteDate(fields?.created || fields?.date || "");
 }
 
 export function frontmatterModified(fields) {
@@ -204,7 +204,7 @@ export function frontmatterModified(fields) {
 }
 
 /**
- * Pin creation (`date`) and last modification (`modified`) dates in YAML front
+ * Pin creation (`created`) and last modification (`modified`) dates in YAML front
  * matter without changing the note body. An existing creation date always wins,
  * so edits and rebuilds never replace it with the modification time.
  */
@@ -221,8 +221,32 @@ export function withNoteDates(raw, { created = "", modified = "", preferCreated 
   const end = closeIndex > 0 ? closeIndex : lines.length - 1;
   const head = lines.slice(1, end)
     .filter((line) => !/^\s*(date|created|modified|updated)\s*:/i.test(line));
-  const out = ["---", `date: ${date}`, `modified: ${updated}`, ...head, "---", ""];
+  const out = ["---", `created: ${date}`, `modified: ${updated}`, ...head, "---", ""];
   return `${out.join("\n")}${frontmatter ? "" : "\n"}${body}`;
+}
+
+/** Insert or replace one front matter key (e.g. `section`) without touching the body. */
+export function withFrontmatterField(raw, key, value) {
+  const text = String(raw || "").replace(/^\uFEFF/, "");
+  const name = String(key || "").toLowerCase();
+  if (!/^[a-z0-9_-]+$/.test(name)) return text;
+  const { frontmatter, body } = parseFrontmatter(text);
+  if (!frontmatter) {
+    return value ? `---\n${name}: ${String(value).trim()}\n---\n\n${text}` : text;
+  }
+  const lines = frontmatter.split(/\r?\n/);
+  const closeIndex = lines.findIndex((line, i) => i > 0 && /^---\s*$/.test(line));
+  const end = closeIndex > 0 ? closeIndex : lines.length - 1;
+  const head = lines.slice(1, end)
+    .filter((line) => !new RegExp(`^\\s*${name}\\s*:`, "i").test(line));
+  const clean = String(value ?? "").trim();
+  if (clean) {
+    const after = head.findIndex((line) => /^\s*modified\s*:/i.test(line));
+    if (after >= 0) head.splice(after + 1, 0, `${name}: ${clean}`);
+    else head.unshift(`${name}: ${clean}`);
+  }
+  const out = ["---", ...head, "---", ""];
+  return `${out.join("\n")}${body}`;
 }
 
 export function withFrontmatterDate(raw, fallbackDate) {

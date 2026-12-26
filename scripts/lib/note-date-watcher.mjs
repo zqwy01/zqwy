@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Keeps `date` (creation) and `modified` (last edit) pinned in note front matter.
+ * Keeps `created` (creation) and `modified` (last edit) pinned in note front matter.
  *
  * The dev server writes both fields through its API, and this watcher covers
  * notes created or edited directly on disk (copying a file into src/notes/,
@@ -200,6 +200,10 @@ export function watchNoteDates({
   }
 
   return {
+    /** Сообщить наблюдателю о записи, в которой даты уже проставлены редактором. */
+    acknowledgeWrite(file, content) {
+      ownWrites.set(path.resolve(String(file)), String(content));
+    },
     close() {
       closed = true;
       if (timer) clearTimeout(timer);

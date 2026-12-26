@@ -31,13 +31,16 @@ import {
   NOTES_DIR,
   NOTES_RU_DIR,
   frontmatterDate,
+  frontmatterModified,
   isoDate,
   isPrivateNote,
   markdownToHtml,
+  normalizeNoteDate,
   parseFrontmatter,
   parseNote,
   slugify,
   walkNotes,
+  withFrontmatterField,
   withNoteDates,
 } from "./lib/notes-source.mjs";
 import { syncNoteDates, watchNoteDates } from "./lib/note-date-watcher.mjs";
@@ -474,22 +477,39 @@ export function normalizeSection(value) {
 }
 
 /** Параметры нового .md-файла; slug считается как в build_wiki_notes.mjs. */
-export function newNoteSpec({ section = "", title = "", text = "" } = {}) {
+export function newNoteSpec({ section = "", title = "", text = "", created = "" } = {}) {
   const cleanTitle = String(title || "").replace(/[\r\n]+/g, " ").trim();
   if (!cleanTitle) return null;
   const base = slugify(cleanTitle);
   const cleanSection = normalizeSection(section);
   const relative = cleanSection ? `${cleanSection}/${base}.md` : `${base}.md`;
   const slug = cleanSection ? `${slugify(cleanSection.replace(/\//g, "-"))}-${base}` : base;
-  const body = String(text || "").replace(/\r\n?/g, "\n").replace(/\s*$/, "");
+  const body = String(text || "").replace(/\r\n?/g, "\n");
+  const { fields, body: withoutFrontmatter } = parseFrontmatter(body);
+  let cleanBody = withoutFrontmatter.replace(/^\s+|\s+$/g, "");
   const today = isoDate(Date.now()) || "1970-01-01";
+  const requestedCreated = normalizeNoteDate(created) || frontmatterDate(fields) || today;
+  const requestedModified = frontmatterModified(fields) || requestedCreated;
+  // Не дублируем заголовок, если пользователь уже написал его в textarea.
+  const titleHeading = /^#\s+(.+?)\s*(?:\n|$)/.exec(cleanBody);
+  if (titleHeading && slugify(titleHeading[1]) === slugify(cleanTitle)) {
+    cleanBody = cleanBody.slice(titleHeading[0].length).replace(/^\s+/, "");
+  }
+  const contentBody = cleanBody ? `# ${cleanTitle}\n\n${cleanBody}\n` : `# ${cleanTitle}\n`;
+  let content = withNoteDates(contentBody, {
+    created: requestedCreated,
+    modified: requestedModified,
+    preferCreated: true,
+  });
+  if (cleanSection) content = withFrontmatterField(content, "section", cleanSection);
   return {
     title: cleanTitle,
     section: cleanSection,
+    created: requestedCreated,
     relative,
     slug,
     target: path.join(NOTES_DIR, "ru", relative),
-    content: withNoteDates(`# ${cleanTitle}\n\n${body}\n`, { created: today, modified: today }),
+    content,
   };
 }
 
@@ -511,8 +531,9 @@ export function noteFilesForDeletion(entry) {
 
 /** Предпросмотр использует тот же рендерер, что и сборка заметок. */
 export function renderNotePreview(raw) {
-  const { body: withoutFrontmatter } = parseFrontmatter(raw);
-  const body = withoutFrontmatter.replace(/^#\s+.+\n?/m, "");
+  // В живом редакторе заголовок `# ...` — часть текста (в том числе первый
+  // заголовок, который пользователь только что написал), его нельзя вырезать.
+  const { body } = parseFrontmatter(raw);
   return markdownToHtml(body);
 }
 
@@ -624,6 +645,13 @@ function getRebuildManager() {
   return defaultRebuildManager;
 }
 
+// Наблюдатель за датами должен знать о записях редактора: иначе он может
+// обновить вручную выставленную `modified` дату по mtime файла.
+let noteDateWatcher = null;
+function acknowledgeNoteWrite(file, content) {
+  noteDateWatcher?.acknowledgeWrite?.(file, content);
+}
+
 function mutationSuccess(res, payload, rebuild) {
   return sendJson(res, 200, {
     ok: true,
@@ -732,6 +760,7 @@ async function handleApi(req, res, url, config, rebuildManager = null) {
       fallback: source.fallback,
       path: path.relative(PROJECT_ROOT, source.file).split(path.sep).join("/"),
       title: entry.title,
+      created: entry.date,
       date: entry.date,
       modified: entry.modified,
       text: fs.readFileSync(source.file, "utf8"),
@@ -756,12 +785,21 @@ async function handleApi(req, res, url, config, rebuildManager = null) {
     if (target !== source.file || !fs.existsSync(target)) {
       return sendJson(res, 400, { error: "Путь заметки вне известных исходников запрещён" });
     }
-    // Дата создания сохраняется, а modified обновляется при каждой правке.
+    // Дата создания и вручную выставленная modified сохраняются; при обычной
+    // правке modified обновляется на сегодня.
     const previous = fs.readFileSync(target, "utf8");
     const { fields: previousFields } = parseFrontmatter(previous);
-    const creationDate = frontmatterDate(previousFields) || entry.date;
+    const { fields: submittedFields } = parseFrontmatter(body.text);
+    const creationDate = frontmatterDate(submittedFields) || frontmatterDate(previousFields) || entry.date;
+    const submittedModified = frontmatterModified(submittedFields);
+    const previousModified = frontmatterModified(previousFields);
     const today = isoDate(Date.now()) || "1970-01-01";
-    writeFileSafe(target, withNoteDates(body.text, { created: creationDate, modified: today }));
+    const modified = submittedModified && submittedModified !== previousModified
+      ? submittedModified
+      : today;
+    const content = withNoteDates(body.text, { created: creationDate, modified });
+    writeFileSafe(target, content);
+    acknowledgeNoteWrite(target, content);
     return finishMutation(res, "update", { relative, lang: source.lang }, rebuildManager);
   }
 
@@ -778,6 +816,7 @@ async function handleApi(req, res, url, config, rebuildManager = null) {
     }
     fs.mkdirSync(path.dirname(target), { recursive: true });
     writeFileSafe(target, spec.content);
+    acknowledgeNoteWrite(target, spec.content);
     return finishMutation(res, "create", {
       slug: spec.slug,
       relative: spec.relative,
@@ -985,6 +1024,7 @@ if (isMain) {
         });
       },
     });
+    noteDateWatcher = watcher;
     for (const signal of ["SIGINT", "SIGTERM"]) {
       process.once(signal, () => {
         watcher.close();
@@ -997,7 +1037,7 @@ if (isMain) {
       console.log(`zqwy dev-сервер с редактором заметок: http://${shownHost}:${config.port}/dev/`);
       if (healed.length) console.log(`Даты добавлены в front matter заметок: ${healed.length}`);
       console.log("Правки пишутся в src/notes/<en|et|de|myv|ru>/ и пересобирают dev/modules/wiki/zqwy + dev/data.");
-      console.log("Наблюдение за src/notes/ поддерживает date и modified в front matter при создании и правке файлов.");
+      console.log("Наблюдение за src/notes/ поддерживает created и modified в front matter при создании и правке файлов.");
       console.log("Собранная версия (npm run build) редактор не содержит.");
       console.log(config.writeEnabled
         ? "Write API: включён, только localhost, обязателен токен из HTML редактора."

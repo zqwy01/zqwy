@@ -68,11 +68,14 @@ test("общие ассеты из dev/ читаются из src/", () => {
   assert.equal(moduleResolve("/dev/src/icons/favicon.ico"), "/src/icons/favicon.ico");
 });
 
-test("renderNotePreview убирает заголовок файла и рендерит markdown", () => {
-  const html = renderNotePreview("# Заголовок заметки\n\n**жирный** и *курсив*");
-  assert.ok(!html.includes("Заголовок заметки"));
-  assert.ok(html.includes("<strong>жирный</strong>"));
-  assert.ok(html.includes("<em>курсив</em>"));
+test("renderNotePreview рендерит markdown вместе с заголовками", () => {
+  const html = renderNotePreview("# привет");
+  assert.ok(html.includes("<h2>привет</h2>"), "первый #-заголовок не должен вырезаться");
+
+  const full = renderNotePreview("# Заголовок заметки\n\n**жирный** и *курсив*");
+  assert.ok(full.includes("<h2>Заголовок заметки</h2>"));
+  assert.ok(full.includes("<strong>жирный</strong>"));
+  assert.ok(full.includes("<em>курсив</em>"));
 });
 
 test("редактор подхватывает только существующий перевод", () => {
@@ -156,19 +159,32 @@ test("раздел новой заметки очищается от «..» и �
   assert.equal(normalizeSection("a\\b"), "a/b");
 });
 
-test("spec новой заметки совпадает со slug генератора и содержит обе даты", () => {
+test("spec новой заметки совпадает со slug генератора и содержит section и обе даты", () => {
   const spec = newNoteSpec({ section: "animals/birds", title: "Тестовая заметка", text: "**тело**" });
   assert.ok(spec);
   assert.equal(spec.relative, "animals/birds/тестовая-заметка.md");
   assert.equal(spec.slug, "animals-birds-тестовая-заметка");
-  assert.match(spec.content, /^---\ndate: \d{4}-\d{2}-\d{2}\nmodified: \d{4}-\d{2}-\d{2}\n---\n\n# Тестовая заметка\n\n\*\*тело\*\*\n$/);
+  assert.match(spec.content, /^---\ncreated: \d{4}-\d{2}-\d{2}\nmodified: \d{4}-\d{2}-\d{2}\nsection: animals\/birds\n---\n\n# Тестовая заметка\n\n\*\*тело\*\*\n$/);
   assert.equal(newNoteSpec({ title: "   " }), null);
 });
 
+test("spec новой заметки уважает вручную выбранную дату и front matter из textarea", () => {
+  const spec = newNoteSpec({
+    section: "animals",
+    title: "Ручная дата",
+    created: "2020-05-06",
+    text: "---\ncreated: 2020-05-06\nmodified: 2020-05-06\nsection: animals\n---\n\n# Ручная дата\n\nТекст",
+  });
+  assert.ok(spec);
+  assert.equal(spec.created, "2020-05-06");
+  assert.match(spec.content, /^---\ncreated: 2020-05-06\nmodified: 2020-05-06\nsection: animals\n---\n\n# Ручная дата\n\nТекст\n$/);
+});
+
 test("предпросмотр не показывает front matter заметки", () => {
-  const html = renderNotePreview("---\ndate: 2024-01-02\ntitle: Тест\n---\n# Заголовок\n\nТекст");
+  const html = renderNotePreview("---\ncreated: 2024-01-02\nmodified: 2024-01-02\ntitle: Тест\n---\n# Заголовок\n\nТекст");
+  assert.ok(html.includes("<h2>Заголовок</h2>"));
   assert.ok(html.includes("Текст"));
-  assert.ok(!html.includes("date:"));
+  assert.ok(!html.includes("created:"));
   assert.ok(!html.includes("---"));
 });
 
@@ -361,9 +377,10 @@ test("HTTP: write API выключен по умолчанию, а preview до�
   });
   assert.equal(response.status, 403, "выключенная запись не должна приниматься даже с токеном");
 
-  response = await postJson(port, "/__dev/api/preview", { body: { text: "**локально**" } });
+  response = await postJson(port, "/__dev/api/preview", { body: { text: "# привет\n\n**локально**" } });
   assert.equal(response.status, 200);
   const preview = await response.json();
+  assert.ok(preview.html.includes("<h2>привет</h2>"), "заголовок # привет должен попадать в preview");
   assert.ok(preview.html.includes("<strong>локально</strong>"));
 
   response = await fetch(`http://127.0.0.1:${port}/__dev/api/sections`, { cache: "no-store" });
@@ -429,7 +446,7 @@ test("HTTP: успешная запись возвращает общий ста
   assert.deepEqual(calls, ["update"]);
 });
 
-test("HTTP: правка заметки сохраняет date и обновляет modified", async (t) => {
+test("HTTP: правка заметки сохраняет created и обновляет modified", async (t) => {
   const entry = noteIndexEntries()[0];
   const { server, port } = await startTestServer(WRITE_CONFIG, {
     rebuildManager: { async request() { return { ok: true, status: "published" }; } },
@@ -446,14 +463,35 @@ test("HTTP: правка заметки сохраняет date и обновл�
   });
   assert.equal(response.status, 200);
   const saved = fs.readFileSync(entry.file, "utf8");
-  assert.match(saved, new RegExp(`^---\\ndate: ${entry.date}\\nmodified: ${today}\\n---\\n`));
+  assert.match(saved, new RegExp(`^---\\ncreated: ${entry.date}\\nmodified: ${today}\\n---\\n`));
   assert.ok(saved.includes("Правка без front matter"));
 
   const loaded = await fetch(`http://127.0.0.1:${port}/__dev/api/note?slug=${encodeURIComponent(entry.slug)}&lang=ru`);
   assert.equal(loaded.status, 200);
   const note = await loaded.json();
+  assert.equal(note.created, entry.date);
   assert.equal(note.date, entry.date);
   assert.equal(note.modified, today);
+});
+
+test("HTTP: правка заметки уважает вручную выставленную дату в front matter", async (t) => {
+  const entry = noteIndexEntries()[0];
+  const { server, port } = await startTestServer(WRITE_CONFIG, {
+    rebuildManager: { async request() { return { ok: true, status: "published" }; } },
+  });
+  t.after(() => stopTestServer(server));
+
+  const original = fs.readFileSync(entry.file, "utf8");
+  t.after(() => fs.writeFileSync(entry.file, original));
+  const edited = `---\ncreated: 2019-03-04\nmodified: 2019-04-05\n---\n# ${entry.title}\n\nРучная дата\n`;
+  const response = await postJson(port, "/__dev/api/note", {
+    body: { slug: entry.slug, relative: entry.relative, lang: "ru", text: edited },
+    headers: { "X-Zqwy-Dev-Token": TEST_TOKEN },
+  });
+  assert.equal(response.status, 200);
+  const saved = fs.readFileSync(entry.file, "utf8");
+  assert.match(saved, /^---\ncreated: 2019-03-04\nmodified: 2019-04-05\n---\n/);
+  assert.ok(saved.includes("Ручная дата"));
 });
 
 test("HTTP: падение пересборки возвращает сохранение и понятную ошибку", async (t) => {

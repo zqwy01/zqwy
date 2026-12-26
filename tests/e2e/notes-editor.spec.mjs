@@ -97,3 +97,22 @@ test('blog stays frozen while a full-screen note scrolls', async ({ page }) => {
   await page.mouse.wheel(0, 300);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(blogY);
 });
+
+test('live preview renders markdown headings including the first # line', async ({ page }) => {
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.goto('./modules/wiki/zqwy/');
+  const preview = page.locator('.note-preview[id="note-animals-spider"]');
+  await expect(preview).toBeVisible({ timeout: 15000 });
+  await preview.locator('button[data-zqwy-action="edit"]').first().click();
+
+  const editor = page.locator('.ze-dialog:not(.ze-view-dialog)');
+  await expect(editor).toBeVisible();
+  await expect(editor.locator('.ze-preview')).toContainText('ползают ли паучки');
+
+  await editor.locator('.ze-textarea').fill('---\ncreated: 2020-05-06\nmodified: 2020-05-06\n---\n\n# привет');
+  await expect(editor.locator('.ze-preview h2')).toHaveText('привет');
+  await expect(editor.locator('.ze-preview')).not.toContainText('created:');
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ze-dialog')).toHaveCount(0);
+});

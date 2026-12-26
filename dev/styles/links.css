@@ -157,8 +157,9 @@
 
 @media (prefers-reduced-motion: no-preference) {
   /* Replace the page-wide fade with the card cascade, so the two motions do
-     not multiply into a dim, mushy entrance during SPA navigation. */
-  html.zqwy-motion .page-content.links-page.page-entering > :not(#menuButtonContainer) {
+     not multiply into a dim, mushy entrance during SPA navigation. Never
+     suppress the fade while leaving: that would kill the closing animation. */
+  html.zqwy-motion:not(.page-leaving) .page-content.links-page.page-entering > :not(#menuButtonContainer) {
     animation: none;
   }
 
@@ -236,6 +237,22 @@
   .links-section:nth-of-type(7) { --links-start: 1020ms; }
   .links-section:nth-of-type(8) { --links-start: 1160ms; }
   .links-section:nth-of-type(n+9) { --links-start: 1300ms; }
+}
+
+/* --- leaving the links page (back to the main menu) ---
+   The card cascade above has delays of over a second. Without these rules the
+   cards, nav pills and icons kept playing their entrance while .page-leaving
+   faded the page out, so returning to the menu looked broken (cards popping in
+   as the page disappeared). Pause the cascade where it is, and let the shared
+   page-leave fade win even if .page-entering is still present. */
+html.zqwy-motion.page-leaving .page-content.links-page > :not(#menuButtonContainer) {
+  animation: page-leave var(--catalog-open-duration) var(--catalog-open-ease) both;
+}
+html.zqwy-motion.page-leaving .page-content.links-page .links-nav a,
+html.zqwy-motion.page-leaving .page-content.links-page .links-section-title,
+html.zqwy-motion.page-leaving .page-content.links-page .link-card,
+html.zqwy-motion.page-leaving .page-content.links-page .link-card .link-icon {
+  animation-play-state: paused;
 }
 
 

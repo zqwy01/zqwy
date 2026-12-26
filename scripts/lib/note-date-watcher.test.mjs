@@ -41,12 +41,12 @@ test("syncNoteFileDates adds creation and modification dates without looping", (
     assert.equal(first.date, "2026-12-23");
     assert.equal(first.modified, "2026-12-23");
     assert.equal(first.content,
-      "---\ndate: 2026-12-23\nmodified: 2026-12-23\n---\n\n# Новая\n\nТекст\n");
+      "---\ncreated: 2026-12-23\nmodified: 2026-12-23\n---\n\n# Новая\n\nТекст\n");
     fs.writeFileSync(file, first.content);
     assert.equal(syncNoteFileDates(file, { now: "2026-12-24" }).changed, false);
 
     // Startup scan must not overwrite an older `modified` with the file's mtime.
-    fs.writeFileSync(file, "---\ndate: 2020-01-01\nmodified: 2020-02-02\n---\n# Старая\n");
+    fs.writeFileSync(file, "---\ncreated: 2020-01-01\nmodified: 2020-02-02\n---\n# Старая\n");
     const scan = syncNoteDates({ notesDir: notes });
     assert.equal(scan.length, 0);
     assert.equal(parseFrontmatter(fs.readFileSync(file, "utf8")).fields.modified, "2020-02-02");
@@ -62,12 +62,12 @@ test("translations inherit dates from the canonical RU note", () => {
   try {
     fs.mkdirSync(path.dirname(enFile), { recursive: true });
     fs.writeFileSync(ruFile, withNoteDates("# Общая\n", { created: "2020-01-01", modified: "2024-05-05" }));
-    fs.writeFileSync(enFile, "---\ndate: 2026-12-07\nmodified: 2026-12-07\n---\n# Common\n");
+    fs.writeFileSync(enFile, "---\ncreated: 2026-12-07\nmodified: 2026-12-07\n---\n# Common\n");
     const healed = syncNoteDates({ notesDir: path.join(root, "src", "notes") });
     assert.equal(healed.length, 1);
     assert.equal(healed[0].file, enFile);
     const fields = parseFrontmatter(fs.readFileSync(enFile, "utf8")).fields;
-    assert.equal(fields.date, "2020-01-01");
+    assert.equal(fields.created, "2020-01-01");
     assert.equal(fields.modified, "2024-05-05");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -92,22 +92,22 @@ test("watchNoteDates heals new and edited notes and keeps creation date", async 
   fs.writeFileSync(file, "# Заметка\n\nСоздана вручную\n");
   await waitFor(() => {
     const fields = parseFrontmatter(fs.readFileSync(file, "utf8")).fields;
-    return fields.date && fields.modified ? fields : null;
+    return fields.created && fields.modified ? fields : null;
   });
   const today = isoDate(Date.now());
   const created = parseFrontmatter(fs.readFileSync(file, "utf8")).fields;
-  assert.equal(created.date, today);
+  assert.equal(created.created, today);
   assert.equal(created.modified, today);
   assert.ok(healedCalls >= 1);
 
   // Edit the file from an external editor: creation date stays, modified updates.
-  fs.writeFileSync(file, "---\ndate: 2020-05-06\nmodified: 2020-05-06\n---\n# Заметка\n\nПравка\n");
+  fs.writeFileSync(file, "---\ncreated: 2020-05-06\nmodified: 2020-05-06\n---\n# Заметка\n\nПравка\n");
   await waitFor(() => {
     const fields = parseFrontmatter(fs.readFileSync(file, "utf8")).fields;
     return fields.modified === today ? fields : null;
   });
   const edited = parseFrontmatter(fs.readFileSync(file, "utf8")).fields;
-  assert.equal(edited.date, "2020-05-06");
+  assert.equal(edited.created, "2020-05-06");
   assert.equal(edited.modified, today);
 
   // Our own frontmatter writes must not trigger endless heal/rebuild cycles.
@@ -115,4 +115,26 @@ test("watchNoteDates heals new and edited notes and keeps creation date", async 
   const callsAfterQuiescence = healedCalls;
   await new Promise((resolve) => setTimeout(resolve, 250));
   assert.equal(healedCalls, callsAfterQuiescence);
+});
+
+test("watchNoteDates.acknowledgeWrite keeps manual dates from editor writes", async (t) => {
+  const { root, notes } = tempNotesDir();
+  const file = path.join(notes, "ручная.md");
+  let healedCalls = 0;
+  const watcher = watchNoteDates({
+    notesDir: notes,
+    debounceMs: 20,
+    polling: true,
+    pollMs: 20,
+    onHealed: () => { healedCalls += 1; },
+  });
+  t.after(() => watcher.close());
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+
+  const content = "---\ncreated: 2020-01-02\nmodified: 2020-01-02\nsection: animals\n---\n# Ручная\n";
+  fs.writeFileSync(file, content);
+  watcher.acknowledgeWrite(file, content);
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  assert.equal(fs.readFileSync(file, "utf8"), content);
+  assert.equal(healedCalls, 0);
 });

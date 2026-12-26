@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * One-off / maintenance migration: pin each canonical RU note's creation date
- * (`date: YYYY-MM-DD`) and last modification date (`modified: YYYY-MM-DD`) in
+ * (`created: YYYY-MM-DD`) and last modification date (`modified: YYYY-MM-DD`) in
  * YAML front matter so edits and rebuilds never lose or replace them.
  *
  * Best available creation date wins:

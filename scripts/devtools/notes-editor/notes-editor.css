@@ -117,7 +117,7 @@
 
 .ze-create-fields {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 0.9fr);
   gap: 12px;
   padding: 12px 14px;
   border-bottom: 1px solid var(--border, #333);

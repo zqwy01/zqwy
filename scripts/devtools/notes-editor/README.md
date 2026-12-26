@@ -30,23 +30,28 @@
 он разворачивает редактор вместе с панелью инструментов и живым предпросмотром
 на весь viewport (повторный клик сворачивает).
 
-Кнопка ＋ «Новая заметка» есть в шапке `modules/wiki/zqwy`: она запрашивает заголовок и
-раздел (с datalist по существующим разделам) и создаёт `src/notes/ru/<раздел>/<slug>.md`.
+Кнопка ＋ «Новая заметка» есть в шапке `modules/wiki/zqwy`: она запрашивает заголовок,
+раздел (с datalist по существующим разделам) и дату создания (по умолчанию — сегодня,
+можно изменить вручную). Раздел и даты сразу проставляются в front matter в textarea,
+при их изменении поля синхронизируются в обе стороны. Затем создаётся
+`src/notes/ru/<раздел>/<slug>.md`.
 
 Внутри модального окна также есть «Копировать MD», «Скачать .md» и «Удалить»;
 горячие клавиши: `Ctrl+B/I/K`, `Ctrl+S` (сохранить/создать), `Ctrl+Z/Y`, `Esc`.
 
 ## API (только dev-сервер)
 
-- `GET /__dev/api/note?slug=…&lang=…` → `{slug, relative, lang, fallback, path, title, date, modified, text}`
+- `GET /__dev/api/note?slug=…&lang=…` → `{slug, relative, lang, fallback, path, title, created, date, modified, text}`
 - `POST /__dev/api/note` → `{slug, relative, lang, text}` — запись в исходник;
-  `date: YYYY-MM-DD` сохраняется при правке, `modified: YYYY-MM-DD` обновляется,
-  а при создании новой заметки обе даты проставляются автоматически;
+  `created: YYYY-MM-DD` сохраняется при правке, `modified: YYYY-MM-DD` обновляется
+  (вручную указанная дата в front matter сохраняется), а при создании новой заметки
+  обе даты проставляются автоматически;
   наблюдатель за `src/notes/` (`scripts/lib/note-date-watcher.mjs`) делает то же
   для файлов, созданных или изменённых вне редактора
-- `POST /__dev/api/preview` → `{text}` → `{html}` (общий `markdownToHtml`)
+- `POST /__dev/api/preview` → `{text}` → `{html}` (общий `markdownToHtml`, заголовки `# …` не вырезаются)
 - `GET /__dev/api/sections` → `{sections: [...]}`
-- `POST /__dev/api/note/create` → `{section, title, text}` — новый `.md`
+- `POST /__dev/api/note/create` → `{section, title, created, text}` — новый `.md` с
+  `created`, `modified` и `section` во front matter
 - `POST /__dev/api/note/delete` → `{slug, relative}` — удаление всех исходников
 - `GET /__dev/api/ping` → `{ok, writeEnabled}` — проверка, что сервер поднят
 

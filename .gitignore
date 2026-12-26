@@ -131,3 +131,6 @@ dist/src/notes/*/bio/job/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Netlify CLI: локальная линковка и кеш.
+.netlify/

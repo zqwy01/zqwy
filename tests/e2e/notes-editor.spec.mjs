@@ -116,3 +116,43 @@ test('live preview renders markdown headings including the first # line', async 
   await page.keyboard.press('Escape');
   await expect(page.locator('.ze-dialog')).toHaveCount(0);
 });
+
+test('blog feed is chronological and shows created and modified dates', async ({ page }) => {
+  await page.goto('./modules/wiki/zqwy/');
+  const cards = page.locator('.blog-feed .note-preview-date');
+  await expect(cards.first()).toBeVisible({ timeout: 15000 });
+  const texts = (await cards.allTextContents()).map((text) => text.replace(/\s+/g, ' ').trim());
+  expect(texts.length).toBeGreaterThan(10);
+  const created = [];
+  for (const text of texts) {
+    const match = /^created: (\d{4}-\d{2}-\d{2}) \/ modified: (\d{4}-\d{2}-\d{2})$/.exec(text);
+    expect(match, `unexpected note-preview-date: ${text}`).not.toBeNull();
+    created.push(match[1]);
+  }
+  expect(created).toEqual([...created].sort().reverse());
+});
+
+test('edit dialog has the same date fields as create and syncs front matter', async ({ page }) => {
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.goto('./modules/wiki/zqwy/');
+  const preview = page.locator('.note-preview[id="note-animals-spider"]');
+  await expect(preview).toBeVisible({ timeout: 15000 });
+  await preview.locator('button[data-zqwy-action="edit"]').first().click();
+
+  const editor = page.locator('.ze-dialog:not(.ze-view-dialog)');
+  await expect(editor).toBeVisible();
+  const createdInput = editor.locator('.ze-created-input');
+  const modifiedInput = editor.locator('.ze-modified-input');
+  await expect(createdInput).toBeVisible();
+  await expect(modifiedInput).toBeVisible();
+  await expect(createdInput).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
+  await expect(modifiedInput).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
+
+  await createdInput.fill('2019-03-04');
+  await expect(editor.locator('.ze-textarea')).toHaveValue(/created: 2019-03-04/);
+  await modifiedInput.fill('2020-04-05');
+  await expect(editor.locator('.ze-textarea')).toHaveValue(/modified: 2020-04-05/);
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ze-dialog')).toHaveCount(0);
+});

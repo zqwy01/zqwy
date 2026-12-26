@@ -31,10 +31,16 @@
 на весь viewport (повторный клик сворачивает).
 
 Кнопка ＋ «Новая заметка» есть в шапке `modules/wiki/zqwy`: она запрашивает заголовок,
-раздел (с datalist по существующим разделам) и дату создания (по умолчанию — сегодня,
-можно изменить вручную). Раздел и даты сразу проставляются в front matter в textarea,
-при их изменении поля синхронизируются в обе стороны. Затем создаётся
-`src/notes/ru/<раздел>/<slug>.md`.
+раздел (с datalist по существующим разделам), дату создания и дату изменения
+(по умолчанию — сегодня, обе можно изменить вручную). Раздел и даты сразу
+проставляются в front matter в textarea, при их изменении поля синхронизируются
+в обе стороны. Затем создаётся `src/notes/ru/<раздел>/<slug>.md`.
+
+В окне редактирования уже существующей заметки есть те же поля `created` и
+`modified`, синхронизированные с front matter: даты можно менять так же, как при
+создании. После сохранения лента блога (`Blog · timeline`) пересобирается
+автоматически и сортирует карточки по дате создания — от новых к старым;
+в `note-preview-date` отображаются `created: YYYY-MM-DD / modified: YYYY-MM-DD`.
 
 Внутри модального окна также есть «Копировать MD», «Скачать .md» и «Удалить»;
 горячие клавиши: `Ctrl+B/I/K`, `Ctrl+S` (сохранить/создать), `Ctrl+Z/Y`, `Esc`.
@@ -42,16 +48,18 @@
 ## API (только dev-сервер)
 
 - `GET /__dev/api/note?slug=…&lang=…` → `{slug, relative, lang, fallback, path, title, created, date, modified, text}`
-- `POST /__dev/api/note` → `{slug, relative, lang, text}` — запись в исходник;
+- `POST /__dev/api/note` → `{slug, relative, lang, text, keepModified?}` — запись в исходник;
   `created: YYYY-MM-DD` сохраняется при правке, `modified: YYYY-MM-DD` обновляется
-  (вручную указанная дата в front matter сохраняется), а при создании новой заметки
+  на сегодня при обычной правке, а вручную выставленные даты (во front matter или
+  через поля формы, `keepModified: true`) сохраняются; при создании новой заметки
   обе даты проставляются автоматически;
   наблюдатель за `src/notes/` (`scripts/lib/note-date-watcher.mjs`) делает то же
   для файлов, созданных или изменённых вне редактора
 - `POST /__dev/api/preview` → `{text}` → `{html}` (общий `markdownToHtml`, заголовки `# …` не вырезаются)
 - `GET /__dev/api/sections` → `{sections: [...]}`
 - `POST /__dev/api/note/create` → `{section, title, created, text}` — новый `.md` с
-  `created`, `modified` и `section` во front matter
+  `created`, `modified` и `section` во front matter; обе даты берутся из переданного
+  `created` и front matter textarea
 - `POST /__dev/api/note/delete` → `{slug, relative}` — удаление всех исходников
 - `GET /__dev/api/ping` → `{ok, writeEnabled}` — проверка, что сервер поднят
 

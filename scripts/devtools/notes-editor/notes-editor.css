@@ -116,13 +116,14 @@
 .ze-preview td { padding: 5px 8px; border: 1px solid var(--border, #333); }
 
 .ze-create-fields {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 0.9fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   padding: 12px 14px;
   border-bottom: 1px solid var(--border, #333);
 }
-.ze-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.ze-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1 1 200px; }
+.ze-date-field { flex: 0 1 190px; }
 .ze-field > span { color: var(--muted, #999); font-size: var(--fs-xs, 12px); }
 .ze-input {
   width: 100%;
@@ -143,7 +144,8 @@
   .ze-backdrop:not(.is-fullscreen):not(.ze-view-backdrop) { padding: 8px; }
   .ze-dialog:not(.is-fullscreen):not(.ze-view-dialog) { max-height: 98vh; }
   .ze-panes { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr 1fr; }
-  .ze-create-fields { grid-template-columns: minmax(0, 1fr); }
+  .ze-create-fields .ze-field,
+  .ze-create-fields .ze-date-field { flex: 1 1 100%; }
   .ze-textarea,
   .ze-preview { min-height: 120px; }
 }

@@ -794,7 +794,9 @@ async function handleApi(req, res, url, config, rebuildManager = null) {
     const submittedModified = frontmatterModified(submittedFields);
     const previousModified = frontmatterModified(previousFields);
     const today = isoDate(Date.now()) || "1970-01-01";
-    const modified = submittedModified && submittedModified !== previousModified
+    // Редактор передаёт keepModified, когда дата менялась через поля формы:
+    // в этом случае даже прежняя modified не заменяется сегодняшним числом.
+    const modified = submittedModified && (body.keepModified === true || submittedModified !== previousModified)
       ? submittedModified
       : today;
     const content = withNoteDates(body.text, { created: creationDate, modified });

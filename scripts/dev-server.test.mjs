@@ -494,6 +494,30 @@ test("HTTP: правка заметки уважает вручную выста
   assert.ok(saved.includes("Ручная дата"));
 });
 
+test("HTTP: keepModified сохраняет вручную выбранную дату изменения", async (t) => {
+  const entry = noteIndexEntries()[0];
+  const { server, port } = await startTestServer(WRITE_CONFIG, {
+    rebuildManager: { async request() { return { ok: true, status: "published" }; } },
+  });
+  t.after(() => stopTestServer(server));
+
+  const original = fs.readFileSync(entry.file, "utf8");
+  t.after(() => fs.writeFileSync(entry.file, original));
+  const edited = `---\ncreated: 2021-02-03\nmodified: 2022-04-05\n---\n# ${entry.title}\n\nПравка с сохранением даты\n`;
+  const response = await postJson(port, "/__dev/api/note", {
+    body: {
+      slug: entry.slug,
+      relative: entry.relative,
+      lang: "ru",
+      text: edited,
+      keepModified: true,
+    },
+    headers: { "X-Zqwy-Dev-Token": TEST_TOKEN },
+  });
+  assert.equal(response.status, 200);
+  assert.match(fs.readFileSync(entry.file, "utf8"), /^---\ncreated: 2021-02-03\nmodified: 2022-04-05\n---\n/);
+});
+
 test("HTTP: падение пересборки возвращает сохранение и понятную ошибку", async (t) => {
   const failure = new Error("Генератор notes+graph завершился с ошибкой: тест");
   failure.rebuild = { ok: false, status: "failed", stage: "notes+graph", error: failure.message };

@@ -45,7 +45,7 @@ const I18N = {
     sectionPlaceholder: "например, animals/birds", titlePlaceholder: "Название заметки",
     textPlaceholder: "Текст в markdown…", createError: "Не удалось создать заметку",
     created: "Заметка создана", titleField: "Заголовок", sectionField: "Раздел",
-    createdField: "Дата создания",
+    createdField: "Дата создания", modifiedField: "Дата изменения",
     boldTitle: "Жирный (Ctrl+B)", italicTitle: "Курсив (Ctrl+I)", strikeTitle: "Зачёркнутый",
     codeTitle: "Код в строке", h1Title: "Заголовок 1", h2Title: "Заголовок 2", h3Title: "Заголовок 3",
     quoteTitle: "Цитата", ulTitle: "Маркированный список", olTitle: "Нумерованный список",
@@ -77,7 +77,7 @@ const I18N = {
     sectionPlaceholder: "e.g. animals/birds", titlePlaceholder: "Note title",
     textPlaceholder: "Markdown text…", createError: "Could not create the note",
     created: "Note created", titleField: "Title", sectionField: "Section",
-    createdField: "Created date",
+    createdField: "Created date", modifiedField: "Modified date",
     boldTitle: "Bold (Ctrl+B)", italicTitle: "Italic (Ctrl+I)", strikeTitle: "Strikethrough",
     codeTitle: "Inline code", h1Title: "Heading 1", h2Title: "Heading 2", h3Title: "Heading 3",
     quoteTitle: "Quote", ulTitle: "Bullet list", olTitle: "Numbered list",
@@ -109,7 +109,7 @@ const I18N = {
     sectionPlaceholder: "nt animals/birds", titlePlaceholder: "Märkme pealkiri",
     textPlaceholder: "Markdown-tekst…", createError: "Märkme loomine ebaõnnestus",
     created: "Märge loodud", titleField: "Pealkiri", sectionField: "Jaotis",
-    createdField: "Loomise kuupäev",
+    createdField: "Loomise kuupäev", modifiedField: "Muutmise kuupäev",
     boldTitle: "Paks (Ctrl+B)", italicTitle: "Kursiiv (Ctrl+I)", strikeTitle: "Ülekriipsutatud",
     codeTitle: "Kood reas", h1Title: "Pealkiri 1", h2Title: "Pealkiri 2", h3Title: "Pealkiri 3",
     quoteTitle: "Tsitaat", ulTitle: "Loend", olTitle: "Nummerdatud loend",
@@ -141,7 +141,7 @@ const I18N = {
     sectionPlaceholder: "z. B. animals/birds", titlePlaceholder: "Titel der Notiz",
     textPlaceholder: "Text in Markdown…", createError: "Notiz konnte nicht erstellt werden",
     created: "Notiz erstellt", titleField: "Titel", sectionField: "Abschnitt",
-    createdField: "Erstellungsdatum",
+    createdField: "Erstellungsdatum", modifiedField: "Änderungsdatum",
     boldTitle: "Fett (Strg+B)", italicTitle: "Kursiv (Strg+I)", strikeTitle: "Durchgestrichen",
     codeTitle: "Inline-Code", h1Title: "Überschrift 1", h2Title: "Überschrift 2", h3Title: "Überschrift 3",
     quoteTitle: "Zitat", ulTitle: "Aufzählung", olTitle: "Nummerierte Liste",
@@ -173,7 +173,7 @@ const I18N = {
     sectionPlaceholder: "саемга, animals/birds", titlePlaceholder: "Сёрмадовксонь лем",
     textPlaceholder: "Текст markdown-сэ…", createError: "Эзь лисе теемс сёрмадовксонть",
     created: "Сёрмадовксось теезь", titleField: "Лем", sectionField: "Пелькс",
-    createdField: "Сёрмадомань чи",
+    createdField: "Сёрмадомань чи", modifiedField: "Полавтомань чи",
     boldTitle: "Эчке (Ctrl+B)", italicTitle: "Наклонной (Ctrl+I)", strikeTitle: "Чачк-петкадозь",
     codeTitle: "Код киксэ", h1Title: "Прявт лем 1", h2Title: "Прявт лем 2", h3Title: "Прявт лем 3",
     quoteTitle: "Цитата", ulTitle: "Тешкст марто лув", olTitle: "Ловома марто лув",
@@ -244,14 +244,28 @@ const NOTE_ACTIONS = [
 const state = {
   dialog: null, textarea: null, preview: null, status: null, saveButton: null,
   undoButton: null, redoButton: null, titleInput: null, sectionInput: null,
-  dateInput: null, defaultDate: "", createInitial: "",
+  createdInput: null, modifiedInput: null,
+  defaultCreated: "", defaultModified: "", createInitial: "",
   fullscreen: false, toggleAnim: null,
   mode: "edit",
-  slug: "", relative: "", lang: "ru", original: "", saving: false,
+  slug: "", relative: "", lang: "ru", original: "",
+  originalCreated: "", originalModified: "", dateFieldsTouched: false, saving: false,
   history: [], hIndex: -1, previewTimer: 0, previewSeq: 0,
 };
 
 const FRONTMATTER_RE = /^\uFEFF?\s*---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
+const isoDateField = (value) => /^\d{4}-\d{2}-\d{2}$/.test(String(value || "")) ? String(value) : "";
+
+function frontmatterFields(value) {
+  const match = FRONTMATTER_RE.exec(String(value || ""));
+  const fields = {};
+  if (!match) return fields;
+  for (const line of match[1].split(/\r?\n/)) {
+    const field = /^\s*([A-Za-z0-9_-]+)\s*:\s*(.*)$/.exec(line);
+    if (field) fields[field[1].toLowerCase()] = field[2].trim().replace(/^["']|["']$/g, "");
+  }
+  return fields;
+}
 
 function localIsoDate(ms = Date.now()) {
   const d = new Date(ms);
@@ -305,19 +319,22 @@ function updateFrontmatterFields(updates) {
 }
 
 /** Синхронизирует поля формы с ручной правкой front matter в textarea. */
-function syncCreateInputsFromFrontmatter() {
-  if (state.mode !== "create" || !state.textarea) return;
-  const match = FRONTMATTER_RE.exec(state.textarea.value);
-  if (!match) return;
-  const fields = {};
-  for (const line of match[1].split(/\r?\n/)) {
-    const field = /^\s*([A-Za-z0-9_-]+)\s*:\s*(.*)$/.exec(line);
-    if (field) fields[field[1].toLowerCase()] = field[2].trim().replace(/^["']|["']$/g, "");
+function syncMetaInputsFromFrontmatter() {
+  if (!state.textarea) return;
+  const fields = frontmatterFields(state.textarea.value);
+  const created = isoDateField(fields.created || fields.date);
+  const modified = isoDateField(fields.modified || fields.updated);
+  if (created && state.createdInput && state.createdInput.value !== created) state.createdInput.value = created;
+  if (modified && state.modifiedInput && state.modifiedInput.value !== modified) state.modifiedInput.value = modified;
+  if (state.mode === "create") {
+    const section = fields.section || "";
+    if (state.sectionInput && state.sectionInput.value !== section) state.sectionInput.value = section;
+  } else if (
+    (created && created !== state.originalCreated) ||
+    (modified && modified !== state.originalModified)
+  ) {
+    state.dateFieldsTouched = true;
   }
-  const created = /^\d{4}-\d{2}-\d{2}$/.test(fields.created || "") ? fields.created : "";
-  if (created && state.dateInput && state.dateInput.value !== created) state.dateInput.value = created;
-  const section = fields.section || "";
-  if (state.sectionInput && state.sectionInput.value !== section) state.sectionInput.value = section;
 }
 
 /* ----------Finding notes on the page ---------- */
@@ -554,10 +571,25 @@ function dialogPanes() {
        </div>`;
 }
 
-function syncDateInputToFrontmatter() {
-  const date = state.dateInput?.value || "";
-  if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    updateFrontmatterFields({ created: date, modified: date });
+function dateFieldsHtml(created, modified) {
+  return `
+        <label class="ze-field ze-date-field"><span>${esc(tr("createdField"))}</span>
+          <input class="ze-input ze-created-input" type="date" value="${esc(created)}">
+        </label>
+        <label class="ze-field ze-date-field"><span>${esc(tr("modifiedField"))}</span>
+          <input class="ze-input ze-modified-input" type="date" value="${esc(modified)}">
+        </label>`;
+}
+
+function syncDateInputsToFrontmatter() {
+  const created = isoDateField(state.createdInput?.value);
+  const modified = isoDateField(state.modifiedInput?.value);
+  if (created || modified) {
+    state.dateFieldsTouched = true;
+    updateFrontmatterFields({
+      ...(created ? { created } : {}),
+      ...(modified ? { modified } : {}),
+    });
   }
 }
 
@@ -573,7 +605,8 @@ function attachDialog(backdrop) {
   state.redoButton = backdrop.querySelector('[data-ze-action="redo"]');
   state.titleInput = backdrop.querySelector(".ze-title-input");
   state.sectionInput = backdrop.querySelector(".ze-section-input");
-  state.dateInput = backdrop.querySelector(".ze-date-input");
+  state.createdInput = backdrop.querySelector(".ze-created-input");
+  state.modifiedInput = backdrop.querySelector(".ze-modified-input");
   if (!WRITE_ENABLED && state.saveButton) {
     state.saveButton.disabled = true;
     state.saveButton.title = tr("writeDisabled");
@@ -584,14 +617,16 @@ function attachDialog(backdrop) {
   state.previewSeq += 1;
   state.textarea.addEventListener("input", () => {
     pushHistory();
-    syncCreateInputsFromFrontmatter();
+    syncMetaInputsFromFrontmatter();
     schedulePreview();
   });
   state.sectionInput?.addEventListener("input", () => {
     updateFrontmatterFields({ section: normalizeClientSection(state.sectionInput.value) });
   });
-  state.dateInput?.addEventListener("input", syncDateInputToFrontmatter);
-  state.dateInput?.addEventListener("change", syncDateInputToFrontmatter);
+  for (const input of [state.createdInput, state.modifiedInput]) {
+    input?.addEventListener("input", syncDateInputsToFrontmatter);
+    input?.addEventListener("change", syncDateInputsToFrontmatter);
+  }
   backdrop.addEventListener("mousedown", (event) => {
     if (event.target === backdrop) closeEditor();
   });
@@ -606,11 +641,16 @@ function buildDialog(data) {
         ${data.slug && WRITE_ENABLED ? `<button type="button" class="ze-button danger" data-ze-action="delete">${esc(tr("delete"))}</button>` : ""}
         <button type="button" class="ze-button" data-ze-action="cancel">${esc(tr("cancel"))}</button>
         <button type="button" class="ze-button primary ze-submit" data-ze-action="save">${esc(tr("save"))}</button>`;
+  const fields = frontmatterFields(data.text);
+  const created = isoDateField(fields.created || fields.date) || isoDateField(data.created) || localIsoDate();
+  const modified = isoDateField(fields.modified || fields.updated) || isoDateField(data.modified) || created;
   const backdrop = document.createElement("div");
   backdrop.className = "ze-backdrop";
   backdrop.innerHTML = `
     <section class="ze-dialog" role="dialog" aria-modal="true" aria-label="${esc(tr("editor"))}">
       ${dialogHeader(tr("editor"), data.path || data.relative || data.slug)}
+      <div class="ze-create-fields">${dateFieldsHtml(created, modified)}
+      </div>
       ${dialogPanes()}
       <footer class="ze-footer">
         <span class="ze-status"></span>
@@ -623,6 +663,9 @@ function buildDialog(data) {
   state.relative = data.relative || "";
   state.lang = data.lang || "ru";
   state.original = String(data.text || "");
+  state.originalCreated = created;
+  state.originalModified = modified;
+  state.dateFieldsTouched = false;
   state.textarea.value = state.original;
   state.history = [{ value: state.original, start: 0, end: 0 }];
   state.hIndex = 0;
@@ -654,10 +697,7 @@ async function openCreateDialog() {
         <label class="ze-field"><span>${esc(tr("sectionField"))}</span>
           <input class="ze-input ze-section-input" type="text" list="ze-section-list" placeholder="${esc(tr("sectionPlaceholder"))}" autocomplete="off">
           <datalist id="ze-section-list">${options}</datalist>
-        </label>
-        <label class="ze-field"><span>${esc(tr("createdField"))}</span>
-          <input class="ze-input ze-date-input" type="date" value="${today}">
-        </label>
+        </label>${dateFieldsHtml(today, today)}
       </div>
       ${dialogPanes()}
       <footer class="ze-footer">
@@ -672,7 +712,11 @@ async function openCreateDialog() {
   state.slug = "";
   state.relative = "";
   state.lang = "ru";
-  state.defaultDate = today;
+  state.defaultCreated = today;
+  state.defaultModified = today;
+  state.originalCreated = today;
+  state.originalModified = today;
+  state.dateFieldsTouched = false;
   state.createInitial = buildFrontmatter("", { created: today, modified: today });
   state.original = state.createInitial;
   state.textarea.value = state.createInitial;
@@ -680,7 +724,8 @@ async function openCreateDialog() {
   state.hIndex = 0;
   state.titleInput.value = "";
   state.sectionInput.value = "";
-  state.dateInput.value = today;
+  state.createdInput.value = today;
+  state.modifiedInput.value = today;
   updateHistoryButtons();
   void renderPreview();
   setStatus(tr("createHint"));
@@ -692,7 +737,8 @@ function isDirty() {
   if (state.mode === "create") {
     return state.textarea.value !== state.createInitial ||
       Boolean(state.titleInput?.value || state.sectionInput?.value) ||
-      state.dateInput?.value !== state.defaultDate;
+      state.createdInput?.value !== state.defaultCreated ||
+      state.modifiedInput?.value !== state.defaultModified;
   }
   return state.textarea.value !== state.original;
 }
@@ -713,13 +759,18 @@ function closeEditor(force = false) {
   state.redoButton = null;
   state.titleInput = null;
   state.sectionInput = null;
-  state.dateInput = null;
-  state.defaultDate = "";
+  state.createdInput = null;
+  state.modifiedInput = null;
+  state.defaultCreated = "";
+  state.defaultModified = "";
   state.createInitial = "";
   state.slug = "";
   state.relative = "";
   state.lang = "ru";
   state.original = "";
+  state.originalCreated = "";
+  state.originalModified = "";
+  state.dateFieldsTouched = false;
   state.mode = "edit";
   state.saving = false;
   state.fullscreen = false;
@@ -766,6 +817,7 @@ function restoreHistory(index) {
   state.textarea.value = entry.value;
   state.textarea.focus();
   state.textarea.setSelectionRange(entry.start, entry.end);
+  syncMetaInputsFromFrontmatter();
   updateHistoryButtons();
   schedulePreview();
 }
@@ -949,6 +1001,7 @@ async function save() {
         relative: state.relative,
         lang: state.lang,
         text: state.textarea.value,
+        keepModified: state.dateFieldsTouched,
       }),
     });
     const data = await response.json().catch(() => ({}));
@@ -981,7 +1034,7 @@ async function createNote() {
       body: JSON.stringify({
         title,
         section: state.sectionInput.value,
-        created: state.dateInput?.value || "",
+        created: state.createdInput?.value || "",
         text: state.textarea.value,
       }),
     });

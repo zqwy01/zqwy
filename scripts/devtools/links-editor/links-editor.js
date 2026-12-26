@@ -85,6 +85,33 @@
     return section.items[state.selectedItem] || null;
   }
 
+  function rgbTripletToHex(value) {
+    const parts = String(value || "").split(",").map((n) => Number(n.trim()));
+    if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n) || n < 0 || n > 255)) return "#ffffff";
+    return "#" + parts.map((n) => Math.round(n).toString(16).padStart(2, "0")).join("");
+  }
+
+  // The colour that hover-glow actually shows for this link when no explicit
+  // highlight is set. Prefer the rendered card's inline --accent, then the
+  // same matcher hover-glow uses (href + name, in that exact order).
+  function hoverAccent(item) {
+    if (!item) return "#ffffff";
+    try {
+      const card = item.id ? document.querySelector(`.link-card[data-link-id="${CSS.escape(item.id)}"]`) : null;
+      const inline = card && card.style.getPropertyValue("--accent").trim();
+      if (inline) return rgbTripletToHex(inline);
+    } catch (_) {}
+    if (typeof window.zqwyAccentFor === "function") {
+      return rgbTripletToHex(window.zqwyAccentFor(`${item.href || ""} ${item.name || ""}`));
+    }
+    return "#ffffff";
+  }
+
+  function effectiveHighlight(item) {
+    const h = String(item && item.highlight || "").trim();
+    return /^#[0-9a-fA-F]{6}$/.test(h) ? h : hoverAccent(item);
+  }
+
   async function api(path, options) {
     const opts = options || {};
     const headers = Object.assign({ "Accept": "application/json" }, opts.headers || {});
@@ -341,7 +368,7 @@
 
     const itemsList = sec ? sec.items.map((it, i) => `
       <button type="button" class="le-item ${i === state.selectedItem ? "active" : ""}" data-action="select-item" data-index="${i}">
-        <span class="le-item-dot" style="${it.highlight ? `--dot:${esc(it.highlight)}` : ""}"></span>
+        <span class="le-item-dot" style="--dot:${esc(effectiveHighlight(it))}"></span>
         <span class="le-item-name">${esc(it.name || "Untitled")}</span>
       </button>`).join("") : '<div class="le-empty">No section selected.</div>';
 
@@ -414,10 +441,13 @@
             <div class="le-field">
               <span>Highlight</span>
               <div class="le-highlight-row">
-                <input type="color" data-action="highlight-color" value="${/^#[0-9a-fA-F]{6}$/.test(item.highlight || "") ? esc(item.highlight) : "#6ea8fe"}">
-                <input data-field="item.highlight" value="${esc(item.highlight || "")}" placeholder="#6ea8fe or empty">
+                <input type="color" data-action="highlight-color" value="${esc(effectiveHighlight(item))}">
+                <input data-field="item.highlight" value="${esc(item.highlight || "")}" placeholder="${esc(hoverAccent(item))} or empty">
                 <button type="button" class="le-btn small" data-action="clear-highlight">Clear</button>
               </div>
+              <div class="le-hint">${item.highlight
+                ? "Custom highlight colour overrides the hover colour."
+                : `Empty = hover colour <span class="le-hint-swatch" style="--swatch:${esc(hoverAccent(item))}"></span><code>${esc(hoverAccent(item))}</code>`}</div>
               <div class="le-presets">
                 ${["#6ea8fe","#7ee787","#f2cc60","#ff7b72","#d2a8ff","#ffa657","#8b949e"].map((c) => `<button type="button" class="le-preset" data-action="preset" data-color="${c}" style="--p:${c}" title="${c}"></button>`).join("")}
               </div>
@@ -545,8 +575,23 @@
       const name = btn.querySelector(".le-item-name");
       if (name) name.textContent = it.name || "Untitled";
       const dot = btn.querySelector(".le-item-dot");
-      if (dot) dot.style.setProperty("--dot", it.highlight || "transparent");
+      if (dot) dot.style.setProperty("--dot", effectiveHighlight(it));
     });
+    // Keep the editor's colour picker in sync with the live hover/highlight colour.
+    const active = currentItem();
+    const picker = document.querySelector('[data-action="highlight-color"]');
+    if (active && picker) picker.value = effectiveHighlight(active);
+    const hint = document.querySelector(".le-hint");
+    if (active && hint) {
+      const hover = hoverAccent(active);
+      if (active.highlight) {
+        hint.textContent = "Custom highlight colour overrides the hover colour.";
+      } else {
+        hint.innerHTML = `Empty = hover colour <span class="le-hint-swatch" style="--swatch:${esc(hover)}"></span><code>${esc(hover)}</code>`;
+      }
+    }
+    const highlightInput = document.querySelector('[data-field="item.highlight"]');
+    if (active && highlightInput) highlightInput.placeholder = `${hoverAccent(active)} or empty`;
   }
 
   function waitForLinksRenderer(cb, tries = 40) {

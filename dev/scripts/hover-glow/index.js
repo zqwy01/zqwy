@@ -11,3 +11,6 @@ import { bindEvents } from "./events.js";
 install_0(P);
 initContext(P);
 bindEvents(P);
+
+// Expose the exact hover accent matcher for dev tools (links editor).
+window.zqwyAccentFor = (haystack) => P.accentFor(haystack);

@@ -91,6 +91,9 @@
 .le-icon-choice[hidden] { display: none; }
 .le-highlight-row { display:flex; gap:8px; align-items:center; }
 .le-highlight-row input[type="color"] { width: 42px; height: 38px; padding: 2px; border-radius: 8px; border:1px solid var(--border,#333842); background: var(--bg-elevated,#16181d); flex:0 0 auto; }
+.le-hint { display:flex; align-items:center; gap:6px; font-size: 11px; color: var(--text-muted, #a0a6b0); margin-top: 2px; }
+.le-hint code { color: var(--text, #e8e8e8); }
+.le-hint-swatch { display:inline-block; width: 10px; height: 10px; border-radius: 999px; background: var(--swatch, #ffffff); border: 1px solid rgba(255,255,255,.25); }
 .le-presets { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
 .le-preset { width: 22px; height: 22px; border-radius: 999px; border: 2px solid var(--bg, #111318); background: var(--p); box-shadow: 0 0 0 1px var(--border, #333842); cursor:pointer; padding:0; }
 .le-preset:hover { transform: scale(1.08); }

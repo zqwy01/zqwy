@@ -1,9 +1,16 @@
 /* music/catalog.js — модуль скрипта music.js. */
 import { prefersReducedMotion } from "../../../../scripts/motion.js";
-import { bandcampReleaseUrl, bandcampTrackUrl } from "./bandcamp.js";
+import {
+  bandcampReleaseUrl,
+  bandcampTrackUrl,
+  bandcampReleaseAvailable,
+  bandcampTrackAvailable,
+  loadBandcampStatus,
+  bandcampStatusMeta,
+} from "./bandcamp.mjs";
 
 export function install(P) {
-  Object.assign(P, { bandcampReleaseUrl, bandcampTrackUrl, captureReleaseRects, animateReleaseRects, releaseButton, listAlbumItem, cardAlbumItem, renderAlbums, renderAlbum, markActiveRelease, markActiveTrack, seedDurations, applyDurations, selectAlbum, playTrack, pulseTrackButton, cancelAlbumSwitch });
+  Object.assign(P, { bandcampReleaseUrl, bandcampTrackUrl, bandcampReleaseAvailable, bandcampTrackAvailable, loadBandcampStatus, bandcampStatusMeta, captureReleaseRects, animateReleaseRects, releaseButton, listAlbumItem, cardAlbumItem, renderAlbums, renderAlbum, markActiveRelease, markActiveTrack, seedDurations, applyDurations, selectAlbum, playTrack, pulseTrackButton, cancelAlbumSwitch });
 
 
   // A release switch is two short animations (old panel out, new panel in).
@@ -206,16 +213,15 @@ export function install(P) {
     }
     if (P.ui.albumBandcampLink) {
       const releaseUrl = P.bandcampReleaseUrl(album);
-      if (releaseUrl) {
-        const label = P.t("musicBandcampRelease", { title: album.title });
-        P.ui.albumBandcampLink.href = releaseUrl;
-        P.ui.albumBandcampLink.hidden = false;
-        P.ui.albumBandcampLink.setAttribute("aria-label", label);
-        P.ui.albumBandcampLink.setAttribute("title", label);
-      } else {
-        P.ui.albumBandcampLink.hidden = true;
-        P.ui.albumBandcampLink.removeAttribute("href");
-      }
+      const available = !!releaseUrl && P.bandcampReleaseAvailable(album);
+      const label = P.t(available ? "musicBandcampRelease" : "musicBandcampPending", { title: album.title });
+      P.ui.albumBandcampLink.hidden = !releaseUrl;
+      P.ui.albumBandcampLink.classList.toggle("is-disabled", !available);
+      P.ui.albumBandcampLink.setAttribute("aria-disabled", String(!available));
+      if (available) P.ui.albumBandcampLink.href = releaseUrl;
+      else P.ui.albumBandcampLink.removeAttribute("href");
+      P.ui.albumBandcampLink.setAttribute("aria-label", label);
+      P.ui.albumBandcampLink.setAttribute("title", label);
     }
     P.coverNode(album, P.ui.albumCoverImg, P.ui.albumCoverLetter);
 
@@ -302,15 +308,23 @@ export function install(P) {
       download.setAttribute("title", P.t("musicDownload"));
       download.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v9.17l3.59-3.58L18 10l-6 6-6-6 1.41-1.41L11 12.17V3zM5 19h14v2H5z"/></svg>';
 
-      // Bandcamp bookmark: opens the matching release/track page in a new tab.
+      // Bandcamp bookmark: opens the matching release/track page when the
+      // build-time check confirmed it exists; otherwise stays visible but
+      // disabled so it is clear the release still has to be uploaded.
       const bandcampUrl = P.bandcampTrackUrl(album, track);
+      const bandcampReady = !!bandcampUrl && P.bandcampTrackAvailable(album, track);
       if (bandcampUrl) {
         const bandcamp = document.createElement("a");
         bandcamp.className = "music-track-bandcamp";
-        bandcamp.href = bandcampUrl;
-        bandcamp.target = "_blank";
-        bandcamp.rel = "noopener noreferrer";
-        const bandcampLabel = P.t("musicBandcampTrack", { title: track.title });
+        if (bandcampReady) {
+          bandcamp.href = bandcampUrl;
+          bandcamp.target = "_blank";
+          bandcamp.rel = "noopener noreferrer";
+        } else {
+          bandcamp.classList.add("is-disabled");
+          bandcamp.setAttribute("aria-disabled", "true");
+        }
+        const bandcampLabel = P.t(bandcampReady ? "musicBandcampTrack" : "musicBandcampTrackPending", { title: track.title });
         bandcamp.setAttribute("aria-label", bandcampLabel);
         bandcamp.setAttribute("title", bandcampLabel);
         bandcamp.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 18.75l7.437-13.5H24l-7.438 13.5H0z"/></svg>';

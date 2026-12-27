@@ -8,6 +8,7 @@
     "build": "bash scripts/build_dist.sh",
     "covers": "python3 scripts/build_covers.py",
     "catalog": "node scripts/build_music_catalog.mjs",
+    "bandcamp:status": "node scripts/build_bandcamp_status.mjs",
     "index": "node scripts/build_search_index.mjs",
     "icons": "python3 scripts/build_pwa_icons.py",
     "pwa": "node scripts/build_pwa.mjs",

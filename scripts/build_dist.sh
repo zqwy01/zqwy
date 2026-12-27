@@ -192,6 +192,14 @@ if [[ -f "$PROJECT_DIR/scripts/build_search_index.mjs" ]]; then
     start_background node "$PROJECT_DIR/scripts/build_search_index.mjs"
 fi
 
+# Проверяем, какие адреса Bandcamp реально существуют, чтобы отключить
+# закладки невыгруженных релизов. Без сети скрипт сохраняет прежний статус
+# и не прерывает сборку; SKIP_BANDCAMP_STATUS=1 отключает шаг полностью.
+if [[ -f "$PROJECT_DIR/scripts/build_bandcamp_status.mjs" && "${SKIP_BANDCAMP_STATUS:-0}" != "1" ]]; then
+    echo "Проверка доступности релизов Bandcamp (параллельно)..."
+    start_background node "$PROJECT_DIR/scripts/build_bandcamp_status.mjs"
+fi
+
 wait_background
 echo
 

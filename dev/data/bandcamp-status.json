@@ -1,0 +1,27 @@
+{
+  "checkedAt": "2026-12-27T13:52:31.513Z",
+  "origin": "https://zqwy.bandcamp.com",
+  "checkedCount": 8,
+  "urls": [
+    "https://zqwy.bandcamp.com/album/be-simpler",
+    "https://zqwy.bandcamp.com/track/biela",
+    "https://zqwy.bandcamp.com/track/bridge-of-my-addiction",
+    "https://zqwy.bandcamp.com/track/cool-and-love",
+    "https://zqwy.bandcamp.com/track/dream",
+    "https://zqwy.bandcamp.com/track/glioma",
+    "https://zqwy.bandcamp.com/track/has-guilty",
+    "https://zqwy.bandcamp.com/track/i-did-it"
+  ],
+  "keys": [
+    "release:be simpler",
+    "release:biela",
+    "release:glioma",
+    "track:be simpler/bridge of my addiction",
+    "track:be simpler/cool and love",
+    "track:be simpler/dream",
+    "track:be simpler/hes guilty",
+    "track:be simpler/i did it",
+    "track:biela/biela",
+    "track:glioma/glioma"
+  ]
+}

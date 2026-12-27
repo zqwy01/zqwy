@@ -14,7 +14,9 @@ export function install(P) {
   }
 
   async function doInit() {
+    const statusReady = P.loadBandcampStatus();
     if (P.state.catalog) {
+      await statusReady;
       P.renderAlbums();
       P.renderAlbum();
       applyDeepLink();
@@ -42,6 +44,7 @@ export function install(P) {
       return;
     }
 
+    await statusReady;
     if (P.ui.albumEmpty) P.ui.albumEmpty.hidden = true;
     P.renderAlbums();
 

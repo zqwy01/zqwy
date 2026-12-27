@@ -773,6 +773,21 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   background: rgba(var(--bc-accent), 0.14);
   outline: none;
 }
+/* Release not uploaded to Bandcamp yet: visible, but not clickable. */
+.album-bandcamp-link.is-disabled {
+  color: var(--muted);
+  border-style: dashed;
+  background: transparent;
+  cursor: default;
+  opacity: 0.65;
+}
+.album-bandcamp-link.is-disabled svg { fill: currentColor; }
+.album-bandcamp-link.is-disabled:hover,
+.album-bandcamp-link.is-disabled:focus-visible {
+  color: var(--muted);
+  border-color: var(--border);
+  background: transparent;
+}
 
 .music-empty {
   margin: 18px 0;
@@ -974,25 +989,34 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   align-items: flex-end;
   padding-bottom: 1px;
 }
+/* Row hover/focus/open highlights EVERY bookmark tab (handle, queue, download,
+   Bandcamp), not only the pull handle and Bandcamp. The pointer-reactive ring
+   uses --accent from .music-track so the whole dock reads as one surface. */
 .music-track:hover .music-track-bookmarks .music-track-bookmark-handle,
 .music-track:focus-within .music-track-bookmarks .music-track-bookmark-handle,
 .music-track.is-bookmarks-open .music-track-bookmarks .music-track-bookmark-handle,
-.music-track-row .music-track-bookmarks .music-track-queue:hover,
-.music-track-row .music-track-bookmarks .music-track-download:hover,
-.music-track-row .music-track-bookmarks .music-track-bandcamp:hover,
-.music-track-row .music-track-bookmarks .music-track-queue:focus-visible,
-.music-track-row .music-track-bookmarks .music-track-download:focus-visible,
-.music-track-row .music-track-bookmarks .music-track-bandcamp:focus-visible,
-.music-track-row .music-track-bookmarks .music-track-bookmark-handle:hover,
-.music-track-row .music-track-bookmarks .music-track-bookmark-handle:focus-visible {
+.music-track:hover .music-track-bookmarks .music-track-queue,
+.music-track:hover .music-track-bookmarks .music-track-download,
+.music-track:hover .music-track-bookmarks .music-track-bandcamp,
+.music-track:focus-within .music-track-bookmarks .music-track-queue,
+.music-track:focus-within .music-track-bookmarks .music-track-download,
+.music-track:focus-within .music-track-bookmarks .music-track-bandcamp,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-queue,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-download,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bandcamp {
   color: var(--text);
   border-color: var(--focus-border);
   background: var(--bg-elevated-2);
+  box-shadow: 0 0 0 1px rgba(var(--accent), 0.34), 0 6px 14px rgba(0, 0, 0, 0.24);
 }
-/* Direct hover / keyboard focus on the pull-tab stands out from the row hover
-   so the handle itself always gives clear feedback (including its 7px peek). */
+/* Direct hover / keyboard focus gives the same contrast fill to all four tabs,
+   including the 7px peek of the pull handle. */
 .music-track-row .music-track-bookmarks .music-track-bookmark-handle:hover,
-.music-track-row .music-track-bookmarks .music-track-bookmark-handle:focus-visible {
+.music-track-row .music-track-bookmarks .music-track-bookmark-handle:focus-visible,
+.music-track-row .music-track-bookmarks .music-track-queue:hover,
+.music-track-row .music-track-bookmarks .music-track-queue:focus-visible,
+.music-track-row .music-track-bookmarks .music-track-download:hover,
+.music-track-row .music-track-bookmarks .music-track-download:focus-visible {
   color: var(--bg);
   border-color: var(--text);
   background: var(--text);
@@ -1000,7 +1024,11 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   outline: none;
 }
 .music-track-row .music-track-bookmarks .music-track-bookmark-handle:hover svg,
-.music-track-row .music-track-bookmarks .music-track-bookmark-handle:focus-visible svg {
+.music-track-row .music-track-bookmarks .music-track-bookmark-handle:focus-visible svg,
+.music-track-row .music-track-bookmarks .music-track-queue:hover svg,
+.music-track-row .music-track-bookmarks .music-track-queue:focus-visible svg,
+.music-track-row .music-track-bookmarks .music-track-download:hover svg,
+.music-track-row .music-track-bookmarks .music-track-download:focus-visible svg {
   transform: scale(1.14);
 }
 /* Bandcamp bookmark has its own teal accent, matching hover-glow's bandcamp colour. */
@@ -1008,11 +1036,20 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   --bc-accent: 30, 170, 190;
   color: rgba(var(--bc-accent), 0.9);
 }
-.music-track-row .music-track-bookmarks .music-track-bandcamp:hover,
-.music-track-row .music-track-bookmarks .music-track-bandcamp:focus-visible {
+.music-track:hover .music-track-bookmarks .music-track-bandcamp,
+.music-track:focus-within .music-track-bookmarks .music-track-bandcamp,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bandcamp {
   color: rgb(var(--bc-accent));
   border-color: rgb(var(--bc-accent));
   background: rgba(var(--bc-accent), 0.18);
+  box-shadow: 0 0 0 1px rgba(var(--bc-accent), 0.35), 0 6px 14px rgba(0, 0, 0, 0.24);
+}
+.music-track-row .music-track-bookmarks .music-track-bandcamp:hover,
+.music-track-row .music-track-bookmarks .music-track-bandcamp:focus-visible {
+  color: var(--bg);
+  border-color: rgb(var(--bc-accent));
+  background: rgb(var(--bc-accent));
+  box-shadow: 0 0 0 1px var(--focus-border), 0 6px 14px rgba(0, 0, 0, 0.28);
   outline: none;
 }
 .music-track-row .music-track-bookmarks .music-track-bandcamp:hover svg,
@@ -1032,6 +1069,28 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   border-color: var(--text);
   background: var(--text);
   opacity: 1;
+}
+/* Release not yet uploaded to Bandcamp: the tab stays visible as a placeholder,
+   but never highlights or reacts to hover/focus (no href = not clickable). */
+.music-track-row .music-track-bookmarks .music-track-bandcamp.is-disabled,
+.music-track:hover .music-track-bookmarks .music-track-bandcamp.is-disabled,
+.music-track:focus-within .music-track-bookmarks .music-track-bandcamp.is-disabled,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bandcamp.is-disabled,
+.music-track-row .music-track-bookmarks .music-track-bandcamp.is-disabled:hover,
+.music-track-row .music-track-bookmarks .music-track-bandcamp.is-disabled:focus-visible {
+  color: var(--muted);
+  border-color: var(--border);
+  border-style: dashed;
+  background: var(--bg-elevated-2);
+  box-shadow: none;
+  opacity: 0.5;
+  cursor: not-allowed;
+  outline: none;
+}
+.music-track-row .music-track-bookmarks .music-track-bandcamp.is-disabled svg { transform: none; }
+.music-track.is-bookmarks-suppressed:not(.is-bookmarks-open) .music-track-bookmarks .music-track-bandcamp.is-disabled {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Play/pause, queue and download share the same compact control box. */

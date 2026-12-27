@@ -58,3 +58,11 @@ test("markdown image becomes an html img tag", () => {
 test("unsupported link targets are neutralised", () => {
   assert.equal(markdownToWikiText("[bad](javascript:alert(1))"), "[bad|#]");
 });
+
+test("markdown pipe table becomes html table", () => {
+  const out = markdownToWikiText("| A | B |\n| --- | ---: |\n| 1 | 2 |");
+  assert.match(out, /<table class="md-table">/);
+  assert.match(out, /<th>A<\/th>/);
+  assert.match(out, /<th style="text-align:right">B<\/th>/);
+  assert.match(out, /<td style="text-align:right">2<\/td>/);
+});

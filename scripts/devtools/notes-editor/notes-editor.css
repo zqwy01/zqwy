@@ -111,9 +111,10 @@
   border-radius: 6px;
   background: var(--bg-elevated, #16181d);
 }
-.ze-preview table { border-collapse: collapse; }
+.ze-preview table { border-collapse: collapse; width: 100%; margin: 10px 0; }
 .ze-preview th,
-.ze-preview td { padding: 5px 8px; border: 1px solid var(--border, #333); }
+.ze-preview td { padding: 5px 8px; border: 1px solid var(--border, #333); text-align: left; vertical-align: top; }
+.ze-preview th { background: var(--bg-elevated, #16181d); }
 
 .ze-create-fields {
   display: flex;

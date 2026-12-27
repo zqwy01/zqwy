@@ -103,6 +103,20 @@ export function inlineMarkdown(value) {
       (match, text, url) => `<a href="${safeUrl(url)}" target="_blank" rel="noopener noreferrer">${text}</a>`);
 }
 
+function splitTableRow(line) {
+  const trimmed = String(line || "").trim().replace(/^\|/, "").replace(/\|$/, "");
+  return trimmed.split("|").map((cell) => cell.trim());
+}
+
+function isTableSeparator(line) {
+  return /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(String(line || ""));
+}
+
+function isTableRow(line) {
+  const text = String(line || "").trim();
+  return text.startsWith("|") && text.includes("|", 1);
+}
+
 export function markdownToHtml(value) {
   const lines = String(value || "").replace(/\r\n?/g, "\n").split("\n");
   const out = [];
@@ -124,7 +138,8 @@ export function markdownToHtml(value) {
     code = [];
   };
 
-  for (const line of lines) {
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
     if (/^\s*```/.test(line)) {
       if (inCode) { flushCode(); inCode = false; } else { flushParagraph(); flushList(); inCode = true; }
       continue;
@@ -138,6 +153,41 @@ export function markdownToHtml(value) {
       out.push(`<h${level}>${inlineMarkdown(heading[2])}</h${level}>`);
       continue;
     }
+
+    // GFM-style pipe table: header row, separator row, then body rows.
+    if (isTableRow(line) && isTableSeparator(lines[i + 1] || "")) {
+      flushParagraph(); flushList();
+      const headers = splitTableRow(line);
+      const aligns = splitTableRow(lines[i + 1]).map((cell) => {
+        const left = cell.startsWith(":");
+        const right = cell.endsWith(":");
+        if (left && right) return "center";
+        if (right) return "right";
+        if (left) return "left";
+        return "";
+      });
+      i += 2;
+      const rows = [];
+      while (i < lines.length && isTableRow(lines[i])) {
+        rows.push(splitTableRow(lines[i]));
+        i += 1;
+      }
+      i -= 1;
+      const th = headers.map((cell, idx) => {
+        const align = aligns[idx] ? ` style="text-align:${aligns[idx]}"` : "";
+        return `<th${align}>${inlineMarkdown(cell)}</th>`;
+      }).join("");
+      const body = rows.map((row) => {
+        const tds = headers.map((_, idx) => {
+          const align = aligns[idx] ? ` style="text-align:${aligns[idx]}"` : "";
+          return `<td${align}>${inlineMarkdown(row[idx] || "")}</td>`;
+        }).join("");
+        return `<tr>${tds}</tr>`;
+      }).join("");
+      out.push(`<table class="md-table"><thead><tr>${th}</tr></thead>${body ? `<tbody>${body}</tbody>` : ""}</table>`);
+      continue;
+    }
+
     if (/^\s*[-*+]\s+/.test(line)) {
       flushParagraph();
       list.push(line.replace(/^\s*[-*+]\s+/, ""));

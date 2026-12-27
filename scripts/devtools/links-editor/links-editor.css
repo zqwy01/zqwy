@@ -20,13 +20,28 @@
 .le-badge.dirty { border-color: #7a5a2f; color: #ffa657; }
 .le-status { margin-top: 8px; font-size: 12px; color: var(--text-muted, #a0a6b0); }
 .le-error { margin-top: 8px; font-size: 12px; color: #ff7b72; white-space: pre-wrap; }
-.le-body {
+.le-body-wrap {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translateY(0);
+  transition: grid-template-rows .22s ease, opacity .18s ease, transform .22s ease, margin-top .22s ease;
   margin-top: 12px;
+}
+.le-body-wrap.collapsed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(-6px);
+  margin-top: 0;
+  pointer-events: none;
+}
+.le-body {
+  min-height: 0;
+  overflow: hidden;
   display: grid;
   grid-template-columns: minmax(220px, 280px) minmax(220px, 280px) minmax(0, 1fr);
   gap: 12px;
 }
-.le-body.collapsed { display: none; }
 .le-col {
   min-width: 0;
   padding: 10px;

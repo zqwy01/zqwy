@@ -463,6 +463,7 @@
           ` : '<div class="le-empty">Select a link to edit, or add a new one.</div>'}
         </div>
       </div>
+      </div>
     `;
 
     bind(root);
@@ -474,7 +475,19 @@
       if (!btn) return;
       const action = btn.dataset.action;
       switch (action) {
-        case "toggle": state.collapsed = !state.collapsed; render(); break;
+        case "toggle": {
+          state.collapsed = !state.collapsed;
+          const wrap = panel.querySelector('.le-body-wrap');
+          const btn = target;
+          if (wrap) {
+            wrap.classList.toggle('collapsed', state.collapsed);
+            wrap.setAttribute('aria-hidden', state.collapsed ? 'true' : 'false');
+            if (btn) btn.textContent = state.collapsed ? 'Expand' : 'Collapse';
+          } else {
+            render();
+          }
+          break;
+        }
         case "save": void save(); break;
         case "add-section": addSection(); break;
         case "delete-section": deleteSection(); break;

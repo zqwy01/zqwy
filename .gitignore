@@ -26,6 +26,7 @@ dev/*
 !dev/photo/
 dev/photo/*
 !dev/photo/draw/
+!dev/photo/index.html
 
 # Модули: страница и её скрипты/стили/данные лежат рядом.
 !dev/modules/

@@ -6,6 +6,7 @@ import path from "node:path";
 import {
   NOTES_RU_DIR,
   isPrivateNote,
+  markdownToHtml,
   normalizeNoteDate,
   parseFrontmatter,
   parseNote,
@@ -59,6 +60,16 @@ test("withNoteDates migrates legacy date and preserves other front matter fields
     "---\ndate: 2020-05-06\nmodified: 2020-06-07\nsection: animals/birds\n---\n# Старая\n");
   assert.equal(withFrontmatterField("---\ncreated: 2020-05-06\nmodified: 2020-06-07\n---\n# Старая\n", "section", ""),
     "---\ncreated: 2020-05-06\nmodified: 2020-06-07\n---\n# Старая\n");
+});
+
+
+test("markdownToHtml renders GFM pipe tables", () => {
+  const html = markdownToHtml("| Name | Value |\n|:---|---:|\n| a | 1 |\n| b | 2 |");
+  assert.match(html, /<table class="md-table">/);
+  assert.match(html, /<th style="text-align:left">Name<\/th>/);
+  assert.match(html, /<th style="text-align:right">Value<\/th>/);
+  assert.match(html, /<td style="text-align:right">1<\/td>/);
+  assert.doesNotMatch(html, /<br>/);
 });
 
 test("parseNote reads both dates from front matter and excludes YAML from body", () => {

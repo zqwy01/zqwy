@@ -96,7 +96,8 @@ export function markdownToWikiText(value, options = {}) {
     paragraph = [];
   };
 
-  for (const line of lines) {
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
     if (/^\s*```/.test(line)) {
       if (inCode) {
         out.push("}}}");
@@ -122,6 +123,39 @@ export function markdownToWikiText(value, options = {}) {
     if (/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
       flushParagraph();
       out.push("----");
+      continue;
+    }
+
+    // Pipe tables: keep as raw HTML so TiddlyWiki preserves row/column layout.
+    const isTableRow = (s) => /^\s*\|.*\|\s*$/.test(String(s || ""));
+    const isTableSep = (s) => /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(String(s || ""));
+    if (isTableRow(line) && isTableSep(lines[i + 1] || "")) {
+      flushParagraph();
+      const split = (s) => String(s).trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+      const headers = split(line);
+      const aligns = split(lines[i + 1]).map((cell) => {
+        const left = cell.startsWith(":"), right = cell.endsWith(":");
+        if (left && right) return "center";
+        if (right) return "right";
+        if (left) return "left";
+        return "";
+      });
+      i += 2;
+      const rows = [];
+      while (i < lines.length && isTableRow(lines[i])) { rows.push(split(lines[i])); i += 1; }
+      i -= 1;
+      const th = headers.map((cell, idx) => {
+        const a = aligns[idx] ? ` style="text-align:${aligns[idx]}"` : "";
+        return `<th${a}>${inline(cell, linkMap)}</th>`;
+      }).join("");
+      const body = rows.map((row) => {
+        const tds = headers.map((_, idx) => {
+          const a = aligns[idx] ? ` style="text-align:${aligns[idx]}"` : "";
+          return `<td${a}>${inline(row[idx] || "", linkMap)}</td>`;
+        }).join("");
+        return `<tr>${tds}</tr>`;
+      }).join("");
+      out.push(`<table class="md-table"><thead><tr>${th}</tr></thead>${body ? `<tbody>${body}</tbody>` : ""}</table>`);
       continue;
     }
 

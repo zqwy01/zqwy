@@ -34,6 +34,7 @@ export function install(P) {
     } catch {
       if (P.ui.albumTitle) P.ui.albumTitle.textContent = P.t("musicCatalogUnavailable");
       if (P.ui.albumSubtitle) P.ui.albumSubtitle.textContent = "";
+      if (P.ui.albumBandcampLink) P.ui.albumBandcampLink.hidden = true;
       if (P.ui.albumEmpty) {
         P.ui.albumEmpty.hidden = false;
         P.ui.albumEmpty.textContent = P.t("musicCatalogError");

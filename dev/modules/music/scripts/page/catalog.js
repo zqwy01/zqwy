@@ -1,8 +1,9 @@
 /* music/catalog.js — модуль скрипта music.js. */
 import { prefersReducedMotion } from "../../../../scripts/motion.js";
+import { bandcampReleaseUrl, bandcampTrackUrl } from "./bandcamp.js";
 
 export function install(P) {
-  Object.assign(P, { captureReleaseRects, animateReleaseRects, releaseButton, listAlbumItem, cardAlbumItem, renderAlbums, renderAlbum, markActiveRelease, markActiveTrack, seedDurations, applyDurations, selectAlbum, playTrack, pulseTrackButton, cancelAlbumSwitch });
+  Object.assign(P, { bandcampReleaseUrl, bandcampTrackUrl, captureReleaseRects, animateReleaseRects, releaseButton, listAlbumItem, cardAlbumItem, renderAlbums, renderAlbum, markActiveRelease, markActiveTrack, seedDurations, applyDurations, selectAlbum, playTrack, pulseTrackButton, cancelAlbumSwitch });
 
 
   // A release switch is two short animations (old panel out, new panel in).
@@ -194,6 +195,7 @@ export function install(P) {
     if (!P.state.album) {
       if (P.ui.albumTitle) P.ui.albumTitle.textContent = P.t("musicNoRelease");
       if (P.ui.albumSubtitle) P.ui.albumSubtitle.textContent = "";
+      if (P.ui.albumBandcampLink) P.ui.albumBandcampLink.hidden = true;
       P.ui.trackList.replaceChildren();
       return;
     }
@@ -201,6 +203,19 @@ export function install(P) {
     if (P.ui.albumTitle) P.ui.albumTitle.textContent = album.title;
     if (P.ui.albumSubtitle) {
       P.ui.albumSubtitle.textContent = `${album.tracks.length} ${P.trackWord(album.tracks.length)} · Opus`;
+    }
+    if (P.ui.albumBandcampLink) {
+      const releaseUrl = P.bandcampReleaseUrl(album);
+      if (releaseUrl) {
+        const label = P.t("musicBandcampRelease", { title: album.title });
+        P.ui.albumBandcampLink.href = releaseUrl;
+        P.ui.albumBandcampLink.hidden = false;
+        P.ui.albumBandcampLink.setAttribute("aria-label", label);
+        P.ui.albumBandcampLink.setAttribute("title", label);
+      } else {
+        P.ui.albumBandcampLink.hidden = true;
+        P.ui.albumBandcampLink.removeAttribute("href");
+      }
     }
     P.coverNode(album, P.ui.albumCoverImg, P.ui.albumCoverLetter);
 
@@ -287,7 +302,22 @@ export function install(P) {
       download.setAttribute("title", P.t("musicDownload"));
       download.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v9.17l3.59-3.58L18 10l-6 6-6-6 1.41-1.41L11 12.17V3zM5 19h14v2H5z"/></svg>';
 
-      bookmarks.append(handle, add, download);
+      // Bandcamp bookmark: opens the matching release/track page in a new tab.
+      const bandcampUrl = P.bandcampTrackUrl(album, track);
+      if (bandcampUrl) {
+        const bandcamp = document.createElement("a");
+        bandcamp.className = "music-track-bandcamp";
+        bandcamp.href = bandcampUrl;
+        bandcamp.target = "_blank";
+        bandcamp.rel = "noopener noreferrer";
+        const bandcampLabel = P.t("musicBandcampTrack", { title: track.title });
+        bandcamp.setAttribute("aria-label", bandcampLabel);
+        bandcamp.setAttribute("title", bandcampLabel);
+        bandcamp.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 18.75l7.437-13.5H24l-7.438 13.5H0z"/></svg>';
+        bookmarks.append(handle, add, download, bandcamp);
+      } else {
+        bookmarks.append(handle, add, download);
+      }
 
       // A separate info button keeps the whole title clickable without making
       // the queue control a child of another button.

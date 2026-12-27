@@ -28,6 +28,7 @@ export function install(P) {
       trackList: document.getElementById("trackList"),
       albumTitle: document.getElementById("albumTitle"),
       albumSubtitle: document.getElementById("albumSubtitle"),
+      albumBandcampLink: document.getElementById("albumBandcampLink"),
       albumCoverImg: document.getElementById("albumCoverImg"),
       albumCoverLetter: document.getElementById("albumCoverLetter"),
       albumCover: document.getElementById("albumCover"),

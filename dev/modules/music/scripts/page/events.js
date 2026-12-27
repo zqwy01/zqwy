@@ -117,6 +117,29 @@ export function bindEvents(P) {
     }
   });
 
+  // Keep the dock's cursor-reactive highlight in sync with the pointer over the
+  // whole panel, including the empty space around the bookmark buttons. Pixel
+  // coordinates avoid the highlight jumping while the dock's height animates.
+  document.addEventListener("pointermove", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const dock = target?.closest(".music-track-bookmarks-dock");
+    if (!dock || !P.ui.trackList?.contains(dock)) return;
+    const rect = dock.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    dock.style.setProperty("--dock-mx", `${(event.clientX - rect.left).toFixed(1)}px`);
+    dock.style.setProperty("--dock-my", `${(event.clientY - rect.top).toFixed(1)}px`);
+  }, { passive: true });
+
+  document.addEventListener("pointerout", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const dock = target?.closest(".music-track-bookmarks-dock");
+    if (!dock || !P.ui.trackList?.contains(dock)) return;
+    const next = event.relatedTarget instanceof Node ? event.relatedTarget : null;
+    if (next && dock.contains(next)) return;
+    dock.style.removeProperty("--dock-mx");
+    dock.style.removeProperty("--dock-my");
+  }, { passive: true });
+
   // Clear "collapsed but still hovered" suppression once pointer leaves the row.
   document.addEventListener("pointerout", (event) => {
     const target = event.target instanceof Element ? event.target : null;

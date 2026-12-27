@@ -1,6 +1,6 @@
 {
   "name": "zqwy",
-  "version": "1.6.30",
+  "version": "1.6.31",
   "private": true,
   "description": "Личный поисковый портал: логотип + поиск, каталог, темы",
   "type": "commonjs",

@@ -8,9 +8,13 @@ import {
   loadBandcampStatus,
   bandcampStatusMeta,
 } from "./bandcamp.mjs";
+import { soundclickTrackUrl, soundclickTrackAvailable } from "./soundclick.mjs";
+
+// SoundClick stencil-S mark traced from the site's favicon (two mirrored halves).
+const SOUNDCLICK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.1 5.5c-0.6 0.2 -1.2 0.4 -1.6 0.8c-0.5 0.4 -0.9 0.9 -1.1 1.4c-0.2 0.5 -0.4 1.2 -0.3 1.8c0 0.6 0.2 1.3 0.5 1.7c0.3 0.5 0.8 0.9 1.4 1.2c0.5 0.3 1.1 0.4 1.7 0.6c0.6 0.2 1.3 0.1 1.8 0.4c0.5 0.3 1.2 0.7 1.3 1.1c0.1 0.5 -0.2 1.2 -0.6 1.6c-0.4 0.4 -1.1 0.5 -1.7 0.5c-0.6 0.1 -1.2 0 -1.8 -0.1c-0.6 -0.1 -1.4 -0.5 -1.8 -0.4c-0.3 0.1 -0.7 0.6 -0.7 0.9c0 0.4 0.5 0.9 0.9 1.2c0.5 0.3 1.2 0.3 1.8 0.4c0.6 0.1 1.2 0.1 1.8 0c0.6 0 1.2 -0.1 1.8 -0.3c0.6 -0.2 1.1 -0.4 1.6 -0.8c0.4 -0.4 0.8 -0.9 1 -1.5c0.2 -0.5 0.3 -1.2 0.2 -1.8c-0.1 -0.6 -0.2 -1.2 -0.5 -1.7c-0.3 -0.5 -0.9 -0.8 -1.4 -1.1c-0.5 -0.3 -1.1 -0.4 -1.7 -0.6c-0.6 -0.2 -1.3 -0.1 -1.8 -0.4c-0.5 -0.3 -1.1 -0.8 -1.2 -1.3c-0.1 -0.5 0.4 -1.2 0.8 -1.5c0.4 -0.3 1.2 -0.3 1.8 -0.3c0.6 0 1.2 0.2 1.8 0.2c0.6 0.1 1.4 0.4 1.6 0.2c0.3 -0.3 0.2 -1.4 -0.1 -1.8c-0.3 -0.4 -1.1 -0.4 -1.7 -0.5c-0.6 -0.1 -1.2 -0.2 -1.8 -0.2c-0.6 0 -1.2 0 -1.8 0.1zM17.5 5.5c-0.6 0.1 -1.2 0.3 -1.7 0.6c-0.5 0.3 -1.1 0.6 -1.5 1c-0.4 0.4 -0.8 0.9 -1.1 1.4c-0.3 0.5 -0.5 1.1 -0.7 1.7c-0.2 0.6 -0.2 1.2 -0.3 1.8c0 0.6 0 1.2 0.2 1.8c0.1 0.6 0.3 1.2 0.6 1.7c0.3 0.5 0.6 1.1 1.1 1.5c0.4 0.4 1 0.7 1.5 1c0.5 0.3 1.1 0.4 1.7 0.5c0.6 0.1 1.2 0.1 1.8 0.1c0.6 0 1.4 0 1.8 -0.2c0.4 -0.2 1 -0.7 1.1 -1.1c0 -0.3 -0.3 -0.9 -0.7 -1.1c-0.4 -0.2 -1.2 0.3 -1.8 0.3c-0.6 0 -1.2 0 -1.8 -0.2c-0.6 -0.2 -1.2 -0.4 -1.6 -0.8c-0.4 -0.4 -0.8 -0.9 -1 -1.5c-0.2 -0.5 -0.3 -1.2 -0.3 -1.8c0 -0.6 0.1 -1.2 0.2 -1.8c0.2 -0.6 0.4 -1.2 0.8 -1.6c0.4 -0.5 0.9 -0.9 1.4 -1.1c0.5 -0.2 1.2 -0.3 1.8 -0.3c0.6 0 1.4 0.3 1.8 0.2c0.4 -0.1 0.9 -0.4 1 -0.7c0.1 -0.3 -0.3 -1 -0.7 -1.3c-0.4 -0.3 -1.2 -0.2 -1.8 -0.3c-0.6 0 -1.2 0 -1.8 0.1z"/></svg>';
 
 export function install(P) {
-  Object.assign(P, { bandcampReleaseUrl, bandcampTrackUrl, bandcampReleaseAvailable, bandcampTrackAvailable, loadBandcampStatus, bandcampStatusMeta, captureReleaseRects, animateReleaseRects, releaseButton, listAlbumItem, cardAlbumItem, renderAlbums, renderAlbum, markActiveRelease, markActiveTrack, seedDurations, applyDurations, selectAlbum, playTrack, pulseTrackButton, cancelAlbumSwitch });
+  Object.assign(P, { bandcampReleaseUrl, bandcampTrackUrl, bandcampReleaseAvailable, bandcampTrackAvailable, loadBandcampStatus, bandcampStatusMeta, soundclickTrackUrl, soundclickTrackAvailable, captureReleaseRects, animateReleaseRects, releaseButton, listAlbumItem, cardAlbumItem, renderAlbums, renderAlbum, markActiveRelease, markActiveTrack, seedDurations, applyDurations, selectAlbum, playTrack, pulseTrackButton, cancelAlbumSwitch });
 
 
   // A release switch is two short animations (old panel out, new panel in).
@@ -308,6 +312,8 @@ export function install(P) {
       download.setAttribute("title", P.t("musicDownload"));
       download.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v9.17l3.59-3.58L18 10l-6 6-6-6 1.41-1.41L11 12.17V3zM5 19h14v2H5z"/></svg>';
 
+      const bookmarkItems = [handle, add, download];
+
       // Bandcamp bookmark: opens the matching release/track page when the
       // build-time check confirmed it exists; otherwise stays visible but
       // disabled so it is clear the release still has to be uploaded.
@@ -328,10 +334,26 @@ export function install(P) {
         bandcamp.setAttribute("aria-label", bandcampLabel);
         bandcamp.setAttribute("title", bandcampLabel);
         bandcamp.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 18.75l7.437-13.5H24l-7.438 13.5H0z"/></svg>';
-        bookmarks.append(handle, add, download, bandcamp);
-      } else {
-        bookmarks.append(handle, add, download);
+        bookmarkItems.push(bandcamp);
       }
+
+      // SoundClick bookmark: only tracks with a known SoundClick page get a
+      // tab; there are no disabled placeholders on other tracks.
+      const soundclickUrl = P.soundclickTrackUrl(album, track);
+      if (soundclickUrl && P.soundclickTrackAvailable(album, track)) {
+        const soundclick = document.createElement("a");
+        soundclick.className = "music-track-soundclick";
+        soundclick.href = soundclickUrl;
+        soundclick.target = "_blank";
+        soundclick.rel = "noopener noreferrer";
+        const soundclickLabel = P.t("musicSoundClickTrack", { title: track.title });
+        soundclick.setAttribute("aria-label", soundclickLabel);
+        soundclick.setAttribute("title", soundclickLabel);
+        soundclick.innerHTML = SOUNDCLICK_ICON;
+        bookmarkItems.push(soundclick);
+      }
+
+      bookmarks.append(...bookmarkItems);
 
       // A separate info button keeps the whole title clickable without making
       // the queue control a child of another button.

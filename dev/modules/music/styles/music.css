@@ -901,7 +901,8 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
 }
 .music-track-row .music-track-bookmarks .music-track-queue,
 .music-track-row .music-track-bookmarks .music-track-download,
-.music-track-row .music-track-bookmarks .music-track-bandcamp {
+.music-track-row .music-track-bookmarks .music-track-bandcamp,
+.music-track-row .music-track-bookmarks .music-track-soundclick {
   opacity: 0;
   pointer-events: none;
   transform: translateY(-100%);
@@ -918,23 +919,29 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
 .music-track:hover .music-track-bookmarks .music-track-queue,
 .music-track:hover .music-track-bookmarks .music-track-download,
 .music-track:hover .music-track-bookmarks .music-track-bandcamp,
+.music-track:hover .music-track-bookmarks .music-track-soundclick,
 .music-track:focus-within .music-track-bookmarks .music-track-queue,
 .music-track:focus-within .music-track-bookmarks .music-track-download,
 .music-track:focus-within .music-track-bookmarks .music-track-bandcamp,
+.music-track:focus-within .music-track-bookmarks .music-track-soundclick,
 .music-track.is-bookmarks-open .music-track-bookmarks .music-track-queue,
 .music-track.is-bookmarks-open .music-track-bookmarks .music-track-download,
-.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bandcamp {
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bandcamp,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-soundclick {
   transform: translateY(0);
 }
 .music-track:hover .music-track-bookmarks .music-track-queue,
 .music-track:hover .music-track-bookmarks .music-track-download,
 .music-track:hover .music-track-bookmarks .music-track-bandcamp,
+.music-track:hover .music-track-bookmarks .music-track-soundclick,
 .music-track:focus-within .music-track-bookmarks .music-track-queue,
 .music-track:focus-within .music-track-bookmarks .music-track-download,
 .music-track:focus-within .music-track-bookmarks .music-track-bandcamp,
+.music-track:focus-within .music-track-bookmarks .music-track-soundclick,
 .music-track.is-bookmarks-open .music-track-bookmarks .music-track-queue,
 .music-track.is-bookmarks-open .music-track-bookmarks .music-track-download,
-.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bandcamp {
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bandcamp,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-soundclick {
   opacity: 0.96;
   pointer-events: auto;
 }
@@ -943,7 +950,8 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
 }
 .music-track.is-bookmarks-suppressed:not(.is-bookmarks-open) .music-track-bookmarks .music-track-queue,
 .music-track.is-bookmarks-suppressed:not(.is-bookmarks-open) .music-track-bookmarks .music-track-download,
-.music-track.is-bookmarks-suppressed:not(.is-bookmarks-open) .music-track-bookmarks .music-track-bandcamp {
+.music-track.is-bookmarks-suppressed:not(.is-bookmarks-open) .music-track-bookmarks .music-track-bandcamp,
+.music-track.is-bookmarks-suppressed:not(.is-bookmarks-open) .music-track-bookmarks .music-track-soundclick {
   opacity: 0;
   pointer-events: none;
   transform: translateY(-100%);
@@ -951,7 +959,8 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
 .music-track-row .music-track-bookmarks .music-track-bookmark-handle,
 .music-track-row .music-track-bookmarks .music-track-queue,
 .music-track-row .music-track-bookmarks .music-track-download,
-.music-track-row .music-track-bookmarks .music-track-bandcamp {
+.music-track-row .music-track-bookmarks .music-track-bandcamp,
+.music-track-row .music-track-bookmarks .music-track-soundclick {
   flex: 0 0 28px;
   width: 28px;
   height: 28px;
@@ -976,7 +985,8 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
 .music-track-row .music-track-bookmarks .music-track-bookmark-handle svg,
 .music-track-row .music-track-bookmarks .music-track-queue svg,
 .music-track-row .music-track-bookmarks .music-track-download svg,
-.music-track-row .music-track-bookmarks .music-track-bandcamp svg {
+.music-track-row .music-track-bookmarks .music-track-bandcamp svg,
+.music-track-row .music-track-bookmarks .music-track-soundclick svg {
   width: 14px;
   height: 14px;
   fill: currentColor;
@@ -990,7 +1000,7 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   padding-bottom: 1px;
 }
 /* Row hover/focus/open highlights EVERY bookmark tab (handle, queue, download,
-   Bandcamp), not only the pull handle and Bandcamp. The pointer-reactive ring
+   Bandcamp, SoundClick), not only the pull handle. The pointer-reactive ring
    uses --accent from .music-track so the whole dock reads as one surface. */
 .music-track:hover .music-track-bookmarks .music-track-bookmark-handle,
 .music-track:focus-within .music-track-bookmarks .music-track-bookmark-handle,
@@ -998,19 +1008,23 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
 .music-track:hover .music-track-bookmarks .music-track-queue,
 .music-track:hover .music-track-bookmarks .music-track-download,
 .music-track:hover .music-track-bookmarks .music-track-bandcamp,
+.music-track:hover .music-track-bookmarks .music-track-soundclick,
 .music-track:focus-within .music-track-bookmarks .music-track-queue,
 .music-track:focus-within .music-track-bookmarks .music-track-download,
 .music-track:focus-within .music-track-bookmarks .music-track-bandcamp,
+.music-track:focus-within .music-track-bookmarks .music-track-soundclick,
 .music-track.is-bookmarks-open .music-track-bookmarks .music-track-queue,
 .music-track.is-bookmarks-open .music-track-bookmarks .music-track-download,
-.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bandcamp {
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bandcamp,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-soundclick {
   color: var(--text);
   border-color: var(--focus-border);
   background: var(--bg-elevated-2);
   box-shadow: 0 0 0 1px rgba(var(--accent), 0.34), 0 6px 14px rgba(0, 0, 0, 0.24);
 }
-/* Direct hover / keyboard focus gives the same contrast fill to all four tabs,
-   including the 7px peek of the pull handle. */
+/* Direct hover / keyboard focus gives the same contrast fill to the plain tabs,
+   including the 7px peek of the pull handle. Coloured links have their own
+   accent fill below. */
 .music-track-row .music-track-bookmarks .music-track-bookmark-handle:hover,
 .music-track-row .music-track-bookmarks .music-track-bookmark-handle:focus-visible,
 .music-track-row .music-track-bookmarks .music-track-queue:hover,
@@ -1054,6 +1068,31 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
 }
 .music-track-row .music-track-bookmarks .music-track-bandcamp:hover svg,
 .music-track-row .music-track-bookmarks .music-track-bandcamp:focus-visible svg {
+  transform: scale(1.14);
+}
+/* SoundClick bookmark has its own orange accent, matching hover-glow's soundclick colour. */
+.music-track-row .music-track-bookmarks .music-track-soundclick {
+  --sc-accent: 255, 130, 0;
+  color: rgba(var(--sc-accent), 0.9);
+}
+.music-track:hover .music-track-bookmarks .music-track-soundclick,
+.music-track:focus-within .music-track-bookmarks .music-track-soundclick,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-soundclick {
+  color: rgb(var(--sc-accent));
+  border-color: rgb(var(--sc-accent));
+  background: rgba(var(--sc-accent), 0.18);
+  box-shadow: 0 0 0 1px rgba(var(--sc-accent), 0.35), 0 6px 14px rgba(0, 0, 0, 0.24);
+}
+.music-track-row .music-track-bookmarks .music-track-soundclick:hover,
+.music-track-row .music-track-bookmarks .music-track-soundclick:focus-visible {
+  color: var(--bg);
+  border-color: rgb(var(--sc-accent));
+  background: rgb(var(--sc-accent));
+  box-shadow: 0 0 0 1px var(--focus-border), 0 6px 14px rgba(0, 0, 0, 0.28);
+  outline: none;
+}
+.music-track-row .music-track-bookmarks .music-track-soundclick:hover svg,
+.music-track-row .music-track-bookmarks .music-track-soundclick:focus-visible svg {
   transform: scale(1.14);
 }
 .music-track.is-bookmarks-open .music-track-bookmarks .music-track-bookmark-handle svg {

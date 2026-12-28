@@ -1109,14 +1109,20 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   background: var(--text);
   opacity: 1;
 }
-/* Release not yet uploaded to Bandcamp: the tab stays visible as a placeholder,
-   but never highlights or reacts to hover/focus (no href = not clickable). */
+/* Not confirmed on Bandcamp / SoundClick yet: the tab stays visible as a
+   placeholder, but never highlights or reacts to hover/focus (no href). */
 .music-track-row .music-track-bookmarks .music-track-bandcamp.is-disabled,
 .music-track:hover .music-track-bookmarks .music-track-bandcamp.is-disabled,
 .music-track:focus-within .music-track-bookmarks .music-track-bandcamp.is-disabled,
 .music-track.is-bookmarks-open .music-track-bookmarks .music-track-bandcamp.is-disabled,
 .music-track-row .music-track-bookmarks .music-track-bandcamp.is-disabled:hover,
-.music-track-row .music-track-bookmarks .music-track-bandcamp.is-disabled:focus-visible {
+.music-track-row .music-track-bookmarks .music-track-bandcamp.is-disabled:focus-visible,
+.music-track-row .music-track-bookmarks .music-track-soundclick.is-disabled,
+.music-track:hover .music-track-bookmarks .music-track-soundclick.is-disabled,
+.music-track:focus-within .music-track-bookmarks .music-track-soundclick.is-disabled,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-soundclick.is-disabled,
+.music-track-row .music-track-bookmarks .music-track-soundclick.is-disabled:hover,
+.music-track-row .music-track-bookmarks .music-track-soundclick.is-disabled:focus-visible {
   color: var(--muted);
   border-color: var(--border);
   border-style: dashed;
@@ -1126,8 +1132,10 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   cursor: not-allowed;
   outline: none;
 }
-.music-track-row .music-track-bookmarks .music-track-bandcamp.is-disabled svg { transform: none; }
-.music-track.is-bookmarks-suppressed:not(.is-bookmarks-open) .music-track-bookmarks .music-track-bandcamp.is-disabled {
+.music-track-row .music-track-bookmarks .music-track-bandcamp.is-disabled svg,
+.music-track-row .music-track-bookmarks .music-track-soundclick.is-disabled svg { transform: none; }
+.music-track.is-bookmarks-suppressed:not(.is-bookmarks-open) .music-track-bookmarks .music-track-bandcamp.is-disabled,
+.music-track.is-bookmarks-suppressed:not(.is-bookmarks-open) .music-track-bookmarks .music-track-soundclick.is-disabled {
   opacity: 0;
   pointer-events: none;
 }

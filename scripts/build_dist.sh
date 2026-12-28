@@ -200,6 +200,14 @@ if [[ -f "$PROJECT_DIR/scripts/build_bandcamp_status.mjs" && "${SKIP_BANDCAMP_ST
     start_background node "$PROJECT_DIR/scripts/build_bandcamp_status.mjs"
 fi
 
+# Статус песен SoundClick (аналогично Bandcamp). При ответе WAF/Turnstile или
+# отсутствии сети ранее подтверждённые адреса сохраняются; сборку шаг не роняет.
+# SKIP_SOUNDCLICK_STATUS=1 отключает проверку.
+if [[ -f "$PROJECT_DIR/scripts/build_soundclick_status.mjs" && "${SKIP_SOUNDCLICK_STATUS:-0}" != "1" ]]; then
+    echo "Проверка доступности треков SoundClick (параллельно)..."
+    start_background node "$PROJECT_DIR/scripts/build_soundclick_status.mjs"
+fi
+
 wait_background
 echo
 

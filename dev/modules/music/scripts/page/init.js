@@ -14,7 +14,7 @@ export function install(P) {
   }
 
   async function doInit() {
-    const statusReady = P.loadBandcampStatus();
+    const statusReady = Promise.all([P.loadBandcampStatus(), P.loadSoundclickStatus()]);
     if (P.state.catalog) {
       await statusReady;
       P.renderAlbums();

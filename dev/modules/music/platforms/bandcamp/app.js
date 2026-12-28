@@ -13,12 +13,15 @@ import {
 } from "../../scripts/page/bandcamp.mjs";
 
 const t = (key, vars) => (typeof window.zqwyT === "function" ? window.zqwyT(key, vars) : key);
-const CATALOG_URL = "../../../../data/music-catalog.json";
-const STATUS_URL = "../../../../data/bandcamp-status.json";
+// Считаем URL от адреса модуля, а не от document.baseURI: при SPA-переходе
+// transition.js подключает app.js до pushState, когда baseURI ещё старый.
+const CATALOG_URL = new URL("../../../../data/music-catalog.json", import.meta.url).href;
+const STATUS_URL = new URL("../../../../data/bandcamp-status.json", import.meta.url).href;
 const BANDCAMP_MUSIC = "https://zqwy.bandcamp.com/music";
 
 let catalog = null;
 let status = null;
+let loadPromise = null;
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -159,22 +162,27 @@ function render() {
   }
 }
 
-async function load() {
-  try {
-    const [catalogResponse, statusResponse] = await Promise.all([
-      fetch(CATALOG_URL, { cache: "no-store" }),
-      fetch(STATUS_URL, { cache: "no-store" }),
-    ]);
-    if (!catalogResponse.ok) throw new Error(`catalog HTTP ${catalogResponse.status}`);
-    catalog = await catalogResponse.json();
-    status = statusResponse.ok ? await statusResponse.json() : null;
-  } catch {
-    catalog = null;
-    status = null;
+function load() {
+  if (!loadPromise) {
+    loadPromise = (async () => {
+      try {
+        const [catalogResponse, statusResponse] = await Promise.all([
+          fetch(CATALOG_URL, { cache: "no-store" }),
+          fetch(STATUS_URL, { cache: "no-store" }),
+        ]);
+        if (!catalogResponse.ok) throw new Error(`catalog HTTP ${catalogResponse.status}`);
+        catalog = await catalogResponse.json();
+        status = statusResponse.ok ? await statusResponse.json() : null;
+      } catch {
+        catalog = null;
+        status = null;
+      }
+      setBandcampStatus(status);
+    })();
   }
-  setBandcampStatus(status);
-  render();
+  return loadPromise.then(render);
 }
 
 window.addEventListener("zqwy:languagechange", render);
+window.addEventListener("zqwy:pagechange", () => { void load(); });
 void load();

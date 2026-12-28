@@ -8,13 +8,20 @@ import {
   loadBandcampStatus,
   bandcampStatusMeta,
 } from "./bandcamp.mjs";
-import { soundclickTrackUrl, soundclickTrackAvailable } from "./soundclick.mjs";
+import {
+  soundclickTrackUrl,
+  soundclickTrackAvailable,
+  soundclickReleaseUrl,
+  soundclickReleaseAvailable,
+  loadSoundclickStatus,
+  soundclickStatusMeta,
+  SOUNDCLICK_ICON_SVG,
+} from "./soundclick.mjs";
 
-// SoundClick stencil-S mark traced from the site's favicon (two mirrored halves).
-const SOUNDCLICK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.1 5.5c-0.6 0.2 -1.2 0.4 -1.6 0.8c-0.5 0.4 -0.9 0.9 -1.1 1.4c-0.2 0.5 -0.4 1.2 -0.3 1.8c0 0.6 0.2 1.3 0.5 1.7c0.3 0.5 0.8 0.9 1.4 1.2c0.5 0.3 1.1 0.4 1.7 0.6c0.6 0.2 1.3 0.1 1.8 0.4c0.5 0.3 1.2 0.7 1.3 1.1c0.1 0.5 -0.2 1.2 -0.6 1.6c-0.4 0.4 -1.1 0.5 -1.7 0.5c-0.6 0.1 -1.2 0 -1.8 -0.1c-0.6 -0.1 -1.4 -0.5 -1.8 -0.4c-0.3 0.1 -0.7 0.6 -0.7 0.9c0 0.4 0.5 0.9 0.9 1.2c0.5 0.3 1.2 0.3 1.8 0.4c0.6 0.1 1.2 0.1 1.8 0c0.6 0 1.2 -0.1 1.8 -0.3c0.6 -0.2 1.1 -0.4 1.6 -0.8c0.4 -0.4 0.8 -0.9 1 -1.5c0.2 -0.5 0.3 -1.2 0.2 -1.8c-0.1 -0.6 -0.2 -1.2 -0.5 -1.7c-0.3 -0.5 -0.9 -0.8 -1.4 -1.1c-0.5 -0.3 -1.1 -0.4 -1.7 -0.6c-0.6 -0.2 -1.3 -0.1 -1.8 -0.4c-0.5 -0.3 -1.1 -0.8 -1.2 -1.3c-0.1 -0.5 0.4 -1.2 0.8 -1.5c0.4 -0.3 1.2 -0.3 1.8 -0.3c0.6 0 1.2 0.2 1.8 0.2c0.6 0.1 1.4 0.4 1.6 0.2c0.3 -0.3 0.2 -1.4 -0.1 -1.8c-0.3 -0.4 -1.1 -0.4 -1.7 -0.5c-0.6 -0.1 -1.2 -0.2 -1.8 -0.2c-0.6 0 -1.2 0 -1.8 0.1zM17.5 5.5c-0.6 0.1 -1.2 0.3 -1.7 0.6c-0.5 0.3 -1.1 0.6 -1.5 1c-0.4 0.4 -0.8 0.9 -1.1 1.4c-0.3 0.5 -0.5 1.1 -0.7 1.7c-0.2 0.6 -0.2 1.2 -0.3 1.8c0 0.6 0 1.2 0.2 1.8c0.1 0.6 0.3 1.2 0.6 1.7c0.3 0.5 0.6 1.1 1.1 1.5c0.4 0.4 1 0.7 1.5 1c0.5 0.3 1.1 0.4 1.7 0.5c0.6 0.1 1.2 0.1 1.8 0.1c0.6 0 1.4 0 1.8 -0.2c0.4 -0.2 1 -0.7 1.1 -1.1c0 -0.3 -0.3 -0.9 -0.7 -1.1c-0.4 -0.2 -1.2 0.3 -1.8 0.3c-0.6 0 -1.2 0 -1.8 -0.2c-0.6 -0.2 -1.2 -0.4 -1.6 -0.8c-0.4 -0.4 -0.8 -0.9 -1 -1.5c-0.2 -0.5 -0.3 -1.2 -0.3 -1.8c0 -0.6 0.1 -1.2 0.2 -1.8c0.2 -0.6 0.4 -1.2 0.8 -1.6c0.4 -0.5 0.9 -0.9 1.4 -1.1c0.5 -0.2 1.2 -0.3 1.8 -0.3c0.6 0 1.4 0.3 1.8 0.2c0.4 -0.1 0.9 -0.4 1 -0.7c0.1 -0.3 -0.3 -1 -0.7 -1.3c-0.4 -0.3 -1.2 -0.2 -1.8 -0.3c-0.6 0 -1.2 0 -1.8 0.1z"/></svg>';
+const SOUNDCLICK_ICON = SOUNDCLICK_ICON_SVG;
 
 export function install(P) {
-  Object.assign(P, { bandcampReleaseUrl, bandcampTrackUrl, bandcampReleaseAvailable, bandcampTrackAvailable, loadBandcampStatus, bandcampStatusMeta, soundclickTrackUrl, soundclickTrackAvailable, captureReleaseRects, animateReleaseRects, releaseButton, listAlbumItem, cardAlbumItem, renderAlbums, renderAlbum, markActiveRelease, markActiveTrack, seedDurations, applyDurations, selectAlbum, playTrack, pulseTrackButton, cancelAlbumSwitch });
+  Object.assign(P, { bandcampReleaseUrl, bandcampTrackUrl, bandcampReleaseAvailable, bandcampTrackAvailable, loadBandcampStatus, bandcampStatusMeta, soundclickTrackUrl, soundclickTrackAvailable, soundclickReleaseUrl, soundclickReleaseAvailable, loadSoundclickStatus, soundclickStatusMeta, captureReleaseRects, animateReleaseRects, releaseButton, listAlbumItem, cardAlbumItem, renderAlbums, renderAlbum, markActiveRelease, markActiveTrack, seedDurations, applyDurations, selectAlbum, playTrack, pulseTrackButton, cancelAlbumSwitch });
 
 
   // A release switch is two short animations (old panel out, new panel in).
@@ -337,16 +344,24 @@ export function install(P) {
         bookmarkItems.push(bandcamp);
       }
 
-      // SoundClick bookmark: only tracks with a known SoundClick page get a
-      // tab; there are no disabled placeholders on other tracks.
+      // SoundClick bookmark: only tracks with a known SoundClick URL get a tab
+      // (no placeholders on other tracks). Like Bandcamp, a known page whose
+      // availability has not been confirmed by soundclick-status.json stays
+      // visible as a disabled placeholder with a pending label.
       const soundclickUrl = P.soundclickTrackUrl(album, track);
-      if (soundclickUrl && P.soundclickTrackAvailable(album, track)) {
+      if (soundclickUrl) {
+        const soundclickReady = P.soundclickTrackAvailable(album, track);
         const soundclick = document.createElement("a");
         soundclick.className = "music-track-soundclick";
-        soundclick.href = soundclickUrl;
-        soundclick.target = "_blank";
-        soundclick.rel = "noopener noreferrer";
-        const soundclickLabel = P.t("musicSoundClickTrack", { title: track.title });
+        if (soundclickReady) {
+          soundclick.href = soundclickUrl;
+          soundclick.target = "_blank";
+          soundclick.rel = "noopener noreferrer";
+        } else {
+          soundclick.classList.add("is-disabled");
+          soundclick.setAttribute("aria-disabled", "true");
+        }
+        const soundclickLabel = P.t(soundclickReady ? "musicSoundClickTrack" : "musicSoundClickTrackPending", { title: track.title });
         soundclick.setAttribute("aria-label", soundclickLabel);
         soundclick.setAttribute("title", soundclickLabel);
         soundclick.innerHTML = SOUNDCLICK_ICON;

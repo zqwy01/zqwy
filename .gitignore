@@ -110,6 +110,7 @@ dev/data/*
 !dev/data/build-info.json
 !dev/data/links.json
 !dev/data/bandcamp-status.json
+!dev/data/soundclick-status.json
 !dev/data/music-catalog.json
 !dev/data/search-index.json
 !dev/data/search-synonyms.json

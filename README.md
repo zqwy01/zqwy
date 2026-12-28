@@ -42,6 +42,10 @@ npm run serve:dist       # http://127.0.0.1:8080/
 # обновить статус доступности релизов на Bandcamp (также запускается при сборке)
 npm run bandcamp:status
 
+# обновить статус доступности треков на SoundClick (при антиботе сохраняет прошлый статус;
+# флаг -- --confirm-known записывает адреса из точных карт, подтверждённые вручную)
+npm run soundclick:status
+
 # проверки
 npm test                 # юнит-тесты скриптов и dev-сервера
 npm run test:e2e         # Playwright на dev-сервере

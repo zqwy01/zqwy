@@ -135,6 +135,10 @@
   from { opacity: 0; transform: translateY(-10px); }
   to { opacity: 1; transform: none; }
 }
+@keyframes links-editor-in {
+  from { opacity: 0; transform: translateY(-8px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
 @keyframes links-nav-in {
   from { opacity: 0; transform: translateY(-8px) scale(0.94); }
   to { opacity: 1; transform: none; }
@@ -172,9 +176,12 @@
 
   /* Dev-only editor panel (injected by dev-server) should enter like the rest
      of the page instead of popping in. Mounted by JS after pagechange, so
-     animate on insertion too (not only .page-entering). */
+     animate on insertion too (not only .page-entering). The :page-entering
+     selector matches the specificity of the suppression above so the panel's
+     entrance is not cancelled while the page is entering. */
+  html.zqwy-motion .page-content.links-page.page-entering > .links-editor:not(#menuButtonContainer),
   .page-content.links-page .links-editor {
-    animation: links-head-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: links-editor-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
   }
   .links-nav a {
     animation: links-nav-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;

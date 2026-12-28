@@ -382,13 +382,13 @@
           ${state.dirty ? '<span class="le-badge dirty">unsaved</span>' : ""}
         </div>
         <div class="le-bar-right">
-          <button type="button" class="le-btn" data-action="toggle">${state.collapsed ? "Expand" : "Collapse"}</button>
+          <button type="button" class="le-btn" data-action="toggle" aria-controls="linksEditorBody" aria-expanded="${state.collapsed ? "false" : "true"}">${state.collapsed ? "Expand" : "Collapse"}</button>
           <button type="button" class="le-btn primary" data-action="save" ${(!writeEnabled || state.saving) ? "disabled" : ""}>${state.saving ? "Saving…" : "Save"}</button>
         </div>
       </div>
       ${state.status ? `<div class="le-status">${esc(state.status)}</div>` : ""}
       ${state.error ? `<div class="le-error">${esc(state.error)}</div>` : ""}
-      <div class="le-body ${state.collapsed ? "collapsed" : ""}">
+      <div class="le-body-wrap ${state.collapsed ? "collapsed" : ""}" id="linksEditorBody" aria-hidden="${state.collapsed ? "true" : "false"}"><div class="le-body">
         <div class="le-col le-col-sections">
           <div class="le-col-head">
             <span>Categories</span>
@@ -476,16 +476,19 @@
       const action = btn.dataset.action;
       switch (action) {
         case "toggle": {
+          // Toggle the wrapper's class in place so the CSS grid-rows
+          // transition animates both collapsing and expanding. Re-rendering
+          // would replace the DOM and jump straight to the final state.
           state.collapsed = !state.collapsed;
-          const wrap = panel.querySelector('.le-body-wrap');
-          const btn = target;
+          const wrap = root.querySelector(".le-body-wrap");
           if (wrap) {
-            wrap.classList.toggle('collapsed', state.collapsed);
-            wrap.setAttribute('aria-hidden', state.collapsed ? 'true' : 'false');
-            if (btn) btn.textContent = state.collapsed ? 'Expand' : 'Collapse';
+            wrap.classList.toggle("collapsed", state.collapsed);
+            wrap.setAttribute("aria-hidden", state.collapsed ? "true" : "false");
           } else {
             render();
           }
+          btn.setAttribute("aria-expanded", state.collapsed ? "false" : "true");
+          btn.textContent = state.collapsed ? "Expand" : "Collapse";
           break;
         }
         case "save": void save(); break;

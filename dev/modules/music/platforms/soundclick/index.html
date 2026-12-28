@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-i18n="pageTitleMusicSoundclick">zqwy — music / SoundClick</title>
+<meta name="description" data-i18n-content="metaDescMusicSoundclick" content="Status of zqwy tracks uploaded to SoundClick">
+<link rel="icon" href="../../../../src/icons/favicon.ico" type="image/x-icon">
+<link rel="shortcut icon" href="../../../../src/icons/favicon.ico" type="image/x-icon">
+<link rel="stylesheet" href="../../../../styles/menu/menu.css">
+<link rel="stylesheet" href="../../../../styles/menu/menu_logo.css">
+<link rel="stylesheet" href="../../../../styles/base.css">
+<link rel="stylesheet" href="../../../../styles/home.css">
+<link rel="stylesheet" href="./styles.css">
+<script>
+  // apply stored theme before first paint (no flash)
+  (function () {
+    try {
+      var raw = localStorage.getItem("zqwy.site.settings.v1");
+      var s = raw ? JSON.parse(raw) : null;
+      var theme = s && s.theme ? s.theme : "dark";
+      if (theme === "system") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
+      var palettes = ["default", "sepia", "nord", "forest", "ocean", "rose", "custom"];
+      var palette = s && palettes.indexOf(s.palette) >= 0 ? s.palette : "default";
+      document.documentElement.dataset.palette = palette;
+      if (palette === "custom") {
+        var cv = s && s.customColorVars && s.customColorVars[theme];
+        if (cv) {
+          var cr = document.documentElement.style;
+          for (var ck in cv) {
+            if (Object.prototype.hasOwnProperty.call(cv, ck)) cr.setProperty(ck, cv[ck]);
+          }
+        }
+      }
+      var language = s && s.language ? s.language : "en";
+      document.documentElement.lang = ["en", "et", "de", "myv", "ru"].indexOf(language) >= 0 ? language : "en";
+      if (s && s.disableAnimations) document.documentElement.dataset.motion = "off";
+    } catch (e) {
+      document.documentElement.dataset.theme = "dark";
+      document.documentElement.dataset.palette = "default";
+    }
+  })();
+</script>
+</head>
+<body data-search-scope="music">
+  <main class="page">
+    <div class="page-content sc-status-page">
+
+      <div class="container menu-button-container" id="menuButtonContainer">
+        <div class="menu-trigger-row">
+          <a class="menu-open-button" id="menuOpenButton" href="../../../../" aria-label="Back" data-i18n-aria-label="back" data-back>
+            <img class="menu-open-image" src="../../../../src/icons/favicon.ico" alt="" aria-hidden="true">
+          </a>
+          <form class="site-search" id="siteSearch" role="search" aria-label="Search" data-i18n-aria-label="siteSearch">
+            <label class="visually-hidden" for="siteSearchInput" data-i18n="siteSearchLabel">Site-wide search</label>
+            <input class="menu-search-input" id="siteSearchInput" name="search" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-keyshortcuts="Control+F Meta+F" title="Site-wide search (Ctrl+F)" data-i18n-placeholder="searchPlaceholder" data-i18n-title="searchTitle">
+          </form>
+        </div>
+      </div>
+
+      <header class="home-head sc-status-head">
+        <p class="sc-status-breadcrumb">
+          <a href="../../" data-i18n="catalogMusic">music</a>
+          <span aria-hidden="true">/</span>
+          <span data-i18n="catalogMusicPlatforms">platforms</span>
+          <span aria-hidden="true">/</span>
+          <span data-i18n="catalogMusicSoundclick">soundclick</span>
+        </p>
+        <h1 class="home-title" data-i18n="soundclickStatusHeading">SoundClick status</h1>
+        <p class="home-heading" data-i18n="soundclickStatusHint">How many zqwy tracks are live on SoundClick and how many are still waiting to be uploaded.</p>
+      </header>
+
+      <p class="sc-status-meta" id="scStatusMeta" aria-live="polite"></p>
+
+      <section class="sc-status-cards" id="scStatusCards" aria-live="polite"></section>
+
+      <p class="sc-status-error" id="scStatusError" hidden data-i18n="soundclickStatusNoData">Status data not found. Run npm run soundclick:status.</p>
+
+      <section class="sc-status-lists" id="scStatusLists"></section>
+
+    </div>
+  </main>
+
+  <script src="../../../../scripts/transition.js" type="module"></script>
+  <script src="../../../../scripts/menu.js" type="module"></script>
+  <script src="./app.js" type="module"></script>
+</body>
+</html>

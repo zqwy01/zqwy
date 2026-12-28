@@ -1,0 +1,1900 @@
+:root {
+  /* pure black & white palette (dark = default) */
+  --bg: #000000;
+  --bg-elevated: #0b0b0b;
+  --bg-elevated-2: #141414;
+  --text: #ffffff;
+  --muted: #a3a3a3;
+  --accent: #ffffff;
+  --border: #2a2a2a;
+  --radius: 12px;
+  /* No portrait-sized cap: the content follows the viewport in both 9:16 and
+     16:9 (and wider). Long-form text is capped separately where readability
+     actually needs it. */
+  --max-width: 100%;
+  --logo-row-max: 100%;
+  --font: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+
+  /* Fluid type scale. Every text object below uses one of these clamps, so
+     sizes grow with the screen instead of staying at a phone-scale 14px on a
+     1920px display. `rem` steps follow the fluid root font-size as well. */
+  --fs-2xs: clamp(0.6rem, 0.57rem + 0.14vw, 0.72rem);
+  --fs-xs: clamp(0.68rem, 0.64rem + 0.16vw, 0.82rem);
+  --fs-sm: clamp(0.78rem, 0.73rem + 0.22vw, 0.94rem);
+  --fs-base: clamp(0.88rem, 0.82rem + 0.28vw, 1.05rem);
+  --fs-md: clamp(0.95rem, 0.88rem + 0.34vw, 1.14rem);
+  --fs-lg: clamp(1.08rem, 0.98rem + 0.5vw, 1.32rem);
+  --fs-xl: clamp(1.3rem, 1.15rem + 0.7vw, 1.62rem);
+  --fs-2xl: clamp(1.8rem, 1.4rem + 1.8vw, 2.6rem);
+  --fs-3xl: clamp(2.2rem, 1.6rem + 3vw, 3.6rem);
+
+  /* vars expected by the copied menu styles */
+  --blue: transparent;
+  --page-padding: clamp(12px, 1.5vw, 24px);
+  /* same top inset for the page and for the catalog's scroll container, so the
+     docked logo/search block does not jump when the overlay opens */
+  --page-top-padding: 20px;
+  --element-radius: 8px;
+  --menu-text-color: var(--text);
+  --menu-background: #000000;
+  --menu-button-background: #111111;
+  --menu-button-background-hover: #1d1d1d;
+  --menu-logo-glow: rgba(255, 255, 255, 0.55);
+  --menu-search-bg: #141414;
+  --menu-search-text: #ffffff;
+  --menu-search-border: #3d3d3d;
+  --menu-search-placeholder: #9a9a9a;
+
+  /* Soft focus ring: visible for keyboard users, but not a stark white frame. */
+  --focus-border: rgba(255, 255, 255, 0.34);
+  /* The same opening motion the logo uses for the catalog overlay. */
+  --catalog-open-duration: 0.42s;
+  --catalog-open-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --catalog-open-offset: 24px;
+  --catalog-open-scale: 0.985;
+  /* The catalog itself unfolds noticeably slower than a page transition.
+     Opening is the slow, ceremonial part; closing is quicker but still soft. */
+  --menu-open-duration: 0.95s;
+  --menu-close-duration: 0.62s;
+  --menu-reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Opening uses a gentler curve than closing. The old ease-out reached the
+     far edge of the screen in ~50 ms, so the page text was wiped out in a
+     blink. This one starts slowly and only covers the text after ~0.2 s,
+     which gives the content fade below time to be seen. */
+  --menu-open-ease: cubic-bezier(0.7, 0, 0.25, 1);
+  /* Transparent by default so the theme switch can interpolate a soft halo
+     around the text. Zero blur/alpha means no visual change at rest. */
+  text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+/* Mask radius for the catalog's circular open/close reveal. It must be a
+   registered property: an unregistered custom property is not interpolable,
+   so the reveal would jump instead of unfolding. */
+@property --menu-reveal-radius {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* The search field width is animated as a registered custom property, not as
+   `width`. The field's left edge and the logo shift are derived from the same
+   animated value, so they follow it frame by frame: while the field still fits
+   to the right of the logo its left edge is frozen and only the right edge
+   grows; after it reaches the row edge the right edge is frozen and the extra
+   width pushes the left edge and the logo. */
+@property --search-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 120px;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+/* Site-wide "no animations" preference. Almost every transition lives in CSS,
+   so one rule can switch them off without touching each component. The tiny
+   duration (rather than `animation: none`) still lets animations with
+   `fill-mode: both` settle on their final frame. */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 1ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  transition-delay: 0s !important;
+}
+html[data-motion="off"] { scroll-behavior: auto !important; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  width: 100%;
+  /* `hidden` would create a scroll container and break the sticky logo row;
+     `clip` still prevents sideways overflow without capturing the scroll. */
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+/* Reserve the scrollbar space permanently. Otherwise opening the catalog sets
+   body overflow to hidden, the scrollbar disappears, and every centred element
+   — including the logo — shifts sideways by half its width. */
+html {
+  /* One clamp for the whole site: rem-based type and spacing scale with the
+     viewport, but stop growing before text becomes oversized on 4K screens. */
+  font-size: clamp(15px, 13.8px + 0.32vw, 20px);
+  scrollbar-gutter: stable;
+}
+
+body {
+  font-family: var(--font);
+  line-height: 1.45;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* native controls (radio, checkbox, scrollbar, search cancel) follow the theme */
+:root { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
+
+/* Text selection follows the active theme: light text on dark in dark mode,
+   dark text on light in light mode. */
+:root[data-theme="dark"] ::selection,
+:root:not([data-theme="light"]) ::selection {
+  background: #ffffff;
+  color: #000000;
+}
+:root[data-theme="light"] ::selection {
+  background: #000000;
+  color: #ffffff;
+}
+
+.page, .page-content {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.page-content {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  /* Logo/search bar sits in normal flow at the top of the page. */
+  padding: var(--page-top-padding) var(--page-padding) 40px;
+}
+.container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- top of the page: logo first, headings under it ---
+   The shared logo/search block lives on every page (home, links, music, game,
+   wiki). One shared rule for all of them: the row is a normal in-flow block at
+   the top of the document. On touch screens it must stay there and scroll with
+   the page — pinning it to the viewport makes it feel detached, with content
+   passing underneath and gestures scrolling "the row" instead of the page.
+   Wide screens opt into sticky below; the opaque shelf there hides text
+   scrolling underneath and the catalog reserves the same bar in
+   .site-menu-content so the row never jumps when the overlay opens. In both
+   cases z-index only lifts it above the overlay while the menu is open. */
+.menu-button-container,
+#menuButtonContainer,
+body.menu-is-open #menuButtonContainer {
+  position: relative;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  transform: none;
+  z-index: 1000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: none;
+  min-height: var(--menu-bar-height);
+  margin: 0;
+  padding: 12px var(--menu-side-padding);
+  background: transparent;
+  visibility: visible;
+  opacity: 1;
+}
+/* Wide screens only: keep the row visible without taking it out of the flow.
+   Everything below the breakpoint uses the in-flow rule above. */
+@media (min-width: 560px) {
+  .menu-button-container,
+  #menuButtonContainer,
+  body.menu-is-open #menuButtonContainer {
+    position: sticky;
+    top: var(--page-top-padding);
+    background: var(--menu-background);
+  }
+}
+/* The open menu only needs to restore hit-testing on the row. Geometry stays
+   exactly the same as in the shared rule above. */
+body.menu-is-open #menuButtonContainer {
+  pointer-events: auto !important;
+}
+/* The open menu must not hide or shrink the shared row (copied menu.css has
+   its own collapsed-state rules). */
+body.menu-is-open #menuButtonContainer .menu-trigger-row,
+body.menu-is-open #menuButtonContainer .site-search,
+body.menu-is-open #menuButtonContainer .menu-open-button {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+/* Keep the row interactive during the close animation too: the overlay becomes
+   pointer-events:none (so backdrop clicks can't land), but the logo must keep
+   :hover so its glow doesn't drop while the cursor is still over it. */
+.site-menu-overlay.is-closing #menuButtonContainer,
+.site-menu-overlay.is-closing #menuButtonContainer .menu-trigger-row,
+.site-menu-overlay.is-closing #menuButtonContainer .site-search,
+.site-menu-overlay.is-closing #menuButtonContainer .menu-open-button {
+  pointer-events: auto !important;
+}
+body.menu-is-open #menuButtonContainer .menu-trigger-row {
+  width: 100%;
+  max-width: var(--logo-row-max);
+}
+.home-head {
+  padding: 12px 4px 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.home-title {
+  margin: 0;
+  font-size: clamp(1.8rem, 3.2vw, 2.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.home-heading {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: clamp(0.95rem, 1.4vw, 1.05rem);
+  line-height: 1.2;
+}
+
+/* --- one permanent block: logo + search in the same row --- */
+/* The logo starts centred in the row and the search sits to its right. The
+   field first grows to the right; once its right edge reaches the row edge it
+   stops there and keeps growing to the left, pushing the logo with it. Only
+   the geometry changes: both elements stay in the same row in every mode
+   (closed, opening, open, closing). */
+.menu-trigger-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: var(--logo-row-max);
+  height: auto;
+  min-width: 0;
+  margin: 0 auto;
+  gap: 0;
+  /* Compact at rest; menu.js grows it from the typed text. The fluid minimum
+     is applied by the script as well, which keeps the same visual size while
+     still being able to clamp the field on narrow screens. */
+  --search-width: clamp(120px, 22vw, 520px);
+  /* Keep a small equal inset from both row edges. */
+  --row-edge-inset: 8px;
+  /* A zero-length field would still leave the logo and the gap; the field can
+     never be wider than the row minus those two insets. The clamp is expressed
+     against the row width, so it also protects a docked/resized row before the
+     script has had a chance to re-measure it. */
+  --search-width-max: calc(
+    100% - var(--menu-logo-size) - var(--menu-row-gap) - var(--row-edge-inset) * 2
+  );
+  --search-width-used: min(var(--search-width), var(--search-width-max));
+  /* Left edge while the field fits to the right of the centred logo. When the
+     field gets wider than the right half, min() switches to the second value:
+     the right edge stays pinned to the row and the left edge moves left. */
+  --search-left: min(
+    calc(50% + var(--menu-logo-size) / 2 + var(--menu-row-gap)),
+    calc(100% - var(--row-edge-inset) - var(--search-width-used))
+  );
+  /* How far the logo is pushed from its centred position. Positive values are
+     clamped to zero, so the logo never drifts right. */
+  --logo-shift: min(
+    0px,
+    calc(
+      50% - var(--menu-logo-size) / 2 - var(--menu-row-gap)
+      - var(--row-edge-inset) - var(--search-width-used)
+    )
+  );
+  /* Width is animated in JS (critically damped spring in menu/ui.js) so typing
+     retargets smoothly and the right-then-left push reads as one motion.
+     The property is still registered above for typed interpolation/fallbacks. */
+}
+
+.menu-trigger-row .menu-open-button {
+  position: relative;
+  top: auto;
+  left: var(--logo-shift, 0px);
+  z-index: 2;
+  flex: 0 0 auto;
+  transform: none;
+}
+
+.site-search {
+  position: absolute;
+  top: 50%;
+  left: var(--search-left);
+  z-index: 5;
+  display: flex;
+  width: var(--search-width-used);
+  min-width: 0;
+  max-width: none;
+  transform: translateY(-50%);
+}
+.site-search .menu-search-input {
+  width: 100%;
+  height: var(--menu-logo-size);
+}
+
+/* The header is empty: the logo row is docked as the first child of the panel
+   scroll container (see menu/ui.js), so the header must not reserve any space
+   in the catalog. */
+.site-menu-header {
+  display: none;
+}
+/* Without the docked row this padding would reserve its height at the top of
+   the catalog. While the row is docked, home.css drops the top padding instead
+   so the content starts right after the row. */
+.site-menu-content {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.2vw, 18px);
+  padding:
+    calc(var(--page-top-padding) + var(--menu-bar-height))
+    var(--menu-side-padding)
+    clamp(24px, 3vw, 48px);
+}
+/* While the catalog is open, the docked wide-screen row needs an opaque shelf
+   so overlay content cannot show through the gap between logo and search. */
+body.menu-is-open #menuButtonContainer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--menu-background);
+}
+/* On small screens the row belongs to the page: it has no opaque shelf to
+   float over the catalog backdrop. */
+@media (max-width: 559.98px) {
+  body.menu-is-open #menuButtonContainer::before {
+    background: transparent;
+  }
+}
+/* The copied stylesheet fades the overlay and translates/scales the whole
+   panel. The fade was already neutralised, and the transform used to drag the
+   logo down and shrink it while opening. Both are dropped now: the catalog
+   background unfolds from the logo with a circular mask on a separate,
+   non-scrolling layer, and the panel itself never changes position or size. */
+.site-menu-overlay,
+.site-menu-overlay.is-open,
+.site-menu-overlay.is-closing,
+.site-menu-overlay .site-menu {
+  opacity: 1 !important;
+}
+.site-menu-overlay {
+  visibility: hidden !important;
+  transition: none !important;
+  /* A fixed box resolves against the LARGE viewport, which on Android includes
+     the strip behind the retractable browser UI. While that UI is on screen the
+     bottom of the panel sits underneath it and the catalog's last rows look
+     cut off by a black band. The dynamic viewport always matches the area that
+     is actually visible, so the overlay can never grow past the screen edge.
+     `100%` is the fallback for engines without `dvh`. */
+  height: 100%;
+  height: 100dvh;
+}
+.site-menu-overlay.is-open,
+.site-menu-overlay.is-closing {
+  visibility: visible !important;
+}
+.site-menu-overlay .site-menu {
+  transform: none !important;
+  /* The catalog background is painted by .site-menu-surface instead of the
+     scroll container. That layer does not scroll, so the reveal stays anchored
+     to the logo even when the catalog is scrolled, and — most importantly — the
+     mask never touches the docked logo/search row. */
+  background: transparent !important;
+  /* menu.css asks for `will-change: opacity, transform`, but base.css pins both
+     properties, and a permanent `will-change` promoted the whole scroll
+     container to its own composited layer. On Android Chrome the part that
+     appears later — e.g. the settings panel growing after a tap — could stay
+     unpainted and read as a black block over the form. Let the engine repaint
+     normally. */
+  will-change: auto;
+}
+/* The circular reveal is a mask, not a clip-path. While a clip-path is
+   animating, Chrome does not hit-test inside the element at all (the whole
+   panel behaves as if clipped away), so every click during the ~0.95s open
+   animation landed on the backdrop and closed the catalog instead of pressing
+   the button that was already appearing. A mask only affects paint, leaving
+   the buttons interactive from the first frame. */
+.site-menu-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--menu-background);
+  pointer-events: none;
+  --menu-reveal-radius: 0px;
+  -webkit-mask-image: radial-gradient(circle var(--menu-reveal-radius) at var(--menu-origin-x, 50%) var(--menu-origin-y, 88px), #000 99.5%, transparent 100%);
+  mask-image: radial-gradient(circle var(--menu-reveal-radius) at var(--menu-origin-x, 50%) var(--menu-origin-y, 88px), #000 99.5%, transparent 100%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transition: --menu-reveal-radius var(--menu-close-duration) var(--menu-reveal-ease);
+}
+.site-menu-overlay.is-open .site-menu-surface {
+  --menu-reveal-radius: 200vmax;
+  transition: --menu-reveal-radius var(--menu-open-duration) var(--menu-open-ease);
+}
+.site-menu-overlay.is-closing .site-menu-surface {
+  --menu-reveal-radius: 0px;
+  transition: --menu-reveal-radius var(--menu-close-duration) var(--menu-reveal-ease);
+}
+/* The backdrop follows the same slower rhythm (menu.css still has 0.42s). */
+.site-menu-backdrop,
+.site-menu-overlay.is-closing .site-menu-backdrop { transition: opacity var(--menu-close-duration) var(--menu-reveal-ease); }
+.site-menu-overlay.is-open .site-menu-backdrop { transition: opacity var(--menu-open-duration) var(--menu-open-ease); }
+
+/* The copied menu.css locks the page with `touch-action: none` while the
+   catalog is open. On touch devices that also blocks panning INSIDE the
+   overlay's own scroll container, so the catalog appears frozen. Keep the
+   background scroll-locked, but let gestures reach the scrollable panel. */
+body.menu-is-open {
+  touch-action: auto;
+  overscroll-behavior: none;
+}
+.site-menu {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  /* Reserve the scrollbar on both sides. Without it, a long panel (settings)
+     makes the scrollbar appear and narrows the content by its width, which
+     shifted the centred logo/search sideways. Symmetric gutters keep the
+     centre at the same pixel whether the catalog scrolls or not. */
+  scrollbar-gutter: stable both-edges;
+}
+
+/* search input themed for both modes */
+.menu-search-input {
+  border-color: var(--menu-search-border);
+  color: var(--menu-search-text);
+  background: var(--menu-search-bg);
+}
+.menu-search-input::placeholder {
+  color: var(--menu-search-placeholder);
+}
+.menu-search-input:focus {
+  border-color: #7a7a7a;
+  box-shadow: 0 0 0 2px rgba(128, 128, 128, 0.35);
+}
+
+/* --- search suggestions (prefix autocomplete) --- */
+.search-suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 1000002;
+  width: max(100%, clamp(16rem, 40vw, 22rem));
+  max-height: min(60dvh, 26rem);
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+.search-suggestions[hidden] { display: none; }
+:root[data-theme="light"] .search-suggestions { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18); }
+.search-suggestion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.search-suggestion:hover,
+.search-suggestion.is-active { background: var(--bg-elevated-2); }
+.search-suggestion-icon {
+  display: inline-flex;
+  flex: 0 0 20px;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg-elevated-2);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1;
+}
+.search-suggestion-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.search-suggestion-hint {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+/* Search mode toggle: a row of bookmark tabs tucked behind the search bar.
+   The strip spans the field instead of using a fixed left offset, and every tab
+   shares the available width. A fixed 34px row used to be wider than the field
+   itself on phones (5 * 34px + gaps > 120px), so the last bookmarks stuck out
+   past the search bar edge. Now the tabs shrink together and the whole strip
+   stays inside the field at any width, exactly like the field itself. */
+.site-search.has-mode-toggle {
+  overflow: visible;
+  /* The tabs scale with the field, not just the viewport: on a wide interface
+     they should use the available space instead of staying at their phone
+     size while empty room is left to the right. */
+  container-type: inline-size;
+}
+.site-search.has-mode-toggle .menu-search-input {
+  position: relative;
+  z-index: 2;
+}
+.search-mode-bookmarks {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 2px);
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: clamp(2px, 1.5cqi, 8px);
+  padding-inline: clamp(4px, 2cqi, 10px);
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.search-mode-bookmarks[hidden] { display: none !important; }
+.search-mode-toggle {
+  /* How much of a resting tab peeks below the field. Scales with the field so
+     wide layouts get a slightly taller tab, narrow ones stay compact. */
+  --mode-peek: clamp(8px, 2.8cqi, 14px);
+  pointer-events: auto;
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: clamp(24px, 10cqi, 40px);
+  margin: 0;
+  padding: clamp(2px, 1.6cqi, 8px);
+  border: 1px solid var(--border);
+  border-top: 0;
+  border-radius: 0 0 clamp(6px, 3cqi, 12px) clamp(6px, 3cqi, 12px);
+  background: var(--bg-elevated);
+  color: var(--muted);
+  font: inherit;
+  font-size: clamp(10px, 3cqi, 14px);
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+  transform: translateY(calc(-100% + var(--mode-peek)));
+  transition: transform 0.22s ease, color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.search-mode-bookmarks:hover .search-mode-toggle,
+.search-mode-bookmarks:focus-within .search-mode-toggle,
+.search-mode-toggle.is-active {
+  transform: translateY(0);
+}
+.search-mode-toggle:hover,
+.search-mode-toggle:focus-visible {
+  color: var(--text);
+  background: var(--bg-elevated-2, rgba(128,128,128,0.12));
+  border-color: var(--focus-border);
+  outline: none;
+}
+.search-mode-toggle.is-active {
+  color: var(--accent, #7aa2ff);
+  border-color: var(--focus-border);
+}
+.search-mode-toggle[hidden] { display: none !important; }
+.search-mode-toggle svg {
+  width: clamp(12px, 5.5cqi, 22px);
+  height: clamp(12px, 5.5cqi, 22px);
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.search-mode-toggle-label { display: none !important; }
+
+.menu-open-button {
+  border: 1px solid #3d3d3d;
+  background: var(--bg-elevated);
+}
+/* the logo is mostly white: invert it when the palette switches to light */
+:root[data-theme="light"] .menu-open-image {
+  filter: invert(1);
+}
+
+/* logo glow is theme-aware instead of hardcoded white.
+   The copied menu_logo.css translates the logo using --search-push; cancel it
+   so the logo and the search field keep their coordinates in every state.
+   `.is-pointer-hover` preserves the visual glow while the catalog is closing
+   and the overlay/backdrop are still under the pointer (the button would lose
+   :hover at the end of the animation even though the cursor never moved). */
+.menu-button-container .menu-open-button:hover,
+.menu-button-container .menu-open-button.is-pointer-hover {
+  background-color: var(--menu-button-background-hover);
+  box-shadow:
+    0 0 6px var(--menu-logo-glow),
+    0 0 14px var(--menu-logo-glow),
+    0 0 28px var(--menu-logo-glow);
+  transform: none;
+}
+.menu-button-container .menu-open-button:active {
+  box-shadow:
+    0 0 5px var(--menu-logo-glow),
+    0 0 14px var(--menu-logo-glow);
+  /* Do not scale the pixel-art logo: a fractional transform resamples the
+     32x32 favicon and reads as trembling. The glow is the press feedback. */
+  transform: none;
+}
+
+/* --- results area --- */
+.home-search-area {
+  padding: 22px 4px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.search-status {
+  min-height: 1.2em;
+  color: var(--muted);
+  font-size: var(--fs-base);
+  /* Same horizontal anchor as the first paragraph in .home-head. */
+  text-align: center;
+}
+/* One column on phones, as many fluid columns as fit on wide screens — the
+   results use the full viewport instead of leaving half of 16:9 empty. */
+.search-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  gap: clamp(8px, 1vw, 14px);
+  align-items: start;
+}
+.search-result-item {
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  border-radius: 12px;
+  padding: clamp(10px, 0.9vw, 16px) clamp(12px, 1.1vw, 20px);
+}
+.search-result-item a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.search-result-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.search-result-icon {
+  display: inline-flex; flex: 0 0 22px; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--bg-elevated-2); color: var(--text); font-size: var(--fs-sm); line-height: 1;
+}
+.search-result-item[data-type="track"] .search-result-icon,
+.search-result-item[data-type="album"] .search-result-icon { font-size: var(--fs-md); }
+.search-result-meta { color: var(--muted); font-size: var(--fs-sm); margin-top: 4px; }
+
+/* --- menu content --- */
+.site-menu-section { display: flex; flex-direction: column; gap: clamp(8px, 1vw, 14px); }
+.site-menu-section-title {
+  margin: 0 0 4px;
+  font-size: var(--fs-md);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.site-menu-link { text-decoration: none; color: inherit; }
+/* The copied menu.css sizes the catalog for a phone column. Override it here
+   so the same dialog fills a 16:9 screen too. */
+.site-menu-button {
+  min-height: clamp(44px, 3.4vw, 64px);
+  padding: clamp(10px, 1vw, 16px) clamp(12px, 1.3vw, 20px);
+  gap: clamp(10px, 1vw, 16px);
+}
+/* catalog icons: a clear pictogram for every section instead of a grid cell */
+.site-menu-button-icon {
+  flex-basis: clamp(22px, 1.8vw, 30px);
+  width: clamp(22px, 1.8vw, 30px);
+  min-width: clamp(22px, 1.8vw, 30px);
+}
+.site-menu-button-icon svg {
+  display: block;
+  width: clamp(18px, 1.4vw, 26px);
+  height: clamp(18px, 1.4vw, 26px);
+  fill: none; stroke: currentColor; stroke-width: 1.7;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+/* One catalog item per row. Every button stretches to the full menu width,
+   including on 16:9, instead of collapsing into a narrow grid of tiles. */
+.menu-catalog {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.1vw, 16px);
+  align-items: stretch;
+}
+.catalog-hint { margin: 0 0 8px; color: var(--muted); font-size: var(--fs-sm); }
+
+/* Random kaomoji appended to the music heading; JS swaps it periodically.
+   The face is absolutely positioned so its changing width never shifts the
+   centered title text. */
+.home-title[data-i18n="homeMusic"] .music-title-text {
+  position: relative;
+  display: inline-block;
+}
+.music-kaomoji {
+  position: absolute;
+  left: calc(100% + 0.35em);
+  top: 50%;
+  display: inline-block;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  transform-origin: 0 50%;
+  will-change: opacity;
+}
+/* On phones the centered title already fills the row, so a face pinned past
+   its right edge would poke outside the page gutter. Let it flow inline with
+   the title instead: the whole line stays centered and the face can wrap to
+   its own line when there is no room left. */
+@media (max-width: 559.98px) {
+  .home-title[data-i18n="homeMusic"] .music-title-text {
+    display: inline;
+  }
+  .music-kaomoji {
+    position: static;
+    margin-left: 0.35em;
+    transform: none;
+  }
+}
+
+/* --- menu button layout switch in site settings (list / cards / large) --- */
+.menu-view-toggle {
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 34px;
+  align-self: flex-end;
+  gap: 4px;
+  margin: -2px 0 0;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.4s ease, transform 0.55s var(--menu-reveal-ease);
+}
+/* Sliding highlight between modes. --view-index is set by menu/view.js. */
+.menu-view-toggle::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: 34px;
+  border-radius: 7px;
+  background: var(--text);
+  transform: translateX(calc(var(--view-index, 0) * 38px));
+  transition: transform 0.28s var(--menu-reveal-ease);
+  pointer-events: none;
+}
+.site-menu-overlay.is-open .menu-view-toggle {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.12s;
+}
+/* Inside the settings form the picker sits in its own fieldset, so it should
+   align with the other controls instead of hugging the catalog's right edge. */
+.site-settings-form .menu-view-toggle {
+  align-self: flex-start;
+  margin: 0;
+}
+.menu-view-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+.menu-view-btn svg { display: block; width: 18px; height: 18px; fill: currentColor; }
+.menu-view-btn:hover { color: var(--text); }
+.menu-view-btn:active { transform: scale(0.92); }
+.menu-view-btn[aria-pressed="true"] { color: var(--bg); }
+.menu-view-btn.is-switching { animation: menu-view-btn-pop 0.28s var(--menu-reveal-ease); }
+@keyframes menu-view-btn-pop {
+  0% { transform: scale(0.82); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.menu-view-btn:focus-visible { outline: 2px solid var(--focus-border); outline-offset: 2px; }
+
+/* The layout itself: rows by default, a compact grid for cards, and roomier
+   buttons for the large mode. Only the top-level catalog tiles become cards;
+   nested links stay a readable vertical list. */
+.site-menu-content .site-menu-button {
+  transition:
+    min-height 0.3s var(--menu-reveal-ease),
+    padding 0.3s var(--menu-reveal-ease),
+    font-size 0.3s var(--menu-reveal-ease),
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.site-menu-content[data-menu-layout="cards"] .menu-catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: clamp(8px, 1vw, 14px);
+}
+.site-menu-content[data-menu-layout="cards"] .menu-catalog > .site-menu-item { min-width: 0; }
+.site-menu-content[data-menu-layout="cards"] .menu-catalog > .site-menu-item > .site-menu-button {
+  min-height: 74px;
+  align-items: flex-start;
+}
+.site-menu-content[data-menu-layout="large"] .site-menu-button {
+  min-height: clamp(62px, 6vw, 96px);
+  padding: clamp(14px, 1.6vw, 24px) clamp(16px, 2vw, 28px);
+  font-size: var(--fs-lg);
+}
+.site-menu-content[data-menu-layout="large"] .site-menu-item.nested .site-menu-button {
+  min-height: clamp(48px, 4vw, 72px);
+  padding: clamp(10px, 1vw, 16px) clamp(12px, 1.4vw, 20px);
+  font-size: var(--fs-base);
+}
+.site-menu-content[data-menu-layout="large"] .site-menu-button-icon { flex-basis: clamp(28px, 2.6vw, 40px); width: clamp(28px, 2.6vw, 40px); min-width: clamp(28px, 2.6vw, 40px); }
+.site-menu-content[data-menu-layout="large"] .site-menu-button-icon svg { width: clamp(24px, 2.2vw, 34px); height: clamp(24px, 2.2vw, 34px); }
+
+/* "Icons" mode: compact square tiles, icon only, packed as densely as possible.
+   Labels/chevrons are visually hidden but remain in the DOM for a11y/search. */
+.site-menu-content[data-menu-layout="icons"] .menu-catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(48px, 4.2vw, 72px), 1fr));
+  gap: clamp(6px, 0.7vw, 10px);
+  align-items: start;
+}
+.site-menu-content[data-menu-layout="icons"] .menu-catalog > .site-menu-item { min-width: 0; }
+/* When a collapsible section opens, let that item span full grid width so its
+   nested icon grid is visible instead of being squashed inside one cell. */
+.site-menu-content[data-menu-layout="icons"] .site-menu-item:has(> .collapsible-panel.is-open) {
+  grid-column: 1 / -1;
+}
+.site-menu-content[data-menu-layout="icons"] .menu-catalog > .site-menu-item > .site-menu-button {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  min-height: 0;
+  padding: clamp(6px, 0.7vw, 10px);
+  gap: 0;
+  justify-content: center;
+  align-items: center;
+  overflow: visible;
+}
+/* Expanded toggle becomes a labeled pill so it's obvious what is opened. */
+.site-menu-content[data-menu-layout="icons"] .site-menu-item:has(> .collapsible-panel.is-open) > .site-menu-button.catalog-toggle {
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: auto;
+  min-height: clamp(40px, 3.6vw, 56px);
+  padding: 8px 12px;
+  gap: 10px;
+  justify-content: flex-start;
+  overflow: visible;
+}
+.site-menu-content[data-menu-layout="icons"] .site-menu-item:has(> .collapsible-panel.is-open) > .site-menu-button.catalog-toggle > span:not(.site-menu-button-icon):not(.menu-chevron) {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  clip: auto !important;
+  white-space: nowrap !important;
+}
+.site-menu-content[data-menu-layout="icons"] .site-menu-item:has(> .collapsible-panel.is-open) > .site-menu-button.catalog-toggle .menu-chevron {
+  position: static;
+  margin-left: 2px;
+}
+.site-menu-content[data-menu-layout="icons"] .site-menu-button-icon {
+  flex-basis: clamp(24px, 2.6vw, 40px);
+  width: clamp(24px, 2.6vw, 40px);
+  min-width: 0;
+  height: clamp(24px, 2.6vw, 40px);
+}
+.site-menu-content[data-menu-layout="icons"] .site-menu-button-icon svg {
+  width: clamp(22px, 2.4vw, 36px);
+  height: clamp(22px, 2.4vw, 36px);
+}
+/* Hide text labels and chevrons while keeping them accessible to screen readers. */
+.site-menu-content[data-menu-layout="icons"] .site-menu-button > span:not(.site-menu-button-icon):not(.menu-chevron) {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+.site-menu-content[data-menu-layout="icons"] .menu-chevron {
+  display: block !important;
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 7px;
+  height: 7px;
+  margin: 0;
+  opacity: 0.55;
+}
+.site-menu-content[data-menu-layout="icons"] .catalog-toggle {
+  position: relative;
+}
+.site-menu-content[data-menu-layout="icons"] .catalog-toggle[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 1px var(--focus-border);
+  background: var(--menu-button-background-hover);
+}
+.site-menu-content[data-menu-layout="icons"] .catalog-toggle[aria-expanded="true"] .menu-chevron {
+  opacity: 0.9;
+}
+/* Small caption hint for compact nested icon tiles on hover/focus (uses data-label). */
+.site-menu-content[data-menu-layout="icons"] .collapsible-inner .site-menu-button[data-label] {
+  position: relative;
+}
+.site-menu-content[data-menu-layout="icons"] .collapsible-inner .site-menu-button[data-label]:hover::after,
+.site-menu-content[data-menu-layout="icons"] .collapsible-inner .site-menu-button[data-label]:focus-visible::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--text);
+  background: var(--bg-elevated-2);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 10px rgba(0,0,0,.25);
+  pointer-events: none;
+  z-index: 5;
+}
+/* Nested items (inside collapsible panels) also become a dense icon grid.
+   Scoped to panels that contain nested menu items so settings/forms keep layout. */
+.site-menu-content[data-menu-layout="icons"] .collapsible-inner:has(> .site-menu-item) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(42px, 3.6vw, 60px), 1fr));
+  gap: clamp(6px, 0.7vw, 10px);
+  padding: 8px 0 4px 10px;
+  margin-left: 8px;
+  border-left-width: 2px;
+}
+.site-menu-content[data-menu-layout="icons"] .collapsible-inner:has(> .site-menu-item) > .catalog-hint {
+  grid-column: 1 / -1;
+}
+/* Keep settings form readable in icon mode. */
+.site-menu-content[data-menu-layout="icons"] .site-settings-form .collapsible-inner,
+.site-menu-content[data-menu-layout="icons"] .collapsible-inner:has(> .site-settings-form),
+.site-menu-content[data-menu-layout="icons"] .collapsible-inner:has(> .settings-group) {
+  display: flex;
+  grid-template-columns: none;
+}
+.site-menu-content[data-menu-layout="icons"] .site-menu-item.nested .site-menu-button {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  min-height: 0;
+  padding: 6px;
+  justify-content: center;
+  align-items: center;
+  font-size: 0;
+}
+.site-menu-content[data-menu-layout="icons"] .site-menu-item.nested .site-menu-button-icon {
+  flex-basis: clamp(20px, 2.2vw, 30px);
+  width: clamp(20px, 2.2vw, 30px);
+  min-width: 0;
+  height: clamp(20px, 2.2vw, 30px);
+}
+.site-menu-content[data-menu-layout="icons"] .site-menu-item.nested .site-menu-button-icon svg {
+  width: clamp(18px, 2vw, 28px);
+  height: clamp(18px, 2vw, 28px);
+}
+
+.site-menu-content.is-switching .menu-catalog > .site-menu-item {
+  animation: menu-view-switch-in 0.34s var(--menu-reveal-ease) both;
+}
+@keyframes menu-view-switch-in {
+  from { opacity: 0.25; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.site-menu-item.nested .site-menu-button {
+  padding: clamp(8px, 0.8vw, 12px) clamp(10px, 1vw, 14px);
+  font-size: var(--fs-base);
+  min-height: clamp(40px, 3vw, 54px);
+}
+
+/* Catalog items rise into place after the reveal passes over them (--i is set
+   by menu.js). On close they leave in reverse order, bottom-up, so the catalog
+   collapses back into the button it came from block by block. */
+.site-menu-overlay .site-menu-item {
+  transform: translateY(12px);
+  transition: opacity 0.42s ease, transform 0.62s var(--menu-reveal-ease);
+}
+.site-menu-overlay.is-open .site-menu-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+.site-menu-overlay.is-closing .site-menu-item {
+  opacity: 0;
+  transform: translateY(-6px);
+  /* Slower than the old 0.22s: the labels now dissolve instead of snapping
+     off, and still finish before the 0.62s background reveal completes. */
+  transition: opacity 0.32s ease, transform 0.36s var(--menu-reveal-ease);
+}
+.site-menu-overlay.is-open .menu-catalog > .site-menu-item {
+  transition-delay: calc(0.16s + var(--i, 0) * 0.085s);
+}
+/* --i-rev is set next to --i by menu/init.js: the last catalog block leaves
+   first, the first one last. Nested rows inherit the value from their
+   top-level item, so an expanded panel fades as one piece instead of the inner
+   links vanishing before the block that contains them. */
+.site-menu-overlay.is-closing .site-menu-item {
+  transition-delay: calc(var(--i-rev, 0) * 0.045s);
+}
+/* The top-level item already moves up; nested rows must not add a second
+   translate on top of it. */
+.site-menu-overlay.is-closing .site-menu-item.nested {
+  transform: translateY(0);
+}
+/* The section heading is not a .site-menu-item, so it needs its own rhythm.
+   Without it the heading stayed fully visible until the overlay was hidden and
+   then disappeared in one frame. It is the topmost element, so it leaves last,
+   right after the first catalog block. */
+.site-menu-overlay .site-menu-section-title {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.42s ease, transform 0.62s var(--menu-reveal-ease);
+}
+.site-menu-overlay.is-open .site-menu-section-title {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.16s;
+}
+.site-menu-overlay.is-closing .site-menu-section-title {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.3s ease, transform 0.32s var(--menu-reveal-ease);
+  transition-delay: 0.3s;
+}
+/* menu.css hardcodes delays for the first three items; keep the slower,
+   index-based stagger authoritative here. */
+.site-menu-overlay.is-open .menu-catalog > .site-menu-item:nth-child(-n+3) {
+  transition-delay: calc(0.16s + var(--i, 0) * 0.085s);
+}
+/* A module page's back logo lands on the home page while its catalog opens.
+   The home content must not appear in the closed state for even a frame, so it
+   is hidden for the duration of the reveal. The catalog is not pre-opened: it
+   runs its ordinary animation (mask from the logo, backdrop, staggered items).
+   The loader fades out over the first ~0.1 s, so the opening catalog is what
+   the visitor sees underneath it. */
+body.menu-returning .page-content > :not(#menuButtonContainer):not(.site-menu-overlay) {
+  animation: none !important;
+  opacity: 0 !important;
+  transition: none !important;
+}
+
+/* chevron on collapsible catalog buttons */
+.menu-chevron {
+  display: inline-block;
+  flex: 0 0 auto;
+  margin-left: auto;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform .28s ease;
+  opacity: .8;
+}
+.catalog-toggle[aria-expanded="true"] .menu-chevron {
+  transform: rotate(-135deg);
+}
+
+/* animated collapsible panels (catalog + settings) */
+.collapsible-panel {
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    max-height .34s cubic-bezier(.22, 1, .36, 1),
+    opacity .24s ease,
+    transform .34s cubic-bezier(.22, 1, .36, 1);
+}
+.collapsible-panel.is-open {
+  opacity: 1;
+  transform: translateY(0);
+}
+.collapsible-inner {
+  padding: 10px 0 4px 12px;
+  border-left: 2px solid var(--border);
+  margin-left: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* In icon mode nested panels are easy to miss; make the container visible. */
+.site-menu-content[data-menu-layout="icons"] .collapsible-panel.is-open > .collapsible-inner:has(> .site-menu-item) {
+  background: color-mix(in srgb, var(--bg-elevated) 78%, transparent);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  margin-top: 8px;
+}
+
+/* settings form */
+.site-settings-form { display: flex; flex-direction: column; gap: 10px; }
+.settings-group {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.settings-group legend { color: var(--muted); font-size: var(--fs-sm); padding: 0 4px; }
+.settings-group label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.settings-group input[type="radio"],
+.settings-group input[type="checkbox"] { accent-color: var(--text); }
+/* Language picker: one select instead of stacked radio rows. */
+.settings-group select {
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elevated-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.settings-group select:focus {
+  outline: none;
+  border-color: var(--focus-border);
+  box-shadow: 0 0 0 2px rgba(128, 128, 128, 0.28);
+}
+/* Full colour picker for the custom palette: saturation/value field, hue
+   slider, HEX field and the browser's own eyedropper where available. */
+.color-palette-controls[hidden] { display: none; }
+.color-palette-controls { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.color-picker { display: flex; flex-direction: column; gap: 8px; width: min(220px, 100%); }
+.color-picker-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: crosshair;
+  touch-action: none;
+  overflow: hidden;
+  background:
+    linear-gradient(to top, #000000, transparent),
+    linear-gradient(to right, #ffffff, hsl(var(--picker-hue, 210) 100% 50%));
+}
+.color-picker-stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.color-stage-cursor {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 0 6px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.color-hue-range {
+  width: 100%;
+  height: 12px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: linear-gradient(to right,
+    hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%),
+    hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%));
+  cursor: pointer;
+}
+.color-hue-range::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 0 0 1px var(--border);
+}
+.color-hue-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 0 0 1px var(--border);
+}
+.color-picker-row { display: flex; align-items: center; gap: 8px; }
+.color-swatch {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #7c6cff;
+}
+.color-hex {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--menu-search-bg);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-transform: uppercase;
+}
+.color-eyedropper {
+  display: inline-flex;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+.color-eyedropper svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.color-eyedropper:disabled { opacity: 0.5; cursor: not-allowed; }
+.color-eyedropper-hint[hidden] { display: none; }
+.color-eyedropper-hint { margin: 0; }
+.graph-engine-settings .catalog-hint { grid-column: 1 / -1; margin: 0; }
+.graph-engine-settings label { font-size: var(--fs-sm); min-width: 0; }
+.graph-engine-settings label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 560px) {
+  .graph-engine-settings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+  }
+}
+.settings-actions { display: flex; gap: 8px; }
+.menu-action-btn {
+  border: 1px solid var(--border);
+  background: var(--menu-button-background);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+.menu-action-btn:hover { background: var(--menu-button-background-hover); }
+.menu-action-btn.secondary { background: transparent; }
+.settings-saved { margin: 0; color: var(--accent); font-size: var(--fs-sm); min-height: 1.2em; }
+.settings-pwa { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.settings-offline-block { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.settings-offline-progress {
+  margin: 8px 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--menu-button-background);
+}
+.settings-offline-progress-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: var(--fs-sm);
+  color: var(--accent);
+}
+.settings-offline-progress progress { width: 100%; height: 8px; accent-color: var(--accent); }
+.settings-offline-current,
+.settings-offline-detail {
+  margin: 6px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.settings-offline-detail { font-variant-numeric: tabular-nums; }
+.settings-offline-files {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 108px;
+  overflow: hidden;
+  font-size: var(--fs-xs, var(--fs-sm));
+  color: var(--muted);
+}
+.settings-offline-files li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.5;
+}
+.settings-pwa [hidden] { display: none !important; }
+.settings-build {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.settings-build-value {
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.settings-build-link { color: inherit; text-decoration: underline; text-decoration-color: var(--border); }
+.settings-build-link:hover, .settings-build-link:focus-visible { color: var(--text); }
+
+/* --- theme/palette overrides ---
+   `data-theme` controls the base light/dark appearance. `data-palette`
+   provides optional comfortable color presets on top of that base theme. */
+:root[data-theme="light"] {
+  --bg: #ffffff;
+  --bg-elevated: #f5f5f5;
+  --bg-elevated-2: #ececec;
+  --text: #000000;
+  --muted: #5c5c5c;
+  --accent: #000000;
+  --border: #d4d4d4;
+  --menu-text-color: #000000;
+  --menu-background: #ffffff;
+  --menu-button-background: #f2f2f2;
+  --menu-button-background-hover: #e6e6e6;
+  --menu-logo-glow: rgba(0, 0, 0, 0.45);
+  --menu-search-bg: #ffffff;
+  --menu-search-text: #000000;
+  --menu-search-border: #cfcfcf;
+  --menu-search-placeholder: #6b6b6b;
+  --focus-border: rgba(0, 0, 0, 0.28);
+}
+:root[data-theme="light"] .menu-open-button {
+  border-color: #cfcfcf;
+  background: #f2f2f2;
+}
+:root[data-theme="light"] .site-menu-backdrop {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+/* Comfortable palettes. "default" keeps the classic black/white themes. */
+:root[data-palette="sepia"][data-theme="light"] {
+  --bg: #f4efe4;
+  --bg-elevated: #efe6d6;
+  --bg-elevated-2: #e6dac5;
+  --text: #2f261d;
+  --muted: #746553;
+  --accent: #2f261d;
+  --border: #d2c2a8;
+  --menu-text-color: #2f261d;
+  --menu-background: #f4efe4;
+  --menu-button-background: #efe6d6;
+  --menu-button-background-hover: #e6dac5;
+  --menu-logo-glow: rgba(47, 38, 29, 0.3);
+  --menu-search-bg: #fbf7f0;
+  --menu-search-text: #2f261d;
+  --menu-search-border: #d2c2a8;
+  --menu-search-placeholder: #746553;
+  --focus-border: rgba(47, 38, 29, 0.28);
+  color-scheme: light;
+}
+:root[data-palette="sepia"][data-theme="dark"] {
+  --bg: #211b17;
+  --bg-elevated: #2b241f;
+  --bg-elevated-2: #362d26;
+  --text: #efe4d4;
+  --muted: #b9a892;
+  --accent: #efe4d4;
+  --border: #4b4036;
+  --menu-text-color: #efe4d4;
+  --menu-background: #211b17;
+  --menu-button-background: #2b241f;
+  --menu-button-background-hover: #362d26;
+  --menu-logo-glow: rgba(239, 228, 212, 0.35);
+  --menu-search-bg: #2b241f;
+  --menu-search-text: #efe4d4;
+  --menu-search-border: #4b4036;
+  --menu-search-placeholder: #b9a892;
+  --focus-border: rgba(239, 228, 212, 0.28);
+  color-scheme: dark;
+}
+:root[data-palette="nord"][data-theme="light"] {
+  --bg: #eceff4;
+  --bg-elevated: #e5e9f0;
+  --bg-elevated-2: #d8dee9;
+  --text: #2e3440;
+  --muted: #5e6779;
+  --accent: #2e3440;
+  --border: #c7cedb;
+  --menu-text-color: #2e3440;
+  --menu-background: #eceff4;
+  --menu-button-background: #e5e9f0;
+  --menu-button-background-hover: #d8dee9;
+  --menu-logo-glow: rgba(46, 52, 64, 0.28);
+  --menu-search-bg: #f7f9fc;
+  --menu-search-text: #2e3440;
+  --menu-search-border: #c7cedb;
+  --menu-search-placeholder: #5e6779;
+  --focus-border: rgba(46, 52, 64, 0.26);
+  color-scheme: light;
+}
+:root[data-palette="nord"][data-theme="dark"] {
+  --bg: #2e3440;
+  --bg-elevated: #3b4252;
+  --bg-elevated-2: #434c5e;
+  --text: #eceff4;
+  --muted: #c2cad8;
+  --accent: #eceff4;
+  --border: #596279;
+  --menu-text-color: #eceff4;
+  --menu-background: #2e3440;
+  --menu-button-background: #3b4252;
+  --menu-button-background-hover: #434c5e;
+  --menu-logo-glow: rgba(236, 239, 244, 0.32);
+  --menu-search-bg: #3b4252;
+  --menu-search-text: #eceff4;
+  --menu-search-border: #596279;
+  --menu-search-placeholder: #c2cad8;
+  --focus-border: rgba(236, 239, 244, 0.28);
+  color-scheme: dark;
+}
+:root[data-palette="forest"][data-theme="light"] {
+  --bg: #eef4ee;
+  --bg-elevated: #e3ece3;
+  --bg-elevated-2: #d6e2d6;
+  --text: #243228;
+  --muted: #5d7263;
+  --accent: #243228;
+  --border: #c2d0c2;
+  --menu-text-color: #243228;
+  --menu-background: #eef4ee;
+  --menu-button-background: #e3ece3;
+  --menu-button-background-hover: #d6e2d6;
+  --menu-logo-glow: rgba(36, 50, 40, 0.28);
+  --menu-search-bg: #f7fbf7;
+  --menu-search-text: #243228;
+  --menu-search-border: #c2d0c2;
+  --menu-search-placeholder: #5d7263;
+  --focus-border: rgba(36, 50, 40, 0.26);
+  color-scheme: light;
+}
+:root[data-palette="forest"][data-theme="dark"] {
+  --bg: #18211b;
+  --bg-elevated: #202c24;
+  --bg-elevated-2: #29372e;
+  --text: #e6efe8;
+  --muted: #a9b9ad;
+  --accent: #e6efe8;
+  --border: #415246;
+  --menu-text-color: #e6efe8;
+  --menu-background: #18211b;
+  --menu-button-background: #202c24;
+  --menu-button-background-hover: #29372e;
+  --menu-logo-glow: rgba(230, 239, 232, 0.32);
+  --menu-search-bg: #202c24;
+  --menu-search-text: #e6efe8;
+  --menu-search-border: #415246;
+  --menu-search-placeholder: #a9b9ad;
+  --focus-border: rgba(230, 239, 232, 0.26);
+  color-scheme: dark;
+}
+:root[data-palette="ocean"][data-theme="light"] {
+  --bg: #edf4f8;
+  --bg-elevated: #e1edf4;
+  --bg-elevated-2: #d3e3ee;
+  --text: #1f2f3a;
+  --muted: #597181;
+  --accent: #1f2f3a;
+  --border: #bfd2de;
+  --menu-text-color: #1f2f3a;
+  --menu-background: #edf4f8;
+  --menu-button-background: #e1edf4;
+  --menu-button-background-hover: #d3e3ee;
+  --menu-logo-glow: rgba(31, 47, 58, 0.28);
+  --menu-search-bg: #f8fcff;
+  --menu-search-text: #1f2f3a;
+  --menu-search-border: #bfd2de;
+  --menu-search-placeholder: #597181;
+  --focus-border: rgba(31, 47, 58, 0.26);
+  color-scheme: light;
+}
+:root[data-palette="ocean"][data-theme="dark"] {
+  --bg: #162029;
+  --bg-elevated: #1d2b36;
+  --bg-elevated-2: #253746;
+  --text: #e5eef4;
+  --muted: #aabccd;
+  --accent: #e5eef4;
+  --border: #3d5467;
+  --menu-text-color: #e5eef4;
+  --menu-background: #162029;
+  --menu-button-background: #1d2b36;
+  --menu-button-background-hover: #253746;
+  --menu-logo-glow: rgba(229, 238, 244, 0.32);
+  --menu-search-bg: #1d2b36;
+  --menu-search-text: #e5eef4;
+  --menu-search-border: #3d5467;
+  --menu-search-placeholder: #aabccd;
+  --focus-border: rgba(229, 238, 244, 0.26);
+  color-scheme: dark;
+}
+:root[data-palette="rose"][data-theme="light"] {
+  --bg: #f8f1f3;
+  --bg-elevated: #f1e6e9;
+  --bg-elevated-2: #e8d9dd;
+  --text: #352629;
+  --muted: #786367;
+  --accent: #352629;
+  --border: #d8c4ca;
+  --menu-text-color: #352629;
+  --menu-background: #f8f1f3;
+  --menu-button-background: #f1e6e9;
+  --menu-button-background-hover: #e8d9dd;
+  --menu-logo-glow: rgba(53, 38, 41, 0.26);
+  --menu-search-bg: #fffafb;
+  --menu-search-text: #352629;
+  --menu-search-border: #d8c4ca;
+  --menu-search-placeholder: #786367;
+  --focus-border: rgba(53, 38, 41, 0.24);
+  color-scheme: light;
+}
+:root[data-palette="rose"][data-theme="dark"] {
+  --bg: #24191d;
+  --bg-elevated: #2f2227;
+  --bg-elevated-2: #3b2b32;
+  --text: #f2e7ea;
+  --muted: #c7b2b8;
+  --accent: #f2e7ea;
+  --border: #564148;
+  --menu-text-color: #f2e7ea;
+  --menu-background: #24191d;
+  --menu-button-background: #2f2227;
+  --menu-button-background-hover: #3b2b32;
+  --menu-logo-glow: rgba(242, 231, 234, 0.3);
+  --menu-search-bg: #2f2227;
+  --menu-search-text: #f2e7ea;
+  --menu-search-border: #564148;
+  --menu-search-placeholder: #c7b2b8;
+  --focus-border: rgba(242, 231, 234, 0.24);
+  color-scheme: dark;
+}
+
+/* --- animated palette morph ---
+   Colour-only changes (picker drags) get the same gentle colour
+   interpolation as a theme flip, without its screen wash or text halo. The
+   class is added on the first change after load, so the stored palette still
+   paints instantly. CSS retargets a running transition on every drag step. */
+:root.zqwy-palette-changing,
+:root.zqwy-palette-changing *,
+:root.zqwy-palette-changing *::before,
+:root.zqwy-palette-changing *::after {
+  transition-property: color, background-color, border-color, box-shadow, fill, stroke, filter, opacity;
+  transition-duration: .32s;
+  transition-timing-function: cubic-bezier(.4, 0, .2, 1);
+  transition-delay: 0s;
+}
+
+/* --- animated theme switch ---
+   menu.js adds .zqwy-theme-changing only for an explicit change (theme radio,
+   reset, system preference), never for the first paint.
+
+   Background and text now interpolate together instead of the old halfway
+   jump. A plain crossfade would make white-on-black and black-on-white meet
+   as grey-on-grey, so during the switch text gets a soft dark halo and the
+   page gets a very light wash of the incoming background. The halo keeps
+   letterforms readable exactly at the crossover, then fades away; the result
+   reads as one smooth ink-and-paper transition rather than a flicker. */
+:root.zqwy-theme-changing,
+:root.zqwy-theme-changing *,
+:root.zqwy-theme-changing *::before,
+:root.zqwy-theme-changing *::after {
+  transition-property: color, background-color, border-color, box-shadow, fill, stroke, filter, opacity;
+  transition-duration: .48s;
+  transition-timing-function: cubic-bezier(.4, 0, .2, 1);
+  transition-delay: 0s;
+}
+/* Text gets a neutral halo only around the crossover point, so black-on-white
+   and white-on-black stay legible while both colours are passing through grey. */
+:root.zqwy-theme-changing { animation: zqwy-theme-text .52s ease both; }
+@keyframes zqwy-theme-text {
+  0%, 100% { text-shadow: 0 0 0 transparent; }
+  45% { text-shadow: 0 0 1px rgba(128, 128, 128, .55), 0 0 10px rgba(128, 128, 128, .28); }
+}
+html.zqwy-theme-changing::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1000009;
+  pointer-events: none;
+  background: #000000;
+  animation: zqwy-theme-wash .48s ease both;
+}
+html.zqwy-theme-changing[data-theme-change-to="light"]::after { background: #ffffff; }
+@keyframes zqwy-theme-wash {
+  0% { opacity: 0; }
+  45% { opacity: .1; }
+  100% { opacity: 0; }
+}
+
+/* Brief highlight for the block containing the active search match. */
+.zqwy-search-hit {
+  border-radius: 4px;
+  background: rgba(128, 128, 128, .35);
+  box-shadow: 0 0 0 4px rgba(128, 128, 128, .35);
+  transition: background-color .2s ease, box-shadow .2s ease;
+}
+/* Every matching word stays marked until the next search; Enter moves the
+   stronger active style from one mark to the next. */
+.zqwy-search-word {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: rgba(255, 205, 60, .32);
+  color: inherit;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color .16s ease, box-shadow .16s ease;
+}
+.zqwy-search-word.is-active {
+  background: rgba(255, 145, 40, .62);
+  box-shadow: 0 0 0 2px rgba(255, 145, 40, .45);
+}
+
+/* --- animated language switch (split-flap board) ---
+   Short labels rotate around the X axis and swap exactly when they are
+   edge-on, so the page never fades to blank. Longer hints use a light
+   blur-rise; the classes exist only while the switch runs. */
+.zqwy-lang-flip {
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+/* A non-replaced inline box ignores transforms; make it transformable only
+   while it flips, then restore the original inline flow. */
+.zqwy-lang-flip-inline { display: inline-block; }
+.zqwy-lang-soft { will-change: opacity, filter, transform; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root.zqwy-palette-changing,
+  :root.zqwy-palette-changing *,
+  :root.zqwy-palette-changing *::before,
+  :root.zqwy-palette-changing *::after,
+  :root.zqwy-theme-changing,
+  :root.zqwy-theme-changing *,
+  :root.zqwy-theme-changing *::before,
+  :root.zqwy-theme-changing *::after {
+    transition-duration: 1ms;
+  }
+  :root.zqwy-theme-changing { animation-duration: 1ms; }
+  html.zqwy-theme-changing::after { animation-duration: 1ms; }
+}
+
+/* --- cursor-reactive hover glow for link and game cards ---
+   scripts/hover-glow.js sets --accent per card and --mx/--my from the pointer;
+   the radial fill and the 1px border highlight follow the cursor. The rest of
+   the site stays black/white — colour appears only while a card is hovered. */
+.link-card,
+.game-card {
+  position: relative;
+  isolation: isolate;
+  /* Replace the bright native focus outline with the softened border below. */
+  outline: none;
+  --accent: 255, 255, 255;
+  --mx: 50%;
+  --my: 50%;
+}
+.link-card::before,
+.link-card::after,
+.game-card::before,
+.game-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+.link-card::before,
+.game-card::before {
+  background: radial-gradient(160px circle at var(--mx) var(--my), rgba(var(--accent), 0.2), transparent 68%);
+}
+.link-card::after,
+.game-card::after {
+  padding: 1px;
+  background: radial-gradient(150px circle at var(--mx) var(--my), rgba(var(--accent), 0.4), transparent 62%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.link-card:hover::before,
+.link-card:hover::after,
+.link-card:focus-visible::before,
+.link-card:focus-visible::after,
+.game-card:hover::before,
+.game-card:hover::after,
+.game-card:focus-visible::before,
+.game-card:focus-visible::after {
+  opacity: 1;
+}
+/* Keyboard focus keeps the cursor glow, but its 1px border is much calmer
+   than the hover state so it does not read as a white frame. */
+.link-card:focus-visible::after,
+.game-card:focus-visible::after {
+  background: radial-gradient(150px circle at var(--mx) var(--my), rgba(var(--accent), 0.24), transparent 62%);
+}
+.link-icon,
+.game-card-icon {
+  transition: color 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.link-name,
+.game-card-title,
+.game-card-open {
+  transition: color 0.22s ease;
+}
+.link-card:hover .link-icon,
+.link-card:focus-visible .link-icon,
+.game-card:hover .game-card-icon,
+.game-card:focus-visible .game-card-icon {
+  color: rgb(var(--accent));
+  transform: scale(1.16) rotate(-6deg);
+}
+.link-card:hover .link-name,
+.link-card:focus-visible .link-name,
+.game-card:hover .game-card-title,
+.game-card:focus-visible .game-card-title,
+.game-card:hover .game-card-open,
+.game-card:focus-visible .game-card-open {
+  color: rgb(var(--accent));
+}
+@media (prefers-reduced-motion: reduce) {
+  .link-icon,
+  .game-card-icon,
+  .link-name,
+  .game-card-title,
+  .game-card-open { transition: none; }
+}
+
+/* --- transitions between pages of the catalog --- */
+/* Opacity-only fade: transforms on .page-content would create a containing
+   block for fixed descendants (e.g. the full-screen menu overlay), which made
+   the menu shift during SPA page transitions. */
+@keyframes page-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes page-leave {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+/* Fade the page content, but never the shared logo/search block: it must stay
+   visible and in place for the whole transition, just like on a normal load. */
+html.zqwy-motion .page-content.page-entering > :not(#menuButtonContainer) {
+  animation: page-enter var(--catalog-open-duration) var(--catalog-open-ease) both;
+}
+/* Declared last so it wins over .page-entering when both are briefly present. */
+html.zqwy-motion.page-leaving .page-content > :not(#menuButtonContainer) {
+  animation: page-leave var(--catalog-open-duration) var(--catalog-open-ease) both;
+}
+/* The page fade runs alongside the music page's own staggered item appearance
+   (music.css). On the way out, navigation removes .page-entering and adds
+   .page-leaving at once; without this rule that class change would restart
+   music-item-in from opacity 0 while the page is already fading, so the rows
+   would disappear and replay their entrance. Pause them instead of removing
+   the animation: finished items stay settled, and a row that happened to be
+   mid-stagger keeps its current opacity instead of popping to full. */
+html.zqwy-motion.page-leaving .page-content .album-head,
+html.zqwy-motion.page-leaving .page-content .album-item,
+html.zqwy-motion.page-leaving .page-content .music-count,
+html.zqwy-motion.page-leaving .page-content .music-filter,
+html.zqwy-motion.page-leaving .page-content .music-track {
+  animation-play-state: paused;
+}
+/* The reveal used to wipe the page text away before the eye could follow it.
+   Fade the page behind the catalog at the same time, so the headings dissolve
+   into the background instead of being cut off by the growing circle. The
+   logo row and the overlay itself are excluded: the row must stay sharp, and
+   the overlay runs its own animations. Declared after the page-transition
+   rules so it wins on a page that still carries .page-entering. */
+@keyframes menu-page-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+body.menu-is-open .page-content > :not(#menuButtonContainer):not(.site-menu-overlay) {
+  animation: menu-page-out 0.24s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.zqwy-motion .page-content.page-entering > :not(#menuButtonContainer),
+  html.zqwy-motion.page-leaving .page-content > :not(#menuButtonContainer) { animation-duration: 0.2s; }
+  html.zqwy-motion.page-returning-logo.page-leaving .page-content > :not(#menuButtonContainer) { animation-duration: 0.2s; }
+  body.menu-is-open .page-content > :not(#menuButtonContainer):not(.site-menu-overlay) {
+    animation-duration: 0.2s;
+  }
+  /* keep the reveal, but make it short instead of removing it entirely */
+  .site-menu-surface,
+  .site-menu-overlay.is-open .site-menu-surface,
+  .site-menu-overlay.is-closing .site-menu-surface {
+    transition: --menu-reveal-radius 0.2s linear;
+  }
+  .site-menu-overlay.is-open .site-menu-backdrop,
+  .site-menu-overlay.is-closing .site-menu-backdrop { transition: opacity 0.2s linear; }
+  .menu-view-toggle,
+  .menu-view-toggle::before,
+  .menu-view-btn,
+  .site-menu-content .site-menu-button { transition: none; }
+  .menu-view-btn.is-switching,
+  .site-menu-content.is-switching .menu-catalog > .site-menu-item { animation: none; }
+  .site-menu-overlay .site-menu-item,
+  .site-menu-overlay.is-closing .site-menu-item,
+  .site-menu-overlay .site-menu-section-title,
+  .site-menu-overlay.is-closing .site-menu-section-title {
+    transition: opacity 0.12s linear, transform 0.12s linear;
+    transform: none;
+  }
+  .site-menu-overlay.is-open .menu-catalog > .site-menu-item,
+  .site-menu-overlay.is-closing .menu-catalog > .site-menu-item,
+  .site-menu-overlay.is-open .site-menu-section-title,
+  .site-menu-overlay.is-closing .site-menu-section-title {
+    transition-delay: 0s;
+  }
+}

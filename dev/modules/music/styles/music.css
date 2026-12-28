@@ -1,0 +1,1528 @@
+/* --- music section: album catalog + universal player --- */
+
+.music-page {
+  padding-bottom: 56px;
+}
+.music-head { margin-top: 8px; }
+.music-head .home-title { font-size: clamp(1.7rem, 3vw, 2.3rem); }
+.music-head .home-heading { margin-top: 2px; }
+
+.music-layout {
+  display: grid;
+  /* The first column is measured from the longest release title in JS, so a
+     short catalog leaves the maximum width for the track list. */
+  grid-template-columns: var(--album-columns, clamp(11rem, 24vw, 34rem)) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  margin-top: 22px;
+  transition:
+    grid-template-columns var(--collapse-duration, 0.42s) var(--collapse-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    gap var(--collapse-duration, 0.42s) var(--collapse-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.music-layout.is-list { grid-template-columns: var(--album-columns, clamp(11rem, 24vw, 34rem)) minmax(0, 1fr); }
+.music-layout.is-cards { grid-template-columns: var(--album-columns-cards, clamp(13rem, 28vw, 40rem)) minmax(0, 1fr); }
+.music-layout.is-large { grid-template-columns: var(--album-columns-large, clamp(16rem, 34vw, 52rem)) minmax(0, 1fr); }
+
+/* --- releases first, full screen (tracks appear after a release is chosen) --- */
+/* The release count sits in a solid strip. The display controls are hidden
+   behind its top edge as bookmark-like tabs and slide up out of it. */
+/* Collapse and full-screen releases are two states of one segmented control,
+   not two unrelated floating buttons. */
+.album-mode-group {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--bg-elevated);
+}
+.album-mode-group .album-fullscreen-btn {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.album-mode-group .album-fullscreen-btn + .album-fullscreen-btn {
+  border-left: 1px solid var(--border);
+}
+.album-mode-group .album-fullscreen-btn[aria-pressed="true"] {
+  color: var(--bg);
+  background: var(--text);
+}
+.album-fullscreen-btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-elevated);
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+.album-fullscreen-btn svg { width: 17px; height: 17px; fill: currentColor; }
+.album-fullscreen-btn:hover,
+.album-fullscreen-btn:focus-visible { color: var(--text); border-color: var(--focus-border); }
+.album-fullscreen-btn[aria-pressed="true"] { color: var(--bg); border-color: var(--text); background: var(--text); }
+
+body.music-releases-fullscreen .music-head { display: none; }
+body.music-releases-fullscreen .music-layout,
+body.music-releases-fullscreen .music-layout.is-list,
+body.music-releases-fullscreen .music-layout.is-cards,
+body.music-releases-fullscreen .music-layout.is-large { display: block; margin-top: 12px; }
+body.music-releases-fullscreen .music-sidebar {
+  position: static;
+  width: 100%;
+  max-height: none;
+  animation: releases-expand 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes releases-expand {
+  from { opacity: 0.72; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+body.music-releases-fullscreen .music-filter { width: min(100%, clamp(20rem, 40vw, 52rem)); }
+body.music-releases-fullscreen .album-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(14rem, 16vw, 22rem)), 1fr));
+  gap: 12px;
+  max-height: none;
+  overflow: visible;
+  margin-right: 0;
+  padding: 10px 0 40px;
+}
+/* The table/list view stays a table in full-screen mode instead of being
+   silently replaced by cover cards. */
+body.music-releases-fullscreen .album-list.is-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+body.music-releases-fullscreen .album-list.is-list .album-item {
+  padding: 8px 12px;
+  border-color: var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+}
+body.music-releases-fullscreen .album-list.is-list .album-item-title { font-size: var(--fs-base); }
+body.music-releases-fullscreen .album-list.is-list .album-item-count { font-size: var(--fs-sm); }
+body.music-releases-fullscreen .album-list.is-large {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(18rem, 24vw, 32rem)), 1fr));
+  gap: 18px;
+}
+body.music-releases-fullscreen .album-card-item {
+  grid-template-columns: clamp(3.2rem, 4vw, 5rem) minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+}
+body.music-releases-fullscreen .album-card-cover {
+  width: clamp(3.2rem, 4vw, 5rem);
+  height: clamp(3.2rem, 4vw, 5rem);
+}
+body.music-releases-fullscreen .album-card-title { font-size: var(--fs-base); white-space: normal; }
+body.music-releases-fullscreen .album-card-count { font-size: var(--fs-xs); }
+body.music-releases-fullscreen .album-list.is-large .album-card-item {
+  grid-template-columns: clamp(6rem, 8vw, 9rem) minmax(0, 1fr) auto;
+  gap: 18px;
+  padding: 18px;
+  border-radius: 18px;
+}
+body.music-releases-fullscreen .album-list.is-large .album-card-cover {
+  width: clamp(6rem, 8vw, 9rem);
+  height: clamp(6rem, 8vw, 9rem);
+  border-radius: 14px;
+}
+body.music-releases-fullscreen .album-list.is-large .album-card-cover-letter { font-size: var(--fs-3xl); }
+body.music-releases-fullscreen .album-list.is-large .album-card-title { font-size: var(--fs-lg); }
+body.music-releases-fullscreen .album-list.is-large .album-card-count { font-size: var(--fs-sm); }
+body.music-releases-fullscreen .album-list.is-large .album-card-open { font-size: var(--fs-lg); }
+body.music-releases-fullscreen .music-main { display: none; }
+body.music-releases-fullscreen .player-settings-block { display: none; }
+
+/* --- tracks-only mode: collapse the release list so tracks fill the page --- */
+/* Collapsing and expanding are the SAME animation played in reverse: height,
+   width, spacing and opacity all share one duration/easing. Nothing switches
+   to display:none, so the release list folds away gradually and comes back
+   just as smoothly. The two mode buttons stay as a toolbar you can click. */
+:root {
+  --collapse-duration: 0.42s;
+  --collapse-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.music-sidebar,
+.music-filter,
+.music-count,
+.player-settings-block,
+.album-view-toggle,
+.album-list {
+  /* A real starting value is required — `max-height: none` cannot be animated
+     to 0, which made the content disappear in one frame instead of folding.
+     Follow tall/4K viewports instead of clipping at a fixed 1200px cap. */
+  max-height: max(1200px, calc(100dvh - 24px));
+  transition:
+    max-height var(--collapse-duration) var(--collapse-ease),
+    max-width var(--collapse-duration) var(--collapse-ease),
+    opacity calc(var(--collapse-duration) * 0.65) ease,
+    transform var(--collapse-duration) var(--collapse-ease),
+    margin var(--collapse-duration) var(--collapse-ease),
+    padding var(--collapse-duration) var(--collapse-ease),
+    visibility 0s linear 0s;
+}
+body.music-releases-collapsed .music-layout,
+body.music-releases-collapsed .music-layout.is-list,
+body.music-releases-collapsed .music-layout.is-cards,
+body.music-releases-collapsed .music-layout.is-large {
+  grid-template-columns: minmax(0, 1fr);
+}
+body.music-releases-collapsed .music-sidebar {
+  position: static;
+  width: 100%;
+  max-height: 72px;
+}
+body.music-releases-collapsed .album-view-toggle {
+  max-width: 0;
+  border-width: 0;
+}
+body.music-releases-collapsed .music-filter,
+body.music-releases-collapsed .music-count,
+body.music-releases-collapsed .album-list,
+body.music-releases-collapsed .player-settings-block,
+body.music-releases-collapsed .album-view-toggle {
+  max-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-8px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    max-height var(--collapse-duration) var(--collapse-ease),
+    max-width var(--collapse-duration) var(--collapse-ease),
+    opacity calc(var(--collapse-duration) * 0.5) ease,
+    transform var(--collapse-duration) var(--collapse-ease),
+    margin var(--collapse-duration) var(--collapse-ease),
+    padding var(--collapse-duration) var(--collapse-ease),
+    visibility 0s linear var(--collapse-duration);
+}
+body.music-releases-collapsed .music-tools-row { justify-content: flex-start; min-height: 40px; }
+/* In tracks-only mode the rail is the only control left, so it returns to the
+   normal flow as a plain segmented control; the empty count strip hides. */
+body.music-releases-collapsed .music-count-bar { display: none; }
+body.music-releases-collapsed .album-tools-group {
+  position: static;
+  height: auto;
+  padding: 0;
+  opacity: 1;
+  justify-content: flex-start;
+  pointer-events: auto;
+  transform: none;
+}
+body.music-releases-collapsed .album-tools-group > .album-mode-group,
+body.music-releases-collapsed .album-tools-group > .album-view-toggle {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 11px;
+}
+body.music-releases-collapsed .album-tools-toggle { display: none; }
+body.music-releases-collapsed .music-main { max-width: none; }
+body.music-releases-collapsed .album-expand-btn {
+  color: var(--bg);
+  background: var(--text);
+}
+
+/* --- album sidebar --- */
+.music-sidebar {
+  position: sticky;
+  /* The logo/search row is in the document flow now, so the sidebar only
+     needs a small gap from the viewport top when it sticks. */
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-height: calc(100dvh - 24px);
+}
+
+/* Legacy .music-filter styles kept harmlessly in case of cached markup;
+   the live music search now uses the global top search bar (music mode). */
+.music-filter { display: none !important; }
+
+.music-tools-row {
+  position: relative;
+  /* The release count is painted above the list. Without its own layer, the
+     FLIP transform on release buttons (switching list/cards/large) promotes
+     them to a composited layer that paints over this earlier sibling and
+     hides the "40 релизов · 296 треков" line. The background hides any
+     overlap instead of letting card corners show through the text. */
+  z-index: 2;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  background: var(--bg);
+}
+
+/* The dock is exactly the height of the count plate: nothing in it ever
+   changes the layout, so revealing the tabs cannot reflow the sidebar or make
+   the list jump. The tabs simply slide out from behind the plate. */
+.music-tools-dock {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+/* Bookmark tabs rest behind the opaque plate, then ride up from behind its
+   top edge. Only transform/opacity animate, so the motion stays on the
+   compositor and remains smooth even with a long release list below. */
+.album-tools-group {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 6px;
+  max-width: 100%;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  will-change: transform, opacity;
+  transition:
+    transform var(--collapse-duration, 0.42s) var(--collapse-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity 0.16s ease calc(var(--collapse-duration, 0.42s) - 0.16s);
+}
+.music-tools-row.is-expanded .album-tools-group {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, -100%, 0);
+  transition:
+    transform var(--collapse-duration, 0.42s) var(--collapse-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity 0.16s ease;
+}
+/* Both control groups become tabs attached to the plate's top edge. */
+.album-tools-group > .album-mode-group,
+.album-tools-group > .album-view-toggle {
+  align-self: flex-end;
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: var(--bg-elevated-2);
+  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.22);
+}
+
+/* One solid plate for the release count. */
+.music-count-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 3px 4px 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+.music-tools-row.is-expanded .music-count-bar {
+  border-color: var(--focus-border);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+}
+/* Narrow list columns: trim the tabs so they still fit above the plate. */
+@container (max-width: 200px) {
+  .album-tools-group { gap: 4px; padding: 0; }
+  .album-tools-group .album-fullscreen-btn { width: 28px; }
+  .album-tools-group .album-view-toggle {
+    --view-btn-size: 28px;
+    --view-btn-gap: 2px;
+    --view-btn-pad: 2px;
+  }
+}
+@container (max-width: 160px) {
+  .album-tools-group { gap: 2px; }
+  .album-tools-group .album-fullscreen-btn,
+  .album-tools-group .album-view-btn { width: 24px; }
+  .album-tools-group .album-fullscreen-btn svg,
+  .album-tools-group .album-view-btn svg { width: 15px; height: 15px; }
+}
+/* Very narrow plates: keep the five controls inside the strip instead of
+   letting the tab row grow wider than the count bar. */
+@container (max-width: 140px) {
+  .album-tools-group { gap: 1px; }
+  .album-tools-group .album-fullscreen-btn,
+  .album-tools-group .album-view-btn { width: 22px; }
+  .album-tools-group .album-view-toggle {
+    --view-btn-size: 22px;
+    --view-btn-gap: 1px;
+    --view-btn-pad: 1px;
+  }
+}
+
+.music-count {
+  position: relative;
+  z-index: 3;
+  flex: 1 1 auto;
+  order: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--muted);
+  /* Follow the plate width: the sidebar can be narrow, and the full
+     "40 релизов · 296 треков" line should stay readable instead of being
+     clipped after the first words. */
+  font-size: clamp(9px, 5.6cqi, 13px);
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+/* Tab-strip handle: the only control that stays on the plate. It just
+   uncovers the display and view buttons folded behind the top edge. */
+.album-tools-toggle {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  order: 3;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+.album-tools-toggle svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.album-tools-toggle:hover,
+.album-tools-toggle:focus-visible {
+  color: var(--text);
+  background: var(--bg);
+}
+.album-tools-toggle.is-active {
+  color: var(--text);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--focus-border);
+}
+.album-tools-toggle.is-active svg { transform: rotate(180deg); }
+
+.album-list {
+  position: relative;
+  /* Keep transformed/animated release buttons inside their own stacking
+     context so they can never cover the toolbar above the list. */
+  z-index: 1;
+  isolation: isolate;
+  display: flex;
+  /* Let the list shrink inside the sticky sidebar so overflow-y actually
+     works on wide screens too (flex items default to min-height: auto). */
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  gap: 2px;
+  /* Keep the scrollbar slightly away from the sidebar's right edge instead of
+     sitting exactly on top of the release cards' border. */
+  margin: 0 10px 0 0;
+  padding: 2px 2px 6px;
+  max-height: max(240px, calc(100dvh - 180px));
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* A native light-grey thumb looked like a bright stripe appearing next to
+     the track list at the end of a release switch. Keep a reserved gutter and
+     paint the thumb in theme colours instead. */
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  transition:
+    grid-template-columns 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    gap 0.24s ease,
+    padding 0.3s ease,
+    margin 0.3s ease,
+    max-height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+/* The compact list grows down to the bottom of the viewport and only then
+   starts scrolling. music.js measures the real offset above the list (page
+   header, filter and toolbar) into --album-list-max-height, so no fixed
+   viewport-minus-constant guess is needed. Cards and the large view keep their
+   own, shorter caps. */
+.album-list.is-list {
+  max-height: var(--album-list-max-height, max(240px, calc(100dvh - 180px)));
+}
+.album-list::-webkit-scrollbar { width: 8px; }
+.album-list::-webkit-scrollbar-track { background: transparent; }
+.album-list::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: var(--border);
+}
+.album-list::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+.album-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  /* Height follows the text: no oversized tap target or empty padding around
+     a one-line release name. */
+  min-height: 0;
+  padding: 2px 7px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease,
+    padding 0.24s ease,
+    border-radius 0.24s ease,
+    font-size 0.24s ease;
+}
+.album-item:hover,
+.album-item:focus-visible {
+  border-color: var(--text);
+  background: var(--bg-elevated-2);
+}
+.album-item.is-active {
+  border-color: var(--text);
+  background: var(--bg-elevated-2);
+}
+.album-item.is-active .album-item-title { font-weight: 700; }
+.album-item-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: font-size 0.24s ease;
+}
+.album-item-count {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  transition: font-size 0.24s ease;
+}
+
+/* --- release view switch: compact rows or visual cards --- */
+.album-view-toggle {
+  --view-btn-size: 34px;
+  --view-btn-gap: 3px;
+  --view-btn-pad: 3px;
+  --view-step: calc(var(--view-btn-size) + var(--view-btn-gap));
+  position: relative;
+  display: inline-flex;
+  align-self: flex-start;
+  gap: var(--view-btn-gap);
+  padding: var(--view-btn-pad);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--bg-elevated);
+}
+/* One highlight slides between the three modes instead of three separate
+   backgrounds popping in and out. --view-index is set by music.js. */
+.album-view-toggle::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: var(--view-btn-pad);
+  bottom: var(--view-btn-pad);
+  left: var(--view-btn-pad);
+  width: var(--view-btn-size);
+  border-radius: 7px;
+  background: var(--text);
+  transform: translateX(calc(var(--view-index, 0) * var(--view-step)));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.album-view-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--view-btn-size);
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+.album-view-btn svg { width: 17px; height: 17px; fill: currentColor; }
+.album-view-btn:hover,
+.album-view-btn:focus-visible { color: var(--text); }
+.album-view-btn[aria-pressed="true"] { color: var(--bg); }
+.album-view-btn.is-switching { animation: view-btn-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes view-btn-pop {
+  0% { transform: scale(0.82); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+/* Card view keeps the sidebar usable while giving each release a real cover. */
+.album-list.is-cards { gap: 6px; }
+.album-list.is-large { gap: 10px; }
+.album-card-item {
+  display: grid;
+  grid-template-columns: clamp(2.4rem, 3vw, 3.6rem) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 5px 7px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease,
+    grid-template-columns 0.24s ease,
+    gap 0.24s ease,
+    padding 0.24s ease,
+    border-radius 0.24s ease;
+}
+.album-card-item:hover,
+.album-card-item:focus-visible,
+.album-card-item.is-active {
+  border-color: var(--text);
+  background: var(--bg-elevated-2);
+}
+.album-card-cover {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(2.4rem, 3vw, 3.6rem);
+  height: clamp(2.4rem, 3vw, 3.6rem);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  overflow: hidden;
+  transition:
+    width 0.24s ease,
+    height 0.24s ease,
+    border-radius 0.24s ease;
+}
+/* Обложки/releases — обычные изображения: сглаживаем при уменьшении и
+   показываем целиком, чтобы не было полос и обрезанных краёв. */
+.album-card-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: auto;
+}
+.album-card-cover-letter {
+  color: var(--muted);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  text-transform: uppercase;
+  transition: font-size 0.24s ease;
+}
+.album-card-body { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.album-card-title {
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: font-size 0.24s ease;
+}
+.album-card-count {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  transition: font-size 0.24s ease;
+}
+.album-card-item.is-active .album-card-title { font-weight: 700; }
+.album-card-open { color: var(--muted); font-size: var(--fs-sm); transition: font-size 0.24s ease; }
+
+/* Large view gives each release a substantially bigger container and cover. */
+.album-list.is-large .album-card-item {
+  grid-template-columns: clamp(5rem, 7vw, 7.5rem) minmax(0, 1fr) auto;
+  gap: clamp(10px, 1vw, 18px);
+  padding: 12px 14px;
+  border-radius: 14px;
+}
+.album-list.is-large .album-card-cover {
+  width: clamp(5rem, 7vw, 7.5rem);
+  height: clamp(5rem, 7vw, 7.5rem);
+  border-radius: 10px;
+}
+.album-list.is-large .album-card-cover-letter { font-size: var(--fs-2xl); }
+.album-list.is-large .album-card-title { font-size: var(--fs-md); white-space: normal; }
+.album-list.is-large .album-card-count { font-size: var(--fs-sm); }
+.album-list.is-large .album-card-open { font-size: var(--fs-lg); }
+
+/* --- album panel --- */
+.music-main { min-width: 0; }
+
+.album-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--border);
+}
+.album-cover {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: clamp(5.5rem, 8vw, 9rem);
+  height: clamp(5.5rem, 8vw, 9rem);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+.album-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: auto;
+}
+.album-cover-letter {
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.album-meta { min-width: 0; flex: 1 1 auto; }
+/* The collapse button reuses .album-fullscreen-btn; only the icon changes. */
+.album-expand-btn .icon-expand { display: none; }
+body.music-releases-collapsed .album-expand-btn .icon-collapse { display: none; }
+body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
+.album-title {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.album-subtitle {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+/* Bandcamp release bookmark next to the album title. */
+.album-bandcamp-link {
+  --bc-accent: 30, 170, 190;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg-elevated);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+.album-bandcamp-link[hidden] { display: none !important; }
+.album-bandcamp-link svg {
+  width: 14px;
+  height: 14px;
+  fill: rgb(var(--bc-accent));
+}
+.album-bandcamp-link:hover,
+.album-bandcamp-link:focus-visible {
+  color: rgb(var(--bc-accent));
+  border-color: rgb(var(--bc-accent));
+  background: rgba(var(--bc-accent), 0.14);
+  outline: none;
+}
+/* Release not uploaded to Bandcamp yet: visible, but not clickable. */
+.album-bandcamp-link.is-disabled {
+  color: var(--muted);
+  border-style: dashed;
+  background: transparent;
+  cursor: default;
+  opacity: 0.65;
+}
+.album-bandcamp-link.is-disabled svg { fill: currentColor; }
+.album-bandcamp-link.is-disabled:hover,
+.album-bandcamp-link.is-disabled:focus-visible {
+  color: var(--muted);
+  border-color: var(--border);
+  background: transparent;
+}
+
+.music-empty {
+  margin: 18px 0;
+  color: var(--muted);
+}
+
+/* --- track list --- */
+.music-track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: track;
+}
+
+/* The whole row is one hover surface: the compact buttons are inside it,
+   so hovering anywhere highlights the controls and the title together. */
+.music-track-row {
+  position: relative;
+  min-width: 0;
+  /* Extend the hover surface slightly past the left edge of the panel while
+     keeping the controls aligned with the album header. The padded edge gives
+     the first outlined button breathing room instead of letting it sit on the
+     container boundary. */
+  margin-left: -6px;
+  padding-left: 6px;
+  border-radius: 12px;
+}
+.music-track-main {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+  /* The visible frame extends past the panel edge on the left, while the
+     padding keeps the play button aligned with the album header. */
+  margin-left: -6px;
+  padding-left: 6px;
+  border-radius: 12px;
+  background: var(--bg);
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+.music-track { z-index: 0; }
+.music-track:hover,
+.music-track:focus-within,
+.music-track.is-bookmarks-open { z-index: 3; }
+.music-track:hover .music-track-main,
+.music-track:focus-within .music-track-main,
+.music-track.is-bookmarks-open .music-track-main {
+  background: var(--bg-elevated);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+/* Play/pause stays visible as the primary control. */
+.music-track-controls { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; }
+
+/* Secondary actions (queue / download) sit below the row as bookmark tabs.
+   They live in a dock under the row: dock height animates so tracks below are
+   pushed down (collision/layout) when tabs are pulled out. The tabs sit behind
+   the main row's solid backing and only a small peek of the handle shows. */
+.music-track-bookmarks-dock {
+  position: relative;
+  display: flex;
+  justify-content: flex-start;
+  height: 7px; /* only a small pull tab peeks out */
+  padding-left: 12px;
+  overflow: visible;
+  transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Cursor-reactive highlight across the whole dock (not just its buttons).
+   --dock-mx / --dock-my are updated on pointermove over the dock in events.js
+   and kept when the pointer leaves, so the glow remembers its last position
+   instead of jumping back to the centre while fading out. */
+.music-track-bookmarks-dock::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 0 0 9px 9px;
+  background: radial-gradient(150px circle at var(--dock-mx, 50%) var(--dock-my, 50%), rgba(var(--accent), 0.22), transparent 72%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.music-track:hover .music-track-bookmarks-dock::before,
+.music-track:focus-within .music-track-bookmarks-dock::before,
+.music-track.is-bookmarks-open .music-track-bookmarks-dock::before {
+  opacity: 1;
+}
+.music-track:hover .music-track-bookmarks-dock,
+.music-track:focus-within .music-track-bookmarks-dock,
+.music-track.is-bookmarks-open .music-track-bookmarks-dock {
+  height: 32px;
+}
+.music-track.is-bookmarks-suppressed:not(.is-bookmarks-open) .music-track-bookmarks-dock {
+  height: 7px !important;
+}
+.music-track-bookmarks {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+/* Only the handle peeks out when closed; action buttons stay hidden under the row. */
+.music-track-row .music-track-bookmarks .music-track-bookmark-handle {
+  transform: translateY(calc(-100% + 7px));
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.16s ease,
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    opacity 0.18s ease;
+}
+.music-track-row .music-track-bookmarks .music-track-queue,
+.music-track-row .music-track-bookmarks .music-track-download,
+.music-track-row .music-track-bookmarks .music-track-bandcamp,
+.music-track-row .music-track-bookmarks .music-track-soundclick {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-100%);
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease,
+    color 0.16s ease,
+    border-color 0.16s ease,
+    background-color 0.16s ease;
+}
+.music-track:hover .music-track-bookmarks .music-track-bookmark-handle,
+.music-track:focus-within .music-track-bookmarks .music-track-bookmark-handle,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bookmark-handle,
+.music-track:hover .music-track-bookmarks .music-track-queue,
+.music-track:hover .music-track-bookmarks .music-track-download,
+.music-track:hover .music-track-bookmarks .music-track-bandcamp,
+.music-track:hover .music-track-bookmarks .music-track-soundclick,
+.music-track:focus-within .music-track-bookmarks .music-track-queue,
+.music-track:focus-within .music-track-bookmarks .music-track-download,
+.music-track:focus-within .music-track-bookmarks .music-track-bandcamp,
+.music-track:focus-within .music-track-bookmarks .music-track-soundclick,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-queue,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-download,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bandcamp,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-soundclick {
+  transform: translateY(0);
+}
+.music-track:hover .music-track-bookmarks .music-track-queue,
+.music-track:hover .music-track-bookmarks .music-track-download,
+.music-track:hover .music-track-bookmarks .music-track-bandcamp,
+.music-track:hover .music-track-bookmarks .music-track-soundclick,
+.music-track:focus-within .music-track-bookmarks .music-track-queue,
+.music-track:focus-within .music-track-bookmarks .music-track-download,
+.music-track:focus-within .music-track-bookmarks .music-track-bandcamp,
+.music-track:focus-within .music-track-bookmarks .music-track-soundclick,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-queue,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-download,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bandcamp,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-soundclick {
+  opacity: 0.96;
+  pointer-events: auto;
+}
+.music-track.is-bookmarks-suppressed:not(.is-bookmarks-open) .music-track-bookmarks .music-track-bookmark-handle {
+  transform: translateY(calc(-100% + 7px));
+}
+.music-track.is-bookmarks-suppressed:not(.is-bookmarks-open) .music-track-bookmarks .music-track-queue,
+.music-track.is-bookmarks-suppressed:not(.is-bookmarks-open) .music-track-bookmarks .music-track-download,
+.music-track.is-bookmarks-suppressed:not(.is-bookmarks-open) .music-track-bookmarks .music-track-bandcamp,
+.music-track.is-bookmarks-suppressed:not(.is-bookmarks-open) .music-track-bookmarks .music-track-soundclick {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-100%);
+}
+.music-track-row .music-track-bookmarks .music-track-bookmark-handle,
+.music-track-row .music-track-bookmarks .music-track-queue,
+.music-track-row .music-track-bookmarks .music-track-download,
+.music-track-row .music-track-bookmarks .music-track-bandcamp,
+.music-track-row .music-track-bookmarks .music-track-soundclick {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-top: 0;
+  border-radius: 0 0 7px 7px;
+  background: var(--bg-elevated-2);
+  color: var(--muted);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.18);
+  transition:
+    color 0.16s ease,
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    opacity 0.18s ease;
+}
+.music-track-row .music-track-bookmarks .music-track-bookmark-handle svg,
+.music-track-row .music-track-bookmarks .music-track-queue svg,
+.music-track-row .music-track-bookmarks .music-track-download svg,
+.music-track-row .music-track-bookmarks .music-track-bandcamp svg,
+.music-track-row .music-track-bookmarks .music-track-soundclick svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  transform: none;
+  transition: transform 0.2s ease;
+}
+.music-track-row .music-track-bookmarks .music-track-bookmark-handle {
+  color: var(--muted);
+  background: var(--bg-elevated);
+  align-items: flex-end;
+  padding-bottom: 1px;
+}
+/* Row hover/focus/open highlights EVERY bookmark tab (handle, queue, download,
+   Bandcamp, SoundClick), not only the pull handle. The pointer-reactive ring
+   uses --accent from .music-track so the whole dock reads as one surface. */
+.music-track:hover .music-track-bookmarks .music-track-bookmark-handle,
+.music-track:focus-within .music-track-bookmarks .music-track-bookmark-handle,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bookmark-handle,
+.music-track:hover .music-track-bookmarks .music-track-queue,
+.music-track:hover .music-track-bookmarks .music-track-download,
+.music-track:hover .music-track-bookmarks .music-track-bandcamp,
+.music-track:hover .music-track-bookmarks .music-track-soundclick,
+.music-track:focus-within .music-track-bookmarks .music-track-queue,
+.music-track:focus-within .music-track-bookmarks .music-track-download,
+.music-track:focus-within .music-track-bookmarks .music-track-bandcamp,
+.music-track:focus-within .music-track-bookmarks .music-track-soundclick,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-queue,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-download,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bandcamp,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-soundclick {
+  color: var(--text);
+  border-color: var(--focus-border);
+  background: var(--bg-elevated-2);
+  box-shadow: 0 0 0 1px rgba(var(--accent), 0.34), 0 6px 14px rgba(0, 0, 0, 0.24);
+}
+/* Direct hover / keyboard focus gives the same contrast fill to the plain tabs,
+   including the 7px peek of the pull handle. Coloured links have their own
+   accent fill below. */
+.music-track-row .music-track-bookmarks .music-track-bookmark-handle:hover,
+.music-track-row .music-track-bookmarks .music-track-bookmark-handle:focus-visible,
+.music-track-row .music-track-bookmarks .music-track-queue:hover,
+.music-track-row .music-track-bookmarks .music-track-queue:focus-visible,
+.music-track-row .music-track-bookmarks .music-track-download:hover,
+.music-track-row .music-track-bookmarks .music-track-download:focus-visible {
+  color: var(--bg);
+  border-color: var(--text);
+  background: var(--text);
+  box-shadow: 0 0 0 1px var(--focus-border), 0 6px 14px rgba(0, 0, 0, 0.28);
+  outline: none;
+}
+.music-track-row .music-track-bookmarks .music-track-bookmark-handle:hover svg,
+.music-track-row .music-track-bookmarks .music-track-bookmark-handle:focus-visible svg,
+.music-track-row .music-track-bookmarks .music-track-queue:hover svg,
+.music-track-row .music-track-bookmarks .music-track-queue:focus-visible svg,
+.music-track-row .music-track-bookmarks .music-track-download:hover svg,
+.music-track-row .music-track-bookmarks .music-track-download:focus-visible svg {
+  transform: scale(1.14);
+}
+/* Bandcamp bookmark has its own teal accent, matching hover-glow's bandcamp colour. */
+.music-track-row .music-track-bookmarks .music-track-bandcamp {
+  --bc-accent: 30, 170, 190;
+  color: rgba(var(--bc-accent), 0.9);
+}
+.music-track:hover .music-track-bookmarks .music-track-bandcamp,
+.music-track:focus-within .music-track-bookmarks .music-track-bandcamp,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bandcamp {
+  color: rgb(var(--bc-accent));
+  border-color: rgb(var(--bc-accent));
+  background: rgba(var(--bc-accent), 0.18);
+  box-shadow: 0 0 0 1px rgba(var(--bc-accent), 0.35), 0 6px 14px rgba(0, 0, 0, 0.24);
+}
+.music-track-row .music-track-bookmarks .music-track-bandcamp:hover,
+.music-track-row .music-track-bookmarks .music-track-bandcamp:focus-visible {
+  color: var(--bg);
+  border-color: rgb(var(--bc-accent));
+  background: rgb(var(--bc-accent));
+  box-shadow: 0 0 0 1px var(--focus-border), 0 6px 14px rgba(0, 0, 0, 0.28);
+  outline: none;
+}
+.music-track-row .music-track-bookmarks .music-track-bandcamp:hover svg,
+.music-track-row .music-track-bookmarks .music-track-bandcamp:focus-visible svg {
+  transform: scale(1.14);
+}
+/* SoundClick bookmark has its own orange accent, matching hover-glow's soundclick colour. */
+.music-track-row .music-track-bookmarks .music-track-soundclick {
+  --sc-accent: 255, 130, 0;
+  color: rgba(var(--sc-accent), 0.9);
+}
+.music-track:hover .music-track-bookmarks .music-track-soundclick,
+.music-track:focus-within .music-track-bookmarks .music-track-soundclick,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-soundclick {
+  color: rgb(var(--sc-accent));
+  border-color: rgb(var(--sc-accent));
+  background: rgba(var(--sc-accent), 0.18);
+  box-shadow: 0 0 0 1px rgba(var(--sc-accent), 0.35), 0 6px 14px rgba(0, 0, 0, 0.24);
+}
+.music-track-row .music-track-bookmarks .music-track-soundclick:hover,
+.music-track-row .music-track-bookmarks .music-track-soundclick:focus-visible {
+  color: var(--bg);
+  border-color: rgb(var(--sc-accent));
+  background: rgb(var(--sc-accent));
+  box-shadow: 0 0 0 1px var(--focus-border), 0 6px 14px rgba(0, 0, 0, 0.28);
+  outline: none;
+}
+.music-track-row .music-track-bookmarks .music-track-soundclick:hover svg,
+.music-track-row .music-track-bookmarks .music-track-soundclick:focus-visible svg {
+  transform: scale(1.14);
+}
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bookmark-handle svg {
+  transform: rotate(180deg);
+}
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bookmark-handle:hover svg,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bookmark-handle:focus-visible svg {
+  transform: rotate(180deg) scale(1.14);
+}
+/* Keep the queued marker discoverable even when tucked away. */
+.music-track.is-queued .music-track-bookmarks .music-track-queue {
+  color: var(--bg);
+  border-color: var(--text);
+  background: var(--text);
+  opacity: 1;
+}
+/* Not confirmed on Bandcamp / SoundClick yet: the tab stays visible as a
+   placeholder, but never highlights or reacts to hover/focus (no href). */
+.music-track-row .music-track-bookmarks .music-track-bandcamp.is-disabled,
+.music-track:hover .music-track-bookmarks .music-track-bandcamp.is-disabled,
+.music-track:focus-within .music-track-bookmarks .music-track-bandcamp.is-disabled,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-bandcamp.is-disabled,
+.music-track-row .music-track-bookmarks .music-track-bandcamp.is-disabled:hover,
+.music-track-row .music-track-bookmarks .music-track-bandcamp.is-disabled:focus-visible,
+.music-track-row .music-track-bookmarks .music-track-soundclick.is-disabled,
+.music-track:hover .music-track-bookmarks .music-track-soundclick.is-disabled,
+.music-track:focus-within .music-track-bookmarks .music-track-soundclick.is-disabled,
+.music-track.is-bookmarks-open .music-track-bookmarks .music-track-soundclick.is-disabled,
+.music-track-row .music-track-bookmarks .music-track-soundclick.is-disabled:hover,
+.music-track-row .music-track-bookmarks .music-track-soundclick.is-disabled:focus-visible {
+  color: var(--muted);
+  border-color: var(--border);
+  border-style: dashed;
+  background: var(--bg-elevated-2);
+  box-shadow: none;
+  opacity: 0.5;
+  cursor: not-allowed;
+  outline: none;
+}
+.music-track-row .music-track-bookmarks .music-track-bandcamp.is-disabled svg,
+.music-track-row .music-track-bookmarks .music-track-soundclick.is-disabled svg { transform: none; }
+.music-track.is-bookmarks-suppressed:not(.is-bookmarks-open) .music-track-bookmarks .music-track-bandcamp.is-disabled,
+.music-track.is-bookmarks-suppressed:not(.is-bookmarks-open) .music-track-bookmarks .music-track-soundclick.is-disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Play/pause, queue and download share the same compact control box. */
+.music-track-button,
+.music-track-queue,
+.music-track-download {
+  display: flex;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  /* Grow only the glyph/number; the outlined control keeps its exact position
+     so nothing spills past the row edge or reads as a sideways shift. */
+  --btn-icon-scale: 1;
+  transform-origin: center;
+  transition:
+    color 0.16s ease,
+    border-color 0.16s ease,
+    background-color 0.16s ease;
+}
+.music-track:hover .music-track-button,
+.music-track:hover .music-track-queue,
+.music-track:hover .music-track-download,
+.music-track:focus-within .music-track-button,
+.music-track:focus-within .music-track-queue,
+.music-track:focus-within .music-track-download,
+.music-track-button:hover,
+.music-track-button:focus-visible,
+.music-track-queue:hover,
+.music-track-queue:focus-visible,
+.music-track-download:hover,
+.music-track-download:focus-visible {
+  color: var(--text);
+  border-color: var(--focus-border);
+  background: var(--bg-elevated-2);
+}
+.music-track-queue svg,
+.music-track-download svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  transform: scale(var(--btn-icon-scale));
+  transition: transform 0.16s ease;
+}
+/* Same in-place growth as the mini-player: only the content of the hovered
+   control enlarges, while its border stays on the same pixel. */
+.music-track-button:not(:disabled):hover,
+.music-track-queue:not(:disabled):hover,
+.music-track-download:not(:disabled):hover {
+  --btn-icon-scale: 1.14;
+}
+.music-track-button:not(:disabled):active,
+.music-track-queue:not(:disabled):active,
+.music-track-download:not(:disabled):active {
+  --btn-icon-scale: 0.92;
+}
+
+/* The title row has no frame of its own — only the controls are outlined. */
+.music-track-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+/* The row supplies the highlight; the info button only needs a focus ring. */
+.music-track-info:focus-visible {
+  outline: 1px solid var(--focus-border);
+  outline-offset: -1px;
+}
+.music-track-number {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: inherit;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  transform: scale(var(--btn-icon-scale));
+  transition: transform 0.16s ease;
+}
+.music-track-index { transition: opacity 0.18s ease, transform 0.18s ease; }
+/* The icon layer replaces the number on the active track; the control itself is
+   the button, so there is no second border inside it. */
+.music-track-toggle {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.7);
+  transition: opacity 0.18s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.music-track-toggle svg {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+  transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.music-track-toggle .icon-pause { opacity: 0; transform: scale(0.5) rotate(-30deg); }
+.music-track.is-active .music-track-index { opacity: 0; transform: scale(0.8); }
+.music-track.is-active .music-track-toggle { opacity: 1; transform: scale(1); }
+.music-track.is-playing .music-track-toggle .icon-play { opacity: 0; transform: scale(0.5) rotate(30deg); }
+.music-track.is-playing .music-track-toggle .icon-pause { opacity: 1; transform: none; }
+/* Play/pause feedback: a quick press pulse on the button itself. */
+@keyframes track-toggle-pulse {
+  0% { transform: scale(1); }
+  45% { transform: scale(0.84); }
+  100% { transform: scale(1); }
+}
+.music-track-button.is-toggling .music-track-number { animation: track-toggle-pulse 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.music-track-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(0.8rem, 2.4vw, 0.96rem);
+  line-height: 1.25;
+}
+.music-track-duration {
+  color: var(--muted);
+  font-size: clamp(0.72rem, 2vw, 0.86rem);
+  font-variant-numeric: tabular-nums;
+}
+.music-track.is-queued .music-track-queue {
+  color: var(--bg);
+  border-color: var(--text);
+  background: var(--text);
+}
+.music-track.is-queued .music-track-duration { color: var(--text); }
+
+/* Only the track that is actually playing inverts with the theme: white with
+   a dark glyph in dark themes, dark with a light glyph in light themes and the
+   colour palettes. Paused tracks keep the regular dark/light control, exactly
+   like the player bar's primary button. */
+.music-track.is-playing .music-track-button {
+  color: var(--bg);
+  border-color: var(--text);
+  background: var(--text);
+}
+.music-track.is-active .music-track-info { background: var(--bg-elevated-2); }
+.music-track.is-active .music-track-title { font-weight: 700; }
+
+/* Same cursor-reactive container highlight the links cards have. The pointer
+   coordinates are set by scripts/hover-glow.js; the gradient follows them. */
+.music-track {
+  position: relative;
+  isolation: isolate;
+  --accent: 255, 255, 255;
+  --mx: 50%;
+  --my: 50%;
+}
+.music-track::before,
+.music-track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 9px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+.music-track::before {
+  background: radial-gradient(160px circle at var(--mx) var(--my), rgba(var(--accent), 0.2), transparent 68%);
+}
+.music-track::after {
+  padding: 1px;
+  background: radial-gradient(150px circle at var(--mx) var(--my), rgba(var(--accent), 0.38), transparent 62%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.music-track:hover::before,
+.music-track:hover::after,
+.music-track:focus-within::before,
+.music-track:focus-within::after { opacity: 1; }
+
+/* --- staggered appearance of the catalog items --- */
+@keyframes music-item-in {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .album-item,
+  .music-track {
+    animation: music-item-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 22ms);
+  }
+  .album-head,
+  .music-count,
+  .music-filter {
+    animation: music-item-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+/* Only the first render of a freshly loaded page staggers. Rows rebuilt by
+   the filter, a view change or a language switch reuse the same list node,
+   which carries .is-settled, so they appear without replaying the cascade. */
+.album-list.is-settled .album-item,
+.music-track-list.is-settled .music-track {
+  animation: none;
+}
+
+/* --- switching between releases --- */
+/* Animate the album's contents, not .music-main itself: the header's bottom
+   border then stays at a constant brightness instead of fading with the panel
+   and snapping back to full contrast on the last frame. */
+@keyframes album-panel-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes album-panel-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.music-main.is-album-switch-out .album-cover,
+.music-main.is-album-switch-out .album-meta,
+.music-main.is-album-switch-out .music-track-list {
+  animation: album-panel-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+.music-main.is-album-switch-in .album-cover,
+.music-main.is-album-switch-in .album-meta,
+.music-main.is-album-switch-in .music-track-list {
+  animation: album-panel-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .music-main.is-album-switch-out .album-cover,
+  .music-main.is-album-switch-out .album-meta,
+  .music-main.is-album-switch-out .music-track-list,
+  .music-main.is-album-switch-in .album-cover,
+  .music-main.is-album-switch-in .album-meta,
+  .music-main.is-album-switch-in .music-track-list { animation: none; }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .music-layout,
+  .music-sidebar,
+  .music-filter,
+  .music-count,
+  .album-list,
+  .player-settings-block,
+  .album-view-toggle,
+  .music-track-row,
+  .music-track-button,
+  .music-track-queue,
+  .music-track-download,
+  .music-track-bandcamp,
+  .music-track-bookmarks-dock,
+  .music-track-number,
+  .music-track-queue svg,
+  .music-track-download svg,
+  .album-item,
+  .album-item-title,
+  .album-item-count,
+  .album-card-item,
+  .album-card-cover,
+  .album-card-cover-letter,
+  .album-card-title,
+  .album-card-count,
+  .album-card-open,
+  .music-track-button.is-toggling .music-track-number,
+  .album-view-btn.is-switching { animation: none; }
+  .album-view-toggle::before { transition: none; }
+  body.music-releases-fullscreen .music-sidebar { animation: none; }
+}
+
+/* Player styles live in player.css (shared by every page). */
+
+@media (max-width: 900px) {
+  .music-layout,
+  .music-layout.is-cards,
+  .music-layout.is-large { grid-template-columns: 1fr; }
+  .music-sidebar {
+    position: static;
+    max-height: none;
+  }
+  .album-list {
+    max-height: 240px;
+  }
+  .album-list.is-list {
+    max-height: var(--album-list-max-height, max(210px, calc(100dvh - 360px)));
+  }
+
+  /* In cards and large views the selected release (tracks) comes first, and
+     the release list follows it as a normal page block. The sidebar becomes
+     transparent for grid placement so the filter and view switch stay above
+     the tracks while the list can move below them. */
+  body:not(.music-releases-fullscreen):not(.music-releases-collapsed)
+    .music-layout:is(.is-cards, .is-large) {
+    row-gap: 8px;
+  }
+  body:not(.music-releases-fullscreen):not(.music-releases-collapsed)
+    .music-layout:is(.is-cards, .is-large) .music-sidebar {
+    display: contents;
+  }
+  body:not(.music-releases-fullscreen):not(.music-releases-collapsed)
+    .music-layout:is(.is-cards, .is-large) .music-filter {
+    order: 0;
+  }
+  body:not(.music-releases-fullscreen):not(.music-releases-collapsed)
+    .music-layout:is(.is-cards, .is-large) .music-tools-row {
+    order: 1;
+  }
+  body:not(.music-releases-fullscreen):not(.music-releases-collapsed)
+    .music-layout:is(.is-cards, .is-large) .music-main {
+    order: 2;
+    margin-top: 10px;
+  }
+  body:not(.music-releases-fullscreen):not(.music-releases-collapsed)
+    .music-layout:is(.is-cards, .is-large) .album-list {
+    order: 3;
+    flex: 0 0 auto;
+    max-height: none;
+    margin: 10px 0 0;
+    overflow: visible;
+    scrollbar-gutter: auto;
+  }
+  body:not(.music-releases-fullscreen):not(.music-releases-collapsed)
+    .music-layout:is(.is-cards, .is-large) .player-settings-block {
+    order: 4;
+  }
+}
+
+@media (max-width: 520px) {
+  .album-head { gap: 12px; }
+  .album-cover { width: 84px; height: 84px; }
+  .music-track-info { padding: 8px 8px; gap: 8px; }
+  .music-track-title {
+    font-size: clamp(0.76rem, 3.8vw, 0.9rem);
+    line-height: 1.3;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: clip;
+  }
+  .music-track-duration { font-size: 0.72rem; }
+  .album-list { max-height: 210px; }
+  .album-list.is-list {
+    max-height: var(--album-list-max-height, max(210px, calc(100dvh - 360px)));
+  }
+  .album-list.is-large .album-card-item { grid-template-columns: 72px minmax(0, 1fr) auto; gap: 10px; padding: 9px 10px; }
+  .album-list.is-large .album-card-cover { width: 72px; height: 72px; }
+
+  /* Phones keep the same upward reveal as the desktop layout: the plate does
+     not grow, so the tabs slide up from behind it instead of pushing the list.
+     Only the icon and touch targets get a little smaller. */
+  .album-tools-group .album-fullscreen-btn { height: 28px; min-height: 28px; }
+  .album-tools-group .album-view-toggle {
+    --view-btn-gap: 2px;
+    --view-btn-pad: 2px;
+  }
+  .album-tools-group .album-view-btn { height: 26px; }
+  .album-tools-group .album-fullscreen-btn svg,
+  .album-tools-group .album-view-btn svg { width: 15px; height: 15px; }
+  .album-tools-toggle { width: 24px; height: 24px; }
+  .album-tools-toggle svg { width: 13px; height: 13px; }
+}

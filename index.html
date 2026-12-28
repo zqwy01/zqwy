@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>zqwy</title>
+  <meta http-equiv="refresh" content="0; url=./dist/">
+  <link rel="canonical" href="./dist/">
+  <!-- PWA-теги и на корневой странице: Chrome Android должен видеть манифест
+       и SW ещё до редиректа, иначе «Установить» не появляется. -->
+  <link rel="manifest" href="./dist/manifest.webmanifest">
+  <meta name="theme-color" content="#000000">
+  <link rel="apple-touch-icon" href="./dist/src/icons/apple-touch-icon.png">
+  <script type="module" src="./dist/scripts/pwa.js"></script>
+  <script>location.replace("./dist/" + location.search + location.hash);</script>
+</head>
+<body>
+  <p>Redirecting to <a href="./dist/">./dist/</a>...</p>
+</body>
+</html>

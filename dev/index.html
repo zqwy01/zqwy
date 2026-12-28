@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-i18n="pageTitleHome">zqwy — search my data</title>
+  <meta name="description" data-i18n-content="metaDescHome" content="Search engine and data catalog by zqwy">
+  <link rel="icon" href="./src/icons/favicon.ico" type="image/x-icon">
+  <link rel="shortcut icon" href="./src/icons/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="./styles/menu/menu.css">
+  <link rel="stylesheet" href="./styles/menu/menu_logo.css">
+  <!-- base.css themes/overrides the copied menu styles; home.css keeps the
+       logo/search row in normal flow on every page -->
+  <link rel="stylesheet" href="./styles/base.css">
+  <link rel="stylesheet" href="./styles/home.css">
+  <link rel="stylesheet" href="./modules/music/styles/player.css">
+  <script>
+    // apply stored theme/palette before first paint (no flash)
+    (function () {
+      try {
+        var raw = localStorage.getItem("zqwy.site.settings.v1");
+        var s = raw ? JSON.parse(raw) : null;
+        var theme = s && s.theme ? s.theme : "dark";
+        if (theme === "system") {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
+        var palettes = ["default", "sepia", "nord", "forest", "ocean", "rose", "custom"];
+        var palette = s && palettes.indexOf(s.palette) >= 0 ? s.palette : "default";
+        document.documentElement.dataset.palette = palette;
+        if (palette === "custom") {
+          var cv = s && s.customColorVars && s.customColorVars[theme];
+          if (cv) {
+            var cr = document.documentElement.style;
+            for (var ck in cv) {
+              if (Object.prototype.hasOwnProperty.call(cv, ck)) cr.setProperty(ck, cv[ck]);
+            }
+          }
+        }
+        var language = s && s.language ? s.language : "en";
+        document.documentElement.lang = ["en", "et", "de", "myv", "ru"].indexOf(language) >= 0 ? language : "en";
+        if (s && s.disableAnimations) document.documentElement.dataset.motion = "off";
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
+        document.documentElement.dataset.palette = "default";
+      }
+    })();
+  </script>
+</head>
+<body>
+  <main class="page">
+    <div class="page-content home-page">
+
+      <!-- Один постоянный блок: логотип и поиск в одной строке.
+           При открытии меню поиск остаётся на месте, меняется только каталог. -->
+      <div class="container menu-button-container" id="menuButtonContainer">
+        <div class="menu-trigger-row">
+          <button class="menu-open-button" id="menuOpenButton" type="button" aria-label="Open menu" data-i18n-aria-label="menuOpen" aria-expanded="false" aria-controls="siteMenu">
+            <img class="menu-open-image" src="./src/icons/favicon.ico" alt="" aria-hidden="true">
+          </button>
+          <form class="site-search" id="siteSearch" role="search" aria-label="Search" data-i18n-aria-label="siteSearch">
+            <label class="visually-hidden" for="siteSearchInput" data-i18n="siteSearchLabel">Site-wide search</label>
+            <input class="menu-search-input" id="siteSearchInput" name="search" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-keyshortcuts="Control+F Meta+F" title="Site-wide search (Ctrl+F)" data-i18n-placeholder="searchPlaceholder" data-i18n-title="searchTitle">
+          </form>
+        </div>
+      </div>
+
+      <header class="home-head">
+        <h1 id="home-title" class="home-title">zqwy</h1>
+        <p class="home-heading" data-i18n="homeHeading">Search across my data. Open the menu (logo) for the catalog and settings.</p>
+      </header>
+
+      <section class="home-search-area" aria-label="Search results" data-i18n-aria-label="searchResults" data-i18n-aria-label="searchResults">
+        <div id="search-status" class="search-status" aria-live="polite"></div>
+        <div id="search-results" class="search-results" aria-label="Search results" data-i18n-aria-label="searchResults"></div>
+      </section>
+
+      <div class="site-menu-overlay" id="siteMenu" aria-hidden="true">
+        <div class="site-menu-backdrop" data-menu-close aria-hidden="true"></div>
+        <div class="site-menu-surface" aria-hidden="true"></div>
+        <div class="site-menu" role="dialog" aria-modal="true" aria-label="Site menu" data-i18n-aria-label="siteMenu">
+          <header class="site-menu-header"></header>
+          <nav class="site-menu-content" aria-label="Main menu" data-i18n-aria-label="mainMenu">
+
+            <section class="site-menu-section" aria-label="Catalog" data-i18n-aria-label="catalog">
+              <h3 class="site-menu-section-title" data-i18n="catalog">Catalog</h3>
+              <div class="menu-catalog">
+
+                <div class="site-menu-item">
+                  <button class="site-menu-button catalog-toggle" type="button" data-toggle="cat-wiki" aria-expanded="false" aria-controls="cat-wiki">
+                    <span class="site-menu-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6.5C10.5 5.2 8.4 4.6 5 4.7v13c3.4-.1 5.5.5 7 1.8 1.5-1.3 3.6-1.9 7-1.8v-13c-3.4-.1-5.5.5-7 1.8z"/><path d="M12 6.5v13"/></svg></span><span data-i18n="catalogWiki">wiki</span><span class="menu-chevron" aria-hidden="true"></span>
+                  </button>
+                  <div class="collapsible-panel" id="cat-wiki">
+                    <div class="collapsible-inner">
+                      <p class="catalog-hint" data-i18n="wikiHint">Text storage. Format: markdown (converted to HTML by the selected engine).</p>
+                      <div class="site-menu-item nested">
+                        <button class="site-menu-button catalog-toggle" type="button" data-toggle="cat-wiki-notes" aria-expanded="false" aria-controls="cat-wiki-notes">
+                          <span class="site-menu-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="m8 8 3 4-3 4M12 16h4"/></svg></span><span data-i18n="catalogNotesGroup">notes</span><span class="menu-chevron" aria-hidden="true"></span>
+                        </button>
+                        <div class="collapsible-panel" id="cat-wiki-notes">
+                          <div class="collapsible-inner">
+                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/wiki/zqwy/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="m8 8 3 4-3 4M12 16h4"/></svg></span><span>zqwy</span></a></div>
+                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/wiki/tiddlywiki/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4"/><path d="M9 12h7M9 16h7"/></svg></span><span>tiddlywiki</span></a></div>
+                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/wiki/obsidian/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M7 4h10l4 6-9 10L3 10z"/><path d="M3 10h18M8 4 6 10l6 10 6-10-2-6"/></svg></span><span>obsidian</span></a></div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/wiki/graph/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="8" r="2"/><circle cx="12" cy="19" r="2"/><path d="m6.7 7 10.6.8M6.3 7.7l4.5 9.6M17.5 9.7l-4.4 7.6"/></svg></span><span data-i18n="notesGraphLink">Graph</span></a></div>
+                      <div class="site-menu-item nested">
+                        <button class="site-menu-button catalog-toggle" type="button" data-toggle="cat-wiki-dictionary" aria-expanded="false" aria-controls="cat-wiki-dictionary">
+                          <span class="site-menu-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg></span><span data-i18n="notesDictionaryLink">Dictionary</span><span class="menu-chevron" aria-hidden="true"></span>
+                        </button>
+                        <div class="collapsible-panel" id="cat-wiki-dictionary">
+                          <div class="collapsible-inner">
+                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/wiki/dictionary/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span><span data-i18n="catalogDictionaryList">word list</span></a></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="site-menu-item"><a class="site-menu-button site-menu-link" href="./modules/game/"><span class="site-menu-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.4 1.8L14 15h-4l-1.6 1.8A3 3 0 0 1 3 15v-3a4 4 0 0 1 4-4z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="16" cy="12" r="0.7"/><circle cx="18" cy="14" r="0.7"/></svg></span><span data-i18n="catalogGame">games</span></a></div>
+                <div class="site-menu-item">
+                  <button class="site-menu-button catalog-toggle" type="button" data-toggle="cat-music" aria-expanded="false" aria-controls="cat-music">
+                    <span class="site-menu-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span data-i18n="catalogMusic">music</span><span class="menu-chevron" aria-hidden="true"></span>
+                  </button>
+                  <div class="collapsible-panel" id="cat-music">
+                    <div class="collapsible-inner">
+                      <p class="catalog-hint" data-i18n="musicHeading">All zqwy releases. Pick an album and listen.</p>
+                      <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/music/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><path d="M4 6h11v2H4zM4 11h11v2H4zM4 16h7v2H4zM17 8l5 4-5 4V8z"/></svg></span><span data-i18n="catalogMusicPlayer">player</span></a></div>
+                      <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/radio/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 16.2a6 6 0 0 0 0-8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 19.1a10 10 0 0 0 0-14.2"/></svg></span><span data-i18n="catalogMusicRadio">radio</span></a></div>
+                      <div class="site-menu-item nested">
+                        <button class="site-menu-button catalog-toggle" type="button" data-toggle="cat-music-platforms" aria-expanded="false" aria-controls="cat-music-platforms">
+                          <span class="site-menu-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></span><span data-i18n="catalogMusicPlatforms">platforms</span><span class="menu-chevron" aria-hidden="true"></span>
+                        </button>
+                        <div class="collapsible-panel" id="cat-music-platforms">
+                          <div class="collapsible-inner">
+                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/music/platforms/bandcamp/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 18.75l7.437-13.5H24l-7.438 13.5H0z"/></svg></span><span data-i18n="catalogMusicBandcamp">bandcamp</span></a></div>
+                            <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./modules/music/platforms/soundclick/"><span class="site-menu-button-icon"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill: currentColor; stroke: none"><path d="M5.1 5.5c-0.6 0.2 -1.2 0.4 -1.6 0.8c-0.5 0.4 -0.9 0.9 -1.1 1.4c-0.2 0.5 -0.4 1.2 -0.3 1.8c0 0.6 0.2 1.3 0.5 1.7c0.3 0.5 0.8 0.9 1.4 1.2c0.5 0.3 1.1 0.4 1.7 0.6c0.6 0.2 1.3 0.1 1.8 0.4c0.5 0.3 1.2 0.7 1.3 1.1c0.1 0.5 -0.2 1.2 -0.6 1.6c-0.4 0.4 -1.1 0.5 -1.7 0.5c-0.6 0.1 -1.2 0 -1.8 -0.1c-0.6 -0.1 -1.4 -0.5 -1.8 -0.4c-0.3 0.1 -0.7 0.6 -0.7 0.9c0 0.4 0.5 0.9 0.9 1.2c0.5 0.3 1.2 0.3 1.8 0.4c0.6 0.1 1.2 0.1 1.8 0c0.6 0 1.2 -0.1 1.8 -0.3c0.6 -0.2 1.1 -0.4 1.6 -0.8c0.4 -0.4 0.8 -0.9 1 -1.5c0.2 -0.5 0.3 -1.2 0.2 -1.8c-0.1 -0.6 -0.2 -1.2 -0.5 -1.7c-0.3 -0.5 -0.9 -0.8 -1.4 -1.1c-0.5 -0.3 -1.1 -0.4 -1.7 -0.6c-0.6 -0.2 -1.3 -0.1 -1.8 -0.4c-0.5 -0.3 -1.1 -0.8 -1.2 -1.3c-0.1 -0.5 0.4 -1.2 0.8 -1.5c0.4 -0.3 1.2 -0.3 1.8 -0.3c0.6 0 1.2 0.2 1.8 0.2c0.6 0.1 1.4 0.4 1.6 0.2c0.3 -0.3 0.2 -1.4 -0.1 -1.8c-0.3 -0.4 -1.1 -0.4 -1.7 -0.5c-0.6 -0.1 -1.2 -0.2 -1.8 -0.2c-0.6 0 -1.2 0 -1.8 0.1zM17.5 5.5c-0.6 0.1 -1.2 0.3 -1.7 0.6c-0.5 0.3 -1.1 0.6 -1.5 1c-0.4 0.4 -0.8 0.9 -1.1 1.4c-0.3 0.5 -0.5 1.1 -0.7 1.7c-0.2 0.6 -0.2 1.2 -0.3 1.8c0 0.6 0 1.2 0.2 1.8c0.1 0.6 0.3 1.2 0.6 1.7c0.3 0.5 0.6 1.1 1.1 1.5c0.4 0.4 1 0.7 1.5 1c0.5 0.3 1.1 0.4 1.7 0.5c0.6 0.1 1.2 0.1 1.8 0.1c0.6 0 1.4 0 1.8 -0.2c0.4 -0.2 1 -0.7 1.1 -1.1c0 -0.3 -0.3 -0.9 -0.7 -1.1c-0.4 -0.2 -1.2 0.3 -1.8 0.3c-0.6 0 -1.2 0 -1.8 -0.2c-0.6 -0.2 -1.2 -0.4 -1.6 -0.8c-0.4 -0.4 -0.8 -0.9 -1 -1.5c-0.2 -0.5 -0.3 -1.2 -0.3 -1.8c0 -0.6 0.1 -1.2 0.2 -1.8c0.2 -0.6 0.4 -1.2 0.8 -1.6c0.4 -0.5 0.9 -0.9 1.4 -1.1c0.5 -0.2 1.2 -0.3 1.8 -0.3c0.6 0 1.4 0.3 1.8 0.2c0.4 -0.1 0.9 -0.4 1 -0.7c0.1 -0.3 -0.3 -1 -0.7 -1.3c-0.4 -0.3 -1.2 -0.2 -1.8 -0.3c-0.6 0 -1.2 0 -1.8 0.1z"/></svg></span><span data-i18n="catalogMusicSoundclick">soundclick</span></a></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="site-menu-item">
+                  <button class="site-menu-button catalog-toggle" type="button" data-toggle="cat-photo" aria-expanded="false" aria-controls="cat-photo">
+                    <span class="site-menu-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg></span><span data-i18n="catalogPhoto">photo</span><span class="menu-chevron" aria-hidden="true"></span>
+                  </button>
+                  <div class="collapsible-panel" id="cat-photo">
+                    <div class="collapsible-inner">
+                      <div class="site-menu-item nested"><a class="site-menu-button site-menu-link" href="./photo/draw/"><span class="site-menu-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span data-i18n="catalogPhotoDraw">draw</span></a></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="site-menu-item"><a class="site-menu-button site-menu-link" href="./modules/links/"><span class="site-menu-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span><span data-i18n="catalogLinks">links</span></a></div>
+
+                <div class="site-menu-item">
+                  <button class="site-menu-button catalog-toggle" type="button" data-toggle="cat-settings" aria-expanded="false" aria-controls="cat-settings">
+                    <span class="site-menu-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span><span data-i18n="catalogSettings">settings</span><span class="menu-chevron" aria-hidden="true"></span>
+                  </button>
+                  <div class="collapsible-panel" id="cat-settings">
+                    <div class="collapsible-inner">
+                      <form id="site-settings-form" class="site-settings-form">
+                        <p class="catalog-hint" data-i18n="settingsHint">Settings apply to the whole site.</p>
+                        <fieldset class="settings-group">
+                          <legend data-i18n="language">Language</legend>
+                          <select name="language" data-i18n-aria-label="language">
+                            <option value="en" selected data-i18n="languageEn">English</option>
+                            <option value="et" data-i18n="languageEt">Eesti</option>
+                            <option value="de" data-i18n="languageDe">Deutsch</option>
+                            <option value="myv" data-i18n="languageMyv">Эрзянь кель</option>
+                            <option value="ru" data-i18n="languageRu">Русский</option>
+                          </select>
+                        </fieldset>
+
+                        <div class="site-menu-item nested">
+                          <button class="site-menu-button catalog-toggle" type="button" data-toggle="cat-appearance" aria-expanded="false" aria-controls="cat-appearance">
+                            <span class="site-menu-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M13 3h8v8"/><path d="m21 3-7 7"/></svg></span><span data-i18n="appearance">Appearance</span><span class="menu-chevron" aria-hidden="true"></span>
+                          </button>
+                          <div class="collapsible-panel" id="cat-appearance">
+                            <div class="collapsible-inner">
+                              <fieldset class="settings-group">
+                                <legend data-i18n="menuViewMode">Menu button layout</legend>
+                                <div class="menu-view-toggle" role="group" data-i18n-aria-label="menuViewMode">
+                                  <button class="menu-view-btn" type="button" data-menu-view="list" aria-pressed="true" aria-label="Buttons as a list" title="List" data-i18n-aria-label="menuViewList" data-i18n-title="menuViewListShort">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h3v3H4zm0 5h3v3H4zm0 5h3v3H4zm6-10h10v3H10zm0 5h10v3H10zm0 5h10v3H10z"/></svg>
+                                  </button>
+                                  <button class="menu-view-btn" type="button" data-menu-view="cards" aria-pressed="false" aria-label="Buttons as cards" title="Cards" data-i18n-aria-label="menuViewCards" data-i18n-title="menuViewCardsShort">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>
+                                  </button>
+                                  <button class="menu-view-btn" type="button" data-menu-view="large" aria-pressed="false" aria-label="Large buttons" title="Large" data-i18n-aria-label="menuViewLarge" data-i18n-title="menuViewLargeShort">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v8H3zm0 10h8v8H3zm10 0h8v8h-8z"/></svg>
+                                  </button>
+                                  <button class="menu-view-btn" type="button" data-menu-view="icons" aria-pressed="false" aria-label="Icons only" title="Icons" data-i18n-aria-label="menuViewIcons" data-i18n-title="menuViewIconsShort">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></svg>
+                                  </button>
+                                </div>
+                              </fieldset>
+                              <fieldset class="settings-group">
+                                <legend data-i18n="theme">Theme</legend>
+                                <label><input type="radio" name="theme" value="dark" checked> <span data-i18n="themeDark">Dark</span></label>
+                                <label><input type="radio" name="theme" value="light"> <span data-i18n="themeLight">Light</span></label>
+                                <label><input type="radio" name="theme" value="system"> <span data-i18n="themeSystem">System</span></label>
+                              </fieldset>
+                              <fieldset class="settings-group">
+                                <legend data-i18n="palette">Palette</legend>
+                                <p class="catalog-hint" data-i18n="paletteHint">The palette changes colors on top of the light or dark theme.</p>
+                                <label><input type="radio" name="palette" value="default" checked> <span data-i18n="paletteDefault">Classic</span></label>
+                                <label><input type="radio" name="palette" value="sepia"> <span data-i18n="paletteSepia">Sepia</span></label>
+                                <label><input type="radio" name="palette" value="nord"> <span data-i18n="paletteNord">Nord</span></label>
+                                <label><input type="radio" name="palette" value="forest"> <span data-i18n="paletteForest">Forest</span></label>
+                                <label><input type="radio" name="palette" value="ocean"> <span data-i18n="paletteOcean">Ocean</span></label>
+                                <label><input type="radio" name="palette" value="rose"> <span data-i18n="paletteRose">Rose</span></label>
+                                <label><input type="radio" name="palette" value="custom"> <span data-i18n="paletteCustom">Custom color</span></label>
+                                <div class="color-palette-controls" data-custom-palette-controls hidden>
+                                  <p class="catalog-hint" data-i18n="paletteCustomHint">Pick a colour, type a HEX value or sample the screen with the eyedropper.</p>
+                                  <div class="color-picker" data-color-picker>
+                                    <div class="color-picker-stage" data-color-stage tabindex="0" role="group" data-i18n-aria-label="colorStageLabel" aria-label="Colour saturation and brightness">
+                                      <span class="color-stage-cursor" data-color-cursor aria-hidden="true"></span>
+                                    </div>
+                                    <input type="range" name="colorHue" min="0" max="359" value="210" class="color-hue-range" data-i18n-aria-label="colorHueLabel" aria-label="Hue">
+                                    <div class="color-picker-row">
+                                      <span class="color-swatch" data-color-swatch aria-hidden="true"></span>
+                                      <input type="text" name="colorHex" maxlength="7" spellcheck="false" autocomplete="off" class="color-hex" value="#7C6CFF" data-i18n-aria-label="colorHexLabel" aria-label="Colour in HEX format">
+                                      <button type="button" class="menu-action-btn color-eyedropper" data-eyedropper data-i18n-aria-label="colorEyedropper" aria-label="Pick a colour from the screen">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5 4 4M4 20l4.4-1.1L19 8.3a2 2 0 0 0 0-2.8l-.5-.5a2 2 0 0 0-2.8 0L5.1 15.6 4 20z"/><path d="m13 7 4 4"/></svg>
+                                      </button>
+                                    </div>
+                                    <p class="catalog-hint color-eyedropper-hint" data-eyedropper-hint data-i18n="eyedropperUnsupported" hidden>The eyedropper is unavailable here — try Chrome or Edge.</p>
+                                  </div>
+                                </div>
+                              </fieldset>
+                              <fieldset class="settings-group">
+                                <legend data-i18n="animations">Animations</legend>
+                                <label><input type="checkbox" name="disableAnimations"> <span data-i18n="disableAnimations">Disable all animations</span></label>
+                                <p class="catalog-hint" data-i18n="disableAnimationsHint">Removes interface transitions and animations.</p>
+                              </fieldset>
+                            </div>
+                          </div>
+                        </div>
+                        <fieldset class="settings-group">
+                          <legend data-i18n="search">Search</legend>
+                          <label><input type="checkbox" name="rememberQuery"> <span data-i18n="rememberQuery">Remember last query</span></label>
+                        </fieldset>
+                        <fieldset class="settings-group graph-engine-settings">
+                          <legend data-i18n="siteGraphEngines">Graph · engines</legend>
+                          <p class="catalog-hint" data-i18n="graphEngineHint">Uncheck an engine to hide it from the list and avoid loading its library. Broken engines are disabled automatically; check the box to try again.</p>
+                          <label><input type="checkbox" value="canvas" data-graph-engine="canvas" checked disabled> <span data-i18n="graphEngineCanvas">Canvas · physics (fallback)</span></label>
+                          <label><input type="checkbox" value="d3" data-graph-engine="d3" checked> <span data-i18n="graphEngineD3">D3 · force (default)</span></label>
+                          <label><input type="checkbox" value="cytoscape" data-graph-engine="cytoscape" checked> <span data-i18n="graphEngineCytoscape">Cytoscape</span></label>
+                          <label><input type="checkbox" value="orbit" data-graph-engine="orbit" checked> <span data-i18n="graphEngineOrbit">Orbits</span></label>
+                          <label><input type="checkbox" value="sigma" data-graph-engine="sigma" checked> <span data-i18n="graphEngineSigma">Sigma.js</span></label>
+                          <label><input type="checkbox" value="vis" data-graph-engine="vis" checked> <span data-i18n="graphEngineVis">vis.js · Network</span></label>
+                          <label><input type="checkbox" value="joint" data-graph-engine="joint" checked> <span data-i18n="graphEngineJoint">JointJS</span></label>
+                          <label><input type="checkbox" value="force-graph" data-graph-engine="force-graph" checked> <span data-i18n="graphEngineForceGraph">force-graph</span></label>
+                          <label><input type="checkbox" value="springy" data-graph-engine="springy" checked> <span data-i18n="graphEngineSpringy">Springy</span></label>
+                          <label><input type="checkbox" value="force3d" data-graph-engine="force3d" checked> <span data-i18n="graphEngineForce3D">3d-force-graph</span></label>
+                        </fieldset>
+                        <p class="settings-build">
+                          <span data-i18n="build">Build version</span>
+                          <span id="build-version" class="settings-build-value">—</span>
+                        </p>
+                        <div class="settings-pwa" data-pwa-install-block>
+                          <p class="catalog-hint" data-i18n="pwaInstallHint">Install the app for offline access and local music playback.</p>
+                          <div class="settings-actions">
+                            <button type="button" id="pwa-install-btn" class="menu-action-btn secondary" data-i18n="pwaInstall">Install app</button>
+                          </div>
+                          <p class="settings-saved" id="pwa-install-status" aria-live="polite"></p>
+                          <div class="settings-offline-block">
+                            <p class="catalog-hint" data-i18n="pwaOfflineHint">Download the entire library (music, notes, projects and all files) so everything works offline without the internet.</p>
+                            <p class="settings-saved" id="pwa-offline-status" aria-live="polite"></p>
+                            <div class="settings-offline-progress" id="pwa-offline-progress" hidden>
+                              <div class="settings-offline-progress-head">
+                                <span id="pwa-offline-phase"></span>
+                                <span id="pwa-offline-percent"></span>
+                              </div>
+                              <progress id="pwa-offline-bar" max="100" value="0"></progress>
+                              <p class="settings-offline-current" id="pwa-offline-current"></p>
+                              <p class="settings-offline-detail" id="pwa-offline-detail"></p>
+                              <ul class="settings-offline-files" id="pwa-offline-files"></ul>
+                            </div>
+                            <div class="settings-actions">
+                              <button type="button" id="pwa-offline-folder-btn" class="menu-action-btn secondary" data-i18n="pwaOfflineChooseFolder" hidden>Choose folder…</button>
+                              <button type="button" id="pwa-offline-permission-btn" class="menu-action-btn secondary" data-i18n="pwaOfflineGrantAccess" hidden>Allow access</button>
+                              <button type="button" id="pwa-offline-download-btn" class="menu-action-btn secondary" data-i18n="pwaOfflineDownload">Download full library</button>
+                              <button type="button" id="pwa-offline-cancel-btn" class="menu-action-btn secondary" data-i18n="pwaOfflineCancel" hidden>Cancel</button>
+                              <button type="button" id="pwa-offline-clear-btn" class="menu-action-btn secondary" data-i18n="pwaOfflineClear" hidden>Remove offline library</button>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="settings-actions">
+                          <button type="button" id="settings-reset" class="menu-action-btn secondary" data-i18n="reset">Reset</button>
+                          <button type="submit" class="menu-action-btn" data-i18n="save">Save</button>
+                        </div>
+                        <p class="settings-saved" id="settings-saved" aria-live="polite"></p>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </section>
+
+          </nav>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="./scripts/transition.js" type="module"></script>
+  <script src="./scripts/menu.js" type="module"></script>
+  <script src="./modules/music/scripts/player.js" type="module"></script>
+</body>
+</html>

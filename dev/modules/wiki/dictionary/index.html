@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-i18n="pageTitleDictionary">zqwy — dictionary</title>
+  <meta name="description" data-i18n-content="metaDescDictionary" content="Every unique word from the notes: frequency, source notes and a graph of word connections">
+  <link rel="icon" href="../../../src/icons/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="../../../styles/menu/menu.css">
+  <link rel="stylesheet" href="../../../styles/menu/menu_logo.css">
+  <link rel="stylesheet" href="../../../styles/base.css">
+  <link rel="stylesheet" href="../../../styles/home.css">
+  <link rel="stylesheet" href="../styles/notes.css">
+  <link rel="stylesheet" href="../styles/wiki-dictionary.css">
+  <link rel="stylesheet" href="../../music/styles/player.css">
+  <script>
+    /* Cold load: start the JSON request before the module graph is parsed. */
+    (function () {
+      var controller = new AbortController();
+      var timer = window.setTimeout(function () { controller.abort(); }, 15000);
+      window.__zqwyDictionaryDataPromise = fetch("../../../data/wiki-dictionary.json", {
+        cache: "no-cache", signal: controller.signal,
+      }).then(function (response) { window.clearTimeout(timer); return response; },
+        function (error) { window.clearTimeout(timer); throw error; });
+      window.__zqwyDictionaryDataPromise.catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("zqwy.site.settings.v1");
+        var s = raw ? JSON.parse(raw) : null;
+        var theme = s && s.theme ? s.theme : "dark";
+        if (theme === "system") {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
+        var palettes = ["default", "sepia", "nord", "forest", "ocean", "rose", "custom"];
+        var palette = s && palettes.indexOf(s.palette) >= 0 ? s.palette : "default";
+        document.documentElement.dataset.palette = palette;
+        if (palette === "custom") {
+          var cv = s && s.customColorVars && s.customColorVars[theme];
+          if (cv) {
+            var cr = document.documentElement.style;
+            for (var ck in cv) {
+              if (Object.prototype.hasOwnProperty.call(cv, ck)) cr.setProperty(ck, cv[ck]);
+            }
+          }
+        }
+        var language = s && s.language ? s.language : "en";
+        document.documentElement.lang = ["en", "et", "de", "myv", "ru"].indexOf(language) >= 0 ? language : "en";
+        if (s && s.disableAnimations) document.documentElement.dataset.motion = "off";
+      } catch (e) { document.documentElement.dataset.theme = "dark"; document.documentElement.dataset.palette = "default"; }
+    })();
+  </script>
+</head>
+<body>
+  <main class="page">
+    <div class="page-content dictionary-page" data-dictionary-page>
+      <div class="container menu-button-container" id="menuButtonContainer">
+        <div class="menu-trigger-row">
+          <a class="menu-open-button" id="menuOpenButton" href="../../../" data-back aria-label="Back" data-i18n-aria-label="back">
+            <img class="menu-open-image" src="../../../src/icons/favicon.ico" alt="" aria-hidden="true">
+          </a>
+          <form class="site-search" id="siteSearch" role="search" aria-label="Search" data-i18n-aria-label="siteSearch">
+            <label class="visually-hidden" for="siteSearchInput" data-i18n="siteSearchLabel">Site-wide search</label>
+            <input class="menu-search-input" id="siteSearchInput" name="search" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-keyshortcuts="Control+F Meta+F" title="Site-wide search (Ctrl+F)" data-i18n-placeholder="searchPlaceholder" data-i18n-title="searchTitle">
+          </form>
+        </div>
+      </div>
+
+      <header class="home-head dictionary-head">
+        <h1 class="home-title" data-i18n="pageTitleDictionary">zqwy — dictionary</h1>
+        <p class="home-heading" data-i18n="dictionaryHeading">Every unique word from the notes. Pick a word to see where it was used.</p>
+        <p class="home-heading blog-hint dim" data-i18n="dictionaryHint">Search by word or by note title. Words are connected to notes in the graph.</p>
+        <div class="dictionary-links">
+          <a class="notes-back" href="../zqwy/"><span aria-hidden="true">←</span> <span data-i18n="notesBack">Back to notes</span></a>
+        </div>
+      </header>
+
+      <section class="dictionary-layout">
+        <div class="dictionary-panel dictionary-list-panel">
+          <div class="dictionary-tools">
+            <label class="dictionary-field">
+              <span data-i18n="dictionarySearch">Search the dictionary</span>
+              <input id="dictionarySearch" type="search" placeholder="word or note" autocomplete="off" enterkeyhint="search" data-i18n-placeholder="dictionarySearchPlaceholder">
+            </label>
+            <label class="dictionary-field dictionary-sort-field">
+              <span data-i18n="dictionarySort">Sort</span>
+              <select id="dictionarySort">
+                <option value="count" data-i18n="dictionarySortCount">by frequency</option>
+                <option value="alpha" data-i18n="dictionarySortAlpha">alphabetically</option>
+              </select>
+            </label>
+            <label class="dictionary-field dictionary-stop-field">
+              <span class="dictionary-check-row">
+                <input id="dictionaryNoStopWords" type="checkbox">
+                <span data-i18n="dictionaryNoStopWords">No stop words</span>
+              </span>
+            </label>
+          </div>
+          <p class="dictionary-status" id="dictionaryStatus" aria-live="polite" data-i18n="dictionaryLoading">Loading dictionary…</p>
+          <div class="dictionary-word-list" id="dictionaryList"></div>
+          <button type="button" class="dictionary-more" id="dictionaryMore" hidden data-i18n="dictionaryMore">Show more</button>
+          <p class="dictionary-error" id="dictionaryError" hidden>
+            <span data-i18n="dictionaryError">Dictionary unavailable. Run npm run notes.</span>
+            <button type="button" id="dictionaryRetry" data-i18n="graphRetry">Retry</button>
+          </p>
+        </div>
+        <aside class="dictionary-panel dictionary-detail-panel" id="dictionaryDetails" aria-label="Слово" hidden>
+          <button type="button" class="dictionary-detail-close" id="dictionaryDetailClose" aria-label="Close" data-i18n-aria-label="graphClose">×</button>
+          <div id="dictionaryDetailBody"></div>
+        </aside>
+      </section>
+      <noscript><p class="dictionary-status">Для словаря нужен JavaScript. / JavaScript is required. / Für das Wörterbuch wird JavaScript benötigt.</p></noscript>
+    </div>
+  </main>
+  <script src="../../../scripts/transition.js" type="module"></script>
+  <script src="../../../scripts/menu.js" type="module"></script>
+  <script src="../../music/scripts/player.js" type="module"></script>
+  <script src="../scripts/wiki-dictionary.js" type="module"></script>
+</body>
+</html>

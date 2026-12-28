@@ -1,0 +1,11 @@
+.git
+.gitignore
+node_modules
+dist
+.cache
+artifacts
+scripts/devtools
+*.log
+.env
+.env.*
+!.env.example

@@ -1,0 +1,361 @@
+/* --- links page (reuses the variables and themes from base.css) --- */
+.links-page {
+  padding-bottom: 56px;
+}
+.links-root { display: contents; }
+
+
+/* the logo + search row is the shared base element (base.css); the page
+   heading simply follows it */
+.links-head {
+  margin-top: 8px;
+  /* Keep the subtitle clear of the navigation pills below it. */
+  margin-bottom: 10px;
+}
+.links-head .home-title { font-size: clamp(1.7rem, 3vw, 2.3rem); }
+.links-head .home-heading { margin-top: 2px; }
+
+.links-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 30px;
+}
+.links-nav a {
+  padding: 7px 13px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  outline: none;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+.links-nav a:hover {
+  color: var(--text);
+  border-color: var(--focus-border);
+  background: var(--bg-elevated);
+}
+.links-nav a:focus-visible {
+  color: var(--text);
+  border-color: var(--focus-border);
+  background: var(--bg-elevated);
+}
+
+.links-section { margin-top: 28px; }
+.links-section-title {
+  margin: 0 0 12px;
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(14rem, 16vw, 22rem)), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: clamp(50px, 3.4vw, 68px);
+  padding: clamp(9px, 0.8vw, 14px) clamp(12px, 1.1vw, 18px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.link-card:hover,
+.link-card:focus-visible {
+  background: var(--bg-elevated-2);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+.link-card:hover {
+  border-color: var(--focus-border);
+}
+.link-card:focus-visible {
+  border-color: var(--focus-border);
+}
+:root[data-theme="light"] .link-card:hover,
+:root[data-theme="light"] .link-card:focus-visible {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+}
+
+.link-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6em;
+  font-size: var(--fs-lg);
+  line-height: 1;
+  text-align: center;
+}
+.link-icon svg {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: currentColor;
+}
+.link-name {
+  min-width: 0;
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .links-grid { grid-template-columns: 1fr; }
+}
+
+/* --- entrance of the links page ---
+   The links page runs its own cascade instead of the generic page fade from
+   base.css: the heading settles first, the section pills pop in, then every
+   .link-card rises and scales into place while its icon unwraps. Delays are
+   derived from each section's start and the card's position in the grid, so
+   all cards get a sequential wave without a fragile per-card delay table. */
+@keyframes links-head-in {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes links-editor-in {
+  from { opacity: 0; transform: translateY(-8px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes links-nav-in {
+  from { opacity: 0; transform: translateY(-8px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes links-title-in {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes links-card-in {
+  0% { opacity: 0; transform: translateY(18px) scale(0.94); }
+  55% { opacity: 1; }
+  78% { transform: translateY(-2px) scale(1.008); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes links-icon-in {
+  0% { opacity: 0; transform: scale(0.35) rotate(-24deg); }
+  65% { opacity: 1; transform: scale(1.12) rotate(4deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Replace the page-wide fade with the card cascade, so the two motions do
+     not multiply into a dim, mushy entrance during SPA navigation. Never
+     suppress the fade while leaving: that would kill the closing animation. */
+  html.zqwy-motion:not(.page-leaving) .page-content.links-page.page-entering > :not(#menuButtonContainer) {
+    animation: none;
+  }
+
+  /* Re-enable the heading after the suppression above; the extra :not()
+     matches the specificity of the page-entering rule. */
+  html.zqwy-motion .page-content.links-page.page-entering > .links-head:not(#menuButtonContainer),
+  .links-head {
+    animation: links-head-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  /* Dev-only editor panel (injected by dev-server) should enter like the rest
+     of the page instead of popping in. Mounted by JS after pagechange, so
+     animate on insertion too (not only .page-entering). The :page-entering
+     selector matches the specificity of the suppression above so the panel's
+     entrance is not cancelled while the page is entering. */
+  html.zqwy-motion .page-content.links-page.page-entering > .links-editor:not(#menuButtonContainer),
+  .page-content.links-page .links-editor {
+    animation: links-editor-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+  }
+  .links-nav a {
+    animation: links-nav-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .links-nav a:nth-child(1) { animation-delay: 40ms; }
+  .links-nav a:nth-child(2) { animation-delay: 85ms; }
+  .links-nav a:nth-child(3) { animation-delay: 130ms; }
+  .links-nav a:nth-child(4) { animation-delay: 175ms; }
+  .links-nav a:nth-child(5) { animation-delay: 220ms; }
+  .links-nav a:nth-child(6) { animation-delay: 265ms; }
+
+  .links-section-title {
+    animation: links-title-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .links-section:nth-of-type(1) .links-section-title { animation-delay: 140ms; }
+  .links-section:nth-of-type(2) .links-section-title { animation-delay: 260ms; }
+  .links-section:nth-of-type(3) .links-section-title { animation-delay: 380ms; }
+  .links-section:nth-of-type(4) .links-section-title { animation-delay: 500ms; }
+  .links-section:nth-of-type(5) .links-section-title { animation-delay: 620ms; }
+  .links-section:nth-of-type(6) .links-section-title { animation-delay: 740ms; }
+  .links-section:nth-of-type(7) .links-section-title { animation-delay: 860ms; }
+  .links-section:nth-of-type(8) .links-section-title { animation-delay: 980ms; }
+
+  /* Card index within its grid (up to 24 cards per section). */
+  .links-grid li { --links-i: 1; }
+  .links-grid li:nth-child(2) { --links-i: 2; }
+  .links-grid li:nth-child(3) { --links-i: 3; }
+  .links-grid li:nth-child(4) { --links-i: 4; }
+  .links-grid li:nth-child(5) { --links-i: 5; }
+  .links-grid li:nth-child(6) { --links-i: 6; }
+  .links-grid li:nth-child(7) { --links-i: 7; }
+  .links-grid li:nth-child(8) { --links-i: 8; }
+  .links-grid li:nth-child(9) { --links-i: 9; }
+  .links-grid li:nth-child(10) { --links-i: 10; }
+  .links-grid li:nth-child(11) { --links-i: 11; }
+  .links-grid li:nth-child(12) { --links-i: 12; }
+  .links-grid li:nth-child(13) { --links-i: 13; }
+  .links-grid li:nth-child(14) { --links-i: 14; }
+  .links-grid li:nth-child(15) { --links-i: 15; }
+  .links-grid li:nth-child(16) { --links-i: 16; }
+  .links-grid li:nth-child(17) { --links-i: 17; }
+  .links-grid li:nth-child(18) { --links-i: 18; }
+  .links-grid li:nth-child(19) { --links-i: 19; }
+  .links-grid li:nth-child(20) { --links-i: 20; }
+  .links-grid li:nth-child(21) { --links-i: 21; }
+  .links-grid li:nth-child(22) { --links-i: 22; }
+  .links-grid li:nth-child(23) { --links-i: 23; }
+  .links-grid li:nth-child(24) { --links-i: 24; }
+
+  /* Every .link-card animates on its own; each icon follows its card by 70 ms.
+     Section starts are spaced to let the previous section's cards finish. */
+  .link-card {
+    --links-delay: calc(var(--links-start, 180ms) + (var(--links-i, 1) - 1) * 20ms);
+    animation: links-card-in 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--links-delay) backwards;
+  }
+  .link-card .link-icon {
+    animation: links-icon-in 0.44s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--links-delay) + 70ms) backwards;
+  }
+
+  .links-section { --links-start: 180ms; }
+  .links-section:nth-of-type(1) { --links-start: 180ms; }
+  .links-section:nth-of-type(2) { --links-start: 320ms; }
+  .links-section:nth-of-type(3) { --links-start: 460ms; }
+  .links-section:nth-of-type(4) { --links-start: 600ms; }
+  .links-section:nth-of-type(5) { --links-start: 740ms; }
+  .links-section:nth-of-type(6) { --links-start: 880ms; }
+  .links-section:nth-of-type(7) { --links-start: 1020ms; }
+  .links-section:nth-of-type(8) { --links-start: 1160ms; }
+  .links-section:nth-of-type(n+9) { --links-start: 1300ms; }
+}
+
+/* --- leaving the links page (back to the main menu) ---
+   The entrance cascade uses long staggered delays (over 1s). Replaying or
+   pausing it during leave looked broken, and fading only the direct children
+   missed the cards because #linksRoot is display:contents. Animate links out
+   with a compact reverse stagger so they disappear the same way they appeared. */
+@keyframes links-card-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(10px) scale(0.96); }
+}
+@keyframes links-icon-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: scale(0.5) rotate(-16deg); }
+}
+@keyframes links-nav-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(-6px) scale(0.96); }
+}
+@keyframes links-title-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateX(-8px); }
+}
+@keyframes links-head-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(-8px); }
+}
+
+/* Suppress the generic whole-block page-leave on direct children so the
+   staggered card exit below is visible (base rule uses :not(#id) specificity). */
+html.zqwy-motion.page-leaving .page-content.links-page > #linksRoot,
+html.zqwy-motion.page-leaving .page-content.links-page > #linksNav.links-nav,
+html.zqwy-motion.page-leaving .page-content.links-page > .links-head,
+html.zqwy-motion.page-leaving .page-content.links-page > .links-editor {
+  animation: none !important;
+}
+
+html.zqwy-motion.page-leaving .page-content.links-page > .links-head {
+  animation: links-head-out 0.26s cubic-bezier(0.4, 0, 1, 1) both !important;
+}
+html.zqwy-motion.page-leaving .page-content.links-page > .links-editor {
+  animation: links-head-out 0.22s cubic-bezier(0.4, 0, 1, 1) both !important;
+}
+html.zqwy-motion.page-leaving .page-content.links-page #linksNav.links-nav a {
+  animation: links-nav-out 0.22s cubic-bezier(0.4, 0, 1, 1) both !important;
+  animation-delay: calc((var(--links-nav-i, 1) - 1) * 14ms);
+}
+html.zqwy-motion.page-leaving .page-content.links-page #linksNav.links-nav a:nth-child(1) { --links-nav-i: 1; }
+html.zqwy-motion.page-leaving .page-content.links-page #linksNav.links-nav a:nth-child(2) { --links-nav-i: 2; }
+html.zqwy-motion.page-leaving .page-content.links-page #linksNav.links-nav a:nth-child(3) { --links-nav-i: 3; }
+html.zqwy-motion.page-leaving .page-content.links-page #linksNav.links-nav a:nth-child(4) { --links-nav-i: 4; }
+html.zqwy-motion.page-leaving .page-content.links-page #linksNav.links-nav a:nth-child(5) { --links-nav-i: 5; }
+html.zqwy-motion.page-leaving .page-content.links-page #linksNav.links-nav a:nth-child(6) { --links-nav-i: 6; }
+
+html.zqwy-motion.page-leaving .page-content.links-page .links-section-title {
+  animation: links-title-out 0.2s cubic-bezier(0.4, 0, 1, 1) both !important;
+  animation-delay: var(--links-leave-start, 10ms);
+}
+html.zqwy-motion.page-leaving .page-content.links-page .link-card {
+  animation: links-card-out 0.22s cubic-bezier(0.4, 0, 1, 1) both !important;
+  animation-delay: calc(var(--links-leave-start, 10ms) + (var(--links-i, 1) - 1) * 6ms);
+}
+html.zqwy-motion.page-leaving .page-content.links-page .link-card .link-icon {
+  animation: links-icon-out 0.18s cubic-bezier(0.4, 0, 1, 1) both !important;
+  animation-delay: calc(var(--links-leave-start, 10ms) + (var(--links-i, 1) - 1) * 6ms);
+}
+
+html.zqwy-motion.page-leaving .page-content.links-page .links-section { --links-leave-start: 10ms; }
+html.zqwy-motion.page-leaving .page-content.links-page .links-section:nth-of-type(1) { --links-leave-start: 10ms; }
+html.zqwy-motion.page-leaving .page-content.links-page .links-section:nth-of-type(2) { --links-leave-start: 35ms; }
+html.zqwy-motion.page-leaving .page-content.links-page .links-section:nth-of-type(3) { --links-leave-start: 60ms; }
+html.zqwy-motion.page-leaving .page-content.links-page .links-section:nth-of-type(4) { --links-leave-start: 85ms; }
+html.zqwy-motion.page-leaving .page-content.links-page .links-section:nth-of-type(5) { --links-leave-start: 110ms; }
+html.zqwy-motion.page-leaving .page-content.links-page .links-section:nth-of-type(6) { --links-leave-start: 135ms; }
+html.zqwy-motion.page-leaving .page-content.links-page .links-section:nth-of-type(7) { --links-leave-start: 160ms; }
+html.zqwy-motion.page-leaving .page-content.links-page .links-section:nth-of-type(8) { --links-leave-start: 185ms; }
+html.zqwy-motion.page-leaving .page-content.links-page .links-section:nth-of-type(n+9) { --links-leave-start: 210ms; }
+
+/* --- return to menu (logo -> catalog) ---
+   When leaving via the logo, menu.js adds body.menu-returning while
+   transition.js opens the home catalog. Keep the same exit motion; the
+   menu-returning page fade is handled globally in base.css. */
+
+
+/* Per-link highlight (set by data/editor) */
+.link-card.has-highlight {
+  border-color: color-mix(in srgb, var(--link-highlight) 58%, var(--border));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--link-highlight) 28%, transparent),
+    0 10px 24px color-mix(in srgb, var(--link-highlight) 14%, transparent);
+}
+.link-card.has-highlight .link-icon {
+  color: var(--link-highlight);
+  border-color: color-mix(in srgb, var(--link-highlight) 42%, var(--border));
+  background: color-mix(in srgb, var(--link-highlight) 10%, var(--bg-elevated));
+}
+.link-card.has-highlight:hover {
+  border-color: color-mix(in srgb, var(--link-highlight) 72%, var(--accent));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--link-highlight) 34%, transparent),
+    0 14px 30px color-mix(in srgb, var(--link-highlight) 18%, transparent);
+}
+.link-icon-image {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+}

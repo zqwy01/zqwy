@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>zqwy — draw</title>
+  <meta name="description" content="zqwy draw — a simple editor and canvas for drawing">
+  <link rel="icon" href="../../src/icons/favicon.ico" type="image/x-icon">
+  <link rel="shortcut icon" href="../../src/icons/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="../../styles/menu/menu.css">
+  <link rel="stylesheet" href="../../styles/menu/menu_logo.css">
+  <link rel="stylesheet" href="../../styles/base.css">
+  <link rel="stylesheet" href="../../styles/home.css">
+  <link rel="stylesheet" href="./styles/draw.css">
+  <link rel="stylesheet" href="../../modules/music/styles/player.css">
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("zqwy.site.settings.v1");
+        var s = raw ? JSON.parse(raw) : null;
+        var theme = s && s.theme ? s.theme : "dark";
+        if (theme === "system") {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
+        var palettes = ["default", "sepia", "nord", "forest", "ocean", "rose", "custom"];
+        var palette = s && palettes.indexOf(s.palette) >= 0 ? s.palette : "default";
+        document.documentElement.dataset.palette = palette;
+        if (palette === "custom") {
+          var cv = s && s.customColorVars && s.customColorVars[theme];
+          if (cv) {
+            var cr = document.documentElement.style;
+            for (var ck in cv) {
+              if (Object.prototype.hasOwnProperty.call(cv, ck)) cr.setProperty(ck, cv[ck]);
+            }
+          }
+        }
+        var language = s && s.language ? s.language : "en";
+        document.documentElement.lang = ["en", "et", "de", "myv", "ru"].indexOf(language) >= 0 ? language : "en";
+        if (s && s.disableAnimations) document.documentElement.dataset.motion = "off";
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
+        document.documentElement.dataset.palette = "default";
+      }
+    })();
+  </script>
+</head>
+<body>
+  <main class="page">
+    <div class="page-content draw-page">
+      <div class="container menu-button-container" id="menuButtonContainer">
+        <div class="menu-trigger-row">
+          <a class="menu-open-button" id="menuOpenButton" href="../../" aria-label="Back" data-i18n-aria-label="back" data-back>
+            <img class="menu-open-image" src="../../src/icons/favicon.ico" alt="" aria-hidden="true">
+          </a>
+          <form class="site-search" id="siteSearch" role="search" aria-label="Search" data-i18n-aria-label="siteSearch">
+            <label class="visually-hidden" for="siteSearchInput" data-i18n="siteSearchLabel">Site-wide search</label>
+            <input class="menu-search-input" id="siteSearchInput" name="search" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-keyshortcuts="Control+F Meta+F" title="Site-wide search (Ctrl+F)" data-i18n-placeholder="searchPlaceholder" data-i18n-title="searchTitle">
+          </form>
+        </div>
+      </div>
+
+      <header class="home-head draw-head">
+        <h1 class="home-title">zqwy — draw</h1>
+        <p class="home-heading">A simple canvas for drawing right in the browser. The drawing is saved in this browser.</p>
+      </header>
+
+      <section class="draw-app" aria-label="Drawing editor">
+        <div class="draw-toolbar" aria-label="Drawing tools">
+          <div class="draw-tool-group" role="group" aria-label="Mode">
+            <button type="button" class="draw-tool draw-mode is-active" data-mode="raster" aria-pressed="true" title="Raster drawing">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 14c1.5-2 2.5-2 4 0s2.5 2 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span>Raster</span>
+            </button>
+            <button type="button" class="draw-tool draw-mode" data-mode="pixel" aria-pressed="false" title="Pixel drawing">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z" fill="currentColor"/></svg>
+              <span>Pixel</span>
+            </button>
+          </div>
+
+          <div class="draw-tool-group" role="group" aria-label="Tool">
+            <button type="button" class="draw-tool is-active" data-tool="brush" aria-pressed="true" title="Brush (B)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4 20 10 8 22 2 22 2 16Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m12 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              <span>Brush</span>
+            </button>
+            <button type="button" class="draw-tool" data-tool="eraser" aria-pressed="false" title="Eraser (E)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 2.7 16.7a1 1 0 0 1 0-1.4L12 6l6 6-7.5 7.5a1 1 0 0 1-.7.3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 6 6 12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              <span>Eraser</span>
+            </button>
+            <button type="button" class="draw-tool" data-tool="line" aria-pressed="false" title="Line (L)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="5" cy="19" r="1.5" fill="currentColor"/><circle cx="19" cy="5" r="1.5" fill="currentColor"/></svg>
+              <span>Line</span>
+            </button>
+            <button type="button" class="draw-tool" data-tool="rect" aria-pressed="false" title="Rectangle (R)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              <span>Rect.</span>
+            </button>
+            <button type="button" class="draw-tool" data-tool="fill" aria-pressed="false" title="Fill (G)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 6-6 6 6-6 6z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19 14c0 1.7-1.3 3-3 3s-3-1.3-3-3c0-2 3-5 3-5s3 3 3 5Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              <span>Fill</span>
+            </button>
+            <button type="button" class="draw-tool" data-tool="picker" aria-pressed="false" title="Picker (I)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 14 8.5-8.5a1.4 1.4 0 0 0-2-2L8 12l-3 3 1 1 3-3z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m7 13 4 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              <span>Picker</span>
+            </button>
+          </div>
+
+          <label class="draw-control">
+            <span class="draw-control-label">Color</span>
+            <input id="drawColor" type="color" value="#7c6cff">
+          </label>
+
+          <div class="draw-colors" aria-label="Quick colors">
+            <button type="button" class="draw-swatch" data-color="#111111" style="--sw:#111111" aria-label="Black"></button>
+            <button type="button" class="draw-swatch" data-color="#ffffff" style="--sw:#ffffff" aria-label="White"></button>
+            <button type="button" class="draw-swatch" data-color="#7c6cff" style="--sw:#7c6cff" aria-label="Violet"></button>
+            <button type="button" class="draw-swatch" data-color="#ff6b6b" style="--sw:#ff6b6b" aria-label="Red"></button>
+            <button type="button" class="draw-swatch" data-color="#4ecb71" style="--sw:#4ecb71" aria-label="Green"></button>
+            <button type="button" class="draw-swatch" data-color="#4dabf7" style="--sw:#4dabf7" aria-label="Blue"></button>
+            <button type="button" class="draw-swatch" data-color="#ffd43b" style="--sw:#ffd43b" aria-label="Yellow"></button>
+          </div>
+
+          <label class="draw-control draw-size" id="drawSizeWrap">
+            <span class="draw-control-label">Size</span>
+            <input id="drawSize" type="range" min="1" max="60" value="6">
+            <output id="drawSizeValue" for="drawSize">6</output>
+          </label>
+
+          <label class="draw-control" id="drawPixelSizeWrap" hidden>
+            <span class="draw-control-label">Presets</span>
+            <select id="drawGridSize" class="draw-select">
+              <option value="custom">Custom…</option>
+              <option value="16x16">16 × 16</option>
+              <option value="32x32" selected>32 × 32</option>
+              <option value="48x48">48 × 48</option>
+              <option value="64x64">64 × 64</option>
+              <option value="32x18">32 × 18</option>
+              <option value="64x36">64 × 36</option>
+              <option value="96x54">96 × 54</option>
+              <option value="128x72">128 × 72</option>
+            </select>
+          </label>
+          <label class="draw-control" id="drawGridCustomWrap">
+            <span class="draw-control-label">Grid W×H</span>
+            <input id="drawGridW" class="draw-number" type="number" min="2" max="256" value="32" inputmode="numeric" aria-label="Grid width">
+            <span class="draw-control-label">×</span>
+            <input id="drawGridH" class="draw-number" type="number" min="2" max="256" value="32" inputmode="numeric" aria-label="Grid height">
+            <button type="button" class="draw-action draw-zoom-btn" id="drawGridApply" title="Apply grid size">OK</button>
+          </label>
+
+          <label class="draw-control" id="drawGridModeWrap" hidden>
+            <span class="draw-control-label">Lines</span>
+            <select id="drawGridMode" class="draw-select">
+              <option value="off">No grid</option>
+              <option value="transparent">Transparent</option>
+              <option value="thin" selected>Thin</option>
+              <option value="thick">Thick</option>
+              <option value="xthick">Extra thick</option>
+            </select>
+          </label>
+
+          <div class="draw-control draw-symmetry" id="drawSymmetryWrap" hidden role="group" aria-label="Symmetry" title="Зеркальное рисование в пиксельном режиме">
+            <span class="draw-control-label">Symmetry</span>
+            <button type="button" class="draw-action draw-sym-btn" data-symmetry="vertical" aria-pressed="false" title="Симметрия по вертикали (лево ↔ право)">V ↔</button>
+            <button type="button" class="draw-action draw-sym-btn" data-symmetry="horizontal" aria-pressed="false" title="Симметрия по горизонтали (верх ↔ низ)">H ↕</button>
+          </div>
+
+          <label class="draw-control draw-zoom">
+            <span class="draw-control-label">Zoom</span>
+            <button type="button" class="draw-action draw-zoom-btn" id="drawZoomOut" title="Zoom out">−</button>
+            <output id="drawZoomValue" class="draw-zoom-value">100%</output>
+            <button type="button" class="draw-action draw-zoom-btn" id="drawZoomIn" title="Zoom in">+</button>
+            <button type="button" class="draw-action draw-zoom-btn" id="drawZoomReset" title="Reset zoom">1:1</button>
+          </label>
+
+          <label class="draw-control draw-toggle" id="drawSmoothWrap" title="Сглаживание в растровом режиме: мягкие концы линий и интерполяция изображений">
+            <span class="draw-control-label">Сглаживание</span>
+            <input id="drawSmooth" type="checkbox" checked>
+          </label>
+
+          <div class="draw-actions">
+            <button type="button" class="draw-action" id="drawImport" title="Open .ase/.aseprite or image">Open</button>
+            <input type="file" id="drawImportFile" accept=".ase,.aseprite,image/*" hidden>
+            <button type="button" class="draw-action" id="drawUndo" title="Undo (Ctrl+Z)">Undo</button>
+            <button type="button" class="draw-action" id="drawClear" title="Clear canvas">Clear</button>
+            <label class="draw-control draw-export-format">
+              <span class="draw-control-label">Format</span>
+              <select id="drawExportFormat" class="draw-select">
+                <option value="png" selected>PNG</option>
+                <option value="webp">WebP</option>
+                <option value="ase">ASE (Aseprite)</option>
+              </select>
+            </label>
+            <button type="button" class="draw-action draw-action-primary" id="drawSave" title="Download">Download</button>
+          </div>
+        </div>
+
+        <div class="draw-viewport" id="drawViewport">
+          <div class="draw-canvas-wrap" id="drawCanvasWrap">
+            <canvas id="drawCanvas" class="draw-canvas" width="1280" height="720" aria-label="Drawing canvas"></canvas>
+          </div>
+          <canvas id="drawGridOverlay" class="draw-grid-overlay" aria-hidden="true"></canvas>
+        </div>
+        <p class="draw-hint" id="drawHint">Tip: draw with a mouse or finger. Right/middle button — pan the canvas, wheel — zoom. Ctrl+Z — undo.</p>
+      </section>
+    </div>
+  </main>
+
+  <script src="../../scripts/transition.js" type="module"></script>
+  <script src="../../scripts/menu.js" type="module"></script>
+  <script src="./scripts/draw.js" type="module"></script>
+  <script src="../../modules/music/scripts/player.js" type="module"></script>
+</body>
+</html>

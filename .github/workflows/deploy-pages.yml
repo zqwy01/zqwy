@@ -1,0 +1,89 @@
+name: Deploy zqwy to GitHub Pages
+
+# Локально редактирование включается только Node-сервером `npm run serve:dev`.
+# GitHub Pages получает готовый dist/ после обычной сборки: в нём нет ни
+# scripts/devtools/notes-editor, ни тегов редактора, ни dev API.
+
+on:
+  push:
+    branches: [main, master, work]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test data layer
+        run: npm test
+
+      - name: Verify vendor manifest
+        run: npm run verify:vendor
+
+      - name: Verify README and package scripts
+        run: npm run verify:docs
+
+      # Счётчик в checkout не меняется между запусками workflow, поэтому без
+      # внешнего номера каждая публикация показывала бы одно и то же число.
+      # Добавляем к нему номер запуска (и номер повторной попытки).
+      - name: Assign build number
+        run: |
+          base="$(node -p "Number(require('./dev/data/build-info.json').build) || 0")"
+          attempt="${GITHUB_RUN_ATTEMPT:-1}"
+          echo "BUILD_NUMBER=$((base + GITHUB_RUN_NUMBER + attempt - 1))" >> "$GITHUB_ENV"
+
+      - name: Build static site
+        run: npm run build
+
+      # Дублирует fail-closed проверку из build_dist.sh: редактор не должен
+      # оказаться в артефакте Pages даже при случайном изменении сборки.
+      - name: Verify dist has no dev editor
+        run: |
+          if grep -R -I -q \
+            -e 'data-zqwy-dev-editor' \
+            -e '/__dev/notes-editor' \
+            -e 'notes-editor\.js' \
+            -e 'notes-editor\.css' \
+            dist; then
+            echo 'Dev editor leaked into dist' >&2
+            exit 1
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload dist artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

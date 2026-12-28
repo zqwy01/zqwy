@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "description": "Vendored third-party browser libraries used by dev/modules music/wiki players and graph engines. Files are loaded lazily from dev/scripts/vendor (copied to dist/scripts/vendor by build). No runtime CDN.",
+  "vendorDir": "dev/scripts/vendor",
+  "libs": [
+    {
+      "package": "3d-force-graph",
+      "version": "1.73.0",
+      "license": "MIT",
+      "source": "https://github.com/vasturiano/3d-force-graph",
+      "usage": "wiki graph engine (force3d)",
+      "file": "3d-force-graph.min.js",
+      "bytes": 668880,
+      "sha256": "5f5344882ec803b1ba6f769b96527ebc843cc13a62300d92e44d1b7ff5f33260"
+    },
+    {
+      "package": "backbone",
+      "version": "1.6.0",
+      "license": "MIT",
+      "source": "https://backbonejs.org/",
+      "usage": "JointJS dependency (wiki graph)",
+      "file": "backbone-min.js",
+      "bytes": 25673,
+      "sha256": "e13ceba154c3897f282d3106d6b015b1c5f699ad69b4517fd1cd490fd08190eb"
+    },
+    {
+      "package": "cytoscape",
+      "version": "3.30.4",
+      "license": "MIT",
+      "source": "https://js.cytoscape.org/",
+      "usage": "wiki graph engine (cytoscape)",
+      "file": "cytoscape.min.js",
+      "bytes": 373734,
+      "sha256": "1bb5340e549511e111b31e5684872c949ad33d40ea5dba0ad8e7d90c62c7b3b9"
+    },
+    {
+      "package": "d3-dispatch",
+      "version": "3.0.1",
+      "license": "ISC",
+      "source": "https://github.com/d3/d3-dispatch",
+      "usage": "d3-force dependency (wiki graph)",
+      "file": "d3-dispatch.min.js",
+      "bytes": 1901,
+      "sha256": "94b3bbdb6b98dc1325a15762b051013e8253999b0e0436b27d1da17b952ba0af"
+    },
+    {
+      "package": "d3-force",
+      "version": "3.0.0",
+      "license": "ISC",
+      "source": "https://github.com/d3/d3-force",
+      "usage": "wiki graph engine (d3)",
+      "file": "d3-force.min.js",
+      "bytes": 8300,
+      "sha256": "1e07b473241328795d5ea9ad479a7bbabd765012fa2ef95633c83b69868dff6b"
+    },
+    {
+      "package": "d3-quadtree",
+      "version": "3.0.1",
+      "license": "ISC",
+      "source": "https://github.com/d3/d3-quadtree",
+      "usage": "d3-force dependency (wiki graph)",
+      "file": "d3-quadtree.min.js",
+      "bytes": 5279,
+      "sha256": "57e2ad12824ed82893ba447523f2a2fb9beeb9222aafb2c778a9f5b313348b0e"
+    },
+    {
+      "package": "d3-timer",
+      "version": "3.0.1",
+      "license": "ISC",
+      "source": "https://github.com/d3/d3-timer",
+      "usage": "d3-force dependency (wiki graph)",
+      "file": "d3-timer.min.js",
+      "bytes": 1947,
+      "sha256": "911ceda305f014b6b53ca68d5c896a9a387da120cfd56a421a2c60cca2fc9b36"
+    },
+    {
+      "package": "force-graph",
+      "version": "1.48.0",
+      "license": "MIT",
+      "source": "https://github.com/vasturiano/force-graph",
+      "usage": "wiki graph engine (force-graph)",
+      "file": "force-graph.min.js",
+      "bytes": 165060,
+      "sha256": "1b16169ee0d83972cd5faa08d26c3dc65ee9605fc09222efd260ec2f5efcc97e"
+    },
+    {
+      "package": "howler.js",
+      "version": "2.2.4",
+      "license": "MIT",
+      "source": "https://howlerjs.com/",
+      "usage": "music player engine (howler)",
+      "file": "howler.min.js",
+      "bytes": 36173,
+      "sha256": "736c339444c88baad593e24afdf1d6e8f574019b4e37a110ecb453ff745ffd41"
+    },
+    {
+      "package": "jointjs",
+      "version": "3.7.4",
+      "license": "MPL-2.0",
+      "source": "https://www.jointjs.com/",
+      "usage": "wiki graph engine (joint)",
+      "file": "joint.min.js",
+      "bytes": 508340,
+      "sha256": "f24ab551b348c1c72dd9aa674ebaae6a2adb0e0bc536c38e182a77b26098e9de"
+    },
+    {
+      "package": "jquery",
+      "version": "2.2.4",
+      "license": "MIT",
+      "source": "https://jquery.com/",
+      "usage": "JointJS dependency (wiki graph); pinned to 2.x for JointJS/Backbone stack",
+      "file": "jquery.min.js",
+      "bytes": 85578,
+      "sha256": "05b85d96f41fff14d8f608dad03ab71e2c1017c2da0914d7c59291bad7a54f8e"
+    },
+    {
+      "package": "peaks.js",
+      "version": "3.1.0",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/bbc/peaks.js",
+      "usage": "music player engine (peaks); version per README (not embedded in minified bundle header)",
+      "file": "peaks.min.js",
+      "bytes": 253173,
+      "sha256": "f271c508bdb72b8e08e6f915f16201de2eb03d20f340596998be612f6007bc1d"
+    },
+    {
+      "package": "sigma.js",
+      "version": "1.0.3",
+      "license": "MIT",
+      "source": "https://github.com/jacomyal/sigma.js",
+      "usage": "wiki graph engine (sigma); legacy 1.x renderer",
+      "file": "sigma.min.js",
+      "bytes": 85474,
+      "sha256": "147dc9d3776f6ec1fbc9d74d09e94da47348157a332da1ad5295ea63741a233d"
+    },
+    {
+      "package": "springy",
+      "version": "2.7.1",
+      "license": "MIT",
+      "source": "https://github.com/dhotson/springy",
+      "usage": "wiki graph engine (springy)",
+      "file": "springy.js",
+      "bytes": 20584,
+      "sha256": "43a790681745c57e899b9cac614cbe36850e3e8471d5f5b80c4e7ba3e5f1f06f"
+    },
+    {
+      "package": "underscore",
+      "version": "1.13.6",
+      "license": "MIT",
+      "source": "https://underscorejs.org/",
+      "usage": "JointJS dependency (wiki graph)",
+      "file": "underscore-min.js",
+      "bytes": 19526,
+      "sha256": "25f436e933246f279adc4967725a4d915e0fc7a6419d3b956a945bb5782dc6e5"
+    },
+    {
+      "package": "vis-network",
+      "version": "9.1.9",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://github.com/visjs/vis-network",
+      "usage": "wiki graph engine (vis)",
+      "file": "vis-network.min.js",
+      "bytes": 688911,
+      "sha256": "f53f833ddb9bf97efe856bb0637d4fe88f39e39999c7e94a4b8afc8de8a1a2e5"
+    },
+    {
+      "package": "wavesurfer.js",
+      "version": "7.x",
+      "license": "BSD-3-Clause",
+      "source": "https://wavesurfer.xyz/",
+      "usage": "music player engine (wavesurfer); existing local pinned copy, exact patch version not embedded in bundle header",
+      "file": "wavesurfer.min.js",
+      "bytes": 42997,
+      "sha256": "a943cbe71700ae910d1c6db28fc56e06327f2a890e93fa22e4d736aa2f5797da"
+    },
+    {
+      "package": "waviz",
+      "version": "1.0.0",
+      "license": "MIT",
+      "source": "https://github.com/Waviz-Team/Waviz",
+      "usage": "music player engine (waviz); version per README (not embedded in bundle header)",
+      "file": "waviz.min.js",
+      "bytes": 36159,
+      "sha256": "026666c271033f3c520f95718645dd6971dca586ef7ab041f4cfa4a956a09cee"
+    }
+  ]
+}

@@ -860,8 +860,9 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 /* Cursor-reactive highlight across the whole dock (not just its buttons).
-   --dock-mx / --dock-my are updated on pointermove over the dock in events.js,
-   so the glow follows the pointer at every point on this panel. */
+   --dock-mx / --dock-my are updated on pointermove over the dock in events.js
+   and kept when the pointer leaves, so the glow remembers its last position
+   instead of jumping back to the centre while fading out. */
 .music-track-bookmarks-dock::before {
   content: "";
   position: absolute;
@@ -873,7 +874,9 @@ body.music-releases-collapsed .album-expand-btn .icon-expand { display: block; }
   opacity: 0;
   transition: opacity 0.18s ease;
 }
-.music-track-bookmarks-dock:hover::before {
+.music-track:hover .music-track-bookmarks-dock::before,
+.music-track:focus-within .music-track-bookmarks-dock::before,
+.music-track.is-bookmarks-open .music-track-bookmarks-dock::before {
   opacity: 1;
 }
 .music-track:hover .music-track-bookmarks-dock,

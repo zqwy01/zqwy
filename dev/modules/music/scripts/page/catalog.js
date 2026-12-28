@@ -21,8 +21,110 @@ import {
 const SOUNDCLICK_ICON = SOUNDCLICK_ICON_SVG;
 
 export function install(P) {
-  Object.assign(P, { bandcampReleaseUrl, bandcampTrackUrl, bandcampReleaseAvailable, bandcampTrackAvailable, loadBandcampStatus, bandcampStatusMeta, soundclickTrackUrl, soundclickTrackAvailable, soundclickReleaseUrl, soundclickReleaseAvailable, loadSoundclickStatus, soundclickStatusMeta, captureReleaseRects, animateReleaseRects, releaseButton, listAlbumItem, cardAlbumItem, renderAlbums, renderAlbum, markActiveRelease, markActiveTrack, seedDurations, applyDurations, selectAlbum, playTrack, pulseTrackButton, cancelAlbumSwitch });
+  Object.assign(P, { bandcampReleaseUrl, bandcampTrackUrl, bandcampReleaseAvailable, bandcampTrackAvailable, loadBandcampStatus, bandcampStatusMeta, soundclickTrackUrl, soundclickTrackAvailable, soundclickReleaseUrl, soundclickReleaseAvailable, loadSoundclickStatus, soundclickStatusMeta, captureReleaseRects, animateReleaseRects, releaseButton, listAlbumItem, cardAlbumItem, renderAlbums, renderAlbum, markActiveRelease, markActiveTrack, seedDurations, applyDurations, selectAlbum, playTrack, pulseTrackButton, cancelAlbumSwitch, wrapAlbumScroll, syncAlbumLoop });
 
+
+  // Circular scrolling state for the compact release list (.album-list.is-list).
+  // The list is rendered as several identical sets; on scroll we jump by one
+  // exact set height, which is visually seamless and keeps native wheel,
+  // trackpad, touch and scrollbar scrolling intact.
+  let albumLoop = null;
+
+  // One full set of buffer above and below the visible window (plus the
+  // middle set itself) guarantees there is always content to wrap into.
+  function loopCopiesNeeded(period, clientHeight) {
+    return Math.max(3, Math.ceil(clientHeight / period) + 3);
+  }
+
+  function makeLoopCopy(item) {
+    const copy = item.cloneNode(true);
+    copy.dataset.loopCopy = "1";
+    copy.setAttribute("aria-hidden", "true");
+    const button = copy.firstElementChild;
+    if (button) {
+      // Copies are decorative repeats: they stay clickable via delegation,
+      // but never duplicate the real [data-album] control or a tab stop.
+      button.dataset.albumCopy = button.dataset.album || "";
+      button.removeAttribute("data-album");
+      button.removeAttribute("aria-pressed");
+      button.setAttribute("tabindex", "-1");
+      button.style.setProperty("--i", "0");
+    }
+    return copy;
+  }
+
+  function appendLoopCopies(list, base, extraSets) {
+    const fragment = document.createDocumentFragment();
+    for (let i = 0; i < extraSets; i += 1) {
+      for (const item of base) fragment.appendChild(makeLoopCopy(item));
+    }
+    list.appendChild(fragment);
+  }
+
+  function setupAlbumLoop(base, previousScroll) {
+    const list = P.ui.albumList;
+    albumLoop = null;
+    if (!list || !base.length || P.state.view !== "list"
+      || P.state.fullscreen || P.state.collapsed) {
+      if (list) list.scrollTop = previousScroll;
+      return;
+    }
+    appendLoopCopies(list, base, 2);
+    const period = list.children[base.length].getBoundingClientRect().top
+      - list.children[0].getBoundingClientRect().top;
+    if (!(period > 0)) {
+      list.replaceChildren(...base);
+      list.scrollTop = previousScroll;
+      return;
+    }
+    const needed = loopCopiesNeeded(period, list.clientHeight);
+    if (needed > 3) appendLoopCopies(list, base, needed - 3);
+    albumLoop = { period, setSize: base.length, drift: 0 };
+    // Preserve the relative position inside the repeating set.
+    const offset = ((previousScroll % period) + period) % period;
+    const target = period + offset;
+    list.scrollTop = target;
+    albumLoop.drift = list.scrollTop - target;
+  }
+
+  // Re-check copy count and scroll bounds after the list height changes.
+  function syncAlbumLoop() {
+    const list = P.ui.albumList;
+    if (!list || !albumLoop) return;
+    const { period, setSize } = albumLoop;
+    const needed = loopCopiesNeeded(period, list.clientHeight);
+    const sets = Math.round(list.children.length / setSize);
+    if (sets < needed) {
+      appendLoopCopies(list, [...list.children].slice(0, setSize), needed - sets);
+    }
+    const total = list.scrollHeight;
+    const client = list.clientHeight;
+    if (total < client + 2 * period) return;
+    const min = period;
+    const max = total - client - period;
+    if (list.scrollTop < min || list.scrollTop > max) {
+      const offset = ((list.scrollTop % period) + period) % period;
+      list.scrollTop = Math.min(max, Math.max(min, period + offset));
+    }
+  }
+
+  function wrapAlbumScroll(event) {
+    const list = P.ui.albumList;
+    if (!albumLoop || !list || event?.target !== list) return;
+    const { period } = albumLoop;
+    const total = list.scrollHeight;
+    const client = list.clientHeight;
+    if (!(period > 0) || !client || total < client + 2 * period) return;
+    const direction = list.scrollTop < period ? 1
+      : list.scrollTop > total - client - period ? -1 : 0;
+    if (!direction) return;
+    // Browser scrollTop is quantised to whole pixels; carry the subpixel
+    // remainder so repeated wraps never drift away from the exact set period.
+    const target = list.scrollTop + direction * period + albumLoop.drift;
+    const jump = Math.round(target - list.scrollTop);
+    albumLoop.drift = list.scrollTop + jump - target;
+    list.scrollTop += jump;
+  }
 
   // A release switch is two short animations (old panel out, new panel in).
   // The token invalidates a pending swap when the visitor clicks another
@@ -171,6 +273,7 @@ export function install(P) {
     const scrollTop = P.ui.albumList.scrollTop;
     P.ui.albumList.replaceChildren();
     const fragment = document.createDocumentFragment();
+    const base = [];
     // Full-screen mode changes the placement, not the selected release view:
     // table/list mode must stay a table there too.
     const useCards = P.state.view !== "list";
@@ -180,10 +283,10 @@ export function install(P) {
         ? P.cardAlbumItem(album, index)
         : P.listAlbumItem(album, index);
       item.appendChild(button);
+      base.push(item);
       fragment.appendChild(item);
     }
     P.ui.albumList.appendChild(fragment);
-    P.ui.albumList.scrollTop = scrollTop;
     P.fitSidebarToTitles();
 
     if (P.ui.musicCount) {
@@ -194,6 +297,7 @@ export function install(P) {
     // The count is part of the space above the list, so measure only after it
     // has its final height.
     P.fitAlbumListHeight?.();
+    setupAlbumLoop(base, scrollTop);
   }
 
   /* Rebuilding the whole list just to move the active marker restarted the
@@ -201,10 +305,11 @@ export function install(P) {
      and flip only the state they show. */
   function markActiveRelease() {
     if (!P.ui.albumList) return;
-    P.ui.albumList.querySelectorAll("button[data-album]").forEach((button) => {
-      const active = !!P.state.album && button.dataset.album === P.state.album.id;
+    P.ui.albumList.querySelectorAll("button[data-album], button[data-album-copy]").forEach((button) => {
+      const id = button.dataset.album ?? button.dataset.albumCopy;
+      const active = !!P.state.album && id === P.state.album.id;
       button.classList.toggle("is-active", active);
-      button.setAttribute("aria-pressed", String(active));
+      if (button.dataset.album) button.setAttribute("aria-pressed", String(active));
     });
   }
 
@@ -220,7 +325,7 @@ export function install(P) {
     const album = P.state.album;
     if (P.ui.albumTitle) P.ui.albumTitle.textContent = album.title;
     if (P.ui.albumSubtitle) {
-      P.ui.albumSubtitle.textContent = `${album.tracks.length} ${P.trackWord(album.tracks.length)} · Opus`;
+      P.ui.albumSubtitle.textContent = `${album.tracks.length} ${P.trackWord(album.tracks.length)}`;
     }
     if (P.ui.albumBandcampLink) {
       const releaseUrl = P.bandcampReleaseUrl(album);

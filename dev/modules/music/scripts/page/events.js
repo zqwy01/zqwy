@@ -75,9 +75,10 @@ export function bindEvents(P) {
       return;
     }
 
-    const albumButton = target.closest("button[data-album]");
+    const albumButton = target.closest("button[data-album], button[data-album-copy]");
     if (albumButton && P.ui.albumList?.contains(albumButton) && P.state.catalog) {
-      const album = P.state.catalog.albums.find((item) => item.id === albumButton.dataset.album);
+      const albumId = albumButton.dataset.album ?? albumButton.dataset.albumCopy;
+      const album = P.state.catalog.albums.find((item) => item.id === albumId);
       if (album) {
         // Full-screen mode shows releases first; choosing one reveals its tracks.
         if (P.state.fullscreen) P.applyFullscreen(false);
@@ -120,6 +121,8 @@ export function bindEvents(P) {
   // Keep the dock's cursor-reactive highlight in sync with the pointer over the
   // whole panel, including the empty space around the bookmark buttons. Pixel
   // coordinates avoid the highlight jumping while the dock's height animates.
+  // The last coordinates are deliberately kept when the pointer leaves so the
+  // glow remembers its position instead of snapping back to the centre.
   document.addEventListener("pointermove", (event) => {
     const target = event.target instanceof Element ? event.target : null;
     const dock = target?.closest(".music-track-bookmarks-dock");
@@ -130,15 +133,8 @@ export function bindEvents(P) {
     dock.style.setProperty("--dock-my", `${(event.clientY - rect.top).toFixed(1)}px`);
   }, { passive: true });
 
-  document.addEventListener("pointerout", (event) => {
-    const target = event.target instanceof Element ? event.target : null;
-    const dock = target?.closest(".music-track-bookmarks-dock");
-    if (!dock || !P.ui.trackList?.contains(dock)) return;
-    const next = event.relatedTarget instanceof Node ? event.relatedTarget : null;
-    if (next && dock.contains(next)) return;
-    dock.style.removeProperty("--dock-mx");
-    dock.style.removeProperty("--dock-my");
-  }, { passive: true });
+  // Seamless circular scrolling for the compact release list.
+  document.addEventListener("scroll", (event) => P.wrapAlbumScroll?.(event), { passive: true, capture: true });
 
   // Clear "collapsed but still hovered" suppression once pointer leaves the row.
   document.addEventListener("pointerout", (event) => {
@@ -221,7 +217,7 @@ export function bindEvents(P) {
   });
 
   window.addEventListener("zqwy:pagechange", () => { P.closeCover(); P.init(); });
-  const refit = () => { P.fitSidebarToTitles(); P.fitAlbumListHeight(); };
+  const refit = () => { P.fitSidebarToTitles(); P.fitAlbumListHeight(); P.syncAlbumLoop?.(); };
   window.addEventListener("resize", refit);
   window.visualViewport?.addEventListener("resize", refit);
   document.fonts?.ready.then(refit);}

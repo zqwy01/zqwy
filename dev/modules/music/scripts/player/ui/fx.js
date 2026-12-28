@@ -33,6 +33,46 @@ export function install(P) {
   }
 
   function drawFxVisuals() {
+    document.querySelectorAll("#playerCompressorCanvas").forEach((canvas) => {
+      P.drawFxCanvas(canvas, (ctx, m) => {
+        const pad = 12;
+        const innerW = m.w - pad * 2, innerH = m.h - pad * 2;
+        const threshold = P.clamp(P.state.compressorThreshold, P.FX_RANGES.compressorThreshold.min, P.FX_RANGES.compressorThreshold.max);
+        const ratio = P.clamp(P.state.compressorRatio, P.FX_RANGES.compressorRatio.min, P.FX_RANGES.compressorRatio.max);
+        const knee = P.clamp(P.state.compressorKnee, P.FX_RANGES.compressorKnee.min, P.FX_RANGES.compressorKnee.max);
+        const enabled = P.state.compressorEnabled;
+        const xOf = (db) => pad + ((P.clamp(db, -60, 0) + 60) / 60) * innerW;
+        const yOf = (db) => pad + (1 - (P.clamp(db, -60, 0) + 60) / 60) * innerH;
+
+        // 1:1 uncompressed reference line.
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = m.muted;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(xOf(-60), yOf(-60)); ctx.lineTo(xOf(0), yOf(0)); ctx.stroke();
+
+        // Threshold marker line.
+        ctx.beginPath(); ctx.moveTo(xOf(threshold), pad + innerH); ctx.lineTo(xOf(threshold), pad); ctx.stroke();
+        ctx.restore();
+
+        ctx.beginPath();
+        for (let i = 0; i <= innerW; i++) {
+          const inputDb = -60 + (i / innerW) * 60;
+          const outputDb = P.compressorCurveAt(inputDb, threshold, ratio, knee);
+          const x = xOf(inputDb), y = yOf(outputDb);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = enabled ? m.text : m.muted;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(xOf(threshold), yOf(P.compressorCurveAt(threshold, threshold, ratio, knee)), 5, 0, Math.PI * 2);
+        ctx.fillStyle = enabled ? m.text : m.muted;
+        ctx.fill();
+      });
+    });
+
     document.querySelectorAll("#playerDistortionCanvas").forEach((canvas) => {
       P.drawFxCanvas(canvas, (ctx, m) => {
         const pad = 12;
@@ -236,7 +276,10 @@ export function install(P) {
     if (!P.fxDrag.kind) return;
     const p = P.fxCanvasPoint(canvas, ev);
     const round = (v) => Math.round(v * 100) / 100;
-    if (P.fxDrag.kind === "distortion") {
+    if (P.fxDrag.kind === "compressor") {
+      P.state.compressorThreshold = Math.round(P.FX_RANGES.compressorThreshold.min + p.x * (P.FX_RANGES.compressorThreshold.max - P.FX_RANGES.compressorThreshold.min));
+      P.state.compressorRatio = Math.round((P.FX_RANGES.compressorRatio.min + (1 - p.y) * (P.FX_RANGES.compressorRatio.max - P.FX_RANGES.compressorRatio.min)) * 10) / 10;
+    } else if (P.fxDrag.kind === "distortion") {
       P.state.distortionTone = round(p.x);
       P.state.distortionDrive = round(1 - p.y);
     } else if (P.fxDrag.kind === "saturation") {
@@ -305,6 +348,9 @@ export function install(P) {
     P.bindFxCanvasInteractions();
     P.drawFxVisuals();
     P.syncFxChainToggle();
+    document.querySelectorAll("#playerCompressorSummary").forEach((el) => {
+      el.textContent = `${Math.round(P.state.compressorThreshold)} ${P.pt("db")} / ${Number(P.state.compressorRatio).toFixed(1)}:1`;
+    });
     document.querySelectorAll("#playerDistortionSummary").forEach((el) => {
       el.textContent = `${P.fxPercent(P.state.distortionDrive)} / ${P.fxPercent(P.state.distortionTone)}`;
     });

@@ -40,6 +40,36 @@ export function install(P) {
         node = filter;
       });
     }
+    if (fx.compressorEnabled) {
+      const param = (key) => {
+        const range = P.FX_RANGES[key];
+        const n = Number(fx[key]);
+        return P.clamp(Number.isFinite(n) ? n : range.fallback, range.min, range.max);
+      };
+      const thresholdDb = param("compressorThreshold");
+      // Keep the native node threshold at 0 dB: DynamicsCompressorNode adds a
+      // large internal pre-gain at negative thresholds (lifting quiet passages).
+      // Shifting levels by `thresholdDb` before and after keeps everything below
+      // the threshold at exact unity gain and puts compression above it.
+      const preGain = context.createGain();
+      preGain.gain.value = Math.pow(10, -thresholdDb / 20);
+      const comp = context.createDynamicsCompressor();
+      comp.threshold.value = 0;
+      comp.ratio.value = param("compressorRatio");
+      comp.knee.value = param("compressorKnee");
+      comp.attack.value = param("compressorAttack");
+      comp.release.value = param("compressorRelease");
+      const postGain = context.createGain();
+      postGain.gain.value = Math.pow(10, thresholdDb / 20);
+      const makeup = context.createGain();
+      makeup.gain.value = P.compressorMakeupGain(fx.compressorMakeup);
+      preGain.connect(comp);
+      comp.connect(postGain);
+      postGain.connect(makeup);
+      const stage = P.makeFxStage(context, preGain, makeup, fx.compressorMix);
+      node.connect(stage.input);
+      node = stage.output;
+    }
     if (fx.distortionEnabled) {
       const shaper = context.createWaveShaper();
       shaper.curve = P.makeDistortionCurve(fx.distortionDrive);

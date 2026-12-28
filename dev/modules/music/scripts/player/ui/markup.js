@@ -156,6 +156,27 @@ export function install(P) {
     <input class="fx-range" id="playerFxBakeDelay" type="range" min="${P.FX_BAKE_DELAY_MIN_MS}" max="${P.FX_BAKE_DELAY_MAX_MS}" step="1000" data-player-setting="fxBakeDelayMs">
     <p class="player-settings-hint" data-player-i18n="fxBakeDelayHint">${P.pt("fxBakeDelayHint")}</p>
   </div>
+  <div class="fx-setting" data-fx-setting="compressor">
+    <div class="fx-head">
+      <label class="eq-toggle"><input type="checkbox" data-player-setting="compressorEnabled"><span data-player-i18n="compressorEnable">${P.pt("compressorEnable")}</span></label>
+      <span class="fx-value" id="playerCompressorSummary"></span>
+      ${fxCollapseButton("compressor")}
+    </div>
+    <div class="fx-body" ${fxBodyAttrs("compressor")}>
+      <p class="player-settings-hint" data-player-i18n="compressorHint">${P.pt("compressorHint")}</p>
+      <canvas class="fx-visual" id="playerCompressorCanvas" width="640" height="120" aria-label="Compressor curve"></canvas>
+      <div class="fx-controls">
+        <label class="fx-control"><span data-player-i18n="compressorThreshold">${P.pt("compressorThreshold")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.compressorThreshold.min}" max="${P.FX_RANGES.compressorThreshold.max}" step="${P.FX_RANGES.compressorThreshold.step}" data-player-setting="compressorThreshold"></label>
+        <label class="fx-control"><span data-player-i18n="compressorRatio">${P.pt("compressorRatio")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.compressorRatio.min}" max="${P.FX_RANGES.compressorRatio.max}" step="${P.FX_RANGES.compressorRatio.step}" data-player-setting="compressorRatio"></label>
+        <label class="fx-control"><span data-player-i18n="compressorAttack">${P.pt("compressorAttack")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.compressorAttack.min}" max="${P.FX_RANGES.compressorAttack.max}" step="${P.FX_RANGES.compressorAttack.step}" data-player-setting="compressorAttack"></label>
+        <label class="fx-control"><span data-player-i18n="compressorRelease">${P.pt("compressorRelease")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.compressorRelease.min}" max="${P.FX_RANGES.compressorRelease.max}" step="${P.FX_RANGES.compressorRelease.step}" data-player-setting="compressorRelease"></label>
+        <label class="fx-control"><span data-player-i18n="compressorKnee">${P.pt("compressorKnee")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.compressorKnee.min}" max="${P.FX_RANGES.compressorKnee.max}" step="${P.FX_RANGES.compressorKnee.step}" data-player-setting="compressorKnee"></label>
+        <label class="fx-control"><span data-player-i18n="compressorMakeup">${P.pt("compressorMakeup")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.compressorMakeup.min}" max="${P.FX_RANGES.compressorMakeup.max}" step="${P.FX_RANGES.compressorMakeup.step}" data-player-setting="compressorMakeup"></label>
+        <label class="fx-control"><span data-player-i18n="mix">${P.pt("mix")}</span><input class="fx-range" type="range" min="${P.FX_RANGES.compressorMix.min}" max="${P.FX_RANGES.compressorMix.max}" step="${P.FX_RANGES.compressorMix.step}" data-player-setting="compressorMix"></label>
+      </div>
+      <p class="player-settings-hint fx-canvas-hint" data-player-i18n="fxCanvasCompressorHint">${P.pt("fxCanvasCompressorHint")}</p>
+    </div>
+  </div>
   <div class="fx-setting" data-fx-setting="distortion">
     <div class="fx-head">
       <label class="eq-toggle"><input type="checkbox" data-player-setting="distortionEnabled"><span data-player-i18n="distortionEnable">${P.pt("distortionEnable")}</span></label>

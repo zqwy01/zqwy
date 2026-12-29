@@ -52,7 +52,7 @@ jobs:
       - name: Compute release identity
         id: version
         env:
-          INPUT_PROFILE: ${{ inputs.profile || 'full' }}
+          INPUT_PROFILE: ${{ inputs.profile || '' }}
         run: |
           base="$(node -p "Number(require('./dev/data/build-info.json').build) || 0")"
           attempt="${GITHUB_RUN_ATTEMPT:-1}"
@@ -62,10 +62,19 @@ jobs:
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
             tag="${GITHUB_REF_NAME}"
           fi
+          # Профиль full требует личных треков src/tracks; в чистом приложении
+          # собираем lite (весь код и иконки, без аудиокаталога).
+          if [ -n "${INPUT_PROFILE}" ]; then
+            profile="${INPUT_PROFILE}"
+          elif [ -d src/tracks ]; then
+            profile=full
+          else
+            profile=lite
+          fi
           echo "build_number=${build}" >> "$GITHUB_OUTPUT"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
-          echo "profile=${INPUT_PROFILE}" >> "$GITHUB_OUTPUT"
+          echo "profile=${profile}" >> "$GITHUB_OUTPUT"
 
   deb:
     needs: prepare

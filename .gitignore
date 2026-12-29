@@ -118,6 +118,16 @@ dev/data/*
 !dev/data/search-synonyms.json
 !dev/data/wiki-notes.json
 !dev/data/music-platforms.json
+# Нейтральные иконки для сборки без личных данных (PWA/favicon).
+!dev/src/
+dev/src/*
+!dev/src/icons/
+dev/src/icons/*
+!dev/src/icons/apple-touch-icon.png
+!dev/src/icons/favicon.ico
+!dev/src/icons/icon-192.png
+!dev/src/icons/icon-512.png
+!dev/src/icons/icon-maskable-512.png
 # Локальные заметки bio/job и их копии в сборке — во всех языках
 
 # Netlify локальная линковка/кеш CLI.

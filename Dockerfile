@@ -45,9 +45,10 @@ FROM deps AS test
 # Репозиторий приложения не содержит личных данных: тесты, которым нужны
 # реальные .md-заметки из src/notes/, автоматически пропускаются без данных.
 COPY scripts ./scripts
-# npm test включает scripts/lib/vendor-manifest.test.mjs, который сверяет
-# контрольные суммы vendored-библиотек с dev/scripts/vendor/vendor-manifest.json.
-COPY --link dev/scripts/vendor ./dev/scripts/vendor
+# npm test включает scripts/lib/vendor-manifest.test.mjs (контрольные суммы
+# vendored-библиотек) и импорты из dev/modules/music/scripts/page/, поэтому
+# копируем весь dev/ целиком, а не только vendor.
+COPY --link dev ./dev
 RUN npm test
 
 

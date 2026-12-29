@@ -60,6 +60,8 @@ dev/modules/wiki/styles/*
 !dev/scripts/
 dev/scripts/*
 !dev/scripts/links.js
+!dev/scripts/menu.js
+!dev/scripts/transition.js
 !dev/scripts/motion.js
 !dev/scripts/menu/
 dev/scripts/menu/*
@@ -115,12 +117,13 @@ dev/data/*
 !dev/data/search-index.json
 !dev/data/search-synonyms.json
 !dev/data/wiki-notes.json
+!dev/data/music-platforms.json
 # Локальные заметки bio/job и их копии в сборке — во всех языках
 
 # Netlify локальная линковка/кеш CLI.
 .netlify/
 
-# Личные данные вынесены в отдельный приватный репозиторий «zqwy data».
+# Личные данные вынесены в отдельный репозиторий «zqwy-data».
 # В репозитории приложения каталог src/ (заметки, музыка, обложки, иконки)
 # никогда не хранится; для локальной сборки с данными его подключают через
 # `bash scripts/with-data.sh --attach <путь к zqwy data>`.

@@ -19,6 +19,18 @@ const CATALOG_URL = new URL("../../../../data/music-catalog.json", import.meta.u
 const STATUS_URL = new URL("../../../../data/bandcamp-status.json", import.meta.url).href;
 const BANDCAMP_MUSIC = "https://bandcamp.com";
 
+function musicLink() {
+  const origin = String(status?.origin || "").replace(/\/$/, "");
+  if (!origin) return { label: "Bandcamp", href: BANDCAMP_MUSIC };
+  let label = "Bandcamp";
+  try {
+    label = `${new URL(origin).host}/music`;
+  } catch {
+    label = "Bandcamp";
+  }
+  return { label, href: status?.musicUrl || `${origin}/music` };
+}
+
 let catalog = null;
 let status = null;
 let loadPromise = null;
@@ -151,8 +163,9 @@ function render() {
         : date.toLocaleString(document.documentElement.lang || "en", { dateStyle: "medium", timeStyle: "short" });
       meta.appendChild(el("span", "", t("bandcampStatusCheckedAt", { date: formatted })));
     }
-    const bandcampLink = el("a", "", "Bandcamp");
-    bandcampLink.href = BANDCAMP_MUSIC;
+    const { label, href } = musicLink();
+    const bandcampLink = el("a", "", label);
+    bandcampLink.href = href;
     bandcampLink.target = "_blank";
     bandcampLink.rel = "noopener noreferrer";
     meta.appendChild(bandcampLink);

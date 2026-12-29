@@ -30,13 +30,15 @@ import {
   bandcampExactTrackUrl,
   normalize,
 } from "../dev/modules/music/scripts/page/bandcamp.mjs";
+import { loadMusicPlatforms } from "./lib/music-platforms.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT = path.resolve(HERE, "..");
 const CATALOG_FILE = path.join(PROJECT, "dev", "data", "music-catalog.json");
 const STATUS_FILE = path.join(PROJECT, "dev", "data", "bandcamp-status.json");
 
-const ORIGIN = String(process.env.BANDCAMP_ORIGIN || "").replace(/\/$/, "");
+const platforms = loadMusicPlatforms();
+const ORIGIN = String(process.env.BANDCAMP_ORIGIN || platforms.bandcamp?.origin || "").replace(/\/$/, "");
 const MUSIC_URL = ORIGIN ? `${ORIGIN}/music` : "";
 const CONCURRENCY = 6;
 const REQUEST_TIMEOUT_MS = 7000;

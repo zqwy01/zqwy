@@ -13,16 +13,29 @@
  * считаются недоступными: так не появляются кликабельные 404-ссылки.
  */
 
-// Укажите origin вашего Bandcamp-профиля, например "https://name.bandcamp.com".
-const ORIGIN = "";
+// Точные адреса и origin задаются в dev/data/music-platforms.json (данные),
+// а не в коде: один и тот же код работает и в чистом приложении, и с вашими
+// релизами. В браузере конфиг подгружает loadBandcampStatus(), в Node-скриптах
+// его передаёт вызывающий скрипт через setBandcampConfig().
+let ORIGIN = "";
 
 // Точные адреса опубликованных релизов (альбом или одиночный трек).
 // Ключ — нормализованный id альбома из каталога.
-export const BANDCAMP_RELEASES = {};
+export let BANDCAMP_RELEASES = {};
 
 // Точные адреса отдельных треков в альбомах.
 // Ключ — «нормализованный id альбома / нормализованное название трека».
-export const BANDCAMP_TRACKS = {};
+export let BANDCAMP_TRACKS = {};
+
+export function setBandcampConfig(config = {}) {
+  ORIGIN = String(config.origin || "").replace(/\/$/, "");
+  BANDCAMP_RELEASES = config.releases && typeof config.releases === "object" ? config.releases : {};
+  BANDCAMP_TRACKS = config.tracks && typeof config.tracks === "object" ? config.tracks : {};
+}
+
+export function bandcampConfig() {
+  return { origin: ORIGIN, releases: BANDCAMP_RELEASES, tracks: BANDCAMP_TRACKS };
+}
 
 let availableUrls = new Set();
 let availableKeys = new Set();
@@ -87,14 +100,20 @@ export function bandcampTrackAvailable(album, track) {
 
 // Загружаем статус один раз на страницу; до успешного ответа все закладки
 // остаются неактивными, чтобы не вести на несуществующие страницы.
-export function loadBandcampStatus(url = "../../data/bandcamp-status.json") {
+export function loadBandcampStatus(
+  url = "../../data/bandcamp-status.json",
+  configUrl = "../../data/music-platforms.json",
+) {
   if (!statusPromise) {
-    statusPromise = fetch(url, { cache: "no-store" })
-      .then((response) => {
+    statusPromise = Promise.all([
+      fetch(url, { cache: "no-store" }),
+      fetch(configUrl, { cache: "no-store" }).catch(() => null),
+    ])
+      .then(async ([response, configResponse]) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return response.json();
-      })
-      .then((data) => {
+        const configData = configResponse?.ok ? await configResponse.json() : null;
+        if (configData?.bandcamp) setBandcampConfig(configData.bandcamp);
+        const data = await response.json();
         setBandcampStatus(data);
         return bandcampStatusMeta();
       })

@@ -1,0 +1,13 @@
+{
+  "bandcamp": {
+    "origin": "",
+    "musicUrl": "https://bandcamp.com",
+    "releases": {},
+    "tracks": {}
+  },
+  "soundclick": {
+    "origin": "https://soundclick.com",
+    "releases": {},
+    "tracks": {}
+  }
+}

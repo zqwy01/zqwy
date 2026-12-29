@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  SOUNDCLICK_TRACKS,
+  setSoundclickConfig,
   setSoundclickStatus,
   soundclickTrackUrl,
   soundclickTrackAvailable,
@@ -22,7 +22,7 @@ const trackOther = albumDemo.tracks[1];
 const knownUrl = "https://soundclick.com/song/10000001";
 const knownKey = "track:demo/alpha";
 
-SOUNDCLICK_TRACKS["demo/alpha"] = knownUrl;
+setSoundclickConfig({ tracks: { "demo/alpha": knownUrl } });
 
 test("SoundClick track URL exists only for known exact links and availability comes from status keys", () => {
   setSoundclickStatus({
@@ -99,7 +99,7 @@ function classifySongSafe(html) {
 test("mergeSoundClickResults keeps blocked links, adds confirmed ones and drops 404s", () => {
   const secondUrl = "https://soundclick.com/song/10000002";
   const secondKey = "track:demo two/beta";
-  SOUNDCLICK_TRACKS["demo two/beta"] = secondUrl;
+  setSoundclickConfig({ tracks: { "demo/alpha": knownUrl, "demo two/beta": secondUrl } });
   const previous = {
     urls: [knownUrl],
     keys: [knownKey],

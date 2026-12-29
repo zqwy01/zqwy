@@ -116,7 +116,7 @@ export function watchNoteDates({
   pollMs = 2000,
   polling = false,
   onHealed = () => {},
-  onError = (error) => console.error("zqwy: ошибка наблюдения за датами заметок:", error),
+  onError = (error) => console.error("zqwy: error watching note dates:", error),
 } = {}) {
   const root = path.resolve(notesDir);
   const ownWrites = new Map();
@@ -200,7 +200,7 @@ export function watchNoteDates({
   }
 
   return {
-    /** Сообщить наблюдателю о записи, в которой даты уже проставлены редактором. */
+    /** Tell the watcher about a write whose dates were already set by the editor. */
     acknowledgeWrite(file, content) {
       ownWrites.set(path.resolve(String(file)), String(content));
     },

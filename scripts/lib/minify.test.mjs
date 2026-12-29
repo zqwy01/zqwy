@@ -106,7 +106,7 @@ function findCacheFiles(cacheDir, extension) {
     return findFiles(cacheDir, (name) => name.endsWith(extension));
 }
 
-test("terser: сбой воркера останавливает минификацию и сохраняет исходники", () => {
+test("terser: a worker failure stops minification and preserves the sources", () => {
     const files = {
         "scripts/a.js": "const a = 1;\n",
         "scripts/b.js": "const b = 2;\n",
@@ -130,7 +130,7 @@ test("terser: сбой воркера останавливает минифик�
     assert.deepEqual(findTempOutputs(dist), []);
 });
 
-test("clean-css: пустой output не заменяет непустой исходник", () => {
+test("clean-css: empty output does not replace a non-empty source", () => {
     const files = { "styles/main.css": "a { color: red; }\n" };
     const { result, dist } = runStage({ files, jobs: "1", env: { FAKE_MODE: "empty" } });
 
@@ -142,7 +142,7 @@ test("clean-css: пустой output не заменяет непустой ис
     assert.deepEqual(findTempOutputs(dist), []);
 });
 
-test("html-minifier: повреждённый output не заменяет исходник", () => {
+test("html-minifier: corrupt output does not replace the source", () => {
     const files = {
         "pages/index.html": "<!doctype html><html><head><title>x</title></head><body><main>hi</main><script>const a = 1;</script></body></html>\n",
     };
@@ -163,7 +163,7 @@ test("html-minifier: повреждённый output не заменяет ис�
     assert.deepEqual(findTempOutputs(dist), []);
 });
 
-test("повреждённый кэш отбрасывается, файл минифицируется заново", () => {
+test("a corrupt cache entry is discarded and the file is re-minified", () => {
     const files = { "scripts/cache.js": "const original = 1;\n" };
     const cacheDir = makeTempDir("zqwy-minify-cache-");
     const logPath = join(makeTempDir("zqwy-minify-log-"), "tools.log");

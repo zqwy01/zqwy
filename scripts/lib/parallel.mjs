@@ -27,7 +27,7 @@ export function availableCpus() {
 export function resolveJobs(value = process.env.BUILD_JOBS) {
   const text = value === undefined || value === null || value === "" ? "0" : String(value).trim();
   if (!/^\d+$/.test(text)) {
-    throw new Error(`BUILD_JOBS должно быть целым неотрицательным числом: ${value}`);
+    throw new Error(`BUILD_JOBS must be a non-negative integer: ${value}`);
   }
   const requested = Number(text);
   if (requested > 0) return Math.min(requested, MAX_JOBS);

@@ -28,7 +28,7 @@ async function waitFor(check, timeoutMs = 4000) {
     if (result) return result;
     await new Promise((resolve) => setTimeout(resolve, 30));
   }
-  throw new Error("время ожидания наблюдателя истекло");
+  throw new Error("timed out waiting for the watcher");
 }
 
 test("syncNoteFileDates adds creation and modification dates without looping", () => {

@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 /*
- * Последовательная и восстанавливаемая пересборка заметок.
+ * Sequential, recoverable note rebuilding.
  *
- * Генераторы (build_wiki_notes.mjs → страницы + граф + словарь,
- * build_search_index.mjs → поисковый индекс) пишут не в dev/, а в отдельный
- * staging-каталог. Пока все они не завершились успешно, опубликованный dev/
- * остаётся прежним. Публикация — это серия атомарных rename с backup и
- * журналом, поэтому прерванную публикацию можно откатить при следующем старте.
+ * Generators (build_wiki_notes.mjs -> pages + graph + dictionary,
+ * build_search_index.mjs -> search index) write to a separate staging
+ * directory instead of dev/. Until all of them succeed, the published dev/
+ * remains unchanged. Publishing is a series of atomic renames with a backup
+ * and a journal, so an interrupted publish can be rolled back on next start.
  *
- * Очередь сериализует запросы. Перед публикацией менеджер повторно считает
- * версию исходников: если во время генерации кто-то сохранил заметку, staging
- * выбрасывается и сборка повторяется уже для новой версии.
+ * The queue serializes requests. Before publishing, the manager recomputes the
+ * source version: if a note was saved while generation was running, staging is
+ * discarded and the build is repeated for the new version.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -28,7 +28,7 @@ export const DEFAULT_STAGING_ROOT = path.join(DEFAULT_PROJECT_ROOT, ".cache", "n
 export const PUBLISH_JOURNAL = "publish-journal.json";
 export const REBUILD_STAGE_ENV = "ZQWY_REBUILD_STAGE";
 
-// Всё, что пересборка заметок публикует в dev/. Пути относительны dev/.
+// Everything the note rebuild publishes into dev/. Paths are relative to dev/.
 export const NOTE_REBUILD_TARGETS = Object.freeze({
   dirs: ["modules/wiki/zqwy"],
   files: [
@@ -66,8 +66,8 @@ function walkSourceFiles(dir, out, notesDir) {
     }
     if (!entry.isFile()) continue;
     const ext = path.extname(entry.name).toLowerCase();
-    // Генератор читает .md, а .txt и файлы без расширения сначала
-    // нормализует в .md. Картинки/PDF в версию исходников не входят.
+    // The generator reads .md; .txt and extensionless files are first
+    // normalized to .md. Images/PDFs are not part of the source version.
     if (ext && !SOURCE_EXTENSIONS.has(ext)) continue;
     out.push(full);
   }
@@ -86,8 +86,8 @@ function sourceFiles(notesDir) {
 }
 
 /**
- * Версия исходных данных: путь + размер + mtime + содержимое каждого файла,
- * который читает генератор заметок. Намеренно не зависит от dev/.
+ * Source data version: path + size + mtime + contents of every file read by
+ * the note generator. Deliberately independent of dev/.
  */
 export function computeNotesSourceVersion(notesDir = NOTES_DIR) {
   const hash = crypto.createHash("sha256");
@@ -123,25 +123,25 @@ function readJsonFile(file) {
 
 function validateJsonTarget(relative, value, problems) {
   if (relative === "data/wiki-notes.json") {
-    if (!value || !Array.isArray(value.notes)) problems.push(`${relative}: нет массива notes`);
+    if (!value || !Array.isArray(value.notes)) problems.push(`${relative}: missing notes array`);
     return;
   }
   if (relative === "data/note-graph.json") {
     if (!value || !Array.isArray(value.nodes) || !Array.isArray(value.links)) {
-      problems.push(`${relative}: нет nodes/links`);
+      problems.push(`${relative}: missing nodes/links`);
     }
     return;
   }
   if (relative === "data/wiki-dictionary.json") {
-    if (!value || !Array.isArray(value.words)) problems.push(`${relative}: нет массива words`);
+    if (!value || !Array.isArray(value.words)) problems.push(`${relative}: missing words array`);
     return;
   }
   if (relative === "data/search-index.json") {
-    if (!value || !Array.isArray(value.items)) problems.push(`${relative}: нет массива items`);
+    if (!value || !Array.isArray(value.items)) problems.push(`${relative}: missing items array`);
   }
 }
 
-/** Проверяем staging до публикации: файлы существуют, JSON читается. */
+/** Validate staging before publishing: files exist and JSON parses. */
 export function validateStagedOutputs({
   stagingDir,
   target = "dev",
@@ -153,21 +153,21 @@ export function validateStagedOutputs({
     const dir = path.join(stageRoot, relative);
     let stat = null;
     try { stat = fs.statSync(dir); } catch {}
-    if (!stat?.isDirectory()) problems.push(`${target}/${relative}: нет каталога`);
+    if (!stat?.isDirectory()) problems.push(`${target}/${relative}: missing directory`);
   }
   for (const relative of targets.files) {
     const file = path.join(stageRoot, relative);
     let stat = null;
     try { stat = fs.statSync(file); } catch {}
     if (!stat?.isFile()) {
-      problems.push(`${target}/${relative}: нет файла`);
+      problems.push(`${target}/${relative}: missing file`);
       continue;
     }
     if (!JSON_TARGETS.has(relative)) continue;
     try {
       validateJsonTarget(relative, readJsonFile(file), problems);
     } catch (error) {
-      problems.push(`${target}/${relative}: битый JSON (${error.message})`);
+      problems.push(`${target}/${relative}: invalid JSON (${error.message})`);
     }
   }
   if (problems.length) {
@@ -187,11 +187,12 @@ function setJournalCommitted(stagingDir, journal) {
 }
 
 /**
- * Публикует staging поверх dev/ одной транзакцией.
+ * Publishes staging over dev/ as a single transaction.
  *
- * Сначала снимаем backup и пишем журнал, затем атомарно заменяем файлы и
- * каталог страниц. При любой ошибке все уже заменённые цели откатываются.
- * После успеха журнал помечается committed, backup и staging удаляются.
+ * First we take a backup and write the journal, then atomically replace the
+ * files and the pages directory. On any error, all already-replaced targets
+ * are rolled back. On success, the journal is marked committed and the backup
+ * and staging are removed.
  */
 export function publishStagedOutputs({
   stagingDir,
@@ -222,8 +223,9 @@ export function publishStagedOutputs({
           fs.renameSync(operation.backup, operation.final);
         }
       } catch (error) {
-        // Откат best-effort: основную ошибку важнее сохранить, но если не
-        // получилось вернуть старое состояние, staging и журнал нужны запуску.
+        // Best-effort rollback: preserving the primary error matters more, but
+        // if the old state could not be restored, startup still needs staging
+        // and the journal.
         rollbackErrors.push(error);
       }
     }
@@ -246,8 +248,8 @@ export function publishStagedOutputs({
     };
     writePublishJournal(stagingDir, journal);
 
-    // Сначала backup всех файлов: копия позволяет откатиться даже после
-    // атомарной замены. Каталоги дороже копировать, их переносим rename.
+    // Back up all files first: a copy allows rollback even after the atomic
+    // replacement. Copying directories is more expensive, so move them via rename.
     for (const entry of journal.files) {
       const operation = {
         kind: "file",
@@ -306,8 +308,8 @@ export function publishStagedOutputs({
   } catch (error) {
     rollback();
     if (rollbackErrors.length) {
-      // Откат неполный: оставляем journal/backup, чтобы recoverStagingRoot
-      // закончил откат при следующем старте.
+      // Incomplete rollback: keep journal/backup so recoverStagingRoot can
+      // finish the rollback on the next start.
       error.rollbackErrors = rollbackErrors;
       error.keepStaging = true;
       if (journal) {
@@ -321,7 +323,7 @@ export function publishStagedOutputs({
       }
       throw error;
     }
-    // Откат удался: мусор в .cache не нужен, следующая сборка начнётся чистой.
+    // Rollback succeeded: no need for leftovers in .cache, the next build starts clean.
     try { fs.rmSync(backupRoot, { recursive: true, force: true }); } catch {}
     try { fs.rmSync(stagingDir, { recursive: true, force: true }); } catch {}
     throw error;
@@ -329,8 +331,9 @@ export function publishStagedOutputs({
 }
 
 /**
- * Восстанавливает прерванную публикацию (например, после kill -9).
- * Незавершённый журнал откатывает цели к backup; committed просто убирает мусор.
+ * Recovers an interrupted publish (e.g. after kill -9).
+ * An unfinished journal rolls targets back to backup; a committed one just
+ * cleans up leftovers.
  */
 export function recoverInterruptedPublish({
   stagingDir,
@@ -377,7 +380,7 @@ export function recoverInterruptedPublish({
   return { recovered: true, removed: true, journal };
 }
 
-/** Убирает старые staging-каталоги и восстанавливает прерванные публикации. */
+/** Removes stale staging directories and recovers interrupted publishes. */
 export function recoverStagingRoot({
   stagingRoot = DEFAULT_STAGING_ROOT,
   projectRoot = DEFAULT_PROJECT_ROOT,
@@ -427,7 +430,7 @@ function createScriptStage(name, script, projectRoot, scriptsDir) {
         });
         return { stdout: result.stdout, stderr: result.stderr };
       } catch (error) {
-        const wrapped = new Error(`Генератор ${script} завершился с ошибкой: ${stageErrorMessage(error)}`);
+        const wrapped = new Error(`Generator ${script} failed: ${stageErrorMessage(error)}`);
         wrapped.code = "REBUILD_GENERATOR_FAILED";
         wrapped.generator = script;
         wrapped.exitCode = typeof error?.code === "number" ? error.code : null;
@@ -454,9 +457,9 @@ function asRebuildError(error, { stage, attempts, durationMs, version } = {}) {
     if (error.keepStaging) error.rebuild.keepStaging = true;
     return error;
   }
-  const detail = stageErrorMessage(error) || "неизвестная ошибка";
-  const stageLabel = stage ? ` на этапе «${stage}»` : "";
-  const wrapped = new Error(`Пересборка заметок не удалась${stageLabel}: ${detail}`);
+  const detail = stageErrorMessage(error) || "unknown error";
+  const stageLabel = stage ? ` at stage "${stage}"` : "";
+  const wrapped = new Error(`Note rebuild failed${stageLabel}: ${detail}`);
   wrapped.code = "REBUILD_FAILED";
   wrapped.stage = stage || null;
   wrapped.cause = error;
@@ -474,13 +477,12 @@ function asRebuildError(error, { stage, attempts, durationMs, version } = {}) {
 }
 
 /**
- * Менеджер очереди пересборки.
+ * Note rebuild queue manager.
  *
- * request() возвращает promise, который разрешается только после публикации
- * согласованного результата. Если исходники изменились во время генерации,
- * staging выбрасывается и генерация повторяется. Запросы, пришедшие во время
- * сборки, ждут следующего стабильного результата (или коалесцируются, если
- * версия исходников не изменилась).
+ * request() returns a promise that resolves only after a consistent result
+ * has been published. If the sources changed during generation, staging is
+ * discarded and generation repeats. Requests that arrive during a build wait
+ * for the next stable result (or coalesce if the source version did not change).
  */
 export function createNoteRebuildManager(options = {}) {
   const projectRoot = options.projectRoot || DEFAULT_PROJECT_ROOT;
@@ -505,10 +507,10 @@ export function createNoteRebuildManager(options = {}) {
     try {
       const recovered = recoverStagingRoot({ stagingRoot, projectRoot });
       if (recovered.recovered) {
-        logger.warn?.(`Пересборка заметок: восстановлено прерванных публикаций — ${recovered.recovered}`);
+        logger.warn?.(`Note rebuild: recovered ${recovered.recovered} interrupted publication(s)`);
       }
     } catch (error) {
-      logger.warn?.(`Пересборка заметок: не удалось проверить staging: ${error.message}`);
+      logger.warn?.(`Note rebuild: could not inspect staging: ${error.message}`);
     }
   }
   try { fs.mkdirSync(stagingRoot, { recursive: true }); } catch {}
@@ -584,8 +586,8 @@ export function createNoteRebuildManager(options = {}) {
               currentStage = "source-version";
               const after = sourceVersion();
               if (after !== before) {
-                // Пока шла генерация, исходники изменились: этот staging уже
-                // устарел и не должен попасть в dev/.
+                // Sources changed while generation was running: this staging is
+                // stale and must not be published into dev/.
                 try { fs.rmSync(stageDir, { recursive: true, force: true }); } catch {}
                 stageDir = null;
                 continue;
@@ -621,7 +623,7 @@ export function createNoteRebuildManager(options = {}) {
           }
           if (!result) {
             throw asRebuildError(
-              new Error(`исходные данные менялись ${maxStableAttempts} раз подряд; попробуйте сохранить ещё раз`),
+              new Error(`source data changed ${maxStableAttempts} times in a row; try saving again`),
               { stage: "source-version", attempts, durationMs: Date.now() - startedAt },
             );
           }
@@ -634,7 +636,7 @@ export function createNoteRebuildManager(options = {}) {
         } finally {
           if (stageDir) {
             if (keepFailedStaging || failure?.keepStaging) {
-              logger.warn?.(`Пересборка заметок: staging сохранён для восстановления: ${stageDir}`);
+              logger.warn?.(`Note rebuild: staging kept for recovery: ${stageDir}`);
             } else {
               try { fs.rmSync(stageDir, { recursive: true, force: true }); } catch {}
             }
@@ -646,8 +648,8 @@ export function createNoteRebuildManager(options = {}) {
           lastError = null;
           for (const entry of batch) entry.resolve({ ...result });
 
-          // Если за время сборки пришли запросы, но версия исходников уже
-          // совпадает с опубликованной, повторная генерация не нужна.
+          // If requests arrived during the build but the source version already
+          // matches the published one, no second generation is needed.
           let currentVersion = null;
           try { currentVersion = sourceVersion(); } catch {}
           if (currentVersion === result.version && queue.length) {

@@ -2,7 +2,7 @@
   "name": "zqwy",
   "version": "1.6.31",
   "private": true,
-  "description": "Личный поисковый портал: логотип + поиск, каталог, темы",
+  "description": "Personal search portal: logo + search, catalog, themes",
   "type": "commonjs",
   "scripts": {
     "build": "bash scripts/build_dist.sh",

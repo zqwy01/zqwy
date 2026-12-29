@@ -1,8 +1,8 @@
 name: Deploy zqwy to GitHub Pages
 
-# Локально редактирование включается только Node-сервером `npm run serve:dev`.
-# GitHub Pages получает готовый dist/ после обычной сборки: в нём нет ни
-# scripts/devtools/notes-editor, ни тегов редактора, ни dev API.
+# Locally, editing is enabled only by the Node server `npm run serve:dev`.
+# GitHub Pages receives the built dist/ after a normal build: it contains neither
+# scripts/devtools/notes-editor, nor editor tags, nor the dev API.
 
 on:
   push:
@@ -43,9 +43,9 @@ jobs:
       - name: Verify README and package scripts
         run: npm run verify:docs
 
-      # Счётчик в checkout не меняется между запусками workflow, поэтому без
-      # внешнего номера каждая публикация показывала бы одно и то же число.
-      # Добавляем к нему номер запуска (и номер повторной попытки).
+      # The counter in the checkout does not change between workflow runs, so
+      # without an external number every deployment would show the same value.
+      # Add the run number (and the retry attempt) to it.
       - name: Assign build number
         run: |
           base="$(node -p "Number(require('./dev/data/build-info.json').build) || 0")"
@@ -55,8 +55,8 @@ jobs:
       - name: Build static site
         run: npm run build
 
-      # Дублирует fail-closed проверку из build_dist.sh: редактор не должен
-      # оказаться в артефакте Pages даже при случайном изменении сборки.
+      # Mirrors the fail-closed check in build_dist.sh: the editor must not
+      # leak into the Pages artifact even if the build is accidentally changed.
       - name: Verify dist has no dev editor
         run: |
           if grep -R -I -q \

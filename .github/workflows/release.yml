@@ -1,9 +1,9 @@
 name: Release artifacts
 
-# Собирает все артефакты и публикует их в GitHub Releases:
+# Builds all artifacts and publishes them to GitHub Releases:
 #   .deb (Debian/Ubuntu), .rpm (Fedora/RHEL), .exe (Windows NSIS),
-#   Docker-образ (GHCR + tar.gz-архив в релизе).
-# Пакеты не подписаны: для подписи потребуются секреты GPG / Authenticode.
+#   Docker image (GHCR + tar.gz archive in the release).
+# Packages are unsigned: signing requires GPG / Authenticode secrets.
 
 on:
   push:
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       profile:
-        description: 'Профиль сборки: full (с музыкой) или lite (без треков)'
+        description: 'Build profile: full (with music) or lite (without tracks)'
         required: true
         default: full
         type: choice
@@ -22,17 +22,17 @@ permissions:
   contents: write
   packages: write
 
-# Одна очередь на репозиторий: push в ветку и тег не должны одновременно
-# создавать/перезаписывать один и тот же Release.
+# One queue per repository: a branch push and a tag push must not create or
+# overwrite the same Release at the same time.
 concurrency:
   group: release-${{ github.repository }}
   cancel-in-progress: false
 
 env:
   NODE_VERSION: 22
-  # Фиксируем движок TiddlyWiki: Windows-раннер не может выполнить `npm.cmd view`
-  # из scripts/fetch_tiddlywiki.mjs, а фиксированная версия ещё и делает
-  # артефакты всех платформ идентичными.
+  # Pin the TiddlyWiki engine: the Windows runner cannot run `npm.cmd view`
+  # from scripts/fetch_tiddlywiki.mjs, and a pinned version also makes
+  # artifacts identical across platforms.
   TIDDLYWIKI_VERSION: 5.4.1
 
 jobs:
@@ -47,8 +47,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      # Номер сборки должен совпадать во всех job-ах, чтобы имя файла в
-      # манифесте, тег релиза и build-info.json ссылались на одну сборку.
+      # The build number must match across all jobs so the manifest filename,
+      # release tag, and build-info.json refer to the same build.
       - name: Compute release identity
         id: version
         env:
@@ -62,8 +62,8 @@ jobs:
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
             tag="${GITHUB_REF_NAME}"
           fi
-          # Профиль full требует личных треков src/tracks; в чистом приложении
-          # собираем lite (весь код и иконки, без аудиокаталога).
+          # The full profile requires personal tracks in src/tracks; the clean
+          # app uses lite (all code and icons, without the audio catalog).
           if [ -n "${INPUT_PROFILE}" ]; then
             profile="${INPUT_PROFILE}"
           elif [ -d src/tracks ]; then
@@ -101,7 +101,7 @@ jobs:
             .cache/electron-builder
           key: electron-linux-${{ hashFiles('package-lock.json') }}
 
-      # fpm использует системные ar (binutils) и xz для сборки .deb.
+      # fpm uses system ar (binutils) and xz to build .deb.
       - name: Install deb system tools
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends binutils xz-utils
 
@@ -148,7 +148,7 @@ jobs:
             .cache/electron-builder
           key: electron-linux-${{ hashFiles('package-lock.json') }}
 
-      # electron-builder вызывает fpm/rpmbuild для сборки .rpm.
+      # electron-builder invokes fpm/rpmbuild to build .rpm.
       - name: Install RPM tools
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rpm binutils xz-utils
 
@@ -181,8 +181,8 @@ jobs:
       ELECTRON_CACHE: .cache/electron
       ELECTRON_BUILDER_CACHE: .cache/electron-builder
     steps:
-      # По умолчанию Git for Windows при checkout превращает LF в CRLF и
-      # ломает sha256/размеры vendored-библиотек из vendor-manifest.json.
+      # By default, Git for Windows converts LF to CRLF on checkout and breaks
+      # the sha256/sizes of vendored libraries in vendor-manifest.json.
       - name: Disable CRLF conversion
         run: git config --global core.autocrlf false
 
@@ -248,7 +248,7 @@ jobs:
           echo "name=ghcr.io/${REPO,,}:${TAG}" >> "$GITHUB_OUTPUT"
           echo "repo=ghcr.io/${REPO,,}" >> "$GITHUB_OUTPUT"
 
-      # Стадия runtime — автономный образ с dist/ внутри (docker build .).
+      # The runtime stage is a standalone image with dist/ inside (docker build .).
       - name: Build Docker image
         uses: docker/build-push-action@v6
         with:
@@ -313,13 +313,13 @@ jobs:
         run: |
           IMAGE_REPO="ghcr.io/${GITHUB_REPOSITORY,,}"
           {
-            echo "## zqwy v${VERSION} · сборка ${BUILD}"
+            echo "## zqwy v${VERSION} · build ${BUILD}"
             echo
-            echo "Профиль сборки: \`${PROFILE}\`. Контрольные суммы всех файлов — в \`SHA256SUMS\`."
+            echo "Build profile: \`${PROFILE}\`. Checksums for all files are in \`SHA256SUMS\`."
             echo
-            echo "### Установка"
+            echo "### Installation"
             if [ -n "$(find release-assets -maxdepth 1 -name '*.exe' -print -quit)" ]; then
-              echo "- **Windows:** \`zqwy_*_x64.exe\` (установщик NSIS, без подписи)"
+              echo "- **Windows:** \`zqwy_*_x64.exe\` (NSIS installer, unsigned)"
             fi
             if [ -n "$(find release-assets -maxdepth 1 -name '*.deb' -print -quit)" ]; then
               echo "- **Debian/Ubuntu:** \`sudo apt install ./zqwy_*_amd64.deb\`"
@@ -327,7 +327,7 @@ jobs:
             if [ -n "$(find release-assets -maxdepth 1 -name '*.rpm' -print -quit)" ]; then
               echo "- **Fedora/RHEL:** \`sudo dnf install ./zqwy_*_x86_64.rpm\`"
             fi
-            echo "- **Docker:** \`${IMAGE_REPO}:${TAG}\` (также архив \`zqwy-docker-${TAG}.tar.gz\`, загружается через \`docker load -f\`)"
+            echo "- **Docker:** \`${IMAGE_REPO}:${TAG}\` (also \`zqwy-docker-${TAG}.tar.gz\`, load with \`docker load -f\`)"
           } > release-notes.md
 
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then

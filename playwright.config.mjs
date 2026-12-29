@@ -25,9 +25,9 @@ const systemChrome = ['/usr/bin/google-chrome-stable', '/usr/bin/google-chrome',
   .find((p) => fs.existsSync(p));
 const useSystemChrome = !process.env.CI && !!systemChrome;
 
-// Чистое приложение не содержит личных заметок, альбомов и обложек из
-// zqwy-data. Сценарии, требующие этих данных, запускаются только когда
-// подключён src/ (в рабочем репозитории данных или через with-data.sh).
+// The clean app has no personal notes, albums, or covers from zqwy-data.
+// Scenarios that require this data run only when src/ is attached (in the
+// working data repository or via with-data.sh).
 const hasUserData = fs.existsSync('src/notes');
 const dataDependentSpecs = [
   '**/covers.spec.mjs',

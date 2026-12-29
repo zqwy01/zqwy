@@ -1,8 +1,9 @@
-# Пути, принадлежащие репозиторию данных (zqwy-data).
-# В рабочем репозитории с данными эти файлы не затираются при merge обновлений
-# из zqwy-app: для них включается локальный merge-драйвер `ours`:
+# Paths belonging to the data repository (zqwy-data).
+# In the working repository with data, these files are not overwritten when
+# merging updates from zqwy-app: the local `ours` merge driver is enabled for
+# them:
 #   git config merge.ours.driver true
-# В чистом приложении (zqwy-app) по тем же путям лежат пустые стартовые заглушки.
+# In the clean app (zqwy-app), empty starter placeholders live at the same paths.
 src/** merge=ours
 dev/data/*.json merge=ours
 dev/modules/game/rhythm_catalog/data/** merge=ours
@@ -13,14 +14,14 @@ dev/modules/wiki/zqwy/** merge=ours
 dev/modules/wiki/tiddlywiki/** merge=ours
 scripts/.covers-manifest.json merge=ours
 
-# Метафайлы репозиториев: сборка с данными и сборка без данных отличаются
-# намеренно (Dockerfile копирует src/, .gitignore хранит сгенерированные данные),
-# поэтому каждый репозиторий сохраняет свою версию.
+# Repository meta files: builds with and without data intentionally differ
+# (Dockerfile copies src/, .gitignore stores generated data), so each repository
+# keeps its own version.
 Dockerfile merge=ours
 .gitignore merge=ours
 README.md merge=ours
 
-# Vendored-библиотеки проверяются по точному размеру и sha256 из
-# dev/scripts/vendor/vendor-manifest.json. Запрещаем Git менять переводы строк
-# при checkout на Windows (иначе сборка падает на проверке манифеста).
+# Vendored libraries are checked by exact size and sha256 from
+# dev/scripts/vendor/vendor-manifest.json. Prevent Git from converting line
+# endings on Windows checkout (otherwise the manifest check fails).
 dev/scripts/vendor/** -text

@@ -43,8 +43,8 @@ import {
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT = path.resolve(HERE, "..");
-// Пересборка из dev-сервера передаёт staging-каталог: генератор пишет туда, а
-// публикация в dev/ происходит только после успеха всех генераторов.
+// A rebuild from the dev server passes a staging directory: the generator writes there,
+// and publishing to dev/ happens only after all generators succeed.
 const STAGE_DIR = String(process.env.ZQWY_REBUILD_STAGE || "").trim();
 const OUTPUT_ROOT = STAGE_DIR ? path.join(path.resolve(STAGE_DIR), "dev") : path.join(PROJECT, "dev");
 const OUT_DIR = path.join(OUTPUT_ROOT, "modules", "wiki", "zqwy");
@@ -228,7 +228,7 @@ function countFolders(node) {
 }
 
 const normalized = normalizeNotes(NOTES_RU_DIR);
-if (normalized) console.log(`Нормализовано заметок: ${normalized} → .md`);
+if (normalized) console.log(`Normalized notes: ${normalized} → .md`);
 const translationIndex = loadNoteTranslationIndex();
 const notes = walk(NOTES_RU_DIR).map((file) => ({ file, ...parseNote(file, NOTES_RU_DIR) }));
 for (const note of notes) {
@@ -245,7 +245,7 @@ const graph = buildNoteGraph(notes);
 // before Live Tables expand note bodies with generated links/tables.
 const dictionary = buildNoteDictionary(notes);
 const liveTables = expandLiveTables(notes, graph);
-if (liveTables) console.log(`Live Tables: развёрнуто таблиц: ${liveTables}`);
+if (liveTables) console.log(`Live Tables: expanded tables: ${liveTables}`);
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
@@ -256,8 +256,8 @@ for (const file of fs.readdirSync(OUT_DIR)) {
 }
 
 const tree = buildTree(notes);
-// Лента блога chronological: новые заметки (по created, затем modified)
-// всегда сверху, независимо от alphabetical-порядка папок в дереве.
+// The chronological blog feed puts newer notes (by created, then modified)
+// first, regardless of the alphabetical order of folders in the tree.
 const blogNotes = [...notes].sort((a, b) =>
   b.date.localeCompare(a.date) ||
   b.modified.localeCompare(a.modified) ||
@@ -411,6 +411,6 @@ writeFileSafe(GRAPH_FILE, `${JSON.stringify(graph, null, 2)}\n`);
 fs.mkdirSync(path.dirname(DICT_FILE), { recursive: true });
 writeFileSafe(DICT_FILE, `${JSON.stringify(dictionary)}\n`);
 
-console.log(`Wiki notes: ${notes.length} файлов, ${folderCount} папок → ${path.relative(PROJECT, OUT_DIR)}`);
-console.log(`Note graph: ${graph.stats.nodes} узлов, ${graph.stats.links} связей → ${path.relative(PROJECT, GRAPH_FILE)}`);
-console.log(`Dictionary: ${dictionary.stats.words} слов, ${dictionary.stats.occurrences} вхождений; word graph: ${dictionary.graph.stats.nodes} узлов, ${dictionary.graph.stats.links} связей → ${path.relative(PROJECT, DICT_FILE)}`);
+console.log(`Wiki notes: ${notes.length} files, ${folderCount} folders → ${path.relative(PROJECT, OUT_DIR)}`);
+console.log(`Note graph: ${graph.stats.nodes} nodes, ${graph.stats.links} links → ${path.relative(PROJECT, GRAPH_FILE)}`);
+console.log(`Dictionary: ${dictionary.stats.words} words, ${dictionary.stats.occurrences} occurrences; word graph: ${dictionary.graph.stats.nodes} nodes, ${dictionary.graph.stats.links} links → ${path.relative(PROJECT, DICT_FILE)}`);

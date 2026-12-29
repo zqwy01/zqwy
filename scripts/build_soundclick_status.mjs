@@ -1,31 +1,31 @@
 #!/usr/bin/env node
 /*
- * Проверяет доступность ссылок SoundClick и сохраняет результат в
- * dev/data/soundclick-status.json — аналог scripts/build_bandcamp_status.mjs.
+ * Checks the availability of SoundClick links and saves the result to
+ * dev/data/soundclick-status.json — counterpart of scripts/build_bandcamp_status.mjs.
  *
- * Источники кандидатов: точные адреса SOUNDCLICK_RELEASES и SOUNDCLICK_TRACKS
- * из dev/modules/music/scripts/page/soundclick.mjs. В отличие от Bandcamp,
- * адреса SoundClick содержат числовой id (/song/<id>) и не угадываются по slug,
- * поэтому проверяются только явно известные ссылки.
+ * Candidate sources: the exact SOUNDCLICK_RELEASES and SOUNDCLICK_TRACKS maps
+ * from dev/modules/music/scripts/page/soundclick.mjs. Unlike Bandcamp,
+ * SoundClick URLs contain a numeric id (/song/<id>) and cannot be guessed from
+ * a slug, so only explicitly known links are checked.
  *
- * Особенность SoundClick: сайт защищён AWS WAF (HTTP 202 с заголовком
- * x-amzn-waf-action: challenge и пустым телом) и Cloudflare Turnstile
- * (HTML-страница «Security Check — SoundClick» с cf-turnstile).
- * Ответ антибота НЕ означает, что песня удалена, поэтому такие адреса получают
- * статус blocked и их прежняя доступность сохраняется. Ссылка убирается только
- * при явном 404/410 (или странице «не найдено»). Если сеть недоступна совсем,
- * файл статуса не перезаписывается — как и у Bandcamp.
+ * SoundClick quirk: the site is protected by AWS WAF (HTTP 202 with the
+ * x-amzn-waf-action: challenge header and an empty body) and Cloudflare Turnstile
+ * (a "Security Check — SoundClick" HTML page with cf-turnstile).
+ * An anti-bot response does NOT mean the song was deleted, so such URLs get
+ * status blocked and their previous availability is preserved. A link is removed
+ * only on an explicit 404/410 (or "not found" page). If the network is completely
+ * unavailable, the status file is not overwritten — as with Bandcamp.
  *
- * Запуск:
+ * Run:
  *   npm run soundclick:status
  *   npm run soundclick:status -- --confirm-known
  *
- * Флаг --confirm-known переносит все адреса из точных карт в статус без сетевой
- * проверки: используется, когда ссылки вручную открыты и подтверждены в
- * браузере (автоматическая проверка упирается в WAF/Turnstile).
+ * The --confirm-known flag copies all URLs from the exact maps into the status
+ * without a network check: used when links have been manually opened and verified
+ * in a browser (automated checks hit WAF/Turnstile).
  *
- * Запускается из scripts/build_dist.sh и вручную. Скрипт не роняет сборку:
- * при антиботе или офлайне он завершается с кодом 0 и сохраняет прошлый статус.
+ * Runs from scripts/build_dist.sh and manually. The script does not fail the build:
+ * on anti-bot or offline responses it exits with code 0 and preserves the previous status.
  */
 
 import fs from "node:fs";
@@ -58,7 +58,7 @@ export function looksLikeSoundclickChallenge(html, headers = {}) {
   return CHALLENGE_RE.test(String(html || ""));
 }
 
-// Возвращает "exists" | "missing" | "blocked".
+// Returns "exists" | "missing" | "blocked".
 export function classifySoundclickResponse(status, html, headers = {}) {
   const code = Number(status) || 0;
   if (code === 404 || code === 410) return "missing";
@@ -66,7 +66,7 @@ export function classifySoundclickResponse(status, html, headers = {}) {
   if (code >= 200 && code < 300) {
     return NOT_FOUND_RE.test(String(html || "")) ? "missing" : "exists";
   }
-  // 403/429/5xx и прочие неоднозначные коды не доказывают отсутствие страницы.
+  // 403/429/5xx and other ambiguous codes do not prove the page is missing.
   return "blocked";
 }
 
@@ -89,8 +89,8 @@ function candidateUrls() {
   return [...urls].sort();
 }
 
-// Ключи каталога, которые даёт конкретный URL по точным картам.
-// Для одиночного релиза страница /song/<id> даёт и release:, и track:.
+// Catalog keys produced by a given URL according to the exact maps.
+// For a single-release song, /song/<id> yields both release: and track:.
 function keysForUrl(url, albumTracksById = new Map()) {
   const releaseKeys = [];
   const trackKeys = [];
@@ -125,8 +125,8 @@ function singleTrackTitleKey(catalog, releaseKey) {
   return null;
 }
 
-// Сводит результаты проверок с предыдущим статусом: blocked сохраняются,
-// missing удаляются, exists добавляются. Чистая функция — удобно тестировать.
+// Merges check results with the previous status: blocked entries are kept,
+// missing ones are removed, exists ones are added. Pure function for easy testing.
 export function mergeSoundClickResults({ results, previous, albumTracksById = new Map() }) {
   const available = new Set(Array.isArray(previous?.urls) ? previous.urls.filter(isSoundclickUrl) : []);
   const keys = new Set(Array.isArray(previous?.keys) ? previous.keys.filter((k) => typeof k === "string") : []);
@@ -159,8 +159,8 @@ export function mergeSoundClickResults({ results, previous, albumTracksById = ne
   };
 }
 
-// Режим --confirm-known: ссылки подтверждены вручную в браузере, переносим
-// точные карты в файл статуса без HTTP-запросов.
+// --confirm-known mode: links were verified manually in a browser, so copy the
+// exact maps into the status file without HTTP requests.
 export function buildConfirmedKnownStatus(catalog) {
   const urls = new Set(candidateUrls());
   const keys = new Set();
@@ -227,14 +227,14 @@ async function main() {
     const payload = buildConfirmedKnownStatus(catalog);
     writeStatus(payload);
     console.log(
-      `soundclick-status: записаны вручную подтверждённые адреса (${payload.urls.length} ссылок, ${payload.keys.length} ключей) → ${path.relative(PROJECT, STATUS_FILE)}`,
+      `soundclick-status: saved manually confirmed URLs (${payload.urls.length} links, ${payload.keys.length} keys) → ${path.relative(PROJECT, STATUS_FILE)}`,
     );
     return;
   }
 
   const queue = candidateUrls();
   if (!queue.length) {
-    console.log("soundclick-status: точные адреса SoundClick в картах не заданы, проверка пропущена.");
+    console.log("soundclick-status: no exact SoundClick URLs in the maps, skipping check.");
     return;
   }
 
@@ -252,14 +252,14 @@ async function main() {
     await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, worker));
 
     if (controller.signal.aborted || results.length < queue.length) {
-      console.warn(`soundclick-status: превышен лимит времени, сохранённый статус ${path.relative(PROJECT, STATUS_FILE)} не изменён.`);
+      console.warn(`soundclick-status: time budget exceeded, existing status ${path.relative(PROJECT, STATUS_FILE)} was not changed.`);
       return;
     }
 
     const offlineOnly = results.every((item) => item.outcome === "offline");
     if (offlineOnly) {
       console.warn(
-        `soundclick-status: сеть недоступна; используется сохранённый ${path.relative(PROJECT, STATUS_FILE)}.`,
+        `soundclick-status: network unavailable; using existing ${path.relative(PROJECT, STATUS_FILE)}.`,
       );
       return;
     }
@@ -283,16 +283,16 @@ async function main() {
     };
     writeStatus(payload);
     console.log(
-      `soundclick-status: проверено ${queue.length} адресов, доступно ${merged.existsCount}, заблокировано антиботом ${merged.blockedCount}, 404 — ${merged.missingCount}, подтверждено ключей ${merged.keys.length} → ${path.relative(PROJECT, STATUS_FILE)}`,
+      `soundclick-status: checked ${queue.length} URLs, available ${merged.existsCount}, blocked by anti-bot ${merged.blockedCount}, 404 ${merged.missingCount}, confirmed keys ${merged.keys.length} → ${path.relative(PROJECT, STATUS_FILE)}`,
     );
     if (merged.blockedCount > 0) {
       console.warn(
-        "soundclick-status: SoundClick отвечает проверкой WAF/Turnstile. Ранее подтверждённые ссылки сохранены; для ручного подтверждения адресов используйте npm run soundclick:status -- --confirm-known.",
+        "soundclick-status: SoundClick responded with a WAF/Turnstile challenge. Previously confirmed links are preserved; to confirm URLs manually use npm run soundclick:status -- --confirm-known.",
       );
     }
   } catch (error) {
     console.warn(
-      `soundclick-status: проверка пропущена (${error.message}); используется сохранённый ${path.relative(PROJECT, STATUS_FILE)}.`,
+      `soundclick-status: check skipped (${error.message}); using existing ${path.relative(PROJECT, STATUS_FILE)}.`,
     );
   } finally {
     clearTimeout(budgetTimer);

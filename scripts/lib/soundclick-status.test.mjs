@@ -15,7 +15,7 @@ import {
   mergeSoundClickResults,
 } from "../build_soundclick_status.mjs";
 
-// Синтетические фикстуры: тест не зависит от персональных данных.
+// Synthetic fixtures: the test does not depend on personal data.
 const albumDemo = { id: "demo", tracks: [{ title: "Alpha" }, { title: "Other song" }] };
 const trackAlpha = albumDemo.tracks[0];
 const trackOther = albumDemo.tracks[1];
@@ -34,7 +34,7 @@ test("SoundClick track URL exists only for known exact links and availability co
   assert.equal(soundclickTrackUrl(albumDemo, trackAlpha), knownUrl);
   assert.equal(soundclickTrackAvailable(albumDemo, trackAlpha), true);
 
-  // Треки без точного адреса не получают ни URL, ни disabled-закладку.
+  // Tracks without an exact address get neither a URL nor a disabled tab.
   assert.equal(soundclickTrackUrl(albumDemo, trackOther), null);
   assert.equal(soundclickTrackAvailable(albumDemo, trackOther), false);
   assert.equal(soundclickStatusMeta().checkedAt, "2026-12-28T12:00:00.000Z");
@@ -49,7 +49,7 @@ test("Known SoundClick link becomes pending when status does not confirm its key
   assert.equal(soundclickTrackUrl(albumDemo, trackAlpha), knownUrl);
   assert.equal(soundclickTrackAvailable(albumDemo, trackAlpha), false);
 
-  // Сбой загрузки статуса (null) сбрасывает подтверждённые ключи, как у Bandcamp.
+  // A status load failure (null) clears confirmed keys, as with Bandcamp.
   setSoundclickStatus(null);
   assert.equal(soundclickTrackAvailable(albumDemo, trackAlpha), false);
 });
@@ -105,8 +105,8 @@ test("mergeSoundClickResults keeps blocked links, adds confirmed ones and drops 
     keys: [knownKey],
   };
 
-  // Антибот заблокировал вторую ссылку: первая подтверждена, вторая не добавлена,
-  // но и ранее подтверждённая при blocked не исчезает.
+  // Anti-bot blocked the second link: the first is confirmed, the second not added,
+  // but a previously confirmed key is not dropped when blocked.
   const blockedOnly = mergeSoundClickResults({
     results: [{ url: knownUrl, outcome: "blocked" }],
     previous,

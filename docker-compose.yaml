@@ -1,20 +1,20 @@
-# Имя проекта фиксировано, чтобы образы и сети не зависели от имени каталога,
-# в который склонирован репозиторий.
+# Project name is fixed so images and networks do not depend on the name of the
+# directory the repository is cloned into.
 name: zqwy
 
 services:
-  # Локальный режим с редактором заметок — создаётся по умолчанию.
-  # dev-сервер не требует npm ci: он использует только Node и scripts/lib.
-  # Корень проекта монтируется в контейнер, поэтому правки .md попадают
-  # прямо в хост-файлы src/notes/<lang>/..., а пересборка обновляет host dev/.
+  # Local mode with the notes editor — created by default.
+  # The dev server does not require npm ci: it uses only Node and scripts/lib.
+  # The project root is mounted into the container, so .md edits go directly to
+  # host files in src/notes/<lang>/..., and rebuilds update host dev/.
   #
-  # Безопасность: снаружи порт публикуется только на 127.0.0.1. Внутри
-  # контейнера Node обязан слушать 0.0.0.0 (иначе Docker не пробросит порт),
-  # поэтому сетевой bind включён явно, а write API остаётся localhost-only и
-  # требует токен. DEV_TRUST_PROXY разрешает считать Docker-шлюз локальным
-  # клиентом только при Host: localhost/127.0.0.1.
-  # Чтобы осознанно открыть read-only просмотр в LAN, задайте
-  # DEV_PUBLISH_HOST=0.0.0.0 — запись с внешних адресов всё равно будет 403.
+  # Security: the port is published only on 127.0.0.1 externally. Inside the
+  # container Node must listen on 0.0.0.0 (otherwise Docker cannot forward the
+  # port), so the network bind is enabled explicitly, while the write API stays
+  # localhost-only and requires a token. DEV_TRUST_PROXY treats the Docker gateway
+  # as a local client only when Host: localhost/127.0.0.1.
+  # To intentionally expose read-only viewing on the LAN, set
+  # DEV_PUBLISH_HOST=0.0.0.0 — writes from external addresses are still 403.
   zqwy_dev:
     image: node:24-bookworm-slim
     container_name: zqwy_dev
@@ -27,8 +27,8 @@ services:
       - DEV_ALLOW_NETWORK=1
       - DEV_ALLOW_WRITE=${DEV_ALLOW_WRITE:-1}
       - DEV_TRUST_PROXY=1
-      # Необязательный стабильный токен (>=16 символов). Если пуст,
-      # сервер генерирует случайный токен на каждый запуск.
+      # Optional stable token (>=16 chars). If empty, the server generates a
+      # random token on each start.
       - DEV_WRITE_TOKEN=${DEV_WRITE_TOKEN:-}
     volumes:
       - .:/workspace
@@ -37,11 +37,11 @@ services:
     command: ["node", "scripts/dev-server.mjs"]
     restart: always
 
-  # Сборка хостового dist/ перед статическим сайтом. Одноразовый контейнер:
-  # монтирует репозиторий, запускает тесты и build_dist.sh, после чего выходит.
-  # zqwy_web стартует только после успешного завершения (depends_on ниже).
-  # Поэтому `docker compose --profile static up` сам наполняет ./dist, и порт
-  # 3000 не зависит от того, запускали ли `npm run build` вручную.
+  # Builds the host's dist/ before serving the static site. One-shot container:
+  # mounts the repository, runs tests and build_dist.sh, then exits.
+  # zqwy_web starts only after it succeeds (depends_on below).
+  # So `docker compose --profile static up` populates ./dist automatically, and
+  # port 3000 does not depend on whether you ran `npm run build` manually.
   zqwy_build:
     profiles: ["static"]
     image: node:24-bookworm-slim
@@ -50,8 +50,8 @@ services:
     user: "${UID:-1000}:${GID:-1000}"
     environment:
       - TZ=Europe/Moscow
-      # Те же параметры, что раньше передавались в Dockerfile через
-      # --build-arg. Теперь их читает хостовый build_dist.sh.
+      # The same parameters previously passed to the Dockerfile via
+      # --build-arg. They are now read by the host's build_dist.sh.
       - BUILD_NUMBER=${BUILD_NUMBER:-}
       - BUILD_JOBS=${BUILD_JOBS:-0}
       - MINIFY_CACHE=${MINIFY_CACHE:-1}
@@ -74,29 +74,29 @@ services:
         node scripts/verify_graph.mjs dist
     restart: "no"
 
-  # Статическая собранная версия (та же, что уходит на GitHub Pages).
-  # По умолчанию не стартует: включите профиль static, когда нужен именно
-  # собранный dist без редактора.
+  # Built static version (the same one published to GitHub Pages).
+  # Does not start by default: enable the static profile when you want the
+  # built dist without the editor.
   zqwy_web:
     profiles: ["static"]
-    # Без явного image Compose назвал бы образ zqwy-zqwy_web (проект + сервис).
-    # Так локальный образ называется так же, как контейнер.
+    # Without an explicit image Compose would name it zqwy-zqwy_web (project +
+    # service). This way the local image has the same name as the container.
     image: zqwy_web
     build:
       context: .
       dockerfile: Dockerfile
-      # Только serve: dist собирает zqwy_build на хосте и монтируется ниже.
-      # Полный автономный образ по-прежнему собирается из стадии runtime.
+      # serve only: dist is built on the host by zqwy_build and mounted below.
+      # The full standalone image is still built from the runtime stage.
       target: server
-    # Пересобирать образ на каждом `docker compose up` (без stale-кэша).
+    # Rebuild the image on every `docker compose up` (no stale cache).
     pull_policy: build
     container_name: zqwy_web
     restart: always
     environment:
       - TZ=Europe/Moscow
       - PORT=3000
-    # Порт 3000 отдаёт хостовый dist/: его наполняет zqwy_build, а контейнер
-    # только читает. Пустой dist/ означает, что сборка не запускалась.
+    # Port 3000 serves the host's dist/: populated by zqwy_build, read-only here.
+    # An empty dist/ means the build has not been run.
     volumes:
       - ./dist:/app/dist:ro
     depends_on:

@@ -194,8 +194,8 @@ for (const file of files) {
 
 // Translations inherit both dates from their canonical RU note.
 const translationHeals = syncNoteDates({ notesDir: NOTES_DIR, write: !DRY_RUN });
-if (DRY_RUN) console.log(`Переводы к выравниванию по RU: ${translationHeals.length}`);
+if (DRY_RUN) console.log(`Translations to align with RU: ${translationHeals.length}`);
 
-const label = DRY_RUN ? "сухой прогон" : "обновлено";
-console.log(`Заметки: ${files.length}, ${label}: ${updated}`);
-console.log(`Источники дат создания: ${Object.entries(counts).map(([k, v]) => `${k}=${v}`).join(", ")}`);
+const label = DRY_RUN ? "dry run" : "updated";
+console.log(`Notes: ${files.length}, ${label}: ${updated}`);
+console.log(`Creation date sources: ${Object.entries(counts).map(([k, v]) => `${k}=${v}`).join(", ")}`);

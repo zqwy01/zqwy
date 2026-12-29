@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Тестовая заглушка для terser / clean-css / html-minifier-terser.
+# Test stub for terser / clean-css / html-minifier-terser.
 #
-# Поведение задаётся переменными окружения:
-#   FAKE_MODE=ok|empty|corrupt       — режим успешного вызова;
-#   FAKE_OK_CONTENT / FAKE_CORRUPT_CONTENT — содержимое output;
-#   FAKE_FAIL_TOOL=terser|clean-css|html-minifier-terser|all — какой инструмент
-#       завершиться кодом FAKE_FAIL_CODE (по умолчанию 1);
-#   FAKE_FAIL_CONTENT — что записать перед сбоем (по умолчанию корректный output);
-#   FAKE_LOG — файл, куда пишется имя каждого успешного вызова.
+# Behavior is controlled by environment variables:
+#   FAKE_MODE=ok|empty|corrupt       — mode for a successful invocation;
+#   FAKE_OK_CONTENT / FAKE_CORRUPT_CONTENT — output content;
+#   FAKE_FAIL_TOOL=terser|clean-css|html-minifier-terser|all — which tool
+#       exits with FAKE_FAIL_CODE (default 1);
+#   FAKE_FAIL_CONTENT — what to write before failing (default: valid output);
+#   FAKE_LOG — file to append the name of each successful invocation to.
 
 set -u
 
@@ -32,7 +32,7 @@ while (( $# )); do
 done
 
 if [[ -z "$output" ]]; then
-    echo "fake-minifier: не указан output" >&2
+    echo "fake-minifier: no output specified" >&2
     exit 2
 fi
 
@@ -64,7 +64,7 @@ case "${FAKE_MODE:-ok}" in
         printf '%s' "${FAKE_CORRUPT_CONTENT:-$default_content}" > "$output"
         ;;
     *)
-        echo "fake-minifier: неизвестный режим: ${FAKE_MODE}" >&2
+        echo "fake-minifier: unknown mode: ${FAKE_MODE}" >&2
         exit 2
         ;;
 esac

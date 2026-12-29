@@ -1,8 +1,8 @@
-// Главный процесс десктопной обёртки ZQWY.
+// Main process for the ZQWY desktop wrapper.
 //
-// Сайт намеренно открывается через локальный HTTP-сервер, а не через file://:
-// fetch() JSON-данных, ES-модули и аудио с Range-запросами требуют http(s).
-// Сервер слушает только 127.0.0.1, поэтому наружу приложение не открыто.
+// The site is intentionally opened via a local HTTP server, not via file://:
+// JSON fetches, ES modules, and audio Range requests require http(s).
+// The server listens only on 127.0.0.1, so the app is not exposed externally.
 
 const { app, BrowserWindow, session, shell } = require("electron");
 const fs = require("node:fs");
@@ -13,9 +13,9 @@ const ROOT = process.env.ZQWY_DIST_DIR
     ? path.resolve(process.env.ZQWY_DIST_DIR)
     : path.join(process.resourcesPath, "dist");
 
-// build_dist.sh дублирует треки в modules/game/src/tracks для вложенных игр. В .deb
-// этот дубль исключён из ресурсов (иначе +545 МБ), поэтому сервер перенаправляет
-// такие запросы на основной каталог треков.
+// build_dist.sh duplicates tracks into modules/game/src/tracks for nested games. In the .deb
+// this duplicate is excluded from resources (otherwise +545 MB), so the server redirects
+// such requests to the main tracks directory.
 const NESTED_TRACKS = "/modules/game/src/tracks/";
 
 const MIME = {
@@ -171,22 +171,22 @@ function startServer() {
 async function disableWebServiceWorker() {
     const webSession = session.defaultSession;
 
-    // PWA-слой регистрирует sw.js сам. В десктопной обёртке он не нужен:
-    // обновление приложения приходит с новым пакетом. Ошибка регистрации
-    // аккуратно глушится в dev/scripts/pwa.js.
+    // The PWA layer registers sw.js on its own. It is not needed in the desktop wrapper:
+    // app updates are delivered with a new package. Registration errors are
+    // handled gracefully in dev/scripts/pwa.js.
     webSession.webRequest.onBeforeRequest(
         { urls: ["*://*/sw.js"] },
         (details, callback) => callback({ cancel: true }),
     );
 
-    // На всякий случай снимаем регистрации из прошлых запусков того же профиля.
+    // As a precaution, remove registrations left over from previous runs of the same profile.
     try {
         const registrations = await webSession.serviceWorkers.getAll();
         for (const registration of registrations) {
             await webSession.serviceWorkers.unregister(registration.scope);
         }
     } catch {
-        // API может отсутствовать — Registry-блокировка выше уже sufficient.
+        // The API may be unavailable; the registry block above is already sufficient.
     }
 }
 
@@ -226,7 +226,7 @@ if (!app.requestSingleInstanceLock()) {
     app.whenReady().then(async () => {
         await disableWebServiceWorker();
         const port = await startServer();
-        console.log(`[zqwy] локальный сервер: http://127.0.0.1:${port}/`);
+        console.log(`[zqwy] local server: http://127.0.0.1:${port}/`);
         createWindow(port);
 
         app.on("activate", () => {

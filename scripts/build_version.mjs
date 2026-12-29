@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /*
- * Создаёт dev/data/build-info.json — данные о версии для пункта «Версия сборки»
- * в настройках сайта.
+ * Creates dev/data/build-info.json — version data for the "Build version" item
+ * in the site settings.
  *
- * Источники:
- *   package.json        — человеческая версия проекта;
- *   scripts/.build-number — монотонный номер сборки (увеличивается на 1);
- *   git HEAD            — короткий хеш коммита (в Docker может отсутствовать);
- *   BUILD_VERSION       — переопределение версии для CI: export BUILD_VERSION=...
- *   BUILD_NUMBER        — внешний номер сборки для CI/Docker (счётчик не трогаем);
- *   дата запуска        — время сборки.
+ * Sources:
+ *   package.json          — human-readable project version;
+ *   scripts/.build-number — monotonic build number (incremented by 1);
+ *   git HEAD              — short commit hash (may be absent in Docker);
+ *   BUILD_VERSION         — version override for CI: export BUILD_VERSION=...
+ *   BUILD_NUMBER          — external build number for CI/Docker (counter untouched);
+ *   run date              — build timestamp.
  *
- * Запускается автоматически из scripts/build_dist.sh и вручную:
+ * Runs automatically from scripts/build_dist.sh and manually:
  *   node scripts/build_version.mjs
  */
 import fs from "node:fs";
@@ -30,18 +30,18 @@ const pkg = JSON.parse(fs.readFileSync(PACKAGE_FILE, "utf8"));
 const version = process.env.BUILD_VERSION || pkg.version || "0.0.0";
 
 /*
- * Номер сборки — единственный источник истины в scripts/.build-number.
- * Обычный запуск увеличивает его на 1 и сохраняет, поэтому номер растёт при
- * каждом `npm run build`. В CI/Docker номер можно передать через BUILD_NUMBER:
- * в этом случае файл-счётчик не меняется (сборка внутри образа не может
- * записать файл на хосте), а номер задаётся снаружи.
+ * The build number is the single source of truth in scripts/.build-number.
+ * A normal run increments it by 1 and saves it, so the number grows with every
+ * `npm run build`. In CI/Docker the number can be supplied via BUILD_NUMBER:
+ * in that case the counter file is not changed (a build inside the image cannot
+ * write to the host), and the number is set externally.
  */
 function nextBuildNumber() {
   const external = process.env.BUILD_NUMBER;
   if (external !== undefined && external !== "") {
     const value = Number(external);
     if (!Number.isInteger(value) || value < 1) {
-      throw new Error("BUILD_NUMBER должен быть целым числом больше нуля");
+      throw new Error("BUILD_NUMBER must be an integer greater than zero");
     }
     return value;
   }
@@ -51,7 +51,7 @@ function nextBuildNumber() {
     const parsed = Number(fs.readFileSync(COUNTER_FILE, "utf8").trim());
     if (Number.isInteger(parsed) && parsed >= 0) current = parsed;
   } catch {
-    // Первая сборка: файла ещё нет или он нечитаем — начинаем с нуля.
+    // First build: the file does not exist yet or is unreadable — start from zero.
   }
 
   const value = current + 1;

@@ -25,8 +25,22 @@ const systemChrome = ['/usr/bin/google-chrome-stable', '/usr/bin/google-chrome',
   .find((p) => fs.existsSync(p));
 const useSystemChrome = !process.env.CI && !!systemChrome;
 
+// Чистое приложение не содержит личных заметок, альбомов и обложек из
+// zqwy-data. Сценарии, требующие этих данных, запускаются только когда
+// подключён src/ (в рабочем репозитории данных или через with-data.sh).
+const hasUserData = fs.existsSync('src/notes');
+const dataDependentSpecs = [
+  '**/covers.spec.mjs',
+  '**/happy-path.spec.mjs',
+  '**/note-fullscreen.spec.mjs',
+  '**/notes-editor.spec.mjs',
+  '**/page-search.spec.mjs',
+  '**/static-dist.spec.mjs',
+];
+
 export default defineConfig({
   testDir: './tests/e2e',
+  testIgnore: hasUserData ? [] : dataDependentSpecs,
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

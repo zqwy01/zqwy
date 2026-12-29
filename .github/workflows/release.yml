@@ -43,6 +43,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
       profile: ${{ steps.version.outputs.profile }}
+      has_user_data: ${{ steps.version.outputs.has_user_data }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -66,9 +67,17 @@ jobs:
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
           echo "profile=${INPUT_PROFILE}" >> "$GITHUB_OUTPUT"
+          if [ -f src/icons/icon-512.png ]; then
+            echo "has_user_data=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_user_data=false" >> "$GITHUB_OUTPUT"
+          fi
 
+  # Настольные пакеты включают личные иконки/обложки из src/; в чистом
+  # приложении (без подключённых данных) они не собираются.
   deb:
     needs: prepare
+    if: needs.prepare.outputs.has_user_data == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -116,6 +125,7 @@ jobs:
 
   rpm:
     needs: prepare
+    if: needs.prepare.outputs.has_user_data == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -163,6 +173,7 @@ jobs:
 
   exe:
     needs: prepare
+    if: needs.prepare.outputs.has_user_data == 'true'
     runs-on: windows-latest
     timeout-minutes: 90
     defaults:
@@ -278,6 +289,7 @@ jobs:
 
   release:
     needs: [prepare, deb, rpm, exe, docker]
+    if: ${{ always() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && needs.docker.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Download all artifacts
@@ -308,9 +320,15 @@ jobs:
             echo "Профиль сборки: \`${PROFILE}\`. Контрольные суммы всех файлов — в \`SHA256SUMS\`."
             echo
             echo "### Установка"
-            echo "- **Windows:** \`zqwy_*_x64.exe\` (установщик NSIS, без подписи)"
-            echo "- **Debian/Ubuntu:** \`sudo apt install ./zqwy_*_amd64.deb\`"
-            echo "- **Fedora/RHEL:** \`sudo dnf install ./zqwy_*_x86_64.rpm\`"
+            if [ -n "$(find release-assets -maxdepth 1 -name '*.exe' -print -quit)" ]; then
+              echo "- **Windows:** \`zqwy_*_x64.exe\` (установщик NSIS, без подписи)"
+            fi
+            if [ -n "$(find release-assets -maxdepth 1 -name '*.deb' -print -quit)" ]; then
+              echo "- **Debian/Ubuntu:** \`sudo apt install ./zqwy_*_amd64.deb\`"
+            fi
+            if [ -n "$(find release-assets -maxdepth 1 -name '*.rpm' -print -quit)" ]; then
+              echo "- **Fedora/RHEL:** \`sudo dnf install ./zqwy_*_x86_64.rpm\`"
+            fi
             echo "- **Docker:** \`${IMAGE_REPO}:${TAG}\` (также архив \`zqwy-docker-${TAG}.tar.gz\`, загружается через \`docker load -f\`)"
           } > release-notes.md
 

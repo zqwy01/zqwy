@@ -105,6 +105,13 @@ if ! git -C "$TMP/app" am --3way "${PATCHES[@]}"; then
   exit 1
 fi
 
+# Для тестов нужны зависимости (проверка минификации запускает clean-css/terser).
+if [[ -d "$ROOT/node_modules" ]]; then
+  ln -s "$ROOT/node_modules" "$TMP/app/node_modules"
+else
+  (cd "$TMP/app" && npm ci --prefer-offline --no-audit --no-fund >/dev/null)
+fi
+
 echo "Проверка приложения (npm test, verify:docs, verify:vendor)..."
 (cd "$TMP/app" && npm test >/dev/null && node scripts/verify_docs.mjs && node scripts/verify_vendor.mjs)
 

@@ -25,7 +25,7 @@ test("bio/job notes are private in every language", () => {
   assert.ok(isPrivateNote(path.join(NOTES_RU_DIR, "..", "de", "bio", "job", "resume.md")));
 });
 
-test("note walk excludes private notes for all generators", () => {
+test("note walk excludes private notes for all generators", { skip: !fs.existsSync(NOTES_RU_DIR) }, () => {
   const files = walkNotes();
   assert.ok(files.length > 0);
   assert.ok(files.every((file) => !isPrivateNote(file)));

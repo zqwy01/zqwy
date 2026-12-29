@@ -35,6 +35,9 @@ import {
   SOUNDCLICK_RELEASES,
   SOUNDCLICK_TRACKS,
 } from "../dev/modules/music/scripts/page/soundclick.mjs";
+import { loadMusicPlatforms } from "./lib/music-platforms.mjs";
+
+loadMusicPlatforms();
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT = path.resolve(HERE, "..");

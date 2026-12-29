@@ -35,6 +35,10 @@ function noteIndexEntries() {
   return [...buildNoteIndex().values()];
 }
 
+// Тесты на реальные заметки запускаются только при подключённом репозитории
+// данных (src/notes); в чистом репозитории приложения их нет.
+const hasNotes = noteIndexEntries().length > 0;
+
 function notesWithTranslation(lang) {
   return noteIndexEntries().filter((entry) => {
     const file = path.join(NOTES_DIR, lang, entry.relative);
@@ -78,7 +82,7 @@ test("renderNotePreview рендерит markdown вместе с заголов
   assert.ok(full.includes("<em>курсив</em>"));
 });
 
-test("редактор подхватывает только существующий перевод", () => {
+test("редактор подхватывает только существующий перевод", { skip: !hasNotes }, () => {
   const withoutTranslation = notesWithoutTranslation("en")[0];
   assert.ok(withoutTranslation, "нужна заметка без перевода на en");
   const foundWithoutTranslation = resolveNoteSlug(withoutTranslation.slug);
@@ -98,7 +102,7 @@ test("редактор подхватывает только существую�
   assert.equal(translated.file, path.join(NOTES_DIR, "en", withTranslation.relative));
 });
 
-test("редактор подхватывает эстонский перевод и fallback на RU", () => {
+test("редактор подхватывает эстонский перевод и fallback на RU", { skip: !hasNotes }, () => {
   const withTranslation = notesWithTranslation("et")[0];
   assert.ok(withTranslation, "нужна заметка с переводом на et");
   const foundWithTranslation = resolveNoteSlug(withTranslation.slug);
@@ -188,7 +192,7 @@ test("предпросмотр не показывает front matter замет
   assert.ok(!html.includes("---"));
 });
 
-test("удаление собирает RU-исходник и существующие переводы", () => {
+test("удаление собирает RU-исходник и существующие переводы", { skip: !hasNotes }, () => {
   const entry = notesWithTranslation("en")[0];
   assert.ok(entry, "нужна заметка с переводом на en");
   const resolved = resolveNoteSlug(entry.slug);
@@ -411,7 +415,7 @@ function existingNotePayload() {
   };
 }
 
-test("HTTP: успешная запись возвращает общий статус пересборки", async (t) => {
+test("HTTP: успешная запись возвращает общий статус пересборки", { skip: !hasNotes }, async (t) => {
   const calls = [];
   const rebuildManager = {
     async request(reason) {
@@ -446,7 +450,7 @@ test("HTTP: успешная запись возвращает общий ста
   assert.deepEqual(calls, ["update"]);
 });
 
-test("HTTP: правка заметки сохраняет created и обновляет modified", async (t) => {
+test("HTTP: правка заметки сохраняет created и обновляет modified", { skip: !hasNotes }, async (t) => {
   const entry = noteIndexEntries()[0];
   const { server, port } = await startTestServer(WRITE_CONFIG, {
     rebuildManager: { async request() { return { ok: true, status: "published" }; } },
@@ -474,7 +478,7 @@ test("HTTP: правка заметки сохраняет created и обнов
   assert.equal(note.modified, today);
 });
 
-test("HTTP: правка заметки уважает вручную выставленную дату в front matter", async (t) => {
+test("HTTP: правка заметки уважает вручную выставленную дату в front matter", { skip: !hasNotes }, async (t) => {
   const entry = noteIndexEntries()[0];
   const { server, port } = await startTestServer(WRITE_CONFIG, {
     rebuildManager: { async request() { return { ok: true, status: "published" }; } },
@@ -494,7 +498,7 @@ test("HTTP: правка заметки уважает вручную выста
   assert.ok(saved.includes("Ручная дата"));
 });
 
-test("HTTP: keepModified сохраняет вручную выбранную дату изменения", async (t) => {
+test("HTTP: keepModified сохраняет вручную выбранную дату изменения", { skip: !hasNotes }, async (t) => {
   const entry = noteIndexEntries()[0];
   const { server, port } = await startTestServer(WRITE_CONFIG, {
     rebuildManager: { async request() { return { ok: true, status: "published" }; } },
@@ -518,7 +522,7 @@ test("HTTP: keepModified сохраняет вручную выбранную д
   assert.match(fs.readFileSync(entry.file, "utf8"), /^---\ncreated: 2021-02-03\nmodified: 2022-04-05\n---\n/);
 });
 
-test("HTTP: падение пересборки возвращает сохранение и понятную ошибку", async (t) => {
+test("HTTP: падение пересборки возвращает сохранение и понятную ошибку", { skip: !hasNotes }, async (t) => {
   const failure = new Error("Генератор notes+graph завершился с ошибкой: тест");
   failure.rebuild = { ok: false, status: "failed", stage: "notes+graph", error: failure.message };
   const rebuildManager = {

@@ -4,7 +4,7 @@
  * и сохраняет результат в dev/data/bandcamp-status.json.
  *
  * Источники кандидатов:
- *   - https://zqwy.bandcamp.com/music (опубликованные релизы),
+ *   - ${BANDCAMP_ORIGIN}/music (опубликованные релизы),
  *   - точные адреса из dev/modules/music/scripts/page/bandcamp.mjs,
  *   - данные JSON-LD опубликованных страниц (название релиза и треков).
  *
@@ -30,14 +30,16 @@ import {
   bandcampExactTrackUrl,
   normalize,
 } from "../dev/modules/music/scripts/page/bandcamp.mjs";
+import { loadMusicPlatforms } from "./lib/music-platforms.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT = path.resolve(HERE, "..");
 const CATALOG_FILE = path.join(PROJECT, "dev", "data", "music-catalog.json");
 const STATUS_FILE = path.join(PROJECT, "dev", "data", "bandcamp-status.json");
 
-const MUSIC_URL = "https://zqwy.bandcamp.com/music";
-const ORIGIN = "https://zqwy.bandcamp.com";
+const platforms = loadMusicPlatforms();
+const ORIGIN = String(process.env.BANDCAMP_ORIGIN || platforms.bandcamp?.origin || "").replace(/\/$/, "");
+const MUSIC_URL = ORIGIN ? `${ORIGIN}/music` : "";
 const CONCURRENCY = 6;
 const REQUEST_TIMEOUT_MS = 7000;
 const TOTAL_BUDGET_MS = 120_000;
@@ -52,7 +54,8 @@ function readJson(file) {
 
 function candidateUrlsFromMusicPage(html) {
   const urls = new Set();
-  const pattern = /(?:https?:\/\/zqwy\.bandcamp\.com)?(\/(?:album|track)\/[A-Za-z0-9._-]+)/g;
+  const escaped = ORIGIN.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&");
+  const pattern = new RegExp(`(?:${escaped})?(\\/(?:album|track)\\/[A-Za-z0-9._-]+)`, "g");
   for (const match of String(html || "").matchAll(pattern)) {
     urls.add(`${ORIGIN}${match[1]}`);
   }
@@ -220,6 +223,10 @@ async function collectKeysFromLivePages(available, catalog, signal) {
 }
 
 async function main() {
+  if (!ORIGIN) {
+    console.warn("bandcamp-status: BANDCAMP_ORIGIN не задан, проверка пропущена.");
+    return;
+  }
   const controller = new AbortController();
   const budgetTimer = setTimeout(() => controller.abort(), TOTAL_BUDGET_MS);
 

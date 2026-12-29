@@ -1,7 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import path from "node:path";
 import { parseNote, walkNotes, NOTES_RU_DIR } from "./notes-source.mjs";
+
+// Репозиторий приложения не содержит личных заметок: тесты на реальные .md
+// запускаются только когда подключён отдельный репозиторий с данными (src/notes).
+const hasNotes = fs.existsSync(NOTES_RU_DIR);
 import {
   loadNoteTranslationIndex,
   loadNoteVariants,
@@ -29,7 +34,7 @@ test("parseNoteVariant separates front matter from searchable text and prefers t
   assert.ok(parsed.html.includes("Aesthetics: Indie Folk"));
 });
 
-test("real EN/ET/DE/MYV variants exist for translated notes", () => {
+test("real EN/ET/DE/MYV variants exist for translated notes", { skip: !hasNotes }, () => {
   const relative = "music/effects.md";
   const note = parseNote(path.join(NOTES_RU_DIR, relative), NOTES_RU_DIR);
   const variants = loadNoteVariants(note, loadNoteTranslationIndex());
@@ -46,7 +51,7 @@ test("real EN/ET/DE/MYV variants exist for translated notes", () => {
   assert.ok(!variants.en.html.includes("---"));
 });
 
-test("missing translations fall back to the Russian variant", () => {
+test("missing translations fall back to the Russian variant", { skip: !hasNotes }, () => {
   const index = loadNoteTranslationIndex();
   let note = null;
   for (const file of walkNotes(NOTES_RU_DIR)) {
@@ -98,7 +103,7 @@ test("legacy translation paths resolve after notes moved under it/", (t) => {
   }
 });
 
-test("every note with an EN translation also has a full MYV translation", () => {
+test("every note with an EN translation also has a full MYV translation", { skip: !hasNotes }, () => {
   const index = loadNoteTranslationIndex();
   const missing = [];
   for (const file of walkNotes(NOTES_RU_DIR)) {

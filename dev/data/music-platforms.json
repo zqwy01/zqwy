@@ -1,0 +1,26 @@
+{
+  "bandcamp": {
+    "origin": "https://zqwy.bandcamp.com",
+    "musicUrl": "https://zqwy.bandcamp.com/music",
+    "releases": {
+      "be simpler": "https://zqwy.bandcamp.com/album/be-simpler",
+      "glioma": "https://zqwy.bandcamp.com/track/glioma",
+      "biela": "https://zqwy.bandcamp.com/track/biela"
+    },
+    "tracks": {
+      "be simpler/i did it": "https://zqwy.bandcamp.com/track/i-did-it",
+      "be simpler/cool and love": "https://zqwy.bandcamp.com/track/cool-and-love",
+      "be simpler/bridge of my addiction": "https://zqwy.bandcamp.com/track/bridge-of-my-addiction",
+      "be simpler/dream": "https://zqwy.bandcamp.com/track/dream",
+      "be simpler/hes guilty": "https://zqwy.bandcamp.com/track/has-guilty"
+    }
+  },
+  "soundclick": {
+    "origin": "https://soundclick.com",
+    "releases": {},
+    "tracks": {
+      "be simpler/i did it": "https://soundclick.com/song/15402762",
+      "the remaining one/barchans": "https://soundclick.com/song/15401034"
+    }
+  }
+}

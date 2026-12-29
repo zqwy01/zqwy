@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  SOUNDCLICK_TRACKS,
+  setSoundclickConfig,
   setSoundclickStatus,
   soundclickTrackUrl,
   soundclickTrackAvailable,
@@ -15,24 +15,28 @@ import {
   mergeSoundClickResults,
 } from "../build_soundclick_status.mjs";
 
-const albumBeSimpler = { id: "be_simpler", tracks: [{ title: "I did it" }, { title: "Other song" }] };
-const trackIdidIt = albumBeSimpler.tracks[0];
-const trackOther = albumBeSimpler.tracks[1];
-const knownUrl = SOUNDCLICK_TRACKS["be simpler/i did it"];
+// Синтетические фикстуры: тест не зависит от персональных данных.
+const albumDemo = { id: "demo", tracks: [{ title: "Alpha" }, { title: "Other song" }] };
+const trackAlpha = albumDemo.tracks[0];
+const trackOther = albumDemo.tracks[1];
+const knownUrl = "https://soundclick.com/song/10000001";
+const knownKey = "track:demo/alpha";
+
+setSoundclickConfig({ tracks: { "demo/alpha": knownUrl } });
 
 test("SoundClick track URL exists only for known exact links and availability comes from status keys", () => {
   setSoundclickStatus({
     checkedAt: "2026-12-28T12:00:00.000Z",
     urls: [knownUrl],
-    keys: ["track:be simpler/i did it"],
+    keys: [knownKey],
   });
 
-  assert.equal(soundclickTrackUrl(albumBeSimpler, trackIdidIt), knownUrl);
-  assert.equal(soundclickTrackAvailable(albumBeSimpler, trackIdidIt), true);
+  assert.equal(soundclickTrackUrl(albumDemo, trackAlpha), knownUrl);
+  assert.equal(soundclickTrackAvailable(albumDemo, trackAlpha), true);
 
   // Треки без точного адреса не получают ни URL, ни disabled-закладку.
-  assert.equal(soundclickTrackUrl(albumBeSimpler, trackOther), null);
-  assert.equal(soundclickTrackAvailable(albumBeSimpler, trackOther), false);
+  assert.equal(soundclickTrackUrl(albumDemo, trackOther), null);
+  assert.equal(soundclickTrackAvailable(albumDemo, trackOther), false);
   assert.equal(soundclickStatusMeta().checkedAt, "2026-12-28T12:00:00.000Z");
 });
 
@@ -42,26 +46,26 @@ test("Known SoundClick link becomes pending when status does not confirm its key
     urls: [],
     keys: [],
   });
-  assert.equal(soundclickTrackUrl(albumBeSimpler, trackIdidIt), knownUrl);
-  assert.equal(soundclickTrackAvailable(albumBeSimpler, trackIdidIt), false);
+  assert.equal(soundclickTrackUrl(albumDemo, trackAlpha), knownUrl);
+  assert.equal(soundclickTrackAvailable(albumDemo, trackAlpha), false);
 
   // Сбой загрузки статуса (null) сбрасывает подтверждённые ключи, как у Bandcamp.
   setSoundclickStatus(null);
-  assert.equal(soundclickTrackAvailable(albumBeSimpler, trackIdidIt), false);
+  assert.equal(soundclickTrackAvailable(albumDemo, trackAlpha), false);
 });
 
 test("Foreign or malformed URLs are ignored by SoundClick status", () => {
   setSoundclickStatus({
     urls: [knownUrl, "https://evil.example/song/1", "http://soundclick.com/song/2", 42],
-    keys: ["track:be simpler/i did it"],
+    keys: [knownKey],
   });
   assert.equal(soundclickStatusMeta().availableCount, 1);
-  assert.equal(soundclickTrackAvailable(albumBeSimpler, trackIdidIt), true);
+  assert.equal(soundclickTrackAvailable(albumDemo, trackAlpha), true);
   setSoundclickStatus(null);
 });
 
 test("Single-track release exposes its /song/ page as release URL when release is confirmed", () => {
-  const singleAlbum = { id: "barchans_single", tracks: [{ title: "Barchans" }] };
+  const singleAlbum = { id: "single_demo", tracks: [{ title: "Single" }] };
   setSoundclickStatus(null);
   assert.equal(soundclickReleaseUrl(singleAlbum), null);
   assert.equal(soundclickReleaseAvailable(singleAlbum), false);
@@ -79,7 +83,7 @@ test("classifySoundclickResponse treats WAF and Turnstile as blocked, never miss
   assert.equal(classifySoundclickResponse(410, "Gone"), "missing");
   assert.equal(classifySoundclickResponse(503, "Service Unavailable"), "blocked");
   assert.equal(
-    classifySoundclickResponse(200, "<html><title>I Did It by zqwy | SoundClick</title><h1>I Did It</h1></html>"),
+    classifySoundclickResponse(200, "<html><title>Alpha by Artist | SoundClick</title><h1>Alpha</h1></html>"),
     "exists",
   );
   assert.equal(
@@ -93,10 +97,12 @@ function classifySongSafe(html) {
 }
 
 test("mergeSoundClickResults keeps blocked links, adds confirmed ones and drops 404s", () => {
-  const secondUrl = SOUNDCLICK_TRACKS["the remaining one/barchans"];
+  const secondUrl = "https://soundclick.com/song/10000002";
+  const secondKey = "track:demo two/beta";
+  setSoundclickConfig({ tracks: { "demo/alpha": knownUrl, "demo two/beta": secondUrl } });
   const previous = {
     urls: [knownUrl],
-    keys: ["track:be simpler/i did it"],
+    keys: [knownKey],
   };
 
   // Антибот заблокировал вторую ссылку: первая подтверждена, вторая не добавлена,
@@ -106,7 +112,7 @@ test("mergeSoundClickResults keeps blocked links, adds confirmed ones and drops 
     previous,
   });
   assert.deepEqual(blockedOnly.urls, [knownUrl]);
-  assert.deepEqual(blockedOnly.keys, ["track:be simpler/i did it"]);
+  assert.deepEqual(blockedOnly.keys, [knownKey]);
   assert.equal(blockedOnly.blockedCount, 1);
 
   const mixed = mergeSoundClickResults({
@@ -117,8 +123,8 @@ test("mergeSoundClickResults keeps blocked links, adds confirmed ones and drops 
     previous,
   });
   assert.deepEqual(mixed.urls, [secondUrl, knownUrl].sort());
-  assert.ok(mixed.keys.includes("track:be simpler/i did it"));
-  assert.ok(mixed.keys.includes("track:the remaining one/barchans"));
+  assert.ok(mixed.keys.includes(knownKey));
+  assert.ok(mixed.keys.includes(secondKey));
 
   const removed = mergeSoundClickResults({
     results: [{ url: knownUrl, outcome: "missing" }],

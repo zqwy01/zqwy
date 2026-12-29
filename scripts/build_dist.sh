@@ -160,11 +160,11 @@ echo
 #   - TiddlyWiki пишет dev/modules/wiki/tiddlywiki/;
 #   - verify_graph читает dev/data/note-graph.json;
 #   - search_index читает dev/data/wiki-notes.json и music-catalog.json.
-if [[ -f "$PROJECT_DIR/scripts/build_tiddlywiki.mjs" && "${SKIP_TIDDLYWIKI:-0}" != "1" ]]; then
+if [[ -f "$PROJECT_DIR/scripts/build_tiddlywiki.mjs" && "${SKIP_TIDDLYWIKI:-0}" != "1" && -d "$PROJECT_DIR/src/notes" ]]; then
     echo "Обновление TiddlyWiki (заметки → tiddlers, параллельно)..."
     start_background node "$PROJECT_DIR/scripts/build_tiddlywiki.mjs"
 else
-    echo "Пропуск TiddlyWiki: SKIP_TIDDLYWIKI=1 или генератор не найден."
+    echo "Пропуск TiddlyWiki: SKIP_TIDDLYWIKI=1, генератор не найден или нет src/notes (режим без данных)."
 fi
 
 # Vendored libraries must have manifest metadata (version/license/source/checksum).
@@ -181,9 +181,11 @@ fi
 
 # Граф заметок строится генератором заметок (dev/data/note-graph.json).
 # Проверяем сразу, чтобы сборка не продолжалась с пустыми/битыми данными.
-if [[ -f "$PROJECT_DIR/scripts/verify_graph.mjs" ]]; then
+if [[ -f "$PROJECT_DIR/scripts/verify_graph.mjs" && -d "$PROJECT_DIR/src/notes" ]]; then
     echo "Проверка данных графа заметок (параллельно)..."
     start_background node "$PROJECT_DIR/scripts/verify_graph.mjs" dev "$PROJECT_DIR"
+else
+    echo "Пропуск проверки графа заметок: нет src/notes (режим без данных)."
 fi
 
 # Индекс поиска зависит и от ссылок, и от свежего каталога музыки.

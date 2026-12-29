@@ -43,7 +43,6 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
       profile: ${{ steps.version.outputs.profile }}
-      has_user_data: ${{ steps.version.outputs.has_user_data }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -53,7 +52,7 @@ jobs:
       - name: Compute release identity
         id: version
         env:
-          INPUT_PROFILE: ${{ inputs.profile || 'full' }}
+          INPUT_PROFILE: ${{ inputs.profile || '' }}
         run: |
           base="$(node -p "Number(require('./dev/data/build-info.json').build) || 0")"
           attempt="${GITHUB_RUN_ATTEMPT:-1}"
@@ -63,21 +62,22 @@ jobs:
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
             tag="${GITHUB_REF_NAME}"
           fi
+          # Профиль full требует личных треков src/tracks; в чистом приложении
+          # собираем lite (весь код и иконки, без аудиокаталога).
+          if [ -n "${INPUT_PROFILE}" ]; then
+            profile="${INPUT_PROFILE}"
+          elif [ -d src/tracks ]; then
+            profile=full
+          else
+            profile=lite
+          fi
           echo "build_number=${build}" >> "$GITHUB_OUTPUT"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
-          echo "profile=${INPUT_PROFILE}" >> "$GITHUB_OUTPUT"
-          if [ -f src/icons/icon-512.png ]; then
-            echo "has_user_data=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "has_user_data=false" >> "$GITHUB_OUTPUT"
-          fi
+          echo "profile=${profile}" >> "$GITHUB_OUTPUT"
 
-  # Настольные пакеты включают личные иконки/обложки из src/; в чистом
-  # приложении (без подключённых данных) они не собираются.
   deb:
     needs: prepare
-    if: needs.prepare.outputs.has_user_data == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -125,7 +125,6 @@ jobs:
 
   rpm:
     needs: prepare
-    if: needs.prepare.outputs.has_user_data == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -173,7 +172,6 @@ jobs:
 
   exe:
     needs: prepare
-    if: needs.prepare.outputs.has_user_data == 'true'
     runs-on: windows-latest
     timeout-minutes: 90
     defaults:

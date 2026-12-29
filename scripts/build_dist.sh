@@ -139,16 +139,14 @@ if [[ -f "$PROJECT_DIR/scripts/build_version.mjs" ]]; then
 fi
 
 # Заметки из src/notes/ — источник для режима wiki/zqwy. TXT и текстовые файлы
-# без расширения нормализуются в .md внутри генератора. Если src/notes нет,
-# оставляем готовые файлы в dev/. Запускается в основном процессе: следующий
+# без расширения нормализуются в .md внутри генератора. Генератор всегда
+# запускается (даже без src/notes): на пустых данных он создаёт страницу-заглушку
+# dev/modules/wiki/zqwy/index.html и пустые метаданные, чтобы ссылка «notes → zqwy»
+# не давала 404 в чистом приложении. Запускается в основном процессе: следующий
 # блок (TiddlyWiki, граф, индекс) зависит от его результата.
 if [[ -f "$PROJECT_DIR/scripts/build_wiki_notes.mjs" ]]; then
-    if [[ -d "$PROJECT_DIR/src/notes" ]]; then
-        echo "Обновление заметок wiki (zqwy)..."
-        node "$PROJECT_DIR/scripts/build_wiki_notes.mjs"
-    else
-        echo "Пропуск заметок wiki: нет $PROJECT_DIR/src/notes (используются готовые dev/modules/wiki/zqwy и dev/data/wiki-notes.json)."
-    fi
+    echo "Обновление заметок wiki (zqwy)..."
+    node "$PROJECT_DIR/scripts/build_wiki_notes.mjs"
 fi
 
 # Ждём каталог музыки и build-info.json: без них индекс поиска и последующая

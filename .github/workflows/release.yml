@@ -43,6 +43,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
       profile: ${{ steps.version.outputs.profile }}
+      has_user_data: ${{ steps.version.outputs.has_user_data }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -66,12 +67,17 @@ jobs:
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
           echo "profile=${INPUT_PROFILE}" >> "$GITHUB_OUTPUT"
+          if [ -f src/icons/icon-512.png ]; then
+            echo "has_user_data=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_user_data=false" >> "$GITHUB_OUTPUT"
+          fi
 
   # Настольные пакеты включают личные иконки/обложки из src/; в чистом
   # приложении (без подключённых данных) они не собираются.
   deb:
     needs: prepare
-    if: hashFiles('src/icons/icon-512.png') != ''
+    if: needs.prepare.outputs.has_user_data == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -119,7 +125,7 @@ jobs:
 
   rpm:
     needs: prepare
-    if: hashFiles('src/icons/icon-512.png') != ''
+    if: needs.prepare.outputs.has_user_data == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -167,7 +173,7 @@ jobs:
 
   exe:
     needs: prepare
-    if: hashFiles('src/icons/icon-512.png') != ''
+    if: needs.prepare.outputs.has_user_data == 'true'
     runs-on: windows-latest
     timeout-minutes: 90
     defaults:

@@ -38,11 +38,31 @@ EXCLUDES=("${OURS_PATHS[@]/#/:(exclude)}")
 
 git fetch --quiet app --tags
 
+# Истории zqwy-data и zqwy-app изначально независимы, поэтому "$BASE..HEAD"
+# включил бы всю историю данных. Находим последний merge, принёсший историю
+# приложения (его вторая родительская ветка — предок $BASE), и экспортируем
+# только коммиты данных после него по первой родительской линии.
+BASE_REF="$(git rev-parse --verify "$BASE^{commit}")"
+DATA_BASE=""
+while read -r merge; do
+  P2="$(git rev-parse --verify "$merge^2" 2>/dev/null || true)"
+  if [[ -n "$P2" ]] && git merge-base --is-ancestor "$P2" "$BASE_REF"; then
+    DATA_BASE="$(git rev-parse "$merge^1")"
+    break
+  fi
+done < <(git rev-list --merges HEAD)
+
+if [[ -z "$DATA_BASE" ]]; then
+  echo "Ошибка: не найден merge с историей $BASE. Сначала выполните:" >&2
+  echo "  bash scripts/sync-app-to-data.sh $BASE" >&2
+  exit 1
+fi
+
 TMP="$(mktemp -d /tmp/opencode/zqwy-sync-code.XXXXXX)"
 mkdir -p "$TMP/patches"
 
-echo "Экспорт кодовых изменений: $BASE..HEAD"
-git format-patch --quiet -o "$TMP/patches" "$BASE..HEAD" -- . "${EXCLUDES[@]}"
+echo "Экспорт кодовых изменений: $DATA_BASE..HEAD (после последнего синка с $BASE)"
+git format-patch --quiet -o "$TMP/patches" "$DATA_BASE..HEAD" -- . "${EXCLUDES[@]}"
 
 shopt -s nullglob
 PATCHES=("$TMP/patches"/*.patch)
@@ -63,12 +83,12 @@ while IFS= read -r path; do
 done < <(grep -h '^diff --git ' "${PATCHES[@]}" | sed -E 's|^diff --git a/(.*) b/.*$|\1|')
 
 # Проверка на персональные идентификаторы в добавляемых строках.
-# У Config-файлов данных 루 pathspec уже исключён; здесь ловим попытку
-# занести личный адрес/почту прямо в код. Синтетические URL из unit-тестов
-# (10000001/10000002) не считаются личными.
+# Файлы данных уже исключены pathspec; здесь ловим попытку занести личный
+# адрес/почту прямо в код. Синтетические URL из unit-тестов (10000001/10000002)
+# и контакт из deprecation-сообщения npm (i@izs.me) личными не считаются.
 SUSPECT="$(grep -h '^+' "${PATCHES[@]}" \
   | grep -Ei 'https?://[a-z0-9-]+\.bandcamp\.com|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|soundclick\.com/song/[0-9]+' \
-  | grep -Ev '10000001|10000002' || true)"
+  | grep -Ev '10000001|10000002|i@izs\.me' || true)"
 if [[ -n "$SUSPECT" ]]; then
   echo "Ошибка: в патче найдены личные данные или внешние адреса. Отмена." >&2
   printf '%s\n' "$SUSPECT" | head -10 >&2

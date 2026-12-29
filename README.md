@@ -69,8 +69,9 @@ bash scripts/sync-code-to-app.sh app/main          # подготовить и �
 bash scripts/sync-code-to-app.sh app/main --push   # сразу отправить в zqwy-app
 ```
 
-Экспортируются только коммиты после `app/main` и только незащищённые пути
-(`git format-patch` с исключениями → `git am --3way` в клоне `zqwy-app`).
+Экспортируются только коммиты данных после последнего merge с историей
+`app/main` и только незащищённые пути (`git format-patch` с исключениями →
+`git am --3way` в клоне `zqwy-app`).
 Перед применением патчи проверяются на известные персональные идентификаторы и
 запускают `npm test`, `verify:docs`, `verify:vendor`. Персональные карты
 Bandcamp/SoundClick хранятся в `dev/data/music-platforms.json`, поэтому

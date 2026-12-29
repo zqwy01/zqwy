@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /*
- * Валидация результата обязательной минификации перед заменой исходника.
+ * Validates the result of mandatory minification before replacing the source.
  *
- * Проверяется не только «файл не пуст», но и то, что output разбирается тем же
- * инструментом, который его создал, и не теряет ключевые конструкции исходника.
- * Для HTML дополнительно сравниваются завершающие теги: это ловит обрезанный
- * output, который формально остаётся валидным HTML.
+ * It checks not only that the file is non-empty, but also that the output parses
+ * with the same tool that produced it and does not lose key source constructs.
+ * For HTML, closing tags are compared as well: this catches truncated output
+ * that still happens to be formally valid HTML.
  */
 
 import { readFile } from "node:fs/promises";
@@ -37,11 +37,11 @@ function parseArgs(argv) {
             options[argument.slice(2)] = argv[index + 1];
             index += 1;
         } else {
-            throw new Error(`неизвестный аргумент: ${argument}`);
+            throw new Error(`unknown argument: ${argument}`);
         }
     }
     if (!TOOLS[options.kind] || typeof options.file !== "string" || !options.file) {
-        throw new Error("использование: validate-minified.mjs --kind js|css|html --file PATH [--source PATH] [--tool NAME]");
+        throw new Error("usage: validate-minified.mjs --kind js|css|html --file PATH [--source PATH] [--tool NAME]");
     }
     return options;
 }
@@ -59,13 +59,13 @@ async function tryParseJs(code, module) {
             : new Error(result.error.message ?? String(result.error));
     }
     if (typeof result?.code !== "string" || !result.code.trim()) {
-        throw new Error("пустой результат разбора JS");
+        throw new Error("empty JS parse result");
     }
 }
 
 async function validateJs(code) {
-    // Terser CLI минифицирует и ESM, и обычные скрипты. Модульный разбор
-    // отклоняет допустимый в скрипте `with`, поэтому пробуем оба режима.
+    // Terser CLI minifies both ESM and plain scripts. Module parsing rejects
+    // `with`, which is allowed in a script, so try both modes.
     let moduleError;
     for (const module of [true, false]) {
         try {
@@ -116,14 +116,14 @@ function assertBalancedCss(code) {
         } else if (char === "}") {
             depth -= 1;
             if (depth < 0) {
-                throw new Error("неожиданная '}' в CSS");
+                throw new Error("unexpected '}' in CSS");
             }
         }
     }
 
-    if (inComment) throw new Error("незакрытый комментарий CSS");
-    if (quote) throw new Error("незакрытая строка CSS");
-    if (depth !== 0) throw new Error("небалансированные фигурные скобки CSS");
+    if (inComment) throw new Error("unterminated CSS comment");
+    if (quote) throw new Error("unterminated CSS string");
+    if (depth !== 0) throw new Error("unbalanced CSS braces");
 }
 
 function validateCss(code) {
@@ -133,7 +133,7 @@ function validateCss(code) {
     }
     assertBalancedCss(code);
     if (!result.styles?.trim()) {
-        throw new Error("пустой результат разбора CSS");
+        throw new Error("empty CSS parse result");
     }
 }
 
@@ -155,7 +155,7 @@ function closingTags(html) {
 async function validateHtml(code, source) {
     const result = await htmlMinify(code, HTML_OPTIONS);
     if (typeof result !== "string" || !result.trim()) {
-        throw new Error("пустой результат разбора HTML");
+        throw new Error("empty HTML parse result");
     }
     if (!source) return;
 
@@ -171,7 +171,7 @@ async function validateHtml(code, source) {
     for (const marker of ["<!doctype html>", "<html", "<head", "<body"]) {
         const pattern = new RegExp(marker.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
         if (pattern.test(sourceMarkup) && !pattern.test(outputMarkup)) {
-            throw new Error(`утрачен маркер ${marker}`);
+            throw new Error(`missing marker ${marker}`);
         }
     }
 }
@@ -181,7 +181,7 @@ try {
     options = parseArgs(process.argv.slice(2));
     const code = await readFile(options.file, "utf8");
     if (!code.trim()) {
-        throw new Error("выходной файл пуст");
+        throw new Error("output file is empty");
     }
     const source = options.source ? await readFile(options.source, "utf8") : null;
 
@@ -193,8 +193,8 @@ try {
         await validateHtml(code, source);
     }
 } catch (error) {
-    const tool = options?.tool ?? TOOLS[options?.kind] ?? "минификатор";
-    const file = options?.file ?? "неизвестный файл";
+    const tool = options?.tool ?? TOOLS[options?.kind] ?? "minifier";
+    const file = options?.file ?? "unknown file";
     const message = error instanceof Error ? error.message : String(error);
     console.error(`Ошибка валидации [${tool}]: ${file}: ${message}`);
     process.exitCode = 1;

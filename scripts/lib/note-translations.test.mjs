@@ -4,8 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { parseNote, walkNotes, NOTES_RU_DIR } from "./notes-source.mjs";
 
-// Репозиторий приложения не содержит личных заметок: тесты на реальные .md
-// запускаются только когда подключён отдельный репозиторий с данными (src/notes).
+// The app repository contains no personal notes: tests on real .md files
+// run only when a separate data repository is attached (src/notes).
 const hasNotes = fs.existsSync(NOTES_RU_DIR);
 import {
   loadNoteTranslationIndex,
@@ -59,7 +59,7 @@ test("missing translations fall back to the Russian variant", { skip: !hasNotes 
     const variants = loadNoteVariants(candidate, index);
     if (!variants.en && !variants.et && !variants.myv) { note = candidate; break; }
   }
-  assert.ok(note, "нужна RU-заметка без переводов en/et/myv");
+  assert.ok(note, "need an RU note without en/et/myv translations");
   const variants = loadNoteVariants(note, index);
   assert.equal(variants.en, null);
   assert.equal(variants.et, null);
@@ -72,7 +72,7 @@ test("missing translations fall back to the Russian variant", { skip: !hasNotes 
 
 test("legacy translation paths resolve after notes moved under it/", (t) => {
   const index = loadNoteTranslationIndex();
-  // Чистая проверка: кандидаты дают старые пути для заметок, переехавших под it/.
+  // Pure check: candidates produce legacy paths for notes that moved under it/.
   assert.deepEqual(translationRelativeCandidates("it/software/messangers/deltachat.md"), [
     "it/software/messangers/deltachat.md",
     "software/messangers/deltachat.md",
@@ -80,7 +80,7 @@ test("legacy translation paths resolve after notes moved under it/", (t) => {
   ]);
   assert.deepEqual(translationRelativeCandidates("notes/foo.md"), ["notes/foo.md"]);
 
-  // Реальный кейс: если есть заметка, у которой перевод найден только по legacy-пути.
+  // Real-data case: a note whose translation is found only via a legacy path.
   const legacyCase = [];
   for (const file of walkNotes(NOTES_RU_DIR)) {
     const note = parseNote(file, NOTES_RU_DIR);
@@ -91,7 +91,7 @@ test("legacy translation paths resolve after notes moved under it/", (t) => {
     if (langs.length) legacyCase.push({ relative: note.relative, langs });
   }
   if (!legacyCase.length) {
-    t.skip("нет заметок с переводами по legacy-пути (это нормально после переноса переводов)");
+    t.skip("no notes with translations at legacy paths (expected after translations were moved)");
     return;
   }
   for (const { relative, langs } of legacyCase) {

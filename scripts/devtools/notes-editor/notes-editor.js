@@ -281,10 +281,10 @@ function normalizeClientSection(value) {
     .join("/");
 }
 
-/** Обновляет ключи front matter в textarea, сохраняя порядок остальных строк и тело. */
+/** Updates front matter keys in the textarea while keeping the order of the other lines and the body. */
 function buildFrontmatter(value, updates = {}) {
   const match = FRONTMATTER_RE.exec(value);
-  // Лишние пустые строки после `---` не должны накапливаться при синхронизации полей.
+  // Extra blank lines after `---` must not accumulate when syncing fields.
   const body = match ? value.slice(match[0].length).replace(/^(?:\r?\n)+/, "") : value;
   const lines = match ? match[1].split(/\r?\n/) : [];
   const seen = new Set();
@@ -318,7 +318,7 @@ function updateFrontmatterFields(updates) {
   schedulePreview();
 }
 
-/** Синхронизирует поля формы с ручной правкой front matter в textarea. */
+/** Syncs form fields with manual front matter edits in the textarea. */
 function syncMetaInputsFromFrontmatter() {
   if (!state.textarea) return;
   const fields = frontmatterFields(state.textarea.value);
@@ -380,7 +380,7 @@ function scanPage() {
   if (state.dialog) return;
   const content = document.querySelector(".page-content") || document;
 
-  // общая кнопка создания — и на главной, и на странице заметки.
+  // Shared create button, both on the home page and on the note page.
   const head = content.querySelector(".home-head");
   if (WRITE_ENABLED && head && !head.querySelector(".note-create-button")) head.appendChild(makeCreateButton());
 
@@ -682,7 +682,7 @@ async function openCreateDialog() {
     const response = await fetch(`${API}/sections`, { cache: "no-store" });
     const data = await response.json().catch(() => ({}));
     if (response.ok) sections = data.sections || [];
-  } catch { /* без списка разделов создавать всё равно можно */ }
+  } catch { /* notes can still be created without the section list */ }
   const options = sections.map((section) => `<option value="${esc(section)}"></option>`).join("");
   const today = localIsoDate();
   const backdrop = document.createElement("div");
@@ -1123,12 +1123,12 @@ function bindOnce() {
     }
   }, true);
 
-  // Кнопка «✎» в полноэкранном режиме чтения приходит из note-fullscreen.js.
+  // The "✎" button in full-screen reading mode comes from note-fullscreen.js.
   document.addEventListener("zqwy:note-edit", (event) => {
     void openEditor(event.detail?.slug || "");
   });
 
-  // SPA-навигация меняет .page-content, но не перезапускает модуль.
+  // SPA navigation changes .page-content without reloading the module.
   window.addEventListener("zqwy:pagechange", () => {
     if (!state.dialog) window.setTimeout(scanPage, 0);
   });

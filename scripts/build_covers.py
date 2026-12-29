@@ -1,20 +1,19 @@
 #!/usr/bin/env python3
-"""
-Генератор компактных обложек для сайта.
+"""Generator of compact covers for the site.
 
-Оригиналы (только читаются, никогда не меняются):
-    <каталог_оригиналов>/<album>/...
+Originals (read-only, never modified):
+    <originals_dir>/<album>/...
 
-Результат (только сжатые веб-обложки):
+Output (compressed web covers only):
     <project>/src/covers/<album>/<album>.webp
 
-Для каждого релиза выбирается наиболее подходящий исходник (предпочтительно
-уже подготовленный для сайта *_site.webp, затем обложка в webp/jpg/png),
-уменьшается до 512 px по длинной стороне и сохраняется в WebP. Пиксельные
-обложки уменьшаются без сглаживания и сохраняются lossless.
+For each release, the most suitable source is chosen (preferring an already
+site-prepared *_site.webp, then a cover in webp/jpg/png), scaled down to 512 px
+on the long side, and saved as WebP. Pixel art covers are downscaled without
+smoothing and saved losslessly.
 
-Повторный запуск ничего не переделывает, если исходник не менялся.
-Запуск:
+Re-running does nothing if the source has not changed.
+Run:
     python3 scripts/build_covers.py
     npm run covers
 """
@@ -32,27 +31,27 @@ from pathlib import Path
 try:
     from PIL import Image, ImageOps
 except ImportError:
-    sys.exit("Нужен Pillow: python3 -m pip install Pillow")
+    sys.exit("Pillow is required: python3 -m pip install Pillow")
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent
-DEFAULT_ORIGINALS = Path("/covers-originals-placeholder")  # задайте реальный путь через --originals или COVERS_ORIGINALS при сборке
+DEFAULT_ORIGINALS = Path("/covers-originals-placeholder")  # set the real path via --originals or COVERS_ORIGINALS at build time
 DEFAULT_OUTPUT = PROJECT / "src" / "covers"
 MANIFEST_FILE = HERE / ".covers-manifest.json"
 
 GENERATOR_VERSION = 1
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif", ".bmp", ".tif", ".tiff"}
-# Файлы с такими именами — баннеры, варианты для других форматов и т.п.
+# Files with these names are banners, alternate-format variants, etc.
 NOT_A_COVER = re.compile(r"banner|bandcamp|[1-9]x[246]|imaget?oimage|digital_\d+", re.I)
 
 
 def source_score(path: Path, album_id: str, originals: Path) -> float:
-    """Чем выше балл, тем вероятнее это обложка релиза, а не баннер/черновик."""
+    """The higher the score, the more likely this is a release cover rather than a banner/draft."""
     name = path.name.lower()
     rel = path.relative_to(originals).as_posix().lower()
     score = 0.0
 
-    if "_site" in name:                 # уже подготовленная для сайта версия
+    if "_site" in name:                 # version already prepared for the site
         score += 100
     if "cover" in name:
         score += 40
@@ -67,21 +66,21 @@ def source_score(path: Path, album_id: str, originals: Path) -> float:
         score -= 10
     if "archive" in name:
         score -= 40
-    if "orig" in name:                  # но "оригинал" в имени — это каноничный вариант
+    if "orig" in name:                  # but "original" in the name means the canonical version
         score += 8
 
     try:
         with Image.open(path) as image:
             width, height = image.size
         ratio = min(width, height) / max(width, height)
-        if ratio >= 0.8:                # обложка почти квадратная
+        if ratio >= 0.8:                # nearly square cover
             score += 15
-        elif ratio < 0.5:               # вытянутый баннер/арт
+        elif ratio < 0.5:               # wide banner/artwork
             score -= 20
     except Exception:
         score -= 1000
 
-    # Примерно равные кандидаты: берём меньший файл, его быстрее декодировать.
+    # For roughly equal candidates, prefer the smaller file as it decodes faster.
     score -= min(20.0, path.stat().st_size / (1024 * 1024) / 2)
     return score
 
@@ -105,7 +104,7 @@ def choose_source(album_dir: Path, album_id: str, originals: Path) -> Path | Non
 
 
 def is_pixel_art(image: Image.Image) -> bool:
-    """Малое число цветов на уменьшенной копии означает пиксельную графику."""
+    """A small number of colors in a downscaled copy indicates pixel art."""
     scale = min(1.0, 256 / max(image.size))
     sample = image.resize(
         (max(1, int(image.width * scale)), max(1, int(image.height * scale))),
@@ -125,7 +124,7 @@ def render(source: Path, destination: Path, max_size: int, quality: int, method:
             resample = Image.Resampling.NEAREST if pixel else Image.Resampling.LANCZOS
             image.thumbnail((max_size, max_size), resample)
 
-        # WEBP без альфы весит меньше; альфу сохраняем только если она есть.
+        # WebP without alpha is smaller; keep alpha only when present.
         image = image.convert("RGBA" if "A" in image.getbands() else "RGB")
 
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -246,30 +245,30 @@ def process_album(task: tuple) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--originals", type=Path, default=DEFAULT_ORIGINALS,
-                        help="каталог с оригиналами (по умолчанию: %(default)s)")
+                        help="directory with originals (default: %(default)s)")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUTPUT,
-                        help="куда писать .webp (по умолчанию: %(default)s)")
+                        help="where to write .webp files (default: %(default)s)")
     parser.add_argument("--max-size", type=int, default=512,
-                        help="максимальная сторона обложки в пикселях (по умолчанию: 512)")
+                        help="maximum cover side in pixels (default: 512)")
     parser.add_argument("--quality", type=int, default=78,
-                        help="качество lossy WebP (по умолчанию: 78)")
+                        help="lossy WebP quality (default: 78)")
     parser.add_argument("--method", type=int, default=6,
-                        help="степень сжатия WebP 0..6 (по умолчанию: 6)")
+                        help="WebP compression effort 0..6 (default: 6)")
     parser.add_argument("--force", action="store_true",
-                        help="пересоздать все обложки, даже если исходники не менялись")
+                        help="recreate all covers even if sources have not changed")
     parser.add_argument("--jobs", type=int, default=0,
-                        help="воркеров рендера (0 = BUILD_JOBS или число ядер)")
+                        help="number of render workers (0 = BUILD_JOBS or CPU count)")
     parser.add_argument("--no-clean", action="store_true",
-                        help="не удалять старые файлы из каталога обложек")
+                        help="do not remove old files from the covers directory")
     args = parser.parse_args()
 
     originals: Path = args.originals.expanduser().resolve()
     output: Path = args.out.expanduser().resolve()
 
     if not originals.is_dir():
-        print(f"Нет каталога с оригиналами обложек: {originals}", file=sys.stderr)
-        print("Укажите путь к оригиналам при сборке: python3 scripts/build_covers.py --originals /путь/к/оригиналам", file=sys.stderr)
-        print("(переменная COVERS_ORIGINALS используется в build_dist.sh). После сборки приложения этот путь не нужен — в dist используются готовые .webp.", file=sys.stderr)
+        print(f"Cover originals directory not found: {originals}", file=sys.stderr)
+        print("Pass the originals path at build time: python3 scripts/build_covers.py --originals /path/to/originals", file=sys.stderr)
+        print("(the COVERS_ORIGINALS variable is used in build_dist.sh). After the app is built this path is no longer needed — dist uses the ready .webp files.", file=sys.stderr)
         return 1
 
     output.mkdir(parents=True, exist_ok=True)
@@ -303,7 +302,7 @@ def main() -> int:
         album_id = result["album_id"]
         status = result["status"]
         if status == "skip":
-            print(f"пропуск {album_id}: нет подходящего изображения")
+            print(f"skip {album_id}: no suitable image")
             return
 
         destination = Path(result["destination"]) if result.get("destination") else None
@@ -312,7 +311,7 @@ def main() -> int:
 
         if status == "error":
             print(
-                f"ошибка {album_id}: {result.get('source_name') or '?'}: {result['error']}",
+                f"error {album_id}: {result.get('source_name') or '?'}: {result['error']}",
                 file=sys.stderr,
             )
             return
@@ -324,25 +323,25 @@ def main() -> int:
 
         if status == "reused":
             reused += 1
-            print(f"без изменений {album_id}: {destination.name} ({size // 1024} КБ)")
+            print(f"unchanged {album_id}: {destination.name} ({size // 1024} KiB)")
             return
 
         made += 1
         dimensions = result["dimensions"]
-        kind = "пиксельная, lossless" if result["pixel"] else "фото, lossy"
+        kind = "pixel art, lossless" if result["pixel"] else "photo, lossy"
         try:
             shown_destination = destination.relative_to(PROJECT)
         except ValueError:
             # --out may point outside the project (tests, CI workspaces).
             shown_destination = destination
         print(
-            f"создан {album_id}: {entry['source']} → "
+            f"created {album_id}: {entry['source']} → "
             f"{shown_destination} "
-            f"({dimensions[0]}x{dimensions[1]}, {size // 1024} КБ, {kind})"
+            f"({dimensions[0]}x{dimensions[1]}, {size // 1024} KiB, {kind})"
         )
 
     if tasks:
-        print(f"Обложки: {len(tasks)} релизов, воркеров: {jobs}")
+        print(f"Covers: {len(tasks)} releases, workers: {jobs}")
         if jobs <= 1:
             for task in tasks:
                 apply(process_album(task))
@@ -360,7 +359,7 @@ def main() -> int:
     if not args.no_clean:
         for path in sorted(output.rglob("*"), key=lambda p: len(p.parts), reverse=True):
             if path.is_file() and path not in expected:
-                print(f"удалён старый файл: {shown(path)}")
+                print(f"removed old file: {shown(path)}")
                 path.unlink()
         for directory in sorted((p for p in output.rglob("*") if p.is_dir()),
                                 key=lambda p: len(p.parts), reverse=True):
@@ -376,9 +375,9 @@ def main() -> int:
     })
 
     print()
-    print(f"Обложек: {len(generated)} (создано {made}, без изменений {reused}), "
-          f"итого {total_bytes / (1024 * 1024):.2f} МБ")
-    print(f"Каталог: {output}")
+    print(f"Covers: {len(generated)} (created {made}, unchanged {reused}), "
+          f"total {total_bytes / (1024 * 1024):.2f} MiB")
+    print(f"Directory: {output}")
     return 0
 
 

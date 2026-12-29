@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "zqwy — поиск по моим данным",
+  "name": "zqwy — search my data",
   "short_name": "zqwy",
-  "description": "Личный поисковый портал: каталог, музыка, заметки и игры.",
+  "description": "Personal search portal: catalog, music, notes, and games.",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",

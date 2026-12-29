@@ -1,6 +1,6 @@
-/* Загружает персональные адреса музыкальных площадок из dev/data/music-platforms.json.
- * Файл принадлежит репозиторию данных; в чистом приложении он содержит пустые
- * карты, поэтому один и тот же код работает в обеих репозиториях.
+/* Loads personal music-platform URLs from dev/data/music-platforms.json.
+ * That file belongs to the data repository; in a standalone app it contains
+ * empty maps, so the same code works in both repositories.
  */
 import fs from "node:fs";
 import path from "node:path";

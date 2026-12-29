@@ -1,186 +1,187 @@
 # zqwy
 
-Личный поисковый портал и офлайн-библиотека: поиск по своим данным, музыка с
-универсальным плеером, вики-заметки с графом и словарём, каталог ссылок и
-небольшие игры. Приложение собирается в статический сайт `dist/`, работает как
-PWA (с полной локальной загрузкой библиотеки), в Docker и в десктопной обёртке.
-Версия: **1.6.31**.
+A personal search portal and offline library: search across your own data, music
+with a universal player, wiki notes with a link graph and dictionary, a link
+catalog, and small games. The app builds into a static site `dist/`, works as a
+PWA (with a full local library download), in Docker, and in a desktop wrapper.
+Version: **1.6.31**.
 
-## Приложение и данные
+## App and data
 
-Этот репозиторий содержит **только код приложения** (`dev/`, `scripts/`,
-`tests/`, конфиги и пустые стартовые данные в `dev/data/`). Личные заметки,
-музыка, обложки, ссылки и сгенерированные из них индексы, каталоги и чарты игр
-вынесены в отдельный публичный репозиторий
-[**zqwy01/zqwy-data**](https://github.com/zqwy01/zqwy-data) (переименован из
-исходного `zqwy`, история и ветки сохранены) и сюда не попадают — ни в рабочее
-дерево, ни в историю коммитов.
+This repository contains **application code only** (`dev/`, `scripts/`,
+`tests/`, configs, and empty starter data in `dev/data/`). Personal notes,
+music, covers, links, and the indexes, catalogs, and game charts generated from
+them live in a separate public repository
+[**zqwy01/zqwy-data**](https://github.com/zqwy01/zqwy-data) (renamed from the
+original `zqwy`, history and branches preserved) and never appear here — neither
+in the working tree nor in commit history.
 
-Без данных приложение собирается и запускается с пустыми каталогами; тесты,
-требующие реальных `.md`-заметок, автоматически пропускаются.
+Without data, the app builds and runs with empty catalogs; tests that require
+real `.md` notes are automatically skipped.
 
-Чистая сборка этого репозитория автоматически публикуется на GitHub Pages:
-**https://zqwy01.github.io/zqwy-app/** (workflow `Deploy zqwy to GitHub Pages`).
-В `Release artifacts` собираются Docker-образ и настольные пакеты
-(`.deb`/`.rpm`/`.exe`) с нейтральными иконками из `dev/src/icons/`; браузерные
-E2E-сценарии с реальными заметками/альбомами запускаются только при наличии
-`src/notes/`.
+A clean build of this repository is automatically published to GitHub Pages:
+**https://zqwy01.github.io/zqwy-app/** (`Deploy zqwy to GitHub Pages` workflow).
+`Release artifacts` builds a Docker image and desktop packages
+(`.deb`/`.rpm`/`.exe`) with neutral icons from `dev/src/icons/`; browser E2E
+scenarios that need real notes/albums only run when `src/notes/` is present.
 
-Чтобы поработать над кодом **со своими данными**, не добавляя их в этот
-репозиторий:
+To work on the code **with your own data** without adding it to this repository:
 
 ```bash
 git clone https://github.com/zqwy01/zqwy-data.git
 cd zqwy-app
 bash scripts/with-data.sh --attach ../zqwy-data
-# ... разработка, npm run build, тесты ...
-bash scripts/with-data.sh --detach   # вернуть пустые стартовые данные перед коммитом
+# ... development, npm run build, tests ...
+bash scripts/with-data.sh --detach   # restore empty starter data before committing
 ```
 
-`--attach` подключает `src/` симлинком к репозиторию данных и копирует оттуда
-сгенерированные `dev/data/*.json`, страницы заметок и wiki, каталоги/чарты игр
-и `scripts/.covers-manifest.json`; `--detach` отключает симлинк и восстанавливает
-пустые стартовые файлы. Коммитить файлы данных в этот репозиторий не нужно —
-`src/` и сгенерированные данные игнорируются в `.gitignore`.
+`--attach` symlinks `src/` to the data repository and copies the generated
+`dev/data/*.json`, note and wiki pages, game catalogs/charts, and
+`scripts/.covers-manifest.json`; `--detach` removes the symlink and restores the
+empty starter files. Do not commit data files to this repository — `src/` and
+generated data are ignored in `.gitignore`.
 
-## Синхронизация приложения и данных
+## Syncing app and data
 
-`zqwy-app` — чистый апстрим кода, `zqwy-data` — рабочий репозиторий с вашими
-данными и копией кода. Общий код в них идентичен; персональные пути перечислены
-в [`.gitattributes`](./.gitattributes) с `merge=ours` (`src/`, `dev/data/*.json`,
-сгенерированные страницы/каталоги/чарты, `scripts/.covers-manifest.json`,
-а также `Dockerfile`, `.gitignore`, `README.md` — их версия в `zqwy-data`
-сохраняется при любых обновлениях из приложения).
+`zqwy-app` is the clean code upstream; `zqwy-data` is the working repository
+with your data and a copy of the code. Shared code is byte-identical in both;
+personal paths are listed in [`.gitattributes`](./.gitattributes) with
+`merge=ours` (`src/`, `dev/data/*.json`, generated pages/catalogs/charts,
+`scripts/.covers-manifest.json`, plus `Dockerfile`, `.gitignore`, and
+`README.md` — their `zqwy-data` versions are preserved on any update coming
+from the app).
 
-Один раз в клоне `zqwy-data`:
+Once in your `zqwy-data` clone:
 
 ```bash
 git remote add app https://github.com/zqwy01/zqwy-app.git
 git config merge.ours.driver true
 ```
 
-**Обновы приложения → ваши данные** (в клоне `zqwy-data`, рабочее дерево чистое):
+**App updates → your data** (in the `zqwy-data` clone, clean working tree):
 
 ```bash
-bash scripts/sync-app-to-data.sh app/main          # или тег, например app/v1.6.32
-# с --no-commit изменения останутся в индексе для проверки
+bash scripts/sync-app-to-data.sh app/main          # or a tag, e.g. app/v1.6.32
+# with --no-commit the changes stay staged for review
 ```
 
-Скрипт делает 3-way merge, принудительно сохраняет все защищённые пути от
-текущего `HEAD` и откатывает слияние, если хоть один из них изменился.
+The script performs a 3-way merge, forcibly keeps every protected path from the
+current `HEAD`, and aborts the merge if any of them changed.
 
-**Правки кода на ваших данных → приложение** (в клоне `zqwy-data`):
+**Code edits in your data → app** (in the `zqwy-data` clone):
 
 ```bash
-bash scripts/sync-code-to-app.sh app/main          # подготовить и проверить копию
-bash scripts/sync-code-to-app.sh app/main --push   # сразу отправить в zqwy-app
+bash scripts/sync-code-to-app.sh app/main          # prepare and inspect the patch
+bash scripts/sync-code-to-app.sh app/main --push   # push directly to zqwy-app
 ```
 
-Экспортируются только коммиты данных после последнего merge с историей
-`app/main` и только незащищённые пути (`git format-patch` с исключениями →
-`git am --3way` в клоне `zqwy-app`).
-Перед применением патчи проверяются на известные персональные идентификаторы и
-запускают `npm test`, `verify:docs`, `verify:vendor`. Персональные карты
-Bandcamp/SoundClick хранятся в `dev/data/music-platforms.json`, поэтому
-кодовые файлы в обоих репозиториях совпадают и утечки данных не происходит.
+Only data-repo commits after the last merge with `app/main` history and only
+unprotected paths are exported (`git format-patch` with exclusions →
+`git am --3way` in a `zqwy-app` clone). Before applying, patches are checked for
+known personal identifiers and run `npm test`, `verify:docs`, and
+`verify:vendor`. Personal Bandcamp/SoundClick maps live in
+`dev/data/music-platforms.json`, so code files stay identical in both repos and
+no data leaks.
 
-## Зачем это нужно
+## Why this exists
 
-Это не блог и не CMS, а персональный архив, который можно открыть без сети и
-быстро найти в нём что угодно:
+This is neither a blog nor a CMS, but a personal archive you can open offline
+and search quickly:
 
-- **Поиск** по страницам, заметкам, релизам, трекам, играм и словам, с
-  синонимами RU/EN/ET и сохранением запроса.
-- **Музыка**: каталог релизов и треков, обложки, полноэкранный просмотр
-  обложки, очередь, скачивание и единый плеер, который живёт поверх SPA-переходов
-  и поддерживает несколько движков воспроизведения и эффектов.
-- **Заметки `zqwy`**: исходники в `src/notes/**/*.md`, лента и дерево разделов,
-  граф связей, словарь и граф слов, переводы на `en`/`et`/`de`/`myv`.
-- **Ссылки, игры, радио**: отдельные модули с общим меню, поиском и плеером.
-- **Офлайн**: service worker кэширует оболочку и данные, а кнопка в настройках
-  скачивает всю библиотеку целиком; PWA можно установить как приложение.
+- **Search** across pages, notes, releases, tracks, games, and words, with
+  RU/EN/ET synonyms and query persistence.
+- **Music**: release and track catalog, covers, fullscreen cover view, queue,
+  downloads, and a single player that survives SPA transitions and supports
+  multiple playback engines and effects.
+- **`zqwy` notes**: sources in `src/notes/**/*.md`, feed and section tree, link
+  graph, dictionary and word graph, translations in `en`/`et`/`de`/`myv`.
+- **Links, games, radio**: separate modules sharing one menu, search, and player.
+- **Offline**: a service worker caches the shell and data, and a settings button
+  downloads the entire library; the PWA can be installed as an app.
 
-Посетителю не нужен сервер или аккаунт: весь сайт — статические файлы.
-Разработка ведётся в `dev/` с генераторами из `scripts/`; правки в `dist/`
-пропадают при следующей сборке.
+Visitors need neither a server nor an account: the entire site is static files.
+Development happens in `dev/` with generators in `scripts/`; edits in `dist/`
+are lost on the next build.
 
-## Быстрый старт
+## Quick start
 
 ```bash
 npm install
 
-# dev-сервер (по умолчанию http://127.0.0.1:8080/dev/)
-# DEV_ALLOW_WRITE=1 включает запись API для редактора заметок
+# dev server (default http://127.0.0.1:8080/dev/)
+# DEV_ALLOW_WRITE=1 enables the write API for the notes editor
 DEV_ALLOW_WRITE=1 npm run serve:dev
 
-# полная сборка статического сайта в dist/
+# full static site build into dist/
 npm run build
 npm run serve:dist       # http://127.0.0.1:8080/
 
-# обновить статус доступности релизов на Bandcamp (также запускается при сборке)
+# refresh release availability status on Bandcamp (also runs during build)
 npm run bandcamp:status
 
-# обновить статус доступности треков на SoundClick (при антиботе сохраняет прошлый статус;
-# флаг -- --confirm-known записывает адреса из точных карт, подтверждённые вручную)
+# refresh track availability status on SoundClick (keeps previous status on antibot;
+# -- --confirm-known writes addresses from exact maps confirmed manually)
 npm run soundclick:status
 
-# проверки
-npm test                 # юнит-тесты скриптов и dev-сервера
-npm run test:e2e         # Playwright на dev-сервере
-npm run test:e2e:dist    # Playwright на собранном dist/
-npm run verify:docs      # версия и npm-скрипты в README.md
-npm run verify:graph     # граф заметок
-npm run verify:vendor    # локальные вендорные библиотеки
+# checks
+npm test                 # unit tests for scripts and the dev server
+npm run test:e2e         # Playwright against the dev server
+npm run test:e2e:dist    # Playwright against the built dist/
+npm run verify:docs      # version and npm scripts in README.md
+npm run verify:graph     # notes graph
+npm run verify:vendor    # local vendored libraries
 ```
 
-## Редактор заметок
+## Notes editor
 
-В dev-режиме на странице `/dev/modules/wiki/zqwy/` подключается редактор из
-`scripts/devtools/notes-editor/` (в `dist/` он не попадает). В ленте
-`note-preview`, в дереве и на странице заметки появляются кнопки: открыть на
-весь экран, редактировать markdown с живым предпросмотром, копировать MD,
-скачать `.md`, удалить; в шапке — «Новая заметка».
+In dev mode, `/dev/modules/wiki/zqwy/` loads the editor from
+`scripts/devtools/notes-editor/` (it is excluded from `dist/`). Buttons appear in
+the `note-preview` feed, the tree, and note pages: open fullscreen, edit
+markdown with live preview, copy MD, download `.md`, delete; plus "New note" in
+the header.
 
-Сохранение пишется в исходный `.md` в `src/notes/ru/` и запускает
-последовательную пересборку заметок, графа, словаря и поискового индекса.
-Запись разрешена только локальному клиенту при `DEV_ALLOW_WRITE=1` и с токеном
-процесса. Подробности — в `scripts/devtools/notes-editor/README.md`.
+Saving writes to the source `.md` in `src/notes/ru/` and triggers a sequential
+rebuild of notes, graph, dictionary, and search index. Writes are allowed only
+for the local client with `DEV_ALLOW_WRITE=1` and the process token. See
+`scripts/devtools/notes-editor/README.md` for details.
 
-## Структура проекта
+## Project layout
 
-Краткая карта:
+Brief map:
 
-| Путь | Назначение |
+| Path | Purpose |
 |---|---|
-| `dev/` | исходники сайта: HTML, стили, скрипты, данные, PWA-манифест |
-| `dev/modules/` | разделы: `music`, `wiki`, `links`, `game`, `radio` |
-| `scripts/` | сборка `dist/`, генераторы данных, dev-сервер, упаковка, проверки |
-| `scripts/devtools/notes-editor/` | dev-only редактор заметок |
-| `dev/data/*.json` | пустые стартовые данные (при `--attach` заменяются данными из `zqwy data`) |
-| `src/` | **не хранится здесь**: заметки, аудио, обложки и иконки из репозитория `zqwy-data` |
-| `dist/` | генерируемая статическая сборка (в git не хранится) |
-| `artifacts/` | временные результаты упаковки (в git не хранятся) |
-| `tests/e2e/` | Playwright-тесты пользовательских сценариев |
+| `dev/` | site sources: HTML, styles, scripts, data, PWA manifest |
+| `dev/modules/` | sections: `music`, `wiki`, `links`, `game`, `radio` |
+| `scripts/` | `dist/` build, data generators, dev server, packaging, checks |
+| `scripts/devtools/notes-editor/` | dev-only notes editor |
+| `dev/data/*.json` | empty starter data (replaced with `zqwy-data` on `--attach`) |
+| `src/` | **not stored here**: notes, audio, covers, and icons from `zqwy-data` |
+| `dist/` | generated static build (not in git) |
+| `artifacts/` | temporary packaging output (not in git) |
+| `tests/e2e/` | Playwright user-flow tests |
 
-Полное описание каждого файла, генераторов, правил правки, Docker, GitHub Pages,
-PWA и упаковки под платформы хранится в `src/notes/ru/it/osi/application/software/note_editor/zqwy/structure.md`
-в репозитории `zqwy01/zqwy-data`.
+The full description of every file, generators, editing rules, Docker, GitHub
+Pages, PWA, and platform packaging lives in
+`src/notes/ru/it/osi/application/software/note_editor/zqwy/structure.md` in the
+`zqwy01/zqwy-data` repository.
 
-## Развёртывание
+## Deployment
 
-- **Локально / Docker**: `docker-compose.yaml` и `Dockerfile` поднимают
-  dev-режим с редактором или статический `dist/` (подробности в `structure.md`).
-- **GitHub Pages**: `.github/workflows/deploy-pages.yml` публикует `dist/` без
-  dev-редактора.
-- **Десктоп**: `npm run package:deb` / `package:rpm` / `package:exe` собирают
-  пакеты с Electron-обёрткой, которая открывает `dist/` через локальный HTTP-сервер.
-- **GitHub Releases**: `.github/workflows/release.yml` по push в `main`/`master`/`work`,
-  тегу `v*` или вручную собирает `.deb`, `.rpm`, `.exe`, Docker-образ (GHCR + архив)
-  и публикует их в релиз с `SHA256SUMS`.
-- **Vercel**: конфигурация в `vercel.json`, сборка через `npm run build`.
+- **Local / Docker**: `docker-compose.yaml` and `Dockerfile` run dev mode with
+  the editor or a static `dist/` (details in `structure.md`).
+- **GitHub Pages**: `.github/workflows/deploy-pages.yml` publishes `dist/`
+  without the dev editor.
+- **Desktop**: `npm run package:deb` / `package:rpm` / `package:exe` build
+  packages with an Electron wrapper that serves `dist/` over local HTTP.
+- **GitHub Releases**: `.github/workflows/release.yml` builds `.deb`, `.rpm`,
+  `.exe`, and a Docker image (GHCR + archive) on push to
+  `main`/`master`/`work`, on `v*` tags, or on manual dispatch, and publishes
+  them to a release with `SHA256SUMS`.
+- **Vercel**: configuration in `vercel.json`, built via `npm run build`.
 
-## Лицензия и происхождение
+## License and provenance
 
-Персональный проект: данные, заметки, музыка и оформление принадлежат автору.
-Сторонние библиотеки закреплены локально в `dev/scripts/vendor/` и описаны в
-соответствующих манифестах.
+Personal project: data, notes, music, and design belong to the author.
+Third-party libraries are pinned locally in `dev/scripts/vendor/` and described
+in their manifests.

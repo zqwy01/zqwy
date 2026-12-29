@@ -1,38 +1,38 @@
 # syntax=docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
-# Пайплайн: зависимости -> тесты -> сборка dist (включая граф заметок)
-# -> проверка графа -> runtime.
-# Стадия упаковки .deb временно закомментирована (ПАУЗА ниже): чтобы вернуть
-# сборку пакета, снимите комментарии со стадии package и связанных строк.
-# docker-compose.yaml собирает стадию server (только serve) и монтирует
-# хостовый ./dist, который готовит сервис zqwy_build. Стадия runtime ниже
-# остаётся для автономного образа: в ней dist собирается внутри образа.
+# Pipeline: dependencies -> tests -> dist build (including notes graph)
+# -> graph verification -> runtime.
+# The .deb packaging stage is temporarily commented out (PAUSE below): to restore
+# package builds, uncomment the package stage and the related lines.
+# docker-compose.yaml builds the server stage (serve only) and mounts the host's
+# ./dist, which is prepared by the zqwy_build service. The runtime stage below
+# remains for a standalone image: it builds dist inside the image.
 
 FROM node:24-bookworm-slim AS deps
 
 WORKDIR /src
 
-# TiddlyWiki по умолчанию обновляется автоматически, но не чаще раза в сутки:
-# новая версия подхватится при следующей сборке после проверки, а повторные
-# сборки используют уже скачанный движок из /src/.cache. Чтобы зафиксировать
-# версию, передайте --build-arg TIDDLYWIKI_VERSION=5.4.1; чтобы проверять
-# обновления при каждой сборке — TIDDLYWIKI_CHECK_INTERVAL=0.
+# TiddlyWiki auto-updates by default, at most once per day: a new version is
+# picked up on the next build after verification, while repeated builds reuse
+# the engine already downloaded to /src/.cache. To pin a version, pass
+# --build-arg TIDDLYWIKI_VERSION=5.4.1; to check for updates on every build,
+# pass TIDDLYWIKI_CHECK_INTERVAL=0.
 ARG TIDDLYWIKI_VERSION=latest
 ARG TIDDLYWIKI_CHECK_INTERVAL=86400
 ENV TIDDLYWIKI_VERSION=${TIDDLYWIKI_VERSION} \
     TIDDLYWIKI_CHECK_INTERVAL=${TIDDLYWIKI_CHECK_INTERVAL}
 
-# electron-builder скачивает платформенные бинарники в эти кэши. Кэши не
-# попадают в контекст (.dockerignore), но переиспользуются между слоями образа.
-# npm_config_cache направляет npm в /root/.npm, который смонтирован как
-# BuildKit cache mount: пакеты не скачиваются заново при инвалидации слоя.
+# electron-builder downloads platform binaries into these caches. The caches are
+# excluded from the context (.dockerignore) but reused across image layers.
+# npm_config_cache points npm at /root/.npm, mounted as a BuildKit cache mount:
+# packages are not re-downloaded when the layer is invalidated.
 ENV ELECTRON_CACHE=/src/.cache/electron \
     ELECTRON_BUILDER_CACHE=/src/.cache/electron-builder \
     npm_config_cache=/root/.npm
 
-# .dockerignore исключает node_modules, dist, .git, .cache и artifacts, поэтому
-# в контекст попадают только исходники. npm ci даёт воспроизводимый набор
-# инструментов минификации и упаковки.
+# .dockerignore excludes node_modules, dist, .git, .cache, and artifacts, so
+# only sources enter the context. npm ci gives a reproducible set of minification
+# and packaging tools.
 COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --no-audit --no-fund --prefer-offline
@@ -40,94 +40,95 @@ RUN --mount=type=cache,target=/root/.npm \
 
 FROM deps AS test
 
-# Тесты чистого слоя данных графа (извлечение ссылок, series, TF-IDF) и
-# переводов заметок. Падают -> сборка останавливается до генерации страниц.
-# Репозиторий приложения не содержит личных данных: тесты, которым нужны
-# реальные .md-заметки из src/notes/, автоматически пропускаются без данных.
+# Tests for the pure graph data layer (link extraction, series, TF-IDF) and note
+# translations. If they fail, the build stops before generating pages.
+# The app repository contains no personal data: tests that need real .md notes
+# from src/notes/ are automatically skipped without data.
 COPY scripts ./scripts
-# npm test включает scripts/lib/vendor-manifest.test.mjs (контрольные суммы
-# vendored-библиотек) и импорты из dev/modules/music/scripts/page/, поэтому
-# копируем весь dev/ целиком, а не только vendor.
+# npm test includes scripts/lib/vendor-manifest.test.mjs (vendored library
+# checksums) and imports from dev/modules/music/scripts/page/, so we copy all of
+# dev/ rather than only vendor.
 COPY --link dev ./dev
 RUN npm test
 
 
 FROM test AS build
 
-# Исходники сайта. Личные данные (src/) живут в отдельном репозитории
-# «zqwy-data» и сюда не копируются: без них приложение собирается с пустыми
-# стартовыми данными. Чтобы собрать образ со своими данными, подключите src/
-# через scripts/with-data.sh --attach перед `docker build`.
-# COPY --link позволяет BuildKit переиспользовать слои и копировать их
-# параллельно, не пересобирая всю цепочку.
+# Site sources. Personal data (src/) lives in the separate "zqwy-data"
+# repository and is not copied here: without it, the app builds with empty
+# starter data. To build an image with your data, attach src/ via
+# `scripts/with-data.sh --attach` before `docker build`.
+# COPY --link lets BuildKit reuse and copy layers in parallel without rebuilding
+# the whole chain.
 COPY --link dev ./dev
-# scripts/verify_docs.mjs из npm run build проверяет README.md и package.json.
+# scripts/verify_docs.mjs, run by npm run build, checks README.md and package.json.
 COPY --link README.md ./README.md
 
-# BUILD_NUMBER можно передать снаружи, чтобы не менять счётчик в образе:
+# BUILD_NUMBER can be passed from outside to avoid changing the counter in the
+# image:
 #   docker compose build --build-arg BUILD_NUMBER=42
-# Без build-arg переменная остаётся unset: build_version.mjs увеличивает
-# scripts/.build-number, как и при обычной локальной сборке. ARG доступен
-# внутри RUN, поэтому отдельная ENV здесь не нужна.
+# Without a build-arg the variable stays unset: build_version.mjs increments
+# scripts/.build-number, as in a normal local build. ARG is available inside RUN,
+# so no separate ENV is needed here.
 ARG BUILD_NUMBER
 
-# Параллельность сборки: минификация, ffprobe для каталога музыки и рендер
-# обложек. 0 или пусто — по числу доступных ядер (nproc). Можно ограничить на
-# слабой машине: --build-arg BUILD_JOBS=4.
+# Build parallelism: minification, ffprobe for the music catalog, and cover
+# rendering. 0 or empty means the number of available cores (nproc). Limit on a
+# weak machine with: --build-arg BUILD_JOBS=4.
 ARG BUILD_JOBS=0
 ENV BUILD_JOBS=${BUILD_JOBS}
 
-# Кэш минификации по SHA-256 входных файлов. MINIFY_CACHE=0 отключает его,
-# MINIFY_CACHE_MAX_AGE_DAYS ограничивает срок жизни записей.
+# Minification cache keyed by SHA-256 of input files. MINIFY_CACHE=0 disables it,
+# MINIFY_CACHE_MAX_AGE_DAYS limits entry lifetime.
 ARG MINIFY_CACHE=1
 ARG MINIFY_CACHE_MAX_AGE_DAYS=30
 ENV MINIFY_CACHE=${MINIFY_CACHE} \
     MINIFY_CACHE_MAX_AGE_DAYS=${MINIFY_CACHE_MAX_AGE_DAYS}
 
 # npm run build -> scripts/build_dist.sh:
-#   (каталог музыки ∥ версия ∥ заметки) -> (TiddlyWiki ∥ граф ∥ индекс)
-#   -> копирование dev/ в dist/ -> минификация (∥ по ядрам, с кэшем по SHA-256).
-# build_dist.sh сам проверяет данные графа; здесь проверяем готовый dist.
-# /src/.cache — cache mount для TiddlyWiki, минификации и electron-builder:
-# скачанные движки и готовые минифицированные файлы переживают инвалидацию
-# слоя, но не попадают в итоговый образ.
+#   (music catalog ∥ version ∥ notes) -> (TiddlyWiki ∥ graph ∥ search index)
+#   -> copy dev/ to dist/ -> minify (∥ across cores, SHA-256 cache).
+# build_dist.sh verifies graph data itself; here we verify the final dist.
+# /src/.cache is a cache mount for TiddlyWiki, minification, and electron-builder:
+# downloaded engines and minified files survive layer invalidation but are not
+# included in the final image.
 RUN --mount=type=cache,target=/root/.npm \
     --mount=type=cache,target=/src/.cache \
     npm run build \
- && if [ -d src/notes ]; then node scripts/verify_graph.mjs dist; fi
+  && if [ -d src/notes ]; then node scripts/verify_graph.mjs dist; fi
 
 
 # ---------------------------------------------------------------------------
-# ПАУЗА: сборка .deb временно отключена. Ниже всё сохранено закомментированным —
-# снимите '#' со стадии package, COPY --from=package и CMD с копированием, чтобы
-# вернуть пакет в пайплайн.
+# PAUSE: .deb packaging is temporarily disabled. Everything below is kept
+# commented out — remove '#' from the package stage, COPY --from=package, and
+# the artifact-copying CMD to restore the package in the pipeline.
 # ---------------------------------------------------------------------------
 # FROM build AS package
 #
-# # fpm собирает deb через системные `ar` и `xz`, которых нет в slim-образе.
-# # Ставим их только сюда — в runtime образ они не попадут.
+# # fpm builds deb using system `ar` and `xz`, absent in the slim image.
+# # Install them only here — they will not enter the runtime image.
 # RUN apt-get update \
 #  && apt-get install -y --no-install-recommends binutils xz-utils \
 #  && rm -rf /var/lib/apt/lists/*
 #
-# # Упаковка .deb — часть пайплана: падение на этом шаге ломает сборку образа.
-# # scripts/packaging/package.mjs пишет результат в /src/artifacts/<id>/ и проверяет его
-# # через dpkg-deb, поэтому дополнительно требуем наличия самого файла.
+# # .deb packaging is part of the pipeline: failure here breaks the image build.
+# # scripts/packaging/package.mjs writes the result to /src/artifacts/<id>/ and
+# # checks it via dpkg-deb, so we additionally require the file to exist.
 # RUN npm run package:deb \
 #  && test -n "$(find /src/artifacts -name '*.deb' -print -quit)"
 #
-# # Нормализуем выход в фиксированный /out: в runtime не попадают временные
-# # payload-/electron-каталоги, и имя файла не зависит от номера сборки.
+# # Normalize output to a fixed /out: no temporary payload-/electron- folders
+# # enter runtime, and the filename does not depend on the build number.
 # RUN mkdir -p /out \
 #  && cp "$(find /src/artifacts -name '*.deb' -print -quit)" /out/ \
 #  && cp "$(find /src/artifacts -name 'manifest.json' -print -quit)" /out/ \
 #  && cd /out && sha256sum *.deb > SHA256SUMS
 
 
-# Лёгкий runtime для docker-compose: только `serve`, без встроенного dist.
-# Сборку dist делает сервис zqwy_build (bind-mount ./dist), поэтому образ
-# не дублирует генерацию и стартует быстрее. Автономный образ собирается из
-# стадии runtime ниже — она остаётся целью по умолчанию (`docker build .`).
+# Lightweight runtime for docker-compose: `serve` only, without a built-in dist.
+# dist is built by the zqwy_build service (bind-mounted ./dist), so this image
+# does not duplicate generation and starts faster. The standalone image is built
+# from the runtime stage below — it remains the default target (`docker build .`).
 FROM node:24-bookworm-slim AS server
 
 WORKDIR /app
@@ -150,15 +151,15 @@ RUN --mount=type=cache,target=/root/.npm \
 
 COPY --link --from=build /src/dist ./dist
 
-# ПАУЗА: перенос готового пакета на хост тоже отключён.
+# PAUSE: copying the finished package to the host is also disabled.
 # COPY --from=package /out/ /opt/zqwy-artifacts/
 # RUN mkdir -p /app/artifacts
 
 ENV PORT=3000
 EXPOSE 3000
 
-# Обычный запуск без .deb.
+# Normal run without .deb.
 CMD ["sh", "-c", "serve dist -l ${PORT} -n"]
-# ПАУЗА: чтобы вернуть копирование артефакта в смонтированный ./artifacts,
-# замените CMD выше на строку ниже и раскомментируйте COPY/RUN над ней:
+# PAUSE: to restore copying the artifact into mounted ./artifacts, replace the
+# CMD above with the line below and uncomment COPY/RUN above it:
 # CMD ["sh", "-c", "cp -f /opt/zqwy-artifacts/* /app/artifacts/ 2>/dev/null || true; exec serve dist -l ${PORT} -n"]

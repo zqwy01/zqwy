@@ -98,7 +98,7 @@ export function buildTiddlyWiki() {
   const version = ensureTiddlyWiki();
 
   const normalized = normalizeNotes();
-  if (normalized) console.log(`Нормализовано заметок: ${normalized} → .md`);
+  if (normalized) console.log(`Normalized notes: ${normalized} → .md`);
 
   const records = uniqueTitles(walkNotes().map((file) => parseNote(file)));
   const linkMap = buildLinkMap(records);
@@ -157,13 +157,13 @@ export function buildTiddlyWiki() {
   writeTiddler("$__SiteTitle.tid", { title: "$:/SiteTitle" }, "ZQWY wiki");
   writeTiddler("$__SiteSubtitle.tid", { title: "$:/SiteSubtitle" }, `Markdown notes · TiddlyWiki ${version}`);
 
-  // Тёмная палитра по умолчанию — та же логика, что и у остального сайта.
-  // Без завершающего перевода строки: имя палитры используется как точный
-  // заголовок tiddler, и `\n` в конце ломает поиск палитры.
+  // Dark default palette — same logic as the rest of the site.
+  // No trailing newline: the palette name is used as an exact tiddler title,
+  // and a trailing `\n` breaks palette lookup.
   writeTiddler("$__palette.tid", { title: "$:/palette" }, "$:/palettes/ContrastDark", { keepNewline: false });
 
-  // Кнопка возврата в основной портал живёт в стандартной панели
-  // tc-page-controls наряду с Home/Search/etc., а не поверх заметок.
+  // The back-to-portal button lives in the standard tc-page-controls panel
+  // alongside Home/Search/etc., rather than on top of the notes.
   writeTiddler("$__zqwy_BackToSite.tid", {
     title: BACK_TITLE,
     type: "text/vnd.tiddlywiki",
@@ -185,7 +185,7 @@ export function buildTiddlyWiki() {
   text-decoration: underline;
 }`);
 
-  console.log(`TiddlyWiki: ${records.length} заметок → ${path.relative(PROJECT, WIKI_DIR)}/`);
+  console.log(`TiddlyWiki: ${records.length} notes → ${path.relative(PROJECT, WIKI_DIR)}/`);
   execFileSync(process.execPath, [
     CLI_FILE,
     WIKI_DIR,
@@ -195,9 +195,9 @@ export function buildTiddlyWiki() {
 
   const output = path.join(OUT_DIR, "index.html");
   if (!fs.existsSync(output) || fs.statSync(output).size < 100000) {
-    throw new Error(`TiddlyWiki не создал ожидаемый одностраничник: ${output}`);
+    throw new Error(`TiddlyWiki did not create the expected single-page file: ${output}`);
   }
-  console.log(`TiddlyWiki: готово → ${path.relative(PROJECT, output)} (${(fs.statSync(output).size / 1024 / 1024).toFixed(2)} МБ)`);
+  console.log(`TiddlyWiki: ready → ${path.relative(PROJECT, output)} (${(fs.statSync(output).size / 1024 / 1024).toFixed(2)} MiB)`);
   return output;
 }
 
@@ -205,7 +205,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     buildTiddlyWiki();
   } catch (error) {
-    console.error(`Ошибка сборки TiddlyWiki: ${error.message}`);
+    console.error(`TiddlyWiki build error: ${error.message}`);
     process.exitCode = 1;
   }
 }

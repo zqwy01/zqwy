@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
-// Точка входа упаковки: берёт dist/, готовит payload и собирает артефакт
-// для целевой платформы: Linux .deb / .rpm или Windows .exe (NSIS).
-// --out складывает готовый пакет и манифест в плоский каталог для GitHub Releases.
+// Packaging entry point: takes dist/, prepares a payload, and builds an artifact
+// for the target platform: Linux .deb / .rpm or Windows .exe (NSIS).
+// --out places the finished package and manifest into a flat directory for GitHub Releases.
 
 import { createHash } from "node:crypto";
 import { execFileSync, spawn } from "node:child_process";
@@ -22,11 +22,11 @@ const PROJECT_DIR = path.resolve(SCRIPT_DIR, "..", "..");
 const ARTIFACTS_DIR = path.join(PROJECT_DIR, "artifacts");
 const BUILDER_CLI = path.join(PROJECT_DIR, "node_modules", "electron-builder", "cli.js");
 
-const DESCRIPTION = "Личный поисковый портал: каталог, музыка, заметки и игры.";
+const DESCRIPTION = "Personal search portal: catalog, music, notes, and games.";
 
 const TARGETS = {
-    deb: { platform: "linux", builderTarget: "deb", ext: ".deb", os: "linux", tools: "ar и xz (binutils, xz-utils)" },
-    rpm: { platform: "linux", builderTarget: "rpm", ext: ".rpm", os: "linux", tools: "rpmbuild (rpm) и xz-utils" },
+    deb: { platform: "linux", builderTarget: "deb", ext: ".deb", os: "linux", tools: "ar and xz (binutils, xz-utils)" },
+    rpm: { platform: "linux", builderTarget: "rpm", ext: ".rpm", os: "linux", tools: "rpmbuild (rpm) and xz-utils" },
     exe: { platform: "win", builderTarget: "nsis", ext: ".exe", os: null, tools: "electron-builder NSIS" },
 };
 
@@ -39,13 +39,13 @@ function parseArgs(argv) {
         else if (arg === "--arch") args.arch = argv[++i];
         else if (arg === "--out") args.out = path.resolve(argv[++i]);
         else if (arg === "--help" || arg === "-h") args.help = true;
-        else throw new Error(`Неизвестный аргумент: ${arg}`);
+        else throw new Error(`Unknown argument: ${arg}`);
     }
     if (!args.help && !args.target) {
-        throw new Error(`Укажите --target. Доступно: ${Object.keys(TARGETS).join(", ")}`);
+        throw new Error(`Specify --target. Available: ${Object.keys(TARGETS).join(", ")}`);
     }
     if (args.target && !Object.hasOwn(TARGETS, args.target)) {
-        throw new Error(`Неизвестный таргет ${args.target}. Доступно: ${Object.keys(TARGETS).join(", ")}`);
+        throw new Error(`Unknown target ${args.target}. Available: ${Object.keys(TARGETS).join(", ")}`);
     }
     return args;
 }
@@ -76,7 +76,7 @@ function run(command, args, options, logStream) {
         child.on("error", reject);
         child.on("close", (code) => {
             if (code === 0) resolve();
-            else reject(new Error(`${command} завершился с кодом ${code}`));
+            else reject(new Error(`${command} exited with code ${code}`));
         });
     });
 }
@@ -171,8 +171,8 @@ function inspectDeb(debFile) {
             files: contents.trim().split("\n").length,
         };
     } catch (error) {
-        // dpkg-deb может отсутствовать в минимальном образе; сам .deb при этом
-        // валиден — упаковщик уже проверил его создание.
+        // dpkg-deb may be missing in a minimal image; the .deb itself is still
+        // valid since the builder already verified its creation.
         return { available: false, error: error.message };
     }
 }
@@ -209,10 +209,10 @@ function findArtifact(outputDir, ext, version, build) {
 async function buildPackage({ info, target, profile, arch, out }) {
     const spec = TARGETS[target];
     if (spec.os && process.platform !== spec.os) {
-        throw new Error(`Сборка ${target} поддерживается только на ${spec.os}; требуется ${spec.tools}`);
+        throw new Error(`${target} builds are supported only on ${spec.os}; requires ${spec.tools}`);
     }
     if (!fs.existsSync(BUILDER_CLI)) {
-        throw new Error(`Не найден electron-builder: ${BUILDER_CLI}. Выполните npm install.`);
+        throw new Error(`electron-builder not found: ${BUILDER_CLI}. Run npm install.`);
     }
 
     const id = buildId(info);
@@ -224,14 +224,14 @@ async function buildPackage({ info, target, profile, arch, out }) {
     const configFile = path.join(stageDir, "builder.config.json");
     const iconFile = path.join(PROJECT_DIR, "dist", "src", "icons", "icon-512.png");
 
-    // electron-builder переиспользует <platform>-unpacked и может оставить в нём
-    // файлы прошлой сборки (например, дубль треков). Чистим весь выход.
+    // electron-builder reuses <platform>-unpacked and may leave files from a previous
+    // build there (for example, duplicate tracks). Clear the entire output.
     fs.rmSync(platformDir, { recursive: true, force: true });
     fs.mkdirSync(platformDir, { recursive: true });
     fs.mkdirSync(logsDir, { recursive: true });
 
-    // Дубль треков для вложенных игр в пакет не кладём: main.js перенаправляет
-    // /modules/game/src/tracks/ → /src/tracks/. Оригинальный dist/ при этом не меняется.
+    // Do not include the duplicate tracks for nested games in the package: main.js redirects
+    // /modules/game/src/tracks/ → /src/tracks/. The original dist/ is left unchanged.
     const payloadDir = path.join(resourcesDir, "dist");
     const payload = preparePayload({
         profile,
@@ -260,8 +260,8 @@ async function buildPackage({ info, target, profile, arch, out }) {
         ELECTRON_BUILDER_CACHE: path.join(PROJECT_DIR, ".cache", "electron-builder"),
     };
 
-    console.log(`Сборка ${target}: ${id} (${profile}, ${arch})`);
-    console.log(`Лог: ${logFile}`);
+    console.log(`Building ${target}: ${id} (${profile}, ${arch})`);
+    console.log(`Log: ${logFile}`);
 
     try {
         await run(
@@ -285,7 +285,7 @@ async function buildPackage({ info, target, profile, arch, out }) {
 
     const artifactFile = findArtifact(platformDir, spec.ext, info.version, info.build);
     if (!artifactFile) {
-        throw new Error(`Пакет ${spec.ext} не найден в ${platformDir}. Смотрите лог: ${logFile}`);
+        throw new Error(`Package ${spec.ext} not found in ${platformDir}. See log: ${logFile}`);
     }
 
     const stat = fs.statSync(artifactFile);
@@ -314,8 +314,8 @@ async function buildPackage({ info, target, profile, arch, out }) {
         },
         log: path.relative(ARTIFACTS_DIR, logFile),
         notes: [
-            "Пакет не подписан (GPG / Authenticode не настроены).",
-            "macOS .dmg и Android .apk пока не реализованы.",
+            "Package is not signed (GPG / Authenticode are not configured).",
+            "macOS .dmg and Android .apk are not implemented yet.",
         ],
     };
 
@@ -326,10 +326,10 @@ async function buildPackage({ info, target, profile, arch, out }) {
     }
 
     console.log("");
-    console.log(`Артефакт:   ${artifactFile}`);
-    console.log(`Размер:     ${formatBytes(stat.size)}`);
+    console.log(`Artifact:   ${artifactFile}`);
+    console.log(`Size:       ${formatBytes(stat.size)}`);
     console.log(`SHA256:     ${manifest.artifact.sha256}`);
-    console.log(`Манифест:   ${manifestFile}`);
+    console.log(`Manifest:   ${manifestFile}`);
 
     if (out) {
         fs.mkdirSync(out, { recursive: true });
@@ -337,7 +337,7 @@ async function buildPackage({ info, target, profile, arch, out }) {
         const outManifest = path.join(out, `manifest-${target}.json`);
         fs.copyFileSync(artifactFile, outArtifact);
         fs.copyFileSync(manifestFile, outManifest);
-        console.log(`Выход для релиза: ${outArtifact}`);
+        console.log(`Release output: ${outArtifact}`);
     }
 }
 
@@ -345,8 +345,8 @@ async function main() {
     const args = parseArgs(process.argv.slice(2));
     if (args.help) {
         console.log(
-            "Использование: node scripts/packaging/package.mjs --target deb|rpm|exe " +
-                "[--profile full|lite] [--arch x64] [--out <каталог>]",
+            "Usage: node scripts/packaging/package.mjs --target deb|rpm|exe " +
+                "[--profile full|lite] [--arch x64] [--out <dir>]",
         );
         return;
     }
@@ -360,6 +360,6 @@ async function main() {
 }
 
 main().catch((error) => {
-    console.error(`Ошибка упаковки: ${error.message}`);
+    console.error(`Packaging error: ${error.message}`);
     process.exitCode = 1;
 });

@@ -1,23 +1,23 @@
 #!/usr/bin/env node
 /*
- * Проверяет, какие ссылки Bandcamp реально ведут на существующие релизы,
- * и сохраняет результат в dev/data/bandcamp-status.json.
+ * Checks which Bandcamp links actually point to existing releases and saves the
+ * result to dev/data/bandcamp-status.json.
  *
- * Источники кандидатов:
- *   - ${BANDCAMP_ORIGIN}/music (опубликованные релизы),
- *   - точные адреса из dev/modules/music/scripts/page/bandcamp.mjs,
- *   - данные JSON-LD опубликованных страниц (название релиза и треков).
+ * Candidate sources:
+ *   - ${BANDCAMP_ORIGIN}/music (published releases),
+ *   - exact URLs from dev/modules/music/scripts/page/bandcamp.mjs,
+ *   - JSON-LD data from published pages (release and track names).
  *
- * Каждый адрес проверяется HEAD-запросом; по названиям из JSON-LD статус
- * сопоставляется с конкретными альбомами/треками каталога
- * (dev/data/music-catalog.json). Это не даёт одноимённым трекам из разных
- * релизов случайно получить чужую ссылку.
+ * Each URL is checked with a HEAD request; statuses from JSON-LD names are
+ * matched to specific albums/tracks in the catalog
+ * (dev/data/music-catalog.json). This prevents same-named tracks from different
+ * releases from accidentally inheriting the wrong link.
  *
- * Если сеть недоступна или проверка не уложилась в лимит времени, существующий
- * файл статуса НЕ перезаписывается: сборка остаётся воспроизводимой офлайн
- * и не отключает уже проверенные кнопки.
+ * If the network is unavailable or the check exceeds the time budget, the
+ * existing status file is NOT overwritten: the build stays reproducible offline
+ * and does not disable already-verified buttons.
  *
- * Запускается из scripts/build_dist.sh и вручную:
+ * Runs from scripts/build_dist.sh and manually:
  *   npm run bandcamp:status
  */
 
@@ -84,8 +84,8 @@ async function fetchText(url, signal) {
         headers: { "user-agent": "zqwy-bandcamp-status/1.0" },
       });
       if (response.ok) return await response.text();
-      lastError = new Error(`HTTP ${response.status} на ${url}`);
-      // При 429 Bandcamp просит немного подождать перед следующим запросом.
+      lastError = new Error(`HTTP ${response.status} for ${url}`);
+      // On 429, Bandcamp asks to wait a bit before the next request.
       if (response.status === 429 || response.status >= 500) {
         await new Promise((resolve) => setTimeout(resolve, 1500 * (attempt + 1)));
         continue;
@@ -97,7 +97,7 @@ async function fetchText(url, signal) {
       await new Promise((resolve) => setTimeout(resolve, 800));
     }
   }
-  throw lastError || new Error(`не удалось загрузить ${url}`);
+  throw lastError || new Error(`failed to load ${url}`);
 }
 
 async function probe(url, signal) {
@@ -106,9 +106,9 @@ async function probe(url, signal) {
   const onAbort = () => controller.abort();
   signal.addEventListener("abort", onAbort, { once: true });
   try {
-    // Bandcamp отдаёт 200 на существующих страницах и 404 на отсутствующих.
-    // GET на xhtml-страницу и HEAD здесь эквивалентны по статусу, но HEAD
-    // не скачивает тело ответа.
+    // Bandcamp returns 200 for existing pages and 404 for missing ones.
+    // A GET to an XHTML page and HEAD are equivalent by status here, but HEAD
+    // does not download the response body.
     const response = await fetch(url, {
       method: "HEAD",
       redirect: "manual",
@@ -116,7 +116,7 @@ async function probe(url, signal) {
       headers: { "user-agent": "zqwy-bandcamp-status/1.0" },
     });
     if (response.status >= 200 && response.status < 300) return true;
-    // Некоторые edge-серверы не поддерживают HEAD — перестраховываемся GET.
+    // Some edge servers do not support HEAD; fall back to GET.
     if (response.status === 405 || response.status === 403) {
       const get = await fetch(url, {
         method: "GET",
@@ -224,7 +224,7 @@ async function collectKeysFromLivePages(available, catalog, signal) {
 
 async function main() {
   if (!ORIGIN) {
-    console.warn("bandcamp-status: BANDCAMP_ORIGIN не задан, проверка пропущена.");
+    console.warn("bandcamp-status: BANDCAMP_ORIGIN is not set, skipping check.");
     return;
   }
   const controller = new AbortController();
@@ -251,14 +251,14 @@ async function main() {
     await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, worker));
 
     if (controller.signal.aborted) {
-      console.warn("bandcamp-status: превышен лимит времени, сохранённый статус не изменён.");
+      console.warn("bandcamp-status: time budget exceeded, existing status was not changed.");
       return;
     }
 
     const keys = verifiedKeysFromExactMaps(catalog, available);
     for (const key of await collectKeysFromLivePages(available, catalog, controller.signal)) keys.add(key);
     if (controller.signal.aborted) {
-      console.warn("bandcamp-status: превышен лимит времени, сохранённый статус не изменён.");
+      console.warn("bandcamp-status: time budget exceeded, existing status was not changed.");
       return;
     }
 
@@ -273,11 +273,11 @@ async function main() {
     fs.writeFileSync(temp, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
     fs.renameSync(temp, STATUS_FILE);
     console.log(
-      `bandcamp-status: проверено ${queue.length} адресов, доступно ${available.size}, подтверждено ${keys.size} позиций каталога → ${path.relative(PROJECT, STATUS_FILE)}`,
+      `bandcamp-status: checked ${queue.length} URLs, ${available.size} available, ${keys.size} catalog entries confirmed → ${path.relative(PROJECT, STATUS_FILE)}`,
     );
   } catch (error) {
     console.warn(
-      `bandcamp-status: проверка пропущена (${error.message}); используется сохранённый ${path.relative(PROJECT, STATUS_FILE)}.`,
+      `bandcamp-status: check skipped (${error.message}); using existing ${path.relative(PROJECT, STATUS_FILE)}.`,
     );
   } finally {
     clearTimeout(budgetTimer);

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /*
- * Проверка графа заметок после генерации: данные + все файлы движков.
- * Вызывается из build_dist.sh (dev) и из Docker-пайплайна (dist).
+ * Verification of the note graph after generation: data + all engine files.
+ * Called from build_dist.sh (dev) and from the Docker pipeline (dist).
  *
- *   node scripts/verify_graph.mjs [dev|dist] [корень проекта]
+ *   node scripts/verify_graph.mjs [dev|dist] [project root]
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -11,27 +11,27 @@ import path from "node:path";
 const target = process.argv[2] === "dist" ? "dist" : "dev";
 const root = path.resolve(process.argv[3] || process.cwd());
 const base = path.join(root, target);
-// В dev и dist модуль wiki лежит по одному и тому же пути modules/wiki/.
+// In both dev and dist, the wiki module lives at the same path modules/wiki/.
 const wiki = "modules/wiki/";
 const problems = [];
 
 function readJson(relative) {
   const file = path.join(base, relative);
   if (!fs.existsSync(file)) {
-    problems.push(`нет файла: ${target}/${relative}`);
+    problems.push(`missing file: ${target}/${relative}`);
     return null;
   }
   try {
     return JSON.parse(fs.readFileSync(file, "utf8"));
   } catch (error) {
-    problems.push(`битый JSON: ${target}/${relative} (${error.message})`);
+    problems.push(`broken JSON: ${target}/${relative} (${error.message})`);
     return null;
   }
 }
 
 function requireFile(relative) {
   if (!fs.existsSync(path.join(base, relative))) {
-    problems.push(`нет файла: ${target}/${relative}`);
+    problems.push(`missing file: ${target}/${relative}`);
   }
 }
 
@@ -39,31 +39,31 @@ const data = readJson("data/note-graph.json");
 if (data) {
   const nodes = Array.isArray(data.nodes) ? data.nodes : [];
   const links = Array.isArray(data.links) ? data.links : [];
-  if (!nodes.length) problems.push("пустой список узлов");
-  if (!links.length) problems.push("пустой список связей");
+  if (!nodes.length) problems.push("empty node list");
+  if (!links.length) problems.push("empty link list");
   if (!Array.isArray(data.categories) || !data.categories.length) {
-    problems.push("нет категорий");
+    problems.push("missing categories");
   }
 
   const ids = new Set(nodes.map((node) => node.id));
-  if (ids.size !== nodes.length) problems.push("дублирующиеся id узлов");
+  if (ids.size !== nodes.length) problems.push("duplicate node ids");
 
   const degree = new Map(nodes.map((node) => [node.id, 0]));
   const kinds = new Set(["reference", "series", "similar"]);
   for (const [index, link] of links.entries()) {
     if (!ids.has(link.source) || !ids.has(link.target) || link.source === link.target) {
-      problems.push(`связь ${index} указывает на неизвестный узел`);
+      problems.push(`link ${index} references an unknown node`);
       continue;
     }
     if (!kinds.has(link.kind)) {
-      problems.push(`связь ${index} имеет неизвестный тип: ${link.kind}`);
+      problems.push(`link ${index} has an unknown kind: ${link.kind}`);
     }
     degree.set(link.source, degree.get(link.source) + 1);
     degree.set(link.target, degree.get(link.target) + 1);
   }
 
   const isolated = [...degree.values()].filter((value) => value === 0).length;
-  console.log(`Граф (${target}): ${nodes.length} узлов, ${links.length} связей, изолированных: ${isolated}`);
+  console.log(`Graph (${target}): ${nodes.length} nodes, ${links.length} links, isolated: ${isolated}`);
 }
 
 const dictionary = readJson("data/wiki-dictionary.json");
@@ -72,29 +72,29 @@ if (dictionary) {
   const graph = dictionary.graph || {};
   const nodes = Array.isArray(graph.nodes) ? graph.nodes : [];
   const links = Array.isArray(graph.links) ? graph.links : [];
-  if (!words.length) problems.push("пустой словарь слов");
+  if (!words.length) problems.push("empty word dictionary");
   const wordIds = new Set(words.map((word) => word.id));
-  if (wordIds.size !== words.length) problems.push("дублирующиеся слова в словаре");
+  if (wordIds.size !== words.length) problems.push("duplicate words in dictionary");
   words.forEach((word, index) => {
-    if (word.id !== word.word || !word.word) problems.push(`слово ${index} имеет неверный id`);
+    if (word.id !== word.word || !word.word) problems.push(`word ${index} has an invalid id`);
     if (!Array.isArray(word.notes) || word.notes.length !== word.noteCount) {
-      problems.push(`у слова «${word.word}» не совпадает список заметок`);
+      problems.push(`word "${word.word}" has a mismatched note list`);
     }
-    if (!(word.count >= word.noteCount)) problems.push(`у слова «${word.word}» неверная частота`);
-    if (typeof word.stopWord !== "boolean") problems.push(`у слова «${word.word}» нет пометки стоп-слова`);
+    if (!(word.count >= word.noteCount)) problems.push(`word "${word.word}" has an invalid count`);
+    if (typeof word.stopWord !== "boolean") problems.push(`word "${word.word}" has no stop-word flag`);
   });
-  if (!Array.isArray(dictionary.notes) || !dictionary.notes.length) problems.push("нет метаданных заметок словаря");
-  if (!nodes.length || !links.length) problems.push("пустой граф слов");
-  if (!Array.isArray(graph.categories) || graph.categories.length < 2) problems.push("нет категорий графа слов");
+  if (!Array.isArray(dictionary.notes) || !dictionary.notes.length) problems.push("missing dictionary note metadata");
+  if (!nodes.length || !links.length) problems.push("empty word graph");
+  if (!Array.isArray(graph.categories) || graph.categories.length < 2) problems.push("missing word graph categories");
   const ids = new Set(nodes.map((node) => node.id));
-  if (ids.size !== nodes.length) problems.push("дублирующиеся id узлов графа слов");
+  if (ids.size !== nodes.length) problems.push("duplicate word graph node ids");
   links.forEach((link, index) => {
     if (!ids.has(link.source) || !ids.has(link.target) || link.source === link.target) {
-      problems.push(`связь слов ${index} указывает на неизвестный узел`);
+      problems.push(`word link ${index} references an unknown node`);
     }
-    if (link.kind !== "word") problems.push(`связь слов ${index} имеет неизвестный тип: ${link.kind}`);
+    if (link.kind !== "word") problems.push(`word link ${index} has an unknown kind: ${link.kind}`);
   });
-  console.log(`Словарь (${target}): ${words.length} слов, ${dictionary.stats?.occurrences || 0} вхождений; граф: ${nodes.length} узлов, ${links.length} связей`);
+  console.log(`Dictionary (${target}): ${words.length} words, ${dictionary.stats?.occurrences || 0} occurrences; graph: ${nodes.length} nodes, ${links.length} links`);
 }
 
 for (const relative of [
@@ -149,7 +149,7 @@ function requireText(relative, needle, label) {
   const file = path.join(base, relative);
   if (!fs.existsSync(file)) return;
   if (!fs.readFileSync(file, "utf8").includes(needle)) {
-    problems.push(`нет ${label} в ${target}/${relative}`);
+    problems.push(`missing ${label} in ${target}/${relative}`);
   }
 }
 
@@ -158,7 +158,7 @@ function requireOrder(relative, first, second, label) {
   if (!fs.existsSync(file)) return;
   const text = fs.readFileSync(file, "utf8");
   if (text.indexOf(first) < 0 || text.indexOf(second) < text.indexOf(first)) {
-    problems.push(`нет ${label} в ${target}/${relative}`);
+    problems.push(`missing ${label} in ${target}/${relative}`);
   }
 }
 
@@ -166,69 +166,69 @@ function forbidText(relative, needle, label) {
   const file = path.join(base, relative);
   if (!fs.existsSync(file)) return;
   if (fs.readFileSync(file, "utf8").includes(needle)) {
-    problems.push(`${label} в ${target}/${relative}`);
+    problems.push(`unexpected ${label} in ${target}/${relative}`);
   }
 }
 
-requireText(`${wiki}graph/index.html`, 'id="graphEngines"', "списка движков");
-requireText(`${wiki}graph/index.html`, 'class="graph-engine-select-trigger"', "кнопки выбора движка");
-requireText(`${wiki}graph/index.html`, 'class="graph-stage-actions"', "иконок управления на сцене");
-requireText(`${wiki}graph/index.html`, 'data-action="fullscreen"', "кнопки полноэкранного режима на сцене");
-requireText(`${wiki}graph/index.html`, 'data-action="details"', "кнопки карточки заметки на сцене");
-requireText(`${wiki}graph/index.html`, "data-graph-bootstrap", "раннего списка движков");
-requireText(`${wiki}graph/index.html`, "__zqwyGraphDataPromise", "раннего запроса данных графа");
-requireText(`${wiki}graph/index.html`, 'type="module" async', "неблокирующего входа графа");
-requireText(`${wiki}graph/index.html`, 'id="graphSectionFilter"', "фильтра разделов");
-requireText(`${wiki}scripts/graph/ui.js`, "graph-engine-option", "опций с иконками движков");
-requireText(`${wiki}scripts/graph/ui.js`, "graph-section-option", "списка разделов с фильтром");
-requireText(`${wiki}scripts/graph/ui.js`, "is-upward", "ограничения списка разделов");
-requireText(`${wiki}scripts/graph/ui.js`, "is-closing", "анимации закрытия карточки");
-requireText(`${wiki}scripts/graph/ui.js`, "is-switching", "плавной смены карточки при прогулке");
-requireText(`${wiki}scripts/graph/ui.js`, "graphEnginePopover", "управления поповерами на сцене");
-/* Нижний инфо-блок (legend/status) намеренно убран из графа. */
-requireText(`${wiki}graph/index.html`, 'id="graphSearchToggle"', "кнопки поиска на сцене");
-requireText(`${wiki}scripts/graph/shared.js`, "tweenView", "плавного движения камеры между заметками");
-requireText(`${wiki}scripts/graph/shared.js`, "withTimeout", "таймаутов сетевых операций графа");
-requireText("scripts/menu/search.js", "indexPromise", "одного запроса индекса поиска");
-requireText("scripts/menu/context.js", "catalogNotesGroup", "переводов группы заметок");
-requireText("scripts/menu/context.js", "catalogDictionaryList", "переводов списка слов");
+requireText(`${wiki}graph/index.html`, 'id="graphEngines"', "engine list");
+requireText(`${wiki}graph/index.html`, 'class="graph-engine-select-trigger"', "engine selection button");
+requireText(`${wiki}graph/index.html`, 'class="graph-stage-actions"', "stage control icons");
+requireText(`${wiki}graph/index.html`, 'data-action="fullscreen"', "stage fullscreen button");
+requireText(`${wiki}graph/index.html`, 'data-action="details"', "stage note card button");
+requireText(`${wiki}graph/index.html`, "data-graph-bootstrap", "early engine list");
+requireText(`${wiki}graph/index.html`, "__zqwyGraphDataPromise", "early graph data request");
+requireText(`${wiki}graph/index.html`, 'type="module" async', "non-blocking graph entry");
+requireText(`${wiki}graph/index.html`, 'id="graphSectionFilter"', "section filter");
+requireText(`${wiki}scripts/graph/ui.js`, "graph-engine-option", "engine options with icons");
+requireText(`${wiki}scripts/graph/ui.js`, "graph-section-option", "filterable section list");
+requireText(`${wiki}scripts/graph/ui.js`, "is-upward", "section list boundary");
+requireText(`${wiki}scripts/graph/ui.js`, "is-closing", "card closing animation");
+requireText(`${wiki}scripts/graph/ui.js`, "is-switching", "smooth card switching during a walk");
+requireText(`${wiki}scripts/graph/ui.js`, "graphEnginePopover", "stage popover controls");
+/* The bottom info block (legend/status) is intentionally removed from the graph. */
+requireText(`${wiki}graph/index.html`, 'id="graphSearchToggle"', "stage search button");
+requireText(`${wiki}scripts/graph/shared.js`, "tweenView", "smooth camera movement between notes");
+requireText(`${wiki}scripts/graph/shared.js`, "withTimeout", "timeouts for graph network operations");
+requireText("scripts/menu/search.js", "indexPromise", "single search index request");
+requireText("scripts/menu/context.js", "catalogNotesGroup", "translations for the notes group");
+requireText("scripts/menu/context.js", "catalogDictionaryList", "translations for the word list");
 
-requireText("scripts/transition/navigation.js", "AbortController", "отмены зависшего перехода");
-requireText(`${wiki}scripts/graph/core.js`, "switching", "анимации автоматических переходов");
-requireText(`${wiki}scripts/graph/core.js`, "engineDisabled", "автоотключения движков");
-requireText(`${wiki}scripts/graph/core.js`, "listenersBound", "однократного связывания событий графа");
-requireText(`${wiki}scripts/graph/core.js`, "__zqwyGraphPendingEngine", "раннего выбора движка");
-requireText(`${wiki}scripts/graph/core.js`, "window.__zqwyGraphDataPromise", "переиспользования данных первой загрузки");
-requireText(`${wiki}scripts/graph/core.js`, '"details"', "открытия карточки кнопкой управления");
-requireText(`${wiki}styles/graph.css`, "graph-details-in", "анимации открытия карточки заметки");
-requireText(`${wiki}styles/graph.css`, "graph-details-out", "анимации закрытия карточки заметки");
-requireText(`${wiki}styles/graph.css`, "graph-section-select-menu.is-upward", "списка разделов внутри панели");
-requireText(`${wiki}styles/graph.css`, ".graph-section-options", "прокручиваемого списка разделов");
-requireText(`${wiki}styles/graph.css`, "graph-detail-switch-in", "анимации смены карточки при прогулке");
-forbidText("scripts/transition/events.js", "P.initialLoaderTimer = window.setTimeout", "лоадер первой загрузки");
+requireText("scripts/transition/navigation.js", "AbortController", "cancellation of a stuck transition");
+requireText(`${wiki}scripts/graph/core.js`, "switching", "automatic transition animation");
+requireText(`${wiki}scripts/graph/core.js`, "engineDisabled", "automatic engine disabling");
+requireText(`${wiki}scripts/graph/core.js`, "listenersBound", "one-time binding of graph events");
+requireText(`${wiki}scripts/graph/core.js`, "__zqwyGraphPendingEngine", "early engine selection");
+requireText(`${wiki}scripts/graph/core.js`, "window.__zqwyGraphDataPromise", "reuse of first-load data");
+requireText(`${wiki}scripts/graph/core.js`, '"details"', "opening the card via a control button");
+requireText(`${wiki}styles/graph.css`, "graph-details-in", "note card opening animation");
+requireText(`${wiki}styles/graph.css`, "graph-details-out", "note card closing animation");
+requireText(`${wiki}styles/graph.css`, "graph-section-select-menu.is-upward", "section list inside the panel");
+requireText(`${wiki}styles/graph.css`, ".graph-section-options", "scrollable section list");
+requireText(`${wiki}styles/graph.css`, "graph-detail-switch-in", "card switching animation during a walk");
+forbidText("scripts/transition/events.js", "P.initialLoaderTimer = window.setTimeout", "first-load loader");
 
-requireText(`${wiki}dictionary/index.html`, 'data-dictionary-page', "страницы словаря");
-requireText(`${wiki}dictionary/index.html`, 'id="dictionarySearch"', "поиска по словарю");
-requireText(`${wiki}dictionary/index.html`, 'id="dictionaryDetailBody"', "панели использований слова");
-requireText(`${wiki}dictionary/index.html`, 'id="dictionaryNoStopWords"', "опции «без стоп-слов»");
-requireText(`${wiki}graph/index.html`, 'wiki-dictionary.json', "данных графа слов");
-requireText(`${wiki}graph/index.html`, 'value="word"', "фильтра связей через слова");
-requireText(`${wiki}graph/index.html`, 'id="graphDisplayGroup"', "фильтра отображения заметок и слов");
-requireText(`${wiki}scripts/wiki-dictionary.js`, "zqwy:pagechange", "SPA-перехода словаря");
-requireText(`${wiki}scripts/wiki-dictionary.js`, "__zqwyDictionaryDataPromise", "раннего запроса словаря");
-requireText(`${wiki}scripts/graph/core.js`, "WORD_DATA_URL", "загрузки данных графа слов");
-requireText(`${wiki}scripts/graph/core.js`, "__merged", "объединения графов заметок и слов");
-requireText(`${wiki}scripts/graph/core.js`, "nodeKinds", "фильтра отображения типов узлов");
-requireText(`${wiki}scripts/graph/ui.js`, "openWord", "ссылки на все использования слова");
-requireText(`${wiki}scripts/graph/ui.js`, "relatedWords", "карточки слова");
-requireText(`${wiki}scripts/obsidian.js`, "obsidianBacklinks", "обратных ссылок Obsidian");
+requireText(`${wiki}dictionary/index.html`, 'data-dictionary-page', "dictionary page");
+requireText(`${wiki}dictionary/index.html`, 'id="dictionarySearch"', "dictionary search");
+requireText(`${wiki}dictionary/index.html`, 'id="dictionaryDetailBody"', "word usage panel");
+requireText(`${wiki}dictionary/index.html`, 'id="dictionaryNoStopWords"', '"without stop words" option');
+requireText(`${wiki}graph/index.html`, 'wiki-dictionary.json', "word graph data");
+requireText(`${wiki}graph/index.html`, 'value="word"', "filtering links through words");
+requireText(`${wiki}graph/index.html`, 'id="graphDisplayGroup"', "filter for displaying notes and words");
+requireText(`${wiki}scripts/wiki-dictionary.js`, "zqwy:pagechange", "dictionary SPA transition");
+requireText(`${wiki}scripts/wiki-dictionary.js`, "__zqwyDictionaryDataPromise", "early dictionary request");
+requireText(`${wiki}scripts/graph/core.js`, "WORD_DATA_URL", "loading word graph data");
+requireText(`${wiki}scripts/graph/core.js`, "__merged", "merging note and word graphs");
+requireText(`${wiki}scripts/graph/core.js`, "nodeKinds", "filter for displaying node kinds");
+requireText(`${wiki}scripts/graph/ui.js`, "openWord", "link to all uses of a word");
+requireText(`${wiki}scripts/graph/ui.js`, "relatedWords", "word card");
+requireText(`${wiki}scripts/obsidian.js`, "obsidianBacklinks", "Obsidian backlinks");
 
 const homePage = path.join(base, "index.html");
 if (fs.existsSync(homePage)) {
   const menuText = fs.readFileSync(homePage, "utf8");
   const form = menuText.match(/<form id="site-settings-form"[\s\S]*?<\/form>/)?.[0] || "";
   const firstGroup = form.match(/<fieldset class="settings-group[^"]*">[\s\S]*?<\/fieldset>/)?.[0] || "";
-  if (!firstGroup.includes('name="language"')) problems.push("язык не является первой настройкой сайта");
+  if (!firstGroup.includes('name="language"')) problems.push("language is not the first site setting");
 
   const notesGroup = menuText.indexOf('data-toggle="cat-wiki-notes"');
   const dictionaryGroup = menuText.indexOf('data-toggle="cat-wiki-dictionary"');
@@ -237,16 +237,16 @@ if (fs.existsSync(homePage)) {
     notesGroup < 0 || dictionaryGroup < 0 || dictionaryLink < 0 ||
     notesGroup > dictionaryGroup || dictionaryGroup > dictionaryLink
   ) {
-    problems.push("каталог должен содержать заметки и вложенный в них словарь");
+    problems.push("catalog must contain notes and the nested dictionary");
   }
   if (menuText.includes('href="./modules/wiki/dictionary/graph/"')) {
-    problems.push("пункт ./modules/wiki/dictionary/graph/ не должен оставаться в каталоге");
+    problems.push("the ./modules/wiki/dictionary/graph/ item must not remain in the catalog");
   }
   for (const href of ["./modules/wiki/zqwy/", "./modules/wiki/tiddlywiki/", "./modules/wiki/obsidian/", "./modules/wiki/graph/", "./modules/wiki/dictionary/"]) {
-    if (!menuText.includes(`href="${href}"`)) problems.push(`пункт ${href} отсутствует в каталоге`);
+    if (!menuText.includes(`href="${href}"`)) problems.push(`item ${href} is missing from the catalog`);
   }
   for (const href of ["./modules/wiki/logseq/", "./modules/wiki/quartz/"]) {
-    if (menuText.includes(`href="${href}"`)) problems.push(`нерабочий пункт ${href} остался в каталоге`);
+    if (menuText.includes(`href="${href}"`)) problems.push(`broken item ${href} remains in the catalog`);
   }
 }
 
@@ -254,14 +254,14 @@ if (target === "dist") {
   const index = readJson("data/search-index.json");
   const items = Array.isArray(index?.items) ? index.items : [];
   if (!items.some((item) => item.path === "./modules/wiki/graph/")) {
-    problems.push("страница графа отсутствует в поисковом индексе");
+    problems.push("graph page is missing from the search index");
   }
 }
 
 if (problems.length) {
-  console.error(`Проверка графа (${target}) не пройдена:`);
+  console.error(`Graph verification (${target}) failed:`);
   for (const problem of problems) console.error(`  - ${problem}`);
   process.exit(1);
 }
 
-console.log(`Проверка графа (${target}): OK`);
+console.log(`Graph verification (${target}): OK`);

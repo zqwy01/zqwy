@@ -18,10 +18,10 @@ export const NOTES_DIR = path.resolve(HERE, "../..", "src", "notes");
 export const NOTES_RU_DIR = path.join(NOTES_DIR, "ru");
 export const NOTES_I18N_DIR = NOTES_DIR; // compatibility export
 
-// Локальные заметки bio/job не публикуются ни на одном языке. Фильтр живёт
-// здесь, чтобы все генераторы (страницы wiki, граф, поиск и TiddlyWiki)
-// работали с одним и тем же набором заметок. Переводы подхватываются только
-// для заметок, которые прошли этот фильтр.
+// Local bio/job notes are never published in any language. The filter lives
+// here so every generator (wiki pages, graph, search, and TiddlyWiki) works
+// with the same set of notes. Translations are picked up only for notes that
+// pass this filter.
 export const PRIVATE_NOTE_DIR = "bio/job";
 export const NOTE_LANG_DIRS = new Set(["en", "et", "de", "myv", "ru"]);
 

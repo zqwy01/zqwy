@@ -36,8 +36,8 @@ function checkIntervalSeconds() {
   return Number.isFinite(raw) && raw >= 0 ? raw : DEFAULT_CHECK_INTERVAL_SECONDS;
 }
 
-// Отметка живёт в .cache/tiddlywiki/, а в Docker этот каталог смонтирован как
-// BuildKit cache mount. Поэтому интервал переживает пересборку слоя.
+// The marker lives in .cache/tiddlywiki/, which in Docker is mounted as a
+// BuildKit cache mount. Thus the interval survives layer rebuilds.
 function versionCheckIsFresh() {
   const interval = checkIntervalSeconds();
   if (interval === 0) return false;
@@ -53,7 +53,7 @@ function markVersionChecked() {
     fs.mkdirSync(CACHE_DIR, { recursive: true });
     fs.writeFileSync(CHECK_FILE, `${new Date().toISOString()}\n`);
   } catch (error) {
-    console.warn(`TiddlyWiki: не удалось сохранить отметку проверки версии: ${error.message}`);
+    console.warn(`TiddlyWiki: failed to save the version check marker: ${error.message}`);
   }
 }
 
@@ -65,8 +65,8 @@ export function installedVersion() {
   }
 }
 
-// На Windows запускается npm.cmd (пакетный файл): Node 22 запрещает
-// execFileSync без shell: true и бросает EINVAL.
+// On Windows, npm.cmd (a batch file) is used: Node 22 forbids
+// execFileSync without shell: true and throws EINVAL.
 const EXEC_OPTIONS = process.platform === "win32" ? { shell: true } : {};
 
 function latestVersion() {
@@ -81,7 +81,7 @@ function latestVersion() {
 
 function install(version) {
   fs.mkdirSync(CACHE_DIR, { recursive: true });
-  console.log(`TiddlyWiki: загрузка ${version} в ${path.relative(PROJECT, CACHE_DIR)}/ ...`);
+  console.log(`TiddlyWiki: downloading ${version} to ${path.relative(PROJECT, CACHE_DIR)}/ ...`);
   const prefix = process.platform === "win32" ? `"${CACHE_DIR}"` : CACHE_DIR;
   execFileSync(NPM, [
     "install",
@@ -108,35 +108,35 @@ export function ensureTiddlyWiki() {
   } else if (requested === "latest" && !offline) {
     if (current && !refresh && versionCheckIsFresh()) {
       target = current;
-      console.log(`TiddlyWiki: версия ${current} проверена недавно, сеть не нужна.`);
+      console.log(`TiddlyWiki: version ${current} was checked recently, no network needed.`);
     } else {
       try {
         target = latestVersion();
         checkedLatest = true;
       } catch {
-        if (!current) throw new Error("Не удалось узнать актуальную версию TiddlyWiki и в кэше её нет");
-        console.warn("Не удалось проверить актуальную версию TiddlyWiki — используем кэш.");
+        if (!current) throw new Error("Could not determine the latest TiddlyWiki version and none is cached");
+        console.warn("Could not check the latest TiddlyWiki version — using cache.");
         target = current;
       }
     }
   }
 
   if (!current || current !== target || refresh) {
-    if (offline && !current) throw new Error("TiddlyWiki нет в кэше, а TIDDLYWIKI_OFFLINE=1 запрещает загрузку");
+    if (offline && !current) throw new Error("TiddlyWiki is not cached and TIDDLYWIKI_OFFLINE=1 forbids downloading");
     install(target);
   } else {
-    console.log(`TiddlyWiki: используем кэш ${current} (${path.relative(PROJECT, CACHE_DIR)}/)`);
+    console.log(`TiddlyWiki: using cache ${current} (${path.relative(PROJECT, CACHE_DIR)}/)`);
   }
 
-  // Отмечаем проверку только после успешной установки: если npm упал,
-  // следующая сборка должна повторить попытку, а не ждать сутки.
+  // Mark the check only after a successful install: if npm failed,
+  // the next build should retry rather than wait a day.
   if (checkedLatest) markVersionChecked();
 
   if (!fs.existsSync(CLI_FILE)) {
-    throw new Error(`TiddlyWiki загружен, но CLI не найден: ${CLI_FILE}`);
+    throw new Error(`TiddlyWiki was downloaded, but the CLI was not found: ${CLI_FILE}`);
   }
   const version = installedVersion();
-  console.log(`TiddlyWiki: готово, CLI ${version}`);
+  console.log(`TiddlyWiki: ready, CLI ${version}`);
   return version;
 }
 
@@ -144,7 +144,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     ensureTiddlyWiki();
   } catch (error) {
-    console.error(`Ошибка загрузки TiddlyWiki: ${error.message}`);
+    console.error(`TiddlyWiki download error: ${error.message}`);
     process.exitCode = 1;
   }
 }

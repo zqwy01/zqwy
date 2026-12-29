@@ -1,19 +1,19 @@
 #!/usr/bin/env node
 /*
- * Собирает каталог музыки для плеера.
+ * Builds the music catalog for the player.
  *
- * Источник: src/tracks/<релиз>/... (аудиофайлы в любой вложенности).
- * Результат: dev/data/music-catalog.json — единственный файл, который
- * читает страница /modules/music/. Пути внутри JSON хранятся от корня сайта
- * (src/tracks/...), а страница добавляет к ним префикс до корня сайта.
- * Для каждого трека сохраняется карта formats ({opus, mp3, wav, flac})
- * с путями ко всем реально существующим версиям файла и заранее посчитанная
- * длительность (секунды) той версии, которую выберет плеер. Поэтому подпись
- * в .music-track-duration совпадает с реальным воспроизведением и показывается
- * сразу, без пересчёта при клике.
+ * Source: src/tracks/<release>/... (audio files at any nesting depth).
+ * Output: dev/data/music-catalog.json — the only file read by the
+ * /modules/music/ page. Paths in the JSON are relative to the site root
+ * (src/tracks/...), and the page adds the prefix up to the site root.
+ * For each track, a formats map ({opus, mp3, wav, flac}) is stored with paths
+ * to all existing file versions, plus the precomputed duration (seconds) of
+ * the version the player will choose. This keeps the .music-track-duration
+ * label in sync with actual playback and displays it immediately, without
+ * recalculation on click.
  *
- * Аудиофайлы не изменяются: Ogg/Opus-парсер и ffprobe только читают метаданные.
- * Запускается автоматически из scripts/build_dist.sh и вручную:
+ * Audio files are never modified: the Ogg/Opus parser and ffprobe only read metadata.
+ * Runs automatically from scripts/build_dist.sh and manually:
  *   node scripts/build_music_catalog.mjs
  */
 
@@ -36,13 +36,13 @@ const OUT_FILE = path.join(PROJECT, "dev", "data", "music-catalog.json");
 const AUDIO_EXT = new Set([".opus", ".ogg", ".mp3", ".wav", ".flac", ".m4a", ".aac"]);
 const COVER_EXT = [".webp", ".png", ".jpg", ".jpeg", ".avif", ".gif"];
 
-// Порядок, в котором плеер выбирает формат, если в настройках выбранный файл
-// отсутствует. opus — основной архив сайта, остальные форматы подключаются,
-// как только появляются рядом с opus-файлом.
+// Order in which the player picks a format if the configured file is missing.
+// .opus is the site's main archive; other formats are picked up as soon as they
+// appear alongside the .opus file.
 const FORMAT_PRIORITY = [".opus", ".mp3", ".wav", ".flac", ".ogg", ".m4a", ".aac"];
 
-// Служебные каталоги внутри коллекции: в них лежат рабочие материалы
-// (рендеры, лупы, автосохранения), а не готовые треки.
+// Utility directories inside the collection: they hold working materials
+// (renders, loops, autosaves), not finished tracks.
 const SKIP_DIRS = /^(Media|AutoSaves|loops|worked|projects_rpp|backup|backups|exports?)$/i;
 
 function prettify(value) {
@@ -228,7 +228,7 @@ function walk(dir, isRoot = false) {
 }
 
 if (!fs.existsSync(TRACKS_DIR)) {
-  console.error(`Нет каталога с треками: ${TRACKS_DIR}`);
+  console.error(`Tracks directory not found: ${TRACKS_DIR}`);
   process.exit(1);
 }
 
@@ -241,17 +241,17 @@ for (const entry of fs.readdirSync(TRACKS_DIR, { withFileTypes: true })) {
 
   const albumId = entry.name;
   const root = path.join(TRACKS_DIR, albumId);
-  // Служебные каталоги верхнего уровня (например, !not_sorted) — это релизы,
-  // поэтому фильтр SKIP_DIRS применяется только ниже первого уровня.
+  // Top-level utility directories (for example, !not_sorted) are releases,
+  // so the SKIP_DIRS filter is applied only below the first level.
   const files = walk(root, true).sort((a, b) => {
     const byNumber = trackOrder(path.basename(a)) - trackOrder(path.basename(b));
     return byNumber || path.basename(a).localeCompare(path.basename(b), "ru");
   });
   if (!files.length) continue;
 
-  // Группируем файлы по названию без расширения: один трек может быть
-  // доступен сразу в .opus/.mp3/.wav/.flac. В каталоге хранится карта
-  // реально существующих файлов, а плеер выбирает из неё нужный формат.
+  // Group files by name without extension: one track may be available
+  // simultaneously in .opus/.mp3/.wav/.flac. The catalog stores a map of
+  // actually existing files, and the player selects the needed format from it.
   const groups = new Map();
   for (const file of files) {
     const ext = path.extname(file);
@@ -296,9 +296,9 @@ const jobs = resolveJobs();
 if (totalTracks) {
   ffprobeAvailable = await ensureFfprobe();
   if (ffprobeAvailable) {
-    console.log(`Длительности: ${totalTracks} треков, параллельных ffprobe: ${jobs}...`);
+    console.log(`Durations: ${totalTracks} tracks, parallel ffprobe jobs: ${jobs}...`);
   } else {
-    console.log(`Длительности: ${totalTracks} треков, встроенный Ogg/Opus-парсер (ffprobe не найден): ${jobs}...`);
+    console.log(`Durations: ${totalTracks} tracks, built-in Ogg/Opus parser (ffprobe not found): ${jobs}...`);
   }
 }
 await mapLimit(albums.flatMap((album) => album.tracks), jobs, async (track) => {
@@ -310,11 +310,11 @@ const missingDurations = albums
   .filter((track) => track.duration === null)
   .map((track) => track.path);
 if (missingDurations.length) {
-  console.warn(`Предупреждение: не удалось прочитать длительность ${missingDurations.length} треков:`);
+  console.warn(`Warning: could not read duration for ${missingDurations.length} tracks:`);
   for (const file of missingDurations.slice(0, 10)) console.warn(`  ${file}`);
-  if (missingDurations.length > 10) console.warn(`  … и ещё ${missingDurations.length - 10}`);
+  if (missingDurations.length > 10) console.warn(`  … and ${missingDurations.length - 10} more`);
   if (!ffprobeAvailable) {
-    console.warn("Для форматов кроме Ogg/Opus установите ffprobe (пакет ffmpeg).");
+    console.warn("Install ffprobe (ffmpeg package) for formats other than Ogg/Opus.");
   }
 }
 
@@ -331,5 +331,5 @@ fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
 writeFileSafe(OUT_FILE, `${JSON.stringify(payload)}\n`);
 
 const sizeKb = Math.round(fs.statSync(OUT_FILE).size / 1024);
-console.log(`Каталог музыки: ${albums.length} релизов, ${totalTracks} треков`);
-console.log(`Записано: ${path.relative(PROJECT, OUT_FILE)} (${sizeKb} КБ)`);
+console.log(`Music catalog: ${albums.length} releases, ${totalTracks} tracks`);
+console.log(`Written: ${path.relative(PROJECT, OUT_FILE)} (${sizeKb} KiB)`);

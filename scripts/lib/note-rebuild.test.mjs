@@ -50,7 +50,7 @@ function readPublished(root, relative) {
   return JSON.parse(fs.readFileSync(path.join(root, "dev", relative), "utf8"));
 }
 
-test("версия исходников учитывает контент, но не приватные заметки", () => {
+test("the source version accounts for content but excludes private notes", () => {
   const root = tempProject();
   const notes = path.join(root, "src", "notes");
   const note = path.join(notes, "ru", "a.md");
@@ -58,19 +58,19 @@ test("версия исходников учитывает контент, но 
   const version = computeNotesSourceVersion(notes);
 
   writeFile(path.join(notes, "ru", "bio", "job", "private.md"), "# private\n");
-  assert.equal(computeNotesSourceVersion(notes), version, "приватные bio/job не входят в публикацию");
+  assert.equal(computeNotesSourceVersion(notes), version, "private bio/job notes must not be published");
 
   writeFile(note, "# A\n\nвторая версия\n");
   const changed = computeNotesSourceVersion(notes);
-  assert.notEqual(changed, version, "изменение markdown должно менять версию");
+  assert.notEqual(changed, version, "changing markdown must change the version");
 
   writeFile(path.join(notes, "en", "a.md"), "# A\n\nsecond version\n");
-  assert.notEqual(computeNotesSourceVersion(notes), changed, "перевод тоже входит в версию");
+  assert.notEqual(computeNotesSourceVersion(notes), changed, "translations are part of the version too");
 
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-test("быстрые сохранения пересобираются последовательно и публикуют последнюю версию", async () => {
+test("rapid saves rebuild sequentially and publish the latest version", async () => {
   const root = tempProject();
   const source = path.join(root, "src", "notes", "ru", "a.md");
   writeFile(source, "v1");
@@ -119,25 +119,25 @@ test("быстрые сохранения пересобираются посл�
   releaseFirst();
 
   const [firstResult, secondResult] = await Promise.all([first, second]);
-  assert.equal(maxActive, 1, "генераторы не должны выполняться параллельно");
-  assert.equal(runs, 2, "устаревший staging выбрасывается, затем собирается свежий");
+  assert.equal(maxActive, 1, "generators must not run in parallel");
+  assert.equal(runs, 2, "stale staging is discarded, then a fresh build runs");
   assert.equal(firstResult.status, "published");
   assert.equal(firstResult.version, "v2");
   assert.equal(secondResult.version, "v2");
-  assert.equal(firstResult.revision, secondResult.revision, "ожидающие запросы получают общий результат");
+  assert.equal(firstResult.revision, secondResult.revision, "waiting requests share the same result");
   assert.deepEqual(readPublished(root, "data/wiki-notes.json").notes, [{ value: "v2" }]);
   assert.equal(fs.readFileSync(path.join(root, "dev", "modules", "wiki", "zqwy", "index.html"), "utf8"), "index:v2");
   assert.equal(
     fs.existsSync(path.join(root, "dev", "modules", "wiki", "zqwy", "stale.html")),
     false,
-    "старые страницы удаляются только вместе с публикацией нового каталога",
+    "stale pages are removed only together with publishing the new directory",
   );
-  assert.deepEqual(fs.readdirSync(stagingRoot), [], "staging очищается после публикации");
+  assert.deepEqual(fs.readdirSync(stagingRoot), [], "staging is cleaned up after publishing");
 
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-test("падение генератора не публикует частичное состояние и следующая попытка успешна", async () => {
+test("a generator failure does not publish partial state and the next attempt succeeds", async () => {
   const root = tempProject();
   const source = path.join(root, "src", "notes", "ru", "a.md");
   writeFile(source, "v1");
@@ -171,7 +171,7 @@ test("падение генератора не публикует частичн
   });
   assert.deepEqual(readPublished(root, "data/wiki-notes.json").notes, [{ value: "v0" }]);
   assert.equal(fs.readFileSync(path.join(root, "dev", "modules", "wiki", "zqwy", "index.html"), "utf8"), "index:v0");
-  assert.deepEqual(fs.readdirSync(stagingRoot), [], "неудачный staging удаляется");
+  assert.deepEqual(fs.readdirSync(stagingRoot), [], "failed staging is removed");
 
   fail = false;
   const result = await manager.request("update");
@@ -181,7 +181,7 @@ test("падение генератора не публикует частичн
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-test("неполный staging не публикуется", async () => {
+test("incomplete staging is not published", async () => {
   const root = tempProject();
   const source = path.join(root, "src", "notes", "ru", "a.md");
   writeFile(source, "v1");
@@ -207,7 +207,7 @@ test("неполный staging не публикуется", async () => {
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-test("publication меняет каталог страниц и данные согласованно", () => {
+test("publication updates the pages directory and data consistently", () => {
   const root = tempProject();
   preparePublished(root, "old");
   const stagingDir = path.join(root, ".cache", "stage-manual");
@@ -223,7 +223,7 @@ test("publication меняет каталог страниц и данные с�
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-test("прерванная публикация откатывается по журналу и backup", () => {
+test("an interrupted publish is rolled back using the journal and backup", () => {
   const root = tempProject();
   preparePublished(root, "old");
   const stagingDir = path.join(root, ".cache", "stage-crashed");
@@ -240,7 +240,7 @@ test("прерванная публикация откатывается по ж
   );
   writeFile(path.join(backupRoot, "modules", "wiki", "zqwy", "index.html"), "index:old");
   writeFile(path.join(backupRoot, "data", "wiki-notes.json"), JSON.stringify({ notes: [{ value: "old" }] }));
-  // Имитация падения после частичной замены: в dev/ уже лежит «новое».
+  // Simulate a crash after a partial replacement: dev/ already has the new files.
   writeFile(path.join(root, "dev", "modules", "wiki", "zqwy", "index.html"), "index:new");
   writeJson(path.join(root, "dev", "data", "wiki-notes.json"), { notes: [{ value: "new" }] });
 

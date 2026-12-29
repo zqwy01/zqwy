@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 /*
- * Собирает единый индекс поиска для site-поиска.
+ * Builds the unified search index for site search.
  *
- * Источники:
- *   dev/modules/links/index.html — карточки ссылок (соцсети и площадки)
- *   dev/modules/game/index.html  — карточки игр и игровых проектов
- *   dev/data/music-catalog.json — релизы и треки (создаётся build_music_catalog.mjs)
- *   dev/data/wiki-notes.json  — заметки из src/notes/ (build_wiki_notes.mjs)
- *   dev/data/search-synonyms.json — пары слов RU/EN/ET для поиска «tiktok = тикток»
+ * Sources:
+ *   dev/modules/links/index.html — link cards (social networks and platforms)
+ *   dev/modules/game/index.html  — game and game project cards
+ *   dev/data/music-catalog.json — releases and tracks (created by build_music_catalog.mjs)
+ *   dev/data/wiki-notes.json  — notes from src/notes/ (build_wiki_notes.mjs)
+ *   dev/data/search-synonyms.json — RU/EN/ET word pairs for "tiktok = тикток" searching
  *
- * Результат: dev/data/search-index.json в формате
+ * Output: dev/data/search-index.json in the format
  *   { generatedAt, synonyms, phrases, items: [{title, path, text, tags, category, type, keywords}] }
  *
- * Запускается автоматически из scripts/build_dist.sh и вручную:
+ * Runs automatically from scripts/build_dist.sh and manually:
  *   node scripts/build_search_index.mjs
  */
 import fs from "node:fs";
@@ -23,9 +23,9 @@ import { writeFileSafe } from "./lib/write-file-safe.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT = path.resolve(HERE, "..");
 const DEV = path.join(PROJECT, "dev");
-// При пересборке из dev-сервера читаем свежие метаданные заметок из staging,
-// а остальные стабильные файлы — из опубликованного dev/. Индекс тоже пишем
-// в staging: в dev/ он попадёт только вместе со страницами и графом.
+// On rebuilds from the dev server, read fresh note metadata from staging,
+// and other stable files from the published dev/. Write the index to staging
+// as well: it reaches dev/ only together with the pages and graph.
 const STAGE_DIR = String(process.env.ZQWY_REBUILD_STAGE || "").trim();
 const OUTPUT_ROOT = STAGE_DIR ? path.join(path.resolve(STAGE_DIR), "dev") : DEV;
 const LINKS_FILE = path.join(DEV, "modules", "links", "index.html");
@@ -51,16 +51,16 @@ function decodeAttr(value) {
   return stripTags(value);
 }
 
-/* ---------- поиск треков на RU/EN/ET ---------- */
+/* ---------- searching tracks in RU/EN/ET ---------- */
 
 /*
- * Названия треков в коллекции в основном английские. Чтобы трек находился
- * и по-русски, для каждого слова добавляем два вида ключевых слов:
- *   1)translation — человеческий перевод (`forest` → `лес`);
- *   2)транслитерацию (`agony` → `агони`), она покрывает названия вроде
- *     `Lilith`/`Agonia`, когда пользователь вводит их кириллицей.
- * Словарь ниже покрывает часто встречающиеся слова; для остальных
- * работает транслитерация.
+ * Track titles in the collection are mostly English. To make a track searchable
+ * in Russian as well, add two kinds of keywords for each word:
+ *   1) a human translation (`forest` → `лес`);
+ *   2) transliteration (`agony` → `агони`), which covers titles like
+ *     `Lilith`/`Agonia` when typed in Cyrillic.
+ * The dictionary below covers frequently occurring words; for the rest,
+ * transliteration does the job.
  */
 const TRACK_WORD_RU = {
   alone: ["один", "одинокий"], agonia: ["агония"], agnosia: ["агнозия"],
@@ -133,12 +133,12 @@ const TRACK_WORD_RU = {
 };
 
 /*
- * Фразы, которые скалькированы с других языков и не выводятся по слову.
- * `vojna a mier` — это «Война и мир»: отдельно `mier` не переводится, а
- * транслитерация даёт «миер», поэтому целую фразу нужно задавать целиком.
- * Группы не попадают в `synonyms` (счётчик групп остаётся прежним), но
- * публикуются в индексе как `phrases`, чтобы поиск мог распознавать такую
- * фразу внутри более длинного предложения.
+ * Phrases calqued from other languages that cannot be derived word by word.
+ * `vojna a mier` is "War and Peace": `mier` on its own is not translated, and
+ * transliteration yields "миер", so the whole phrase must be specified explicitly.
+ * These groups do not enter `synonyms` (the group count stays the same), but are
+ * published in the index as `phrases` so search can recognize such a phrase
+ * within a longer sentence.
  */
 const PHRASE_ALIASES = [
   {
@@ -207,7 +207,7 @@ function musicKeywords(text) {
   return [...result].filter(Boolean);
 }
 
-/* ---------- ссылки со страницы /modules/links/ ---------- */
+/* ---------- links from the /modules/links/ page ---------- */
 
 function collectLinks() {
   const jsonFile = path.join(DEV, "data", "links.json");
@@ -275,7 +275,7 @@ function collectLinks() {
   return items;
 }
 
-/* ---------- игры со страницы /modules/game/ ---------- */
+/* ---------- games from the /modules/game/ page ---------- */
 
 function collectGames() {
   if (!fs.existsSync(GAMES_FILE)) return [];
@@ -316,14 +316,14 @@ function collectGames() {
   return items;
 }
 
-/* ---------- релизы и треки ---------- */
+/* ---------- releases and tracks ---------- */
 
 function collectTracks() {
   if (!fs.existsSync(CATALOG_FILE)) return [];
   const catalog = JSON.parse(fs.readFileSync(CATALOG_FILE, "utf8"));
   const items = [];
   for (const album of catalog.albums || []) {
-    // сам релиз тоже должен находиться по названию
+    // the release itself should also be searchable by title
     items.push({
       title: album.title,
       path: `./modules/music/#${encodeURIComponent(album.id)}`,
@@ -352,7 +352,7 @@ function collectTracks() {
   return items;
 }
 
-/* ---------- заметки из src/notes/ ---------- */
+/* ---------- notes from src/notes/ ---------- */
 
 function collectNotes() {
   if (!fs.existsSync(NOTES_FILE)) return [];
@@ -376,7 +376,7 @@ function collectNotes() {
   } catch { return []; }
 }
 
-/* ---------- страницы каталога ---------- */
+/* ---------- catalog pages ---------- */
 
 const PAGES = [
   { title: "zqwy — поиск", path: "./", text: "Поиск по моим данным, каталог, настройки", tags: ["главная", "поиск"], keywords: ["zqwy поиск", "zqwy search", "home", "главная", "поиск", "search"] },
@@ -410,14 +410,14 @@ const SETTINGS_ITEMS = [
   { id: "settings-menu-view", title: "Menu view", titleRu: "Вид меню", path: "./?catalog=1&settings=1", keywords: ["menu", "меню", "view", "вид", "vaade", "ansicht", "list", "cards", "large", "список", "карточки", "крупно"] },
 ];
 
-/* ---------- сборка ---------- */
+/* ---------- build ---------- */
 
 if (!fs.existsSync(LINKS_FILE)) {
-  console.error(`Нет страницы со ссылками: ${LINKS_FILE}`);
+  console.error(`Links page not found: ${LINKS_FILE}`);
   process.exit(1);
 }
 if (!fs.existsSync(GAMES_FILE)) {
-  console.error(`Нет страницы с играми: ${GAMES_FILE}`);
+  console.error(`Games page not found: ${GAMES_FILE}`);
   process.exit(1);
 }
 
@@ -459,5 +459,5 @@ fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
 writeFileSafe(OUT_FILE, `${JSON.stringify(payload)}\n`);
 
 const sizeKb = Math.round(fs.statSync(OUT_FILE).size / 1024);
-console.log(`Индекс поиска: ${items.length} записей, ${synonyms.length} групп синонимов`);
-console.log(`Записано: ${path.relative(PROJECT, OUT_FILE)} (${sizeKb} КБ)`);
+console.log(`Search index: ${items.length} entries, ${synonyms.length} synonym groups`);
+console.log(`Written: ${path.relative(PROJECT, OUT_FILE)} (${sizeKb} KiB)`);

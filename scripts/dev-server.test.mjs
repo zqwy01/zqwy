@@ -30,13 +30,13 @@ import {
   sharedSourcePath,
 } from "./dev-server.mjs";
 
-/** slug-ы берём из того же индекса, что и генератор: перенос папок не должен ломать тест. */
+/** Take slugs from the same index as the generator: moving folders must not break the test. */
 function noteIndexEntries() {
   return [...buildNoteIndex().values()];
 }
 
-// Тесты на реальные заметки запускаются только при подключённом репозитории
-// данных (src/notes); в чистом репозитории приложения их нет.
+// Tests on real notes run only when the data repository (src/notes) is
+// attached; a standalone app repository does not contain them.
 const hasNotes = noteIndexEntries().length > 0;
 
 function notesWithTranslation(lang) {
@@ -50,13 +50,13 @@ function notesWithoutTranslation(lang) {
   return noteIndexEntries().filter((entry) => !fs.existsSync(path.join(NOTES_DIR, lang, entry.relative)));
 }
 
-test("safeResolve допускает только корень проекта", () => {
+test("safeResolve only allows paths inside the project root", () => {
   assert.equal(safeResolve("/../etc/passwd"), null);
   assert.equal(safeResolve("/%2e%2e/%2e%2e/etc/passwd"), null);
   assert.equal(safeResolve("/dev/modules/wiki/zqwy/index.html"), path.join(PROJECT_ROOT, "dev/modules/wiki/zqwy/index.html"));
 });
 
-test("старые адреса модулей редиректят на /dev/modules/", () => {
+test("legacy module paths redirect to /dev/modules/", () => {
   assert.equal(legacyModulePath("/dev/music/"), "/dev/modules/music/");
   assert.equal(legacyModulePath("/dev/wiki/graph/index.html"), "/dev/modules/wiki/graph/index.html");
   assert.equal(legacyModulePath("/dev/modules/wiki/graph/index.html"), null);
@@ -65,16 +65,16 @@ test("старые адреса модулей редиректят на /dev/mo
   assert.equal(moduleResolve("/dev/scripts/menu.js"), "/dev/scripts/menu.js");
 });
 
-test("общие ассеты из dev/ читаются из src/", () => {
+test("shared assets under dev/ are read from src/", () => {
   assert.equal(sharedSourcePath("/dev/src/icons/favicon.ico"), "/src/icons/favicon.ico");
   assert.equal(sharedSourcePath("/dev/src/tracks/a.opus"), "/src/tracks/a.opus");
   assert.equal(sharedSourcePath("/dev/modules/music/"), null);
   assert.equal(moduleResolve("/dev/src/icons/favicon.ico"), "/src/icons/favicon.ico");
 });
 
-test("renderNotePreview рендерит markdown вместе с заголовками", () => {
+test("renderNotePreview renders markdown including headings", () => {
   const html = renderNotePreview("# привет");
-  assert.ok(html.includes("<h2>привет</h2>"), "первый #-заголовок не должен вырезаться");
+  assert.ok(html.includes("<h2>привет</h2>"), "the first #-heading must not be stripped");
 
   const full = renderNotePreview("# Заголовок заметки\n\n**жирный** и *курсив*");
   assert.ok(full.includes("<h2>Заголовок заметки</h2>"));
@@ -82,9 +82,9 @@ test("renderNotePreview рендерит markdown вместе с заголов
   assert.ok(full.includes("<em>курсив</em>"));
 });
 
-test("редактор подхватывает только существующий перевод", { skip: !hasNotes }, () => {
+test("the editor picks up only an existing translation", { skip: !hasNotes }, () => {
   const withoutTranslation = notesWithoutTranslation("en")[0];
-  assert.ok(withoutTranslation, "нужна заметка без перевода на en");
+  assert.ok(withoutTranslation, "need a note without an en translation");
   const foundWithoutTranslation = resolveNoteSlug(withoutTranslation.slug);
   assert.equal(foundWithoutTranslation?.relative, withoutTranslation.relative);
   const missingTranslation = noteSourceFor(foundWithoutTranslation, "en");
@@ -93,7 +93,7 @@ test("редактор подхватывает только существую�
   assert.equal(missingTranslation.file, withoutTranslation.file);
 
   const withTranslation = notesWithTranslation("en")[0];
-  assert.ok(withTranslation, "нужна заметка с переводом на en");
+  assert.ok(withTranslation, "need a note with an en translation");
   const foundWithTranslation = resolveNoteSlug(withTranslation.slug);
   assert.equal(foundWithTranslation?.relative, withTranslation.relative);
   const translated = noteSourceFor(foundWithTranslation, "en");
@@ -102,9 +102,9 @@ test("редактор подхватывает только существую�
   assert.equal(translated.file, path.join(NOTES_DIR, "en", withTranslation.relative));
 });
 
-test("редактор подхватывает эстонский перевод и fallback на RU", { skip: !hasNotes }, () => {
+test("the editor picks up an Estonian translation and falls back to RU", { skip: !hasNotes }, () => {
   const withTranslation = notesWithTranslation("et")[0];
-  assert.ok(withTranslation, "нужна заметка с переводом на et");
+  assert.ok(withTranslation, "need a note with an et translation");
   const foundWithTranslation = resolveNoteSlug(withTranslation.slug);
   const translated = noteSourceFor(foundWithTranslation, "et");
   assert.equal(translated.lang, "et");
@@ -112,14 +112,14 @@ test("редактор подхватывает эстонский перево�
   assert.equal(translated.file, path.join(NOTES_DIR, "et", withTranslation.relative));
 
   const withoutTranslation = notesWithoutTranslation("et")[0];
-  assert.ok(withoutTranslation, "нужна заметка без перевода на et");
+  assert.ok(withoutTranslation, "need a note without an et translation");
   const foundWithoutTranslation = resolveNoteSlug(withoutTranslation.slug);
   const missingTranslation = noteSourceFor(foundWithoutTranslation, "et");
   assert.equal(missingTranslation.lang, "ru");
   assert.equal(missingTranslation.fallback, true);
 });
 
-test("редактор находит перевод по старому пути после переезда заметки в it/", async (t) => {
+test("the editor finds a translation at its legacy path after a note moved under it/", async (t) => {
   const { loadNoteTranslationIndex, loadNoteVariants, translationRelativeCandidates } =
     await import("./lib/note-translations.mjs");
   const index = loadNoteTranslationIndex();
@@ -134,22 +134,22 @@ test("редактор находит перевод по старому пут�
     break;
   }
   if (!legacy) {
-    t.skip("нет заметок с переводами по legacy-пути (это нормально после переноса переводов)");
+    t.skip("no notes with translations at legacy paths (expected after translations were moved)");
     return;
   }
   const found = resolveNoteSlug(legacy.entry.slug);
-  assert.ok(found, `нужна заметка ${legacy.entry.relative}`);
+  assert.ok(found, `need note ${legacy.entry.relative}`);
   const translated = noteSourceFor(found, legacy.lang);
   assert.equal(translated.lang, legacy.lang);
   assert.equal(translated.fallback, false);
-  assert.ok(translated.file.endsWith(path.join(legacy.lang, path.basename(legacy.file))), "должен открыться существующий legacy-перевод");
+  assert.ok(translated.file.endsWith(path.join(legacy.lang, path.basename(legacy.file))), "an existing legacy translation must be opened");
 
   const deletion = noteFilesForDeletion(found);
-  assert.ok(deletion.files.includes(translated.file), "старый путь перевода должен удаляться вместе с заметкой");
-  assert.ok(deletion.files.includes(found.file), "RU-исходник должен попасть в удаление");
+  assert.ok(deletion.files.includes(translated.file), "the legacy translation path must be deleted with the note");
+  assert.ok(deletion.files.includes(found.file), "the RU source must be included in deletion");
 });
 
-test("теги редактора внедряются один раз", () => {
+test("editor tags are injected only once", () => {
   const html = "<html><head></head><body><p>x</p></body></html>";
   const injected = injectEditor(html);
   assert.ok(injected.includes("/__dev/notes-editor.js"));
@@ -157,13 +157,13 @@ test("теги редактора внедряются один раз", () => {
   assert.equal(injectEditor(injected), injected);
 });
 
-test("раздел новой заметки очищается от «..» и абсолютных путей", () => {
+test("a new note's section is sanitized against '..' and absolute paths", () => {
   assert.equal(normalizeSection("../../etc"), "etc");
   assert.equal(normalizeSection("animals/birds"), "animals/birds");
   assert.equal(normalizeSection("a\\b"), "a/b");
 });
 
-test("spec новой заметки совпадает со slug генератора и содержит section и обе даты", () => {
+test("a new note's spec matches the generator slug and includes section and both dates", () => {
   const spec = newNoteSpec({ section: "animals/birds", title: "Тестовая заметка", text: "**тело**" });
   assert.ok(spec);
   assert.equal(spec.relative, "animals/birds/тестовая-заметка.md");
@@ -172,7 +172,7 @@ test("spec новой заметки совпадает со slug генерат
   assert.equal(newNoteSpec({ title: "   " }), null);
 });
 
-test("spec новой заметки уважает вручную выбранную дату и front matter из textarea", () => {
+test("a new note's spec respects a manually chosen date and front matter from the textarea", () => {
   const spec = newNoteSpec({
     section: "animals",
     title: "Ручная дата",
@@ -184,7 +184,7 @@ test("spec новой заметки уважает вручную выбран�
   assert.match(spec.content, /^---\ncreated: 2020-05-06\nmodified: 2020-05-06\nsection: animals\n---\n\n# Ручная дата\n\nТекст\n$/);
 });
 
-test("предпросмотр не показывает front matter заметки", () => {
+test("preview does not show note front matter", () => {
   const html = renderNotePreview("---\ncreated: 2024-01-02\nmodified: 2024-01-02\ntitle: Тест\n---\n# Заголовок\n\nТекст");
   assert.ok(html.includes("<h2>Заголовок</h2>"));
   assert.ok(html.includes("Текст"));
@@ -192,21 +192,21 @@ test("предпросмотр не показывает front matter замет
   assert.ok(!html.includes("---"));
 });
 
-test("удаление собирает RU-исходник и существующие переводы", { skip: !hasNotes }, () => {
+test("deletion collects the RU source and existing translations", { skip: !hasNotes }, () => {
   const entry = notesWithTranslation("en")[0];
-  assert.ok(entry, "нужна заметка с переводом на en");
+  assert.ok(entry, "need a note with an en translation");
   const resolved = resolveNoteSlug(entry.slug);
   assert.equal(resolved?.relative, entry.relative);
   const { files, page } = noteFilesForDeletion(resolved);
   for (const lang of NOTE_LANG_DIRS) {
     const file = path.join(NOTES_DIR, lang, entry.relative);
     if (isPrivateNote(file)) continue;
-    assert.ok(files.includes(file), `исходник ${lang} должен попасть в удаление`);
+    assert.ok(files.includes(file), `the ${lang} source must be included in deletion`);
   }
   assert.equal(page, path.join(PROJECT_ROOT, "dev", "modules", "wiki", "zqwy", `${entry.slug}.html`));
 });
 
-/* ---------- Сетевая безопасность dev-сервера ---------- */
+/* ---------- Dev server network security ---------- */
 
 const TEST_TOKEN = "test-write-token-0123456789abcdef";
 const WRITE_CONFIG = {
@@ -239,7 +239,7 @@ async function postJson(port, pathname, { body = {}, headers = {} } = {}) {
   });
 }
 
-test("dev-сервер по умолчанию слушает только localhost и не включает запись", () => {
+test("dev server listens only on localhost by default and does not enable writing", () => {
   const config = resolveDevServerConfig({});
   assert.equal(config.host, "127.0.0.1");
   assert.equal(config.network, false);
@@ -249,11 +249,11 @@ test("dev-сервер по умолчанию слушает только local
   assert.throws(
     () => resolveDevServerConfig({ HOST: "0.0.0.0" }),
     /DEV_ALLOW_NETWORK=1/,
-    "сетевой bind без явного разрешения должен падать",
+    "a network bind without explicit permission must fail",
   );
   const network = resolveDevServerConfig({ HOST: "0.0.0.0", DEV_ALLOW_NETWORK: "1" });
   assert.equal(network.network, true);
-  assert.equal(network.writeEnabled, false, "сеть сама по себе не включает запись");
+  assert.equal(network.writeEnabled, false, "enabling network access does not enable writing by itself");
 
   const write = resolveDevServerConfig({ DEV_ALLOW_WRITE: "1", DEV_WRITE_TOKEN: TEST_TOKEN });
   assert.equal(write.writeEnabled, true);
@@ -264,7 +264,7 @@ test("dev-сервер по умолчанию слушает только local
   );
 });
 
-test("адреса и Host различают localhost, Docker-прокси и внешний клиент", () => {
+test("address and Host checks distinguish localhost, the Docker proxy, and an external client", () => {
   assert.equal(isLoopbackHost("127.0.0.1"), true);
   assert.equal(isLoopbackHost("localhost"), true);
   assert.equal(isLoopbackHost("::1"), true);
@@ -278,7 +278,7 @@ test("адреса и Host различают localhost, Docker-прокси и 
   assert.equal(isLoopbackHostName("192.168.1.10:3001"), false);
 });
 
-test("authorizeWrite запрещает внешний адрес и cross-origin даже с токеном", () => {
+test("authorizeWrite rejects external addresses and cross-origin even with a valid token", () => {
   const localHeaders = {
     host: "localhost:8080",
     origin: "http://localhost:8080",
@@ -294,7 +294,7 @@ test("authorizeWrite запрещает внешний адрес и cross-origi
   assert.equal(
     authorizeWrite(directLocal, WRITE_CONFIG).ok,
     true,
-    "прямой localhost-запрос без Origin должен проходить при верном токене",
+    "a direct localhost request without Origin must pass with a valid token",
   );
 
   const noToken = { socket: { remoteAddress: "127.0.0.1" }, headers: { host: "localhost:8080" } };
@@ -319,7 +319,7 @@ test("authorizeWrite запрещает внешний адрес и cross-origi
   assert.equal(authorizeWrite(crossSite, WRITE_CONFIG).status, 403);
 });
 
-test("Docker-шлюз считается локальным только при явном DEV_TRUST_PROXY", () => {
+test("the Docker gateway is considered local only with explicit DEV_TRUST_PROXY", () => {
   const dockerRequest = {
     socket: { remoteAddress: "172.17.0.1" },
     headers: {
@@ -334,40 +334,40 @@ test("Docker-шлюз считается локальным только при 
   assert.equal(authorizeWrite(lanHost, { ...WRITE_CONFIG, trustProxy: true }).status, 403);
 });
 
-test("HTTP: прямые write-запросы без токена и с чужим Origin получают 401/403", async (t) => {
+test("HTTP: direct write requests without a token or with a foreign Origin get 401/403", async (t) => {
   const { server, port } = await startTestServer(WRITE_CONFIG);
   t.after(() => stopTestServer(server));
   const payload = { slug: "unknown-note", relative: "unknown-note.md" };
 
   let response = await postJson(port, "/__dev/api/note/delete", { body: payload });
-  assert.equal(response.status, 401, "прямой запрос без токена должен быть отклонён");
+  assert.equal(response.status, 401, "a direct request without a token must be rejected");
 
   response = await postJson(port, "/__dev/api/note/delete", {
     body: payload,
     headers: { "X-Zqwy-Dev-Token": "wrong-token-0123456789" },
   });
-  assert.equal(response.status, 401, "неверный токен должен быть отклонён");
+  assert.equal(response.status, 401, "an invalid token must be rejected");
 
   response = await postJson(port, "/__dev/api/note/delete", {
     body: payload,
     headers: { Origin: "http://evil.example", "X-Zqwy-Dev-Token": TEST_TOKEN },
   });
-  assert.equal(response.status, 403, "cross-origin запрос с токеном должен быть отклонён");
+  assert.equal(response.status, 403, "a cross-origin request with a token must be rejected");
 
   response = await postJson(port, "/__dev/api/note/delete", {
     body: payload,
     headers: { "X-Zqwy-Dev-Token": TEST_TOKEN },
   });
-  assert.equal(response.status, 400, "прямой localhost-запрос с токеном проходит проверку");
+  assert.equal(response.status, 400, "a direct localhost request with a token passes authorization");
 
   response = await postJson(port, "/__dev/api/note/delete", {
     body: payload,
     headers: { Origin: `http://127.0.0.1:${port}`, "X-Zqwy-Dev-Token": TEST_TOKEN },
   });
-  assert.equal(response.status, 400, "same-origin запрос с токеном проходит проверку и падает на данных");
+  assert.equal(response.status, 400, "a same-origin request with a token passes authorization and fails on data");
 });
 
-test("HTTP: write API выключен по умолчанию, а preview доступен без токена", async (t) => {
+test("HTTP: the write API is disabled by default while preview is available without a token", async (t) => {
   const { server, port } = await startTestServer({
     ...WRITE_CONFIG,
     writeEnabled: false,
@@ -379,19 +379,19 @@ test("HTTP: write API выключен по умолчанию, а preview до�
     body: { slug: "x", relative: "x.md" },
     headers: { "X-Zqwy-Dev-Token": TEST_TOKEN },
   });
-  assert.equal(response.status, 403, "выключенная запись не должна приниматься даже с токеном");
+  assert.equal(response.status, 403, "disabled writing must not be accepted even with a token");
 
   response = await postJson(port, "/__dev/api/preview", { body: { text: "# привет\n\n**локально**" } });
   assert.equal(response.status, 200);
   const preview = await response.json();
-  assert.ok(preview.html.includes("<h2>привет</h2>"), "заголовок # привет должен попадать в preview");
+  assert.ok(preview.html.includes("<h2>привет</h2>"), "the # heading must appear in the preview");
   assert.ok(preview.html.includes("<strong>локально</strong>"));
 
   response = await fetch(`http://127.0.0.1:${port}/__dev/api/sections`, { cache: "no-store" });
-  assert.equal(response.status, 200, "чтение разделов не требует токена");
+  assert.equal(response.status, 200, "reading sections does not require a token");
 });
 
-test("в HTML редактора токен попадает только при включённой записи", () => {
+test("the token appears in editor HTML only when writing is enabled", () => {
   const html = "<html><head></head><body><p>x</p></body></html>";
   const writable = injectEditor(html, { writeEnabled: true, writeToken: TEST_TOKEN });
   assert.ok(writable.includes("window.__ZQWY_DEV__"));
@@ -399,14 +399,14 @@ test("в HTML редактора токен попадает только при
 
   const readonly = injectEditor(html, { writeEnabled: false, writeToken: TEST_TOKEN });
   assert.ok(readonly.includes('"writeEnabled":false'));
-  assert.ok(!readonly.includes(TEST_TOKEN), "read-only страница не должна получать токен");
+  assert.ok(!readonly.includes(TEST_TOKEN), "a read-only page must not receive the token");
 });
 
-/* ---------- Единый статус сохранения и пересборки ---------- */
+/* ---------- Unified save and rebuild status ---------- */
 
 function existingNotePayload() {
   const entry = noteIndexEntries()[0];
-  assert.ok(entry, "нужна хотя бы одна заметка для проверки write API");
+  assert.ok(entry, "need at least one note to test the write API");
   return {
     slug: entry.slug,
     relative: entry.relative,
@@ -415,7 +415,7 @@ function existingNotePayload() {
   };
 }
 
-test("HTTP: успешная запись возвращает общий статус пересборки", { skip: !hasNotes }, async (t) => {
+test("HTTP: a successful write returns the unified rebuild status", { skip: !hasNotes }, async (t) => {
   const calls = [];
   const rebuildManager = {
     async request(reason) {
@@ -450,7 +450,7 @@ test("HTTP: успешная запись возвращает общий ста
   assert.deepEqual(calls, ["update"]);
 });
 
-test("HTTP: правка заметки сохраняет created и обновляет modified", { skip: !hasNotes }, async (t) => {
+test("HTTP: editing a note keeps created and updates modified", { skip: !hasNotes }, async (t) => {
   const entry = noteIndexEntries()[0];
   const { server, port } = await startTestServer(WRITE_CONFIG, {
     rebuildManager: { async request() { return { ok: true, status: "published" }; } },
@@ -478,7 +478,7 @@ test("HTTP: правка заметки сохраняет created и обнов
   assert.equal(note.modified, today);
 });
 
-test("HTTP: правка заметки уважает вручную выставленную дату в front matter", { skip: !hasNotes }, async (t) => {
+test("HTTP: editing a note respects a manually set date in front matter", { skip: !hasNotes }, async (t) => {
   const entry = noteIndexEntries()[0];
   const { server, port } = await startTestServer(WRITE_CONFIG, {
     rebuildManager: { async request() { return { ok: true, status: "published" }; } },
@@ -498,7 +498,7 @@ test("HTTP: правка заметки уважает вручную выста
   assert.ok(saved.includes("Ручная дата"));
 });
 
-test("HTTP: keepModified сохраняет вручную выбранную дату изменения", { skip: !hasNotes }, async (t) => {
+test("HTTP: keepModified preserves a manually chosen modification date", { skip: !hasNotes }, async (t) => {
   const entry = noteIndexEntries()[0];
   const { server, port } = await startTestServer(WRITE_CONFIG, {
     rebuildManager: { async request() { return { ok: true, status: "published" }; } },
@@ -522,8 +522,8 @@ test("HTTP: keepModified сохраняет вручную выбранную д
   assert.match(fs.readFileSync(entry.file, "utf8"), /^---\ncreated: 2021-02-03\nmodified: 2022-04-05\n---\n/);
 });
 
-test("HTTP: падение пересборки возвращает сохранение и понятную ошибку", { skip: !hasNotes }, async (t) => {
-  const failure = new Error("Генератор notes+graph завершился с ошибкой: тест");
+test("HTTP: a rebuild failure reports the save and a clear error", { skip: !hasNotes }, async (t) => {
+  const failure = new Error("Generator notes+graph failed: test");
   failure.rebuild = { ok: false, status: "failed", stage: "notes+graph", error: failure.message };
   const rebuildManager = {
     async request() {
@@ -540,7 +540,7 @@ test("HTTP: падение пересборки возвращает сохра�
   assert.equal(response.status, 500);
   const data = await response.json();
   assert.equal(data.ok, false);
-  assert.equal(data.saved, true, "исходник записан, но публикация не состоялась");
+  assert.equal(data.saved, true, "the source was saved but publishing did not happen");
   assert.equal(data.regenerated, false);
   assert.equal(data.status, "failed");
   assert.match(data.error, /notes\+graph/);

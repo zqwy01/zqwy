@@ -1,90 +1,88 @@
-# Dev-only редактор заметок
+# Dev-only note editor
 
-Эти файлы намеренно лежат **вне** `dev/` (в `scripts/devtools/notes-editor/`), чтобы `scripts/build_dist.sh`
-(`cp -a dev/. dist/`) и Docker-сборка никогда не включили редактор в `dist/`,
-`.deb` или packed Electron-приложение.
+These files intentionally live **outside** `dev/` (in `scripts/devtools/notes-editor/`) so that `scripts/build_dist.sh`
+(`cp -a dev/. dist/`) and the Docker build never include the editor in `dist/`,
+`.deb`, or the packed Electron app.
 
-- `notes-editor.js` — панель markdown-инструментов, textarea, предпросмотр,
-  сохранение через dev API, а также кнопки создания/копирования/скачивания/
-  удаления заметок.
-- `notes-editor.css` — стили кнопок и модального окна.
+- `notes-editor.js` — markdown toolbar, textarea, live preview, saving via the dev API,
+  plus buttons for creating/copying/downloading/deleting notes.
+- `notes-editor.css` — styles for the buttons and modal window.
 
-Сервер `scripts/dev-server.mjs` подставляет теги с атрибутом
-`data-zqwy-dev-editor` только в HTML-ответы `/dev/modules/wiki/zqwy/...` и раздаёт эти
-файлы по `/__dev/notes-editor.js` и `/__dev/notes-editor.css`.
+The server `scripts/dev-server.mjs` injects tags with the `data-zqwy-dev-editor`
+attribute only into `/dev/modules/wiki/zqwy/...` HTML responses and serves these
+files at `/__dev/notes-editor.js` and `/__dev/notes-editor.css`.
 
-## Кнопки
+## Buttons
 
-На странице заметки, в дереве и в превью на главной странице (`modules/wiki/zqwy`)
-появляются действия:
+On note pages, in the tree, and in the home-page preview (`modules/wiki/zqwy`)
+the following actions appear:
 
-| Кнопка | Действие |
+| Button | Action |
 |---|---|
-| ⛶ На весь экран | общий для `dev/` и `dist/` полноэкранный режим чтения из `dev/modules/wiki/scripts/note-fullscreen.js`; в dev оттуда доступна кнопка `✎` перехода в редактор, `Esc` или фон закрывают окно |
-| ✎ Редактировать | открывает markdown с панелью инструментов и живым предпросмотром, сохраняет в исходный `.md`; доступна и из полноэкранного режима чтения в dev |
-| ⧉ Копировать MD | копирует исходный markdown в буфер |
-| ↓ Скачать .md | скачивает исходный `.md` как файл |
-| 🗑 Удалить | с подтверждением удаляет RU-исходник и все существующие переводы, затем пересобирает страницы/граф/индекс |
+| ⛶ На весь экран | shared full-screen reading mode for `dev/` and `dist/` from `dev/modules/wiki/scripts/note-fullscreen.js`; in dev it also offers the `✎` button to enter the editor, and `Esc` or the backdrop closes the view |
+| ✎ Редактировать | opens the markdown with a toolbar and live preview, saves to the source `.md`; also available from full-screen reading mode in dev |
+| ⧉ Копировать MD | copies the source markdown to the clipboard |
+| ↓ Скачать .md | downloads the source `.md` as a file |
+| 🗑 Удалить | after confirmation, deletes the RU source and all existing translations, then rebuilds the pages/graph/index |
 
-В шапке окна редактора есть переключатель ⛶ «Развернуть на весь экран»:
-он разворачивает редактор вместе с панелью инструментов и живым предпросмотром
-на весь viewport (повторный клик сворачивает).
+The editor window header has a ⛶ «Развернуть на весь экран» toggle:
+it expands the editor together with the toolbar and live preview to the full
+viewport (clicking again collapses it).
 
-Кнопка ＋ «Новая заметка» есть в шапке `modules/wiki/zqwy`: она запрашивает заголовок,
-раздел (с datalist по существующим разделам), дату создания и дату изменения
-(по умолчанию — сегодня, обе можно изменить вручную). Раздел и даты сразу
-проставляются в front matter в textarea, при их изменении поля синхронизируются
-в обе стороны. Затем создаётся `src/notes/ru/<раздел>/<slug>.md`.
+The `modules/wiki/zqwy` header has a ＋ «Новая заметка» button: it asks for a title,
+a section (with a datalist of existing sections), a creation date, and a modification
+date (both default to today and can be edited manually). The section and dates are
+written immediately into the front matter in the textarea, and the fields stay in
+sync in both directions when changed. It then creates `src/notes/ru/<section>/<slug>.md`.
 
-В окне редактирования уже существующей заметки есть те же поля `created` и
-`modified`, синхронизированные с front matter: даты можно менять так же, как при
-создании. После сохранения лента блога (`Blog · timeline`) пересобирается
-автоматически и сортирует карточки по дате создания — от новых к старым;
-в `note-preview-date` отображаются `created: YYYY-MM-DD / modified: YYYY-MM-DD`.
+When editing an existing note, the same `created` and `modified` fields are available
+and synced with the front matter: dates can be changed the same way as when creating
+a note. After saving, the blog timeline (`Blog · timeline`) is rebuilt automatically
+and sorts cards by creation date, newest first; `note-preview-date` shows
+`created: YYYY-MM-DD / modified: YYYY-MM-DD`.
 
-Внутри модального окна также есть «Копировать MD», «Скачать .md» и «Удалить»;
-горячие клавиши: `Ctrl+B/I/K`, `Ctrl+S` (сохранить/создать), `Ctrl+Z/Y`, `Esc`.
+The modal also contains «Копировать MD», «Скачать .md», and «Удалить»;
+keyboard shortcuts: `Ctrl+B/I/K`, `Ctrl+S` (save/create), `Ctrl+Z/Y`, `Esc`.
 
-## API (только dev-сервер)
+## API (dev server only)
 
 - `GET /__dev/api/note?slug=…&lang=…` → `{slug, relative, lang, fallback, path, title, created, date, modified, text}`
-- `POST /__dev/api/note` → `{slug, relative, lang, text, keepModified?}` — запись в исходник;
-  `created: YYYY-MM-DD` сохраняется при правке, `modified: YYYY-MM-DD` обновляется
-  на сегодня при обычной правке, а вручную выставленные даты (во front matter или
-  через поля формы, `keepModified: true`) сохраняются; при создании новой заметки
-  обе даты проставляются автоматически;
-  наблюдатель за `src/notes/` (`scripts/lib/note-date-watcher.mjs`) делает то же
-  для файлов, созданных или изменённых вне редактора
-- `POST /__dev/api/preview` → `{text}` → `{html}` (общий `markdownToHtml`, заголовки `# …` не вырезаются)
+- `POST /__dev/api/note` → `{slug, relative, lang, text, keepModified?}` — writes to the source;
+  `created: YYYY-MM-DD` is preserved on edits, `modified: YYYY-MM-DD` is updated to
+  today on a normal edit, while manually set dates (in front matter or via the form
+  fields, `keepModified: true`) are preserved; when creating a new note, both dates
+  are filled in automatically;
+  the `src/notes/` watcher (`scripts/lib/note-date-watcher.mjs`) does the same
+  for files created or edited outside the editor
+- `POST /__dev/api/preview` → `{text}` → `{html}` (shared `markdownToHtml`, `# …` headings are not stripped)
 - `GET /__dev/api/sections` → `{sections: [...]}`
-- `POST /__dev/api/note/create` → `{section, title, created, text}` — новый `.md` с
-  `created`, `modified` и `section` во front matter; обе даты берутся из переданного
-  `created` и front matter textarea
-- `POST /__dev/api/note/delete` → `{slug, relative}` — удаление всех исходников
-- `GET /__dev/api/ping` → `{ok, writeEnabled}` — проверка, что сервер поднят
+- `POST /__dev/api/note/create` → `{section, title, created, text}` — a new `.md` with
+  `created`, `modified`, and `section` in the front matter; both dates come from the
+  supplied `created` value and the textarea front matter
+- `POST /__dev/api/note/delete` → `{slug, relative}` — deletes all sources
+- `GET /__dev/api/ping` → `{ok, writeEnabled}` — checks that the server is up
 
-Успешная запись/создание/удаление возвращают `{ok: true, saved: true,
-regenerated: true, status: "published", rebuild: {...}}`. Если пересборка
-упала, исходник остаётся записанным, а ответ — `500` с `{ok: false, saved: true,
-regenerated: false, status: "failed", error, rebuild}`: в `error` и
-`rebuild.stage` указано, какой генератор не отработал. Пока сборка идёт,
-параллельные сохранения ждут очереди и пересобирают самую свежую версию
-исходников.
+A successful write/create/delete returns `{ok: true, saved: true,
+regenerated: true, status: "published", rebuild: {...}}`. If the rebuild
+fails, the source remains written and the response is `500` with `{ok: false, saved: true,
+regenerated: false, status: "failed", error, rebuild}`: `error` and
+`rebuild.stage` indicate which generator failed. While a build is running,
+concurrent saves wait in the queue and rebuild the latest source version.
 
-Запись и удаление защищены тремя условиями: сервер запущен с явным
-`DEV_ALLOW_WRITE=1`, клиент локальный (`127.0.0.1`/`::1`), а в запросе есть
-токен процесса. Токен генерируется при старте, подставляется в HTML только
-локальному клиенту (`window.__ZQWY_DEV__`) и отправляется заголовком
-`X-Zqwy-Dev-Token` (или `Authorization: Bearer …`). `DEV_WRITE_TOKEN` задаёт
-стабильный токен вручную. Запросы без `Origin` не обходят проверку: без токена
-они получают `401`, cross-origin и внешний адрес — `403`.
+Writing and deletion are protected by three conditions: the server is started with
+explicit `DEV_ALLOW_WRITE=1`, the client is local (`127.0.0.1`/`::1`), and the
+request carries the process token. The token is generated at startup, injected into
+HTML only for local clients (`window.__ZQWY_DEV__`), and sent in the
+`X-Zqwy-Dev-Token` header (or `Authorization: Bearer …`). `DEV_WRITE_TOKEN` sets
+a stable token manually. Requests without `Origin` do not bypass the check: without
+a token they get `401`, and cross-origin or external addresses get `403`.
 
-Пути проверяются по известным slug/relative и не выходят за
-`src/notes/<en|et|de|myv|ru>`. Приватные `bio/job` заметки не редактируются и не
-удаляются.
+Paths are checked against known slugs/relative paths and never escape
+`src/notes/<en|et|de|myv|ru>`. Private `bio/job` notes cannot be edited or
+deleted.
 
-## Проверка после сборки
+## Verification after building
 
-В `dist/` не должно быть ни одного из маркеров `data-zqwy-dev-editor`,
+`dist/` must contain none of the markers `data-zqwy-dev-editor`,
 `/__dev/notes-editor`, `notes-editor.js`, `notes-editor.css`. `build_dist.sh`
-делает такую проверку fail-closed.
+performs this check in a fail-closed manner.

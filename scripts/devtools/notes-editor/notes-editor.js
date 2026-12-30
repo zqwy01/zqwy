@@ -381,8 +381,11 @@ function scanPage() {
   const content = document.querySelector(".page-content") || document;
 
   // Shared create button, both on the home page and on the note page.
+  // Kanban has its own "add note" flow (status/frontmatter), so skip it there.
   const head = content.querySelector(".home-head");
-  if (WRITE_ENABLED && head && !head.querySelector(".note-create-button")) head.appendChild(makeCreateButton());
+  if (WRITE_ENABLED && head && !head.querySelector(".note-create-button") && !document.querySelector(".kanban-page")) {
+    head.appendChild(makeCreateButton());
+  }
 
   // Single note page: actions next to the note header.
   const header = content.querySelector(".note-header");

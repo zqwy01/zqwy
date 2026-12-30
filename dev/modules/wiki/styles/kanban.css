@@ -37,7 +37,7 @@
 }
 .kanban-column {
   flex: 1 1 0;
-  min-width: 240px;
+  min-width: min(240px, 100%);
   max-width: none;
   display: flex;
   flex-direction: column;
@@ -227,7 +227,13 @@
 .kanban-modal-actions-right { display: flex; gap: 8px; margin-left: auto; }
 
 @media (max-width: 720px) {
-  .kanban-column { flex: 0 0 82vw; min-width: 240px; }
+  .kanban-column { flex: 0 0 min(86vw, 340px); min-width: 0; }
   .kanban-modal { padding: 12px; }
   .kanban-modal-panel { padding: 14px; }
+}
+
+@media (max-width: 420px) {
+  .kanban-board { flex-direction: column; align-items: stretch; overflow-x: visible; }
+  .kanban-board-wrap { overflow-x: visible; }
+  .kanban-column { flex: none; width: 100%; min-width: 0; max-width: none; }
 }

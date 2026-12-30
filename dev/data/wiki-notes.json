@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-29T21:34:57.291Z",
-  "count": 249,
+  "generatedAt": "2026-12-30T01:38:46.508Z",
+  "count": 250,
   "notes": [
     {
       "title": "Minimalizm",
@@ -9738,13 +9738,13 @@
       ]
     },
     {
-      "title": "Обновление 1.1",
+      "title": "Обновление 1.1.0",
       "titleI18n": {
-        "en": "Update 1.1",
-        "et": "Uuendus 1.1",
-        "de": "Update 1.1",
-        "myv": "Одкстомтома 1.1",
-        "ru": "Обновление 1.1"
+        "en": "Update 1.1.0",
+        "et": "Uuendus 1.1.0",
+        "de": "Update 1.1.0",
+        "myv": "Одкстомтома 1.1.0",
+        "ru": "Обновление 1.1.0"
       },
       "path": "./modules/wiki/zqwy/updates-1-1.html",
       "section": "updates",
@@ -9756,13 +9756,13 @@
         "ru": "updates"
       },
       "relative": "updates/1.1.md",
-      "text": "Сводка изменений, собранных после патча радио и плеера. Радио - Добавлена подсказка в эфире: если воспроизведение ушло по времени, можно синхронизировать его вручную или настроить автоподстройку в настройках радио. - Добавлен блок «Настройки радио» на странице /modules/radio/ : ручная синхронизация, включение/выключение автосинхронизации, порог отставания и минимальный интервал проверки. - Ручная синхронизация перематывает текущий трек к расчётному времени эфира. Автоподстройка по-прежнему работает только при большом отставании и не отматывает назад. Плеер и эффекты - Дополнены аудиоэффекты из заметки об эффектах: сатурация, фейзер, тремоло, вибрато и ринг-модулятор. Новые эффекты работают в живом предпрослушивании и при запекании в WAV/ремикс. - В настройках эффектов добавлена ссылка на подробное описание в заметках: Эффекты /modules/wiki/zqwy/music-effects.html . - Кнопки управления плеером получили анимации наведения/нажатия и аккуратное появление. - Очередь треков, открываемая кнопкой очереди в плеере, теперь отображается на весь экран. Музыка и сборка - Длительность треков определяется при сборке каталога по тому же опубликованному файлу, который играет плеер, поэтому mm:ss не пересчитывается при клике. Оригиналы orig_ не используются: они могут отличаться по длине. Прочее - Исправлен путь к логотипу Zemic в игре: используется ./zqwy/assets/zemic-logo.svg . - Версия проекта отмечена как 1.1; в настройках версия ведёт на эту заметку обновления.",
+      "text": "Сводка изменений, собранных после патча радио и плеера. Радио - Добавлена подсказка в эфире: если воспроизведение ушло по времени, можно синхронизировать его вручную или настроить автоподстройку в настройках радио. - Добавлен блок «Настройки радио» на странице /modules/radio/ : ручная синхронизация, включение/выключение автосинхронизации, порог отставания и минимальный интервал проверки. - Ручная синхронизация перематывает текущий трек к расчётному времени эфира. Автоподстройка по-прежнему работает только при большом отставании и не отматывает назад. Плеер и эффекты - Дополнены аудиоэффекты из заметки об эффектах: сатурация, фейзер, тремоло, вибрато и ринг-модулятор. Новые эффекты работают в живом предпрослушивании и при запекании в WAV/ремикс. - В настройках эффектов добавлена ссылка на подробное описание в заметках: Эффекты /modules/wiki/zqwy/music-effects.html . - Кнопки управления плеером получили анимации наведения/нажатия и аккуратное появление. - Очередь треков, открываемая кнопкой очереди в плеере, теперь отображается на весь экран. Музыка и сборка - Длительность треков определяется при сборке каталога по тому же опубликованному файлу, который играет плеер, поэтому mm:ss не пересчитывается при клике. Оригиналы orig_ не используются: они могут отличаться по длине. Прочее - Исправлен путь к логотипу Zemic в игре: используется ./zqwy/assets/zemic-logo.svg . - Версия проекта отмечена как 1.1.0; в настройках версия ведёт на эту заметку обновления.",
       "textI18n": {
-        "en": "A summary of changes collected after the radio and player patch. Radio - Added an in-stream hint: if playback has drifted from the broadcast time, you can sync it manually or enable auto-sync in the radio settings. - Added a «Radio Settings» section on the /modules/radio/ page: manual sync, auto-sync on/off, lag threshold, and minimum check interval. - Manual sync seeks the current track to the estimated broadcast time. Auto-sync still only kicks in when the lag is large and never rewinds. Player and effects - Expanded the audio effects from the effects note: saturation, phaser, tremolo, vibrato, and ring modulator. The new effects work in live preview and when rendering to WAV/remix. - Added a link in the effects settings to the detailed description in the notes: Effects /modules/wiki/zqwy/music-effects.html . - Player control buttons now have hover/press animations and a subtle entrance. - The track queue opened from the player's queue button is now shown full-screen. Music and build - Track duration is detected during the catalog build from the same published file the player loads, so mm:ss is not recalculated on click. orig_ masters are not used because they may have a different length. Misc - Fixed the path to the Zemic logo in the game: it now uses ./zqwy/assets/zemic-logo.svg . - The project version is marked as 1.1; in the settings the version links to this update note.",
-        "et": "Kokkuvõte muudatustest, mis koguti pärast raadio ja pleieri paikamist. Raadio - Lisatud vihje otse-eetris: kui esitus on saateajast ära liikunud, saad selle käsitsi sünkroniseerida või raadio seadetes sisse lülitada automaatse sünkroniseerimise. - Lehel /modules/radio/ on uus jaotis „Raadio seaded\": käsitsi sünkroniseerimine, automaatse sünkroniseerimise sisse/välja lülitamine, viivituse lävi ja minimaalne kontrolliintervall. - Käsitsi sünkroniseerimine keerab praeguse loo arvutatud saateaja kohale. Automaatne sünkroniseerimine käivitub endiselt ainult suure viivituse korral ega kerigi kunagi tagasi. Pleier ja efektid - Heliefektide loendit laiendati märkme põhjal: küllastus, phaser, tremolo, vibrato ja ringmodulaator. Uued efektid töötavad nii otse-eelvaates kui ka WAV-iks/remiksiks renderdamisel. - Efektide seadetes on link märkme üksikasjaliku kirjeldusega: Efektid /modules/wiki/zqwy/music-effects.html . - Pleieri juhtnupud said hõljutamis-/vajutusanimatsioonid ja peene ilmumisefekti. - Pleieri järjekorra nupust avatud lugude järjekord kuvatakse nüüd täisekraanil. Muusika ja ehitus - Loo kestus määratakse kataloogi ehitamisel samast avaldatud failist, mida pleier esitab, seega mm:ss ei arvutata klikkimisel uuesti. orig_ originaale ei kasutata, sest nende pikkus võib erineda. Muud - Parandati ZEMICu logo teed mängus: nüüd kasutatakse ./zqwy/assets/zemic-logo.svg . - Projekti versioon on märgitud kui 1.1; seadetes viib versioon selle uuendusmärkme juurde.",
-        "de": "Zusammenfassung der Änderungen nach dem Patch für Radio und Player. Radio - Ein Hinweis im laufenden Stream: Wenn die Wiedergabe zeitlich abweicht, kannst du sie manuell synchronisieren oder die automatische Synchronisierung in den Radio-Einstellungen aktivieren. - Ein Bereich «Radio-Einstellungen» auf der Seite /modules/radio/ : manuelle Synchronisierung, automatische Synchronisierung an/aus, Verzögerungsschwelle und minimales Prüfintervall. - Bei der manuellen Synchronisierung wird der aktuelle Titel auf die geschätzte Sendezeit gespult. Die automatische Synchronisierung greift weiterhin nur bei großer Verzögerung und spult nie zurück. Player und Effekte - Die Audioeffekte aus der Effekt-Notiz ergänzt: Sättigung, Phaser, Tremolo, Vibrato und Ringmodulator. Die neuen Effekte funktionieren in der Live-Vorschau und beim Rendern in WAV/Remix. - In den Effekt-Einstellungen gibt es jetzt einen Link zur ausführlichen Beschreibung in den Notizen: Effekte /modules/wiki/zqwy/music-effects.html . - Die Player-Steuerknöpfe haben jetzt Hover-/Klick-Animationen und ein dezentes Einblenden. - Die Track-Warteschlange, die über die Warteschlangen-Schaltfläche im Player geöffnet wird, erscheint jetzt bildschirmfüllend. Musik und Build - Die Tracklänge wird beim Katalog-Build aus derselben veröffentlichten Datei ermittelt, die der Player lädt; mm:ss wird beim Klick daher nicht neu berechnet. orig_ -Originale werden nicht verwendet, da sie eine andere Länge haben können. Sonstiges - Pfad zum Zemic-Logo im Spiel korrigiert: Es wird jetzt ./zqwy/assets/zemic-logo.svg verwendet. - Die Projektversion ist auf 1.1 gesetzt; in den Einstellungen verweist die Version auf diese Update-Notiz.",
-        "myv": "Патч радио ды плеер мейле пурназь полавтоматнень сводка. Радио - Эфирсэ валкс максозь: бути воспроизведениясь шкань коряс мольсь икелев, саты синхронизировать сонзэ кедьсэ эли ладямс автонастройка радионь ладямотнесэ. - «Радионь ладямот» блок максозь /modules/radio/ лопас: кедьсэ синхронизация, автосинхронизациянь панжома/пекстамо, мельга молемань порог ды сех вишкине интервал проверка. - Кедьсэ синхронизациясь ютавты нейсэ трекэнть эфирэнь расчётной шкас. Автонастройкась нейгак важоди ансяк покш мельга молемасто ды а ютави мекев. Плеер ды эффектт - Эффекттнэде сёрмадовкстонть аудиоэффектт касозь: сатурация, фейзер, тремоло, вибрато ды ринг-модулятор. Од эффекттне важодить живой икелепелев ванномасо ды WAV/ремиксэс запеканиясо. - Эффекттнэнь ладямотнесэ максозь сюлмавкс подробной описанияс сёрмадовкстнэсэ: Эффектт /modules/wiki/zqwy/music-effects.html . - Плеерэнь управлениянь кнопкатне саизь hover/press анимацият ды аккуратной появление. - Тректнэнь очередь, кона панжи плеерэнь очередь кнопкасо, ней невтеви весе экранс. Музыка ды сборка - Каталогонь сборкасо тректнэнь длительностьсна определявить сонсь публикуемой файластонть, конасонть налкси плеер, секс кликсто mm:ss а ловови одов. orig_ оригиналтнэ а нолдавить тевс, секс сынст кувалтнест улить лиякс. Лия - Zemic логотипонтень путь налксемасо исправлязь: ней тевс нолдави ./zqwy/assets/zemic-logo.svg . - Проектэнь версиясь тешкстазь 1.1-кс; ладямотнесэ версиясь вети те одкстомтомань сёрмадовксонтень.",
-        "ru": "Сводка изменений, собранных после патча радио и плеера. Радио - Добавлена подсказка в эфире: если воспроизведение ушло по времени, можно синхронизировать его вручную или настроить автоподстройку в настройках радио. - Добавлен блок «Настройки радио» на странице /modules/radio/ : ручная синхронизация, включение/выключение автосинхронизации, порог отставания и минимальный интервал проверки. - Ручная синхронизация перематывает текущий трек к расчётному времени эфира. Автоподстройка по-прежнему работает только при большом отставании и не отматывает назад. Плеер и эффекты - Дополнены аудиоэффекты из заметки об эффектах: сатурация, фейзер, тремоло, вибрато и ринг-модулятор. Новые эффекты работают в живом предпрослушивании и при запекании в WAV/ремикс. - В настройках эффектов добавлена ссылка на подробное описание в заметках: Эффекты /modules/wiki/zqwy/music-effects.html . - Кнопки управления плеером получили анимации наведения/нажатия и аккуратное появление. - Очередь треков, открываемая кнопкой очереди в плеере, теперь отображается на весь экран. Музыка и сборка - Длительность треков определяется при сборке каталога по тому же опубликованному файлу, который играет плеер, поэтому mm:ss не пересчитывается при клике. Оригиналы orig_ не используются: они могут отличаться по длине. Прочее - Исправлен путь к логотипу Zemic в игре: используется ./zqwy/assets/zemic-logo.svg . - Версия проекта отмечена как 1.1; в настройках версия ведёт на эту заметку обновления."
+        "en": "A summary of changes collected after the radio and player patch. Radio - Added an in-stream hint: if playback has drifted from the broadcast time, you can sync it manually or enable auto-sync in the radio settings. - Added a «Radio Settings» section on the /modules/radio/ page: manual sync, auto-sync on/off, lag threshold, and minimum check interval. - Manual sync seeks the current track to the estimated broadcast time. Auto-sync still only kicks in when the lag is large and never rewinds. Player and effects - Expanded the audio effects from the effects note: saturation, phaser, tremolo, vibrato, and ring modulator. The new effects work in live preview and when rendering to WAV/remix. - Added a link in the effects settings to the detailed description in the notes: Effects /modules/wiki/zqwy/music-effects.html . - Player control buttons now have hover/press animations and a subtle entrance. - The track queue opened from the player's queue button is now shown full-screen. Music and build - Track duration is detected during the catalog build from the same published file the player loads, so mm:ss is not recalculated on click. orig_ masters are not used because they may have a different length. Misc - Fixed the path to the Zemic logo in the game: it now uses ./zqwy/assets/zemic-logo.svg . - The project version is marked as 1.1.0; in the settings the version links to this update note.",
+        "et": "Kokkuvõte muudatustest, mis koguti pärast raadio ja pleieri paikamist. Raadio - Lisatud vihje otse-eetris: kui esitus on saateajast ära liikunud, saad selle käsitsi sünkroniseerida või raadio seadetes sisse lülitada automaatse sünkroniseerimise. - Lehel /modules/radio/ on uus jaotis „Raadio seaded\": käsitsi sünkroniseerimine, automaatse sünkroniseerimise sisse/välja lülitamine, viivituse lävi ja minimaalne kontrolliintervall. - Käsitsi sünkroniseerimine keerab praeguse loo arvutatud saateaja kohale. Automaatne sünkroniseerimine käivitub endiselt ainult suure viivituse korral ega kerigi kunagi tagasi. Pleier ja efektid - Heliefektide loendit laiendati märkme põhjal: küllastus, phaser, tremolo, vibrato ja ringmodulaator. Uued efektid töötavad nii otse-eelvaates kui ka WAV-iks/remiksiks renderdamisel. - Efektide seadetes on link märkme üksikasjaliku kirjeldusega: Efektid /modules/wiki/zqwy/music-effects.html . - Pleieri juhtnupud said hõljutamis-/vajutusanimatsioonid ja peene ilmumisefekti. - Pleieri järjekorra nupust avatud lugude järjekord kuvatakse nüüd täisekraanil. Muusika ja ehitus - Loo kestus määratakse kataloogi ehitamisel samast avaldatud failist, mida pleier esitab, seega mm:ss ei arvutata klikkimisel uuesti. orig_ originaale ei kasutata, sest nende pikkus võib erineda. Muud - Parandati ZEMICu logo teed mängus: nüüd kasutatakse ./zqwy/assets/zemic-logo.svg . - Projekti versioon on märgitud kui 1.1.0; seadetes viib versioon selle uuendusmärkme juurde.",
+        "de": "Zusammenfassung der Änderungen nach dem Patch für Radio und Player. Radio - Ein Hinweis im laufenden Stream: Wenn die Wiedergabe zeitlich abweicht, kannst du sie manuell synchronisieren oder die automatische Synchronisierung in den Radio-Einstellungen aktivieren. - Ein Bereich «Radio-Einstellungen» auf der Seite /modules/radio/ : manuelle Synchronisierung, automatische Synchronisierung an/aus, Verzögerungsschwelle und minimales Prüfintervall. - Bei der manuellen Synchronisierung wird der aktuelle Titel auf die geschätzte Sendezeit gespult. Die automatische Synchronisierung greift weiterhin nur bei großer Verzögerung und spult nie zurück. Player und Effekte - Die Audioeffekte aus der Effekt-Notiz ergänzt: Sättigung, Phaser, Tremolo, Vibrato und Ringmodulator. Die neuen Effekte funktionieren in der Live-Vorschau und beim Rendern in WAV/Remix. - In den Effekt-Einstellungen gibt es jetzt einen Link zur ausführlichen Beschreibung in den Notizen: Effekte /modules/wiki/zqwy/music-effects.html . - Die Player-Steuerknöpfe haben jetzt Hover-/Klick-Animationen und ein dezentes Einblenden. - Die Track-Warteschlange, die über die Warteschlangen-Schaltfläche im Player geöffnet wird, erscheint jetzt bildschirmfüllend. Musik und Build - Die Tracklänge wird beim Katalog-Build aus derselben veröffentlichten Datei ermittelt, die der Player lädt; mm:ss wird beim Klick daher nicht neu berechnet. orig_ -Originale werden nicht verwendet, da sie eine andere Länge haben können. Sonstiges - Pfad zum Zemic-Logo im Spiel korrigiert: Es wird jetzt ./zqwy/assets/zemic-logo.svg verwendet. - Die Projektversion ist auf 1.1.0 gesetzt; in den Einstellungen verweist die Version auf diese Update-Notiz.",
+        "myv": "Патч радио ды плеер мейле пурназь полавтоматнень сводка. Радио - Эфирсэ валкс максозь: бути воспроизведениясь шкань коряс мольсь икелев, саты синхронизировать сонзэ кедьсэ эли ладямс автонастройка радионь ладямотнесэ. - «Радионь ладямот» блок максозь /modules/radio/ лопас: кедьсэ синхронизация, автосинхронизациянь панжома/пекстамо, мельга молемань порог ды сех вишкине интервал проверка. - Кедьсэ синхронизациясь ютавты нейсэ трекэнть эфирэнь расчётной шкас. Автонастройкась нейгак важоди ансяк покш мельга молемасто ды а ютави мекев. Плеер ды эффектт - Эффекттнэде сёрмадовкстонть аудиоэффектт касозь: сатурация, фейзер, тремоло, вибрато ды ринг-модулятор. Од эффекттне важодить живой икелепелев ванномасо ды WAV/ремиксэс запеканиясо. - Эффекттнэнь ладямотнесэ максозь сюлмавкс подробной описанияс сёрмадовкстнэсэ: Эффектт /modules/wiki/zqwy/music-effects.html . - Плеерэнь управлениянь кнопкатне саизь hover/press анимацият ды аккуратной появление. - Тректнэнь очередь, кона панжи плеерэнь очередь кнопкасо, ней невтеви весе экранс. Музыка ды сборка - Каталогонь сборкасо тректнэнь длительностьсна определявить сонсь публикуемой файластонть, конасонть налкси плеер, секс кликсто mm:ss а ловови одов. orig_ оригиналтнэ а нолдавить тевс, секс сынст кувалтнест улить лиякс. Лия - Zemic логотипонтень путь налксемасо исправлязь: ней тевс нолдави ./zqwy/assets/zemic-logo.svg . - Проектэнь версиясь тешкстазь 1.1.0-кс; ладямотнесэ версиясь вети те одкстомтомань сёрмадовксонтень.",
+        "ru": "Сводка изменений, собранных после патча радио и плеера. Радио - Добавлена подсказка в эфире: если воспроизведение ушло по времени, можно синхронизировать его вручную или настроить автоподстройку в настройках радио. - Добавлен блок «Настройки радио» на странице /modules/radio/ : ручная синхронизация, включение/выключение автосинхронизации, порог отставания и минимальный интервал проверки. - Ручная синхронизация перематывает текущий трек к расчётному времени эфира. Автоподстройка по-прежнему работает только при большом отставании и не отматывает назад. Плеер и эффекты - Дополнены аудиоэффекты из заметки об эффектах: сатурация, фейзер, тремоло, вибрато и ринг-модулятор. Новые эффекты работают в живом предпрослушивании и при запекании в WAV/ремикс. - В настройках эффектов добавлена ссылка на подробное описание в заметках: Эффекты /modules/wiki/zqwy/music-effects.html . - Кнопки управления плеером получили анимации наведения/нажатия и аккуратное появление. - Очередь треков, открываемая кнопкой очереди в плеере, теперь отображается на весь экран. Музыка и сборка - Длительность треков определяется при сборке каталога по тому же опубликованному файлу, который играет плеер, поэтому mm:ss не пересчитывается при клике. Оригиналы orig_ не используются: они могут отличаться по длине. Прочее - Исправлен путь к логотипу Zemic в игре: используется ./zqwy/assets/zemic-logo.svg . - Версия проекта отмечена как 1.1.0; в настройках версия ведёт на эту заметку обновления."
       },
       "category": "Заметки / updates",
       "type": "note",
@@ -9776,15 +9776,15 @@
       ]
     },
     {
-      "title": "Update 1.6.30",
+      "title": "Update 1.3.6",
       "titleI18n": {
-        "en": "Update 1.6.30",
-        "et": "Update 1.6.30",
-        "de": "Update 1.6.30",
-        "myv": "Update 1.6.30",
-        "ru": "Update 1.6.30"
+        "en": "Update 1.3.6",
+        "et": "Update 1.3.6",
+        "de": "Update 1.3.6",
+        "myv": "Update 1.3.6",
+        "ru": "Update 1.3.6"
       },
-      "path": "./modules/wiki/zqwy/updates-update-1-6-30.html",
+      "path": "./modules/wiki/zqwy/updates-1-3-6.html",
       "section": "updates",
       "sectionI18n": {
         "en": "Updates",
@@ -9793,7 +9793,7 @@
         "myv": "Одкстомтомат",
         "ru": "updates"
       },
-      "relative": "updates/update-1-6-30.md",
+      "relative": "updates/1.3.6.md",
       "text": "Сводка обновлений zqwy draw - Переключение разных симметрий вынесено в отдельные кнопки вместо выпадающего списка. zqwy links - Добавлен режим редактора: можно вручную добавлять ссылки, прикреплять и выбирать иконки, настраивать подсветку и создавать категории. - Восстановлены цвета ссылок и исправлено отображение цвета при наведении в редакторе. - Увеличен набор доступных иконок. - Приведены в порядок названия ссылок; Telegram и Pinterest переименованы. - Исправлена анимация закрытия и устранено пустое пространство при выходе из режима Dev. zqwy photo - Исправлены ошибки сервиса и сохранения файлов .ase , в том числе совместимость с LibreSprite. - Ссылка на редактор изменена с /photo/редактор на /photo/draw . - Холст теперь изначально прозрачный; фон при необходимости можно покрасить. zqwy notes - Исправлен предпросмотр Markdown в Chrome. - При создании заметки выбранная секция и дата автоматически записываются во frontmatter; дату можно изменить вручную. - Добавлено изменение даты в уже созданных заметках. - Исправлен формат дат: created и modified . - Новые заметки теперь учитываются в хронологии блога. - Исправлено отображение frontmatter и даты вместо эмодзи в home-title в zqwy player.",
       "textI18n": {
         "en": "Сводка обновлений zqwy draw - Переключение разных симметрий вынесено в отдельные кнопки вместо выпадающего списка. zqwy links - Добавлен режим редактора: можно вручную добавлять ссылки, прикреплять и выбирать иконки, настраивать подсветку и создавать категории. - Восстановлены цвета ссылок и исправлено отображение цвета при наведении в редакторе. - Увеличен набор доступных иконок. - Приведены в порядок названия ссылок; Telegram и Pinterest переименованы. - Исправлена анимация закрытия и устранено пустое пространство при выходе из режима Dev. zqwy photo - Исправлены ошибки сервиса и сохранения файлов .ase , в том числе совместимость с LibreSprite. - Ссылка на редактор изменена с /photo/редактор на /photo/draw . - Холст теперь изначально прозрачный; фон при необходимости можно покрасить. zqwy notes - Исправлен предпросмотр Markdown в Chrome. - При создании заметки выбранная секция и дата автоматически записываются во frontmatter; дату можно изменить вручную. - Добавлено изменение даты в уже созданных заметках. - Исправлен формат дат: created и modified . - Новые заметки теперь учитываются в хронологии блога. - Исправлено отображение frontmatter и даты вместо эмодзи в home-title в zqwy player.",
@@ -9809,20 +9809,20 @@
         "заметки",
         "notes",
         "markdown",
-        "updates-update-1-6-30",
+        "updates-1-3-6",
         "updates"
       ]
     },
     {
-      "title": "Update 1.6.31",
+      "title": "Update 1.3.7",
       "titleI18n": {
-        "en": "Update 1.6.31",
-        "et": "Update 1.6.31",
-        "de": "Update 1.6.31",
-        "myv": "Update 1.6.31",
-        "ru": "Update 1.6.31"
+        "en": "Update 1.3.7",
+        "et": "Update 1.3.7",
+        "de": "Update 1.3.7",
+        "myv": "Update 1.3.7",
+        "ru": "Update 1.3.7"
       },
-      "path": "./modules/wiki/zqwy/updates-update-1-6-31.html",
+      "path": "./modules/wiki/zqwy/updates-1-3-7.html",
       "section": "updates",
       "sectionI18n": {
         "en": "Updates",
@@ -9831,7 +9831,7 @@
         "myv": "Одкстомтомат",
         "ru": "updates"
       },
-      "relative": "updates/update-1-6-31.md",
+      "relative": "updates/1.3.7.md",
       "text": "zqwy notes - Исправил отображение Markdown-таблиц в заметках. - Добавил анимацию появления и исчезновения редактора zqwy links . zqwy music - Добавил подсветку кнопок-закладок при наведении. - Добавил закладки Bandcamp для релизов и треков с соответствующими ссылками. - Исправил отслеживание курсора в music-track-bookmarks-dock : подсветка больше не зависает. - Исправил подсветку закладок — теперь выделяются все кнопки, а не только раскрытие/скрытие и Bandcamp. - Добавил проверку доступности релизов Bandcamp при сборке: недоступные ссылки отображаются как неактивные. - Добавил раздел «Музыка → Платформы → Bandcamp» со статусом релизов: сколько уже загружено и сколько осталось.",
       "textI18n": {
         "en": "zqwy notes - Исправил отображение Markdown-таблиц в заметках. - Добавил анимацию появления и исчезновения редактора zqwy links . zqwy music - Добавил подсветку кнопок-закладок при наведении. - Добавил закладки Bandcamp для релизов и треков с соответствующими ссылками. - Исправил отслеживание курсора в music-track-bookmarks-dock : подсветка больше не зависает. - Исправил подсветку закладок — теперь выделяются все кнопки, а не только раскрытие/скрытие и Bandcamp. - Добавил проверку доступности релизов Bandcamp при сборке: недоступные ссылки отображаются как неактивные. - Добавил раздел «Музыка → Платформы → Bandcamp» со статусом релизов: сколько уже загружено и сколько осталось.",
@@ -9847,7 +9847,45 @@
         "заметки",
         "notes",
         "markdown",
-        "updates-update-1-6-31",
+        "updates-1-3-7",
+        "updates"
+      ]
+    },
+    {
+      "title": "Исправление нумерации версий обновлений",
+      "titleI18n": {
+        "en": "Исправление нумерации версий обновлений",
+        "et": "Исправление нумерации версий обновлений",
+        "de": "Исправление нумерации версий обновлений",
+        "myv": "Исправление нумерации версий обновлений",
+        "ru": "Исправление нумерации версий обновлений"
+      },
+      "path": "./modules/wiki/zqwy/updates-исправление-нумерации-версий-обновлений.html",
+      "section": "updates",
+      "sectionI18n": {
+        "en": "Updates",
+        "et": "Uuendused",
+        "de": "Aktualisierungen",
+        "myv": "Одкстомтомат",
+        "ru": "updates"
+      },
+      "relative": "updates/исправление-нумерации-версий-обновлений.md",
+      "text": "Исправить нумерацию патчей в документах .md /home/zqwy/smb/sda/obsidian_vaults/zqwy/patches/ ; И в git репозитории, так как там цифры также неправильные. В чём неправильность в том что нумерация идёт резко. 1.0.0 1.0.2 и бадабумс уже 1.6.8; А нужно чтобы это было более чем аккуратным. 1.0.0 1.0.1 1.0.2 1.0.3 --- 1.0.9 1.1.0 1.1.1 1.1.2; и так далее. Таким способ решается такие резкие переходы и завалы в версиях. Также исправить и в связанном репозиторий zqwy app; zqwy data, то есть чтобы всё было так сказать не потерянно.",
+      "textI18n": {
+        "en": "Исправить нумерацию патчей в документах .md /home/zqwy/smb/sda/obsidian_vaults/zqwy/patches/ ; И в git репозитории, так как там цифры также неправильные. В чём неправильность в том что нумерация идёт резко. 1.0.0 1.0.2 и бадабумс уже 1.6.8; А нужно чтобы это было более чем аккуратным. 1.0.0 1.0.1 1.0.2 1.0.3 --- 1.0.9 1.1.0 1.1.1 1.1.2; и так далее. Таким способ решается такие резкие переходы и завалы в версиях. Также исправить и в связанном репозиторий zqwy app; zqwy data, то есть чтобы всё было так сказать не потерянно.",
+        "et": "Исправить нумерацию патчей в документах .md /home/zqwy/smb/sda/obsidian_vaults/zqwy/patches/ ; И в git репозитории, так как там цифры также неправильные. В чём неправильность в том что нумерация идёт резко. 1.0.0 1.0.2 и бадабумс уже 1.6.8; А нужно чтобы это было более чем аккуратным. 1.0.0 1.0.1 1.0.2 1.0.3 --- 1.0.9 1.1.0 1.1.1 1.1.2; и так далее. Таким способ решается такие резкие переходы и завалы в версиях. Также исправить и в связанном репозиторий zqwy app; zqwy data, то есть чтобы всё было так сказать не потерянно.",
+        "de": "Исправить нумерацию патчей в документах .md /home/zqwy/smb/sda/obsidian_vaults/zqwy/patches/ ; И в git репозитории, так как там цифры также неправильные. В чём неправильность в том что нумерация идёт резко. 1.0.0 1.0.2 и бадабумс уже 1.6.8; А нужно чтобы это было более чем аккуратным. 1.0.0 1.0.1 1.0.2 1.0.3 --- 1.0.9 1.1.0 1.1.1 1.1.2; и так далее. Таким способ решается такие резкие переходы и завалы в версиях. Также исправить и в связанном репозиторий zqwy app; zqwy data, то есть чтобы всё было так сказать не потерянно.",
+        "myv": "Исправить нумерацию патчей в документах .md /home/zqwy/smb/sda/obsidian_vaults/zqwy/patches/ ; И в git репозитории, так как там цифры также неправильные. В чём неправильность в том что нумерация идёт резко. 1.0.0 1.0.2 и бадабумс уже 1.6.8; А нужно чтобы это было более чем аккуратным. 1.0.0 1.0.1 1.0.2 1.0.3 --- 1.0.9 1.1.0 1.1.1 1.1.2; и так далее. Таким способ решается такие резкие переходы и завалы в версиях. Также исправить и в связанном репозиторий zqwy app; zqwy data, то есть чтобы всё было так сказать не потерянно.",
+        "ru": "Исправить нумерацию патчей в документах .md /home/zqwy/smb/sda/obsidian_vaults/zqwy/patches/ ; И в git репозитории, так как там цифры также неправильные. В чём неправильность в том что нумерация идёт резко. 1.0.0 1.0.2 и бадабумс уже 1.6.8; А нужно чтобы это было более чем аккуратным. 1.0.0 1.0.1 1.0.2 1.0.3 --- 1.0.9 1.1.0 1.1.1 1.1.2; и так далее. Таким способ решается такие резкие переходы и завалы в версиях. Также исправить и в связанном репозиторий zqwy app; zqwy data, то есть чтобы всё было так сказать не потерянно."
+      },
+      "category": "Заметки / updates",
+      "type": "note",
+      "keywords": [
+        "zqwy",
+        "заметки",
+        "notes",
+        "markdown",
+        "updates-исправление-нумерации-версий-обновлений",
         "updates"
       ]
     }

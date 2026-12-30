@@ -253,6 +253,11 @@ export function frontmatterModified(fields) {
   return normalizeNoteDate(fields?.modified || fields?.updated || "");
 }
 
+export function frontmatterStatus(fields) {
+  const value = String(fields?.status || "").trim().toLowerCase();
+  return value || "";
+}
+
 /**
  * Pin creation (`created`) and last modification (`modified`) dates in YAML front
  * matter without changing the note body. An existing creation date always wins,
@@ -328,6 +333,7 @@ export function parseNote(file, notesRoot = NOTES_RU_DIR) {
   const fmModified = frontmatterModified(fields);
   let modified = fmModified && fmModified >= date ? fmModified : fileModified;
   if (modified < date) modified = date;
+  const status = frontmatterStatus(fields);
   const firstHeading = /^#\s+(.+)$/m.exec(withoutFrontmatter);
   const title = (firstHeading?.[1] || path.basename(file, ".md")).trim();
   const body = firstHeading ? withoutFrontmatter.replace(/^#\s+.+\n?/m, "") : withoutFrontmatter;
@@ -340,6 +346,7 @@ export function parseNote(file, notesRoot = NOTES_RU_DIR) {
     slug,
     date,
     modified,
+    status,
     fields,
     relative,
     section,

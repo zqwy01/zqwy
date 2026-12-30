@@ -559,6 +559,18 @@ export function injectEditor(html, config = null) {
     .replace("</body>", `  ${configScript}\n  ${script}\n</body>`);
 }
 
+function injectKanbanConfig(html, config = null) {
+  const text = String(html || "");
+  if (text.includes("zqwyKanbanDevConfig")) return text;
+  const writeEnabled = Boolean(config?.writeEnabled);
+  const devConfig = {
+    writeEnabled,
+    writeToken: writeEnabled ? String(config?.writeToken || "") : "",
+  };
+  const json = JSON.stringify(devConfig).replace(/</g, "\\u003c");
+  return text.replace("</body>", `  <script type="application/json" id="zqwyKanbanDevConfig">${json}</script>\n</body>`);
+}
+
 function injectLinksEditor(html, config = null) {
   const text = String(html || "");
   if (text.includes("data-zqwy-links-editor")) return text;
@@ -799,7 +811,15 @@ async function handleApi(req, res, url, config, rebuildManager = null) {
     const modified = submittedModified && (body.keepModified === true || submittedModified !== previousModified)
       ? submittedModified
       : today;
-    const content = withNoteDates(body.text, { created: creationDate, modified });
+    let content = withNoteDates(body.text, { created: creationDate, modified });
+    // Optional status update (used by kanban). Only allow a safe token.
+    if (Object.prototype.hasOwnProperty.call(body, "status")) {
+      const nextStatus = String(body.status || "").trim().toLowerCase();
+      if (nextStatus && !/^[a-z0-9_-]{1,40}$/.test(nextStatus)) {
+        return sendJson(res, 400, { error: "Invalid status value" });
+      }
+      content = withFrontmatterField(content, "status", nextStatus);
+    }
     writeFileSafe(target, content);
     acknowledgeNoteWrite(target, content);
     return finishMutation(res, "update", { relative, lang: source.lang }, rebuildManager);
@@ -924,7 +944,8 @@ async function serveStatic(req, res, url, config) {
   const decodedPath = decodeURIComponent(url.pathname);
   const isNotesPage = decodedPath.startsWith("/dev/wiki/zqwy/") || decodedPath.startsWith("/dev/modules/wiki/zqwy/");
   const isLinksPage = decodedPath === "/dev/modules/links/" || decodedPath === "/dev/modules/links/index.html";
-  if ((ext === ".html" || ext === ".htm") && (isNotesPage || isLinksPage)) {
+  const isKanbanPage = decodedPath === "/dev/modules/wiki/kanban/" || decodedPath === "/dev/modules/wiki/kanban/index.html";
+  if ((ext === ".html" || ext === ".htm") && (isNotesPage || isLinksPage || isKanbanPage)) {
     let data = await fsp.readFile(file);
     // The token is issued only to local clients. A network visitor gets the
     // editor without write access even when the server's write API is enabled.
@@ -934,6 +955,7 @@ async function serveStatic(req, res, url, config) {
     let html = data.toString("utf8");
     if (isNotesPage) html = injectEditor(html, editorConfig);
     if (isLinksPage) html = injectLinksEditor(html, editorConfig);
+    if (isKanbanPage) html = injectKanbanConfig(html, editorConfig);
     data = Buffer.from(html, "utf8");
     return sendText(res, 200, data, type, { "Cache-Control": cacheControl });
   }

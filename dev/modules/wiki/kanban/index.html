@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-i18n="pageTitleKanban">zqwy — kanban</title>
+  <meta name="description" data-i18n-content="metaDescKanban" content="Personal kanban board: notes with status stored in frontmatter">
+  <link rel="icon" href="../../../src/icons/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="../../../styles/menu/menu.css">
+  <link rel="stylesheet" href="../../../styles/menu/menu_logo.css">
+  <link rel="stylesheet" href="../../../styles/base.css">
+  <link rel="stylesheet" href="../../../styles/home.css">
+  <link rel="stylesheet" href="../styles/notes.css">
+  <link rel="stylesheet" href="../styles/kanban.css">
+  <link rel="stylesheet" href="../../music/styles/player.css">
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("zqwy.site.settings.v1");
+        var s = raw ? JSON.parse(raw) : null;
+        var theme = s && s.theme ? s.theme : "dark";
+        if (theme === "system") {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
+        var palettes = ["default", "sepia", "nord", "forest", "ocean", "rose", "custom"];
+        var palette = s && palettes.indexOf(s.palette) >= 0 ? s.palette : "default";
+        document.documentElement.dataset.palette = palette;
+        if (palette === "custom") {
+          var cv = s && s.customColorVars && s.customColorVars[theme];
+          if (cv) {
+            var cr = document.documentElement.style;
+            for (var ck in cv) {
+              if (Object.prototype.hasOwnProperty.call(cv, ck)) cr.setProperty(ck, cv[ck]);
+            }
+          }
+        }
+        var language = s && s.language ? s.language : "en";
+        document.documentElement.lang = ["en", "et", "de", "myv", "ru"].indexOf(language) >= 0 ? language : "en";
+        if (s && s.disableAnimations) document.documentElement.dataset.motion = "off";
+      } catch (e) { document.documentElement.dataset.theme = "dark"; document.documentElement.dataset.palette = "default"; }
+    })();
+  </script>
+</head>
+<body>
+  <main class="page">
+    <div class="page-content kanban-page">
+      <div class="container menu-button-container" id="menuButtonContainer">
+        <div class="menu-trigger-row">
+          <a class="menu-open-button" id="menuOpenButton" href="../../../" data-back aria-label="Back" data-i18n-aria-label="back">
+            <img class="menu-open-image" src="../../../src/icons/favicon.ico" alt="" aria-hidden="true">
+          </a>
+          <form class="site-search" id="siteSearch" role="search" aria-label="Search" data-i18n-aria-label="siteSearch">
+            <label class="visually-hidden" for="siteSearchInput" data-i18n="siteSearchLabel">Site-wide search</label>
+            <input class="menu-search-input" id="siteSearchInput" name="search" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-keyshortcuts="Control+F Meta+F" title="Site-wide search (Ctrl+F)" data-i18n-placeholder="searchPlaceholder" data-i18n-title="searchTitle">
+          </form>
+        </div>
+      </div>
+
+      <header class="home-head kanban-head">
+        <div class="kanban-head-row">
+          <div>
+            <h1 class="home-title" data-i18n="pageTitleKanban">zqwy — kanban</h1>
+            <p class="home-heading" data-i18n="kanbanHeading">A personal kanban board. Each card is a note with its status in frontmatter.</p>
+          </div>
+          <div class="kanban-head-actions">
+            <button type="button" class="kanban-btn" id="kanbanAddColumn" data-i18n="kanbanAddColumn">Add column</button>
+            <button type="button" class="kanban-btn kanban-btn-muted" id="kanbanReset" data-i18n="kanbanReset">Reset board</button>
+          </div>
+        </div>
+        <p class="home-heading blog-hint dim" data-i18n="kanbanHint">Drag cards between columns or add a note. The status is saved in the note’s frontmatter.</p>
+      </header>
+
+      <section class="kanban-board-wrap" aria-label="Kanban board" data-i18n-aria-label="kanbanBoardAria">
+        <div class="kanban-status" id="kanbanStatus" aria-live="polite"></div>
+        <div class="kanban-board" id="kanbanBoard"></div>
+      </section>
+
+      <noscript><p class="notes-empty">JavaScript is required for the kanban board.</p></noscript>
+    </div>
+  </main>
+
+  <div class="kanban-modal" id="kanbanModal" hidden>
+    <div class="kanban-modal-backdrop" id="kanbanModalBackdrop"></div>
+    <div class="kanban-modal-panel" role="dialog" aria-modal="true" aria-labelledby="kanbanModalTitle">
+      <div class="kanban-modal-header">
+        <h2 class="kanban-modal-title" id="kanbanModalTitle" data-i18n="kanbanEditCard">Note card</h2>
+        <button type="button" class="kanban-icon-btn" id="kanbanModalClose" aria-label="Close" data-i18n-aria-label="graphClose">×</button>
+      </div>
+      <label class="kanban-field">
+        <span data-i18n="kanbanCardNote">Note</span>
+        <select id="kanbanCardNote"></select>
+      </label>
+      <div class="kanban-card-note-preview" id="kanbanCardNotePreview"></div>
+      <label class="kanban-field">
+        <span data-i18n="kanbanCardStatus">Status</span>
+        <select id="kanbanCardStatus"></select>
+      </label>
+      <p class="kanban-card-note-meta" id="kanbanCardNoteMeta"></p>
+      <label class="kanban-field">
+        <span data-i18n="kanbanCardColor">Color</span>
+        <div class="kanban-colors" id="kanbanCardColors"></div>
+      </label>
+      <div class="kanban-modal-actions">
+        <button type="button" class="kanban-btn kanban-btn-danger" id="kanbanCardDelete" data-i18n="kanbanDelete">Remove status</button>
+        <div class="kanban-modal-actions-right">
+          <button type="button" class="kanban-btn kanban-btn-muted" id="kanbanModalCancel" data-i18n="graphClose">Close</button>
+          <button type="button" class="kanban-btn kanban-btn-primary" id="kanbanCardSave" data-i18n="save">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../../scripts/transition.js" type="module"></script>
+  <script src="../../../scripts/menu.js" type="module"></script>
+  <script src="../../music/scripts/player.js" type="module"></script>
+  <script src="../scripts/kanban.js" type="module"></script>
+</body>
+</html>

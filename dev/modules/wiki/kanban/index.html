@@ -113,6 +113,23 @@
     </div>
   </div>
 
+  <div class="kanban-modal kanban-modal-fullscreen" id="kanbanHiddenModal" hidden>
+    <div class="kanban-modal-backdrop" id="kanbanHiddenBackdrop"></div>
+    <div class="kanban-modal-panel" role="dialog" aria-modal="true" aria-labelledby="kanbanHiddenTitle">
+      <div class="kanban-modal-header">
+        <h2 class="kanban-modal-title" id="kanbanHiddenTitle" data-i18n="kanbanHiddenTitle">Hidden notes</h2>
+        <button type="button" class="kanban-icon-btn" id="kanbanHiddenClose" aria-label="Close" data-i18n-aria-label="graphClose">×</button>
+      </div>
+      <div class="kanban-hidden-list" id="kanbanHiddenList"></div>
+      <div class="kanban-modal-actions">
+        <button type="button" class="kanban-btn kanban-btn-muted" id="kanbanHiddenShowAll" data-i18n="kanbanShowAllHidden">Show all</button>
+        <div class="kanban-modal-actions-right">
+          <button type="button" class="kanban-btn kanban-btn-muted" id="kanbanHiddenDone" data-i18n="graphClose">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="../../../scripts/transition.js" type="module"></script>
   <script src="../../../scripts/menu.js" type="module"></script>
   <script src="../../music/scripts/player.js" type="module"></script>

@@ -25,6 +25,7 @@ const TEXT = {
     saveError: "Could not save note status.", saved: "Saved.", openNote: "Open note",
     viewNote: "Open note", editNote: "Edit note", loadingNote: "Loading note…",
     hideNote: "Hide from board", hiddenNote: "Note hidden from board.", showHidden: "Show hidden",
+    hiddenTitle: "Hidden notes", showAllHidden: "Show all", noHidden: "No hidden notes.", unhide: "Show",
     unassigned: "No status", newColumnName: "Column name (status key)", newColumnPrompt: "New column status name",
   },
   ru: {
@@ -43,6 +44,7 @@ const TEXT = {
     saveError: "Не удалось сохранить статус заметки.", saved: "Сохранено.", openNote: "Открыть заметку",
     viewNote: "Открыть заметку", editNote: "Редактировать заметку", loadingNote: "Загрузка заметки…",
     hideNote: "Скрыть с доски", hiddenNote: "Заметка скрыта с доски.", showHidden: "Показать скрытые",
+    hiddenTitle: "Скрытые заметки", showAllHidden: "Показать все", noHidden: "Скрытых заметок нет.", unhide: "Показать",
     unassigned: "Без статуса", newColumnName: "Название колонки (ключ статуса)", newColumnPrompt: "Название статуса новой колонки",
   },
   et: {
@@ -61,6 +63,7 @@ const TEXT = {
     saveError: "Märkme oleku salvestamine ebaõnnestus.", saved: "Salvestatud.", openNote: "Ava märge",
     viewNote: "Ava märge", editNote: "Muuda märget", loadingNote: "Märkme laadimine…",
     hideNote: "Peida laualt", hiddenNote: "Märge on laualt peidetud.", showHidden: "Näita peidetud",
+    hiddenTitle: "Peidetud märkmed", showAllHidden: "Näita kõiki", noHidden: "Peidetud märkmeid pole.", unhide: "Näita",
     unassigned: "Olekuta", newColumnName: "Veeru nimi (oleku võti)", newColumnPrompt: "Uue veeru oleku nimi",
   },
   de: {
@@ -79,6 +82,7 @@ const TEXT = {
     saveError: "Status konnte nicht gespeichert werden.", saved: "Gespeichert.", openNote: "Notiz öffnen",
     viewNote: "Notiz öffnen", editNote: "Notiz bearbeiten", loadingNote: "Notiz wird geladen…",
     hideNote: "Vom Board ausblenden", hiddenNote: "Notiz vom Board ausgeblendet.", showHidden: "Verborgene anzeigen",
+    hiddenTitle: "Verborgene Notizen", showAllHidden: "Alle anzeigen", noHidden: "Keine verborgenen Notizen.", unhide: "Anzeigen",
     unassigned: "Ohne Status", newColumnName: "Spaltenname (Status-Schlüssel)", newColumnPrompt: "Name des neuen Status",
   },
   myv: {
@@ -97,6 +101,7 @@ const TEXT = {
     saveError: "Статусось эзь ванстово.", saved: "Ванстозь.", openNote: "Панжомс сёрмадовкс",
     viewNote: "Панжомс сёрмадовксонть", editNote: "Панжомс редактировамс", loadingNote: "Сёрмадовкс тонгови…",
     hideNote: "Кекшемс доскасто", hiddenNote: "Сёрмадовксось кекшезь доскасто.", showHidden: "Невтемс кекшезть",
+    hiddenTitle: "Кекшезь сёрмадовкст", showAllHidden: "Невтемс весе", noHidden: "Кекшезь сёрмадовкст арасть.", unhide: "Невтемс",
     unassigned: "Статустэме", newColumnName: "Столбецэнь лем (статус ключ)", newColumnPrompt: "Од статусонь лем",
   },
 };
@@ -820,23 +825,96 @@ function resetBoard() {
   render();
 }
 
+function openHiddenModal() {
+  const el = document.getElementById("kanbanHiddenModal");
+  if (!el) return;
+  renderHiddenList();
+  el.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+function closeHiddenModal() {
+  const el = document.getElementById("kanbanHiddenModal");
+  if (!el) return;
+  el.hidden = true;
+  document.body.style.overflow = "";
+}
+function renderHiddenList() {
+  const root = document.getElementById("kanbanHiddenList");
+  if (!root) return;
+  const items = notes.filter((n) => hiddenCards.has(n.slug))
+    .sort((a, b) => localizedTitle(a).localeCompare(localizedTitle(b), lang()));
+  root.innerHTML = "";
+  if (!items.length) {
+    const empty = document.createElement("div");
+    empty.className = "kanban-hidden-empty";
+    empty.textContent = t("noHidden");
+    root.appendChild(empty);
+    return;
+  }
+  for (const note of items) {
+    const row = document.createElement("div");
+    row.className = "kanban-hidden-item";
+
+    const main = document.createElement("div");
+    main.className = "kanban-hidden-main";
+    const title = document.createElement("div");
+    title.className = "kanban-hidden-title";
+    title.textContent = localizedTitle(note);
+    const meta = document.createElement("div");
+    meta.className = "kanban-hidden-meta";
+    meta.textContent = [note.section, note.relative].filter(Boolean).join(" · ");
+    main.append(title, meta);
+
+    const actions = document.createElement("div");
+    actions.className = "kanban-hidden-actions";
+    const view = document.createElement("button");
+    view.type = "button";
+    view.className = "kanban-icon-btn";
+    view.textContent = "⛶";
+    view.title = t("viewNote");
+    view.setAttribute("aria-label", t("viewNote"));
+    view.addEventListener("click", () => void openNoteReader(note.slug, view));
+    const restore = document.createElement("button");
+    restore.type = "button";
+    restore.className = "kanban-btn kanban-btn-muted";
+    restore.textContent = t("unhide");
+    restore.addEventListener("click", () => {
+      hiddenCards.delete(note.slug);
+      saveHiddenCards();
+      renderHiddenList();
+      render();
+    });
+    actions.append(view, restore);
+    row.append(main, actions);
+    root.appendChild(row);
+  }
+}
+
 function showHiddenCards() {
   hiddenCards.clear();
   saveHiddenCards();
   render();
+  closeHiddenModal();
 }
 
 function bind() {
   document.getElementById("kanbanAddColumn")?.addEventListener("click", addColumn);
   document.getElementById("kanbanReset")?.addEventListener("click", resetBoard);
-  document.getElementById("kanbanShowHidden")?.addEventListener("click", showHiddenCards);
+  document.getElementById("kanbanShowHidden")?.addEventListener("click", openHiddenModal);
+  document.getElementById("kanbanHiddenBackdrop")?.addEventListener("click", closeHiddenModal);
+  document.getElementById("kanbanHiddenClose")?.addEventListener("click", closeHiddenModal);
+  document.getElementById("kanbanHiddenDone")?.addEventListener("click", closeHiddenModal);
+  document.getElementById("kanbanHiddenShowAll")?.addEventListener("click", showHiddenCards);
   document.getElementById("kanbanModalBackdrop")?.addEventListener("click", closeModal);
   document.getElementById("kanbanModalClose")?.addEventListener("click", closeModal);
   document.getElementById("kanbanModalCancel")?.addEventListener("click", closeModal);
   document.getElementById("kanbanCardSave")?.addEventListener("click", saveCardFromModal);
   document.getElementById("kanbanCardDelete")?.addEventListener("click", unassignFromModal);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modal.el() && !modal.el().hidden) closeModal();
+    if (e.key !== "Escape") return;
+    const hidden = document.getElementById("kanbanHiddenModal");
+    if (hidden && !hidden.hidden) { closeHiddenModal(); return; }
+    if (modal.el() && !modal.el().hidden) closeModal();
   });
 }
 

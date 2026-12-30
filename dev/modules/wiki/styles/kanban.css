@@ -185,8 +185,21 @@
 .kanban-card-note-meta a { color: inherit; text-decoration: underline; }
 .kanban-note-plain { margin: 0; white-space: pre-wrap; word-break: break-word; font: inherit; line-height: 1.55; }
 
+.kanban-hidden-list { display: flex; flex-direction: column; gap: 8px; min-width: min(560px, 80vw); max-height: min(60vh, 560px); overflow-y: auto; }
+.kanban-hidden-empty { padding: 16px 0; color: var(--muted); font-size: var(--fs-sm); }
+.kanban-hidden-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.kanban-hidden-item:last-child { border-bottom: 0; }
+.kanban-hidden-main { min-width: 0; }
+.kanban-hidden-title { color: var(--text); font-size: var(--fs-sm); font-weight: 600; word-break: break-word; }
+.kanban-hidden-meta { margin-top: 3px; color: var(--muted); font-size: var(--fs-xs); word-break: break-word; }
+.kanban-hidden-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+@media (max-width: 720px) {
+  .kanban-hidden-list { min-width: 0; }
+  .kanban-hidden-item { align-items: flex-start; flex-direction: column; }
+}
+
 /* Modal */
-.kanban-modal { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; padding: 20px; }
+.kanban-modal { position: fixed; inset: 0; z-index: 1000005; display: grid; place-items: center; padding: 20px; }
 .kanban-modal[hidden] { display: none !important; }
 .kanban-modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.45); }
 .kanban-modal-panel {
@@ -200,6 +213,24 @@
   background: var(--bg-elevated);
   box-shadow: 0 20px 60px rgba(0,0,0,.28);
 }
+.kanban-modal-fullscreen { padding: 0; place-items: stretch; }
+.kanban-modal-fullscreen .kanban-modal-panel {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+}
+.kanban-modal-fullscreen .kanban-hidden-list {
+  min-width: 0;
+  max-height: none;
+  flex: 1;
+}
+.kanban-modal-fullscreen .kanban-modal-actions { margin-top: auto; padding-top: 12px; }
 .kanban-modal-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .kanban-modal-title { margin: 0; font-size: var(--fs-md); color: var(--text); }
 .kanban-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; color: var(--muted); font-size: .86rem; }
@@ -233,4 +264,6 @@
   .kanban-column { flex: 1 1 100%; width: 100%; }
   .kanban-modal { padding: 12px; }
   .kanban-modal-panel { padding: 14px; }
+  .kanban-modal-fullscreen { padding: 0; }
+  .kanban-modal-fullscreen .kanban-modal-panel { padding: 16px; }
 }

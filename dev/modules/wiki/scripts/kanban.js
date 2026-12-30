@@ -23,6 +23,7 @@ const TEXT = {
     noNotes: "No notes found. Create notes in src/notes/.", note: "Note", status: "Status",
     pickNote: "— pick a note —", noFreeNotes: "No free notes (all notes already have a status).",
     saveError: "Could not save note status.", saved: "Saved.", openNote: "Open note",
+    viewNote: "Look into note", editNote: "Edit note", loadingNote: "Loading note…",
     unassigned: "No status", newColumnName: "Column name (status key)", newColumnPrompt: "New column status name",
   },
   ru: {
@@ -39,6 +40,7 @@ const TEXT = {
     noNotes: "Заметки не найдены. Создайте заметки в src/notes/.", note: "Заметка", status: "Статус",
     pickNote: "— выберите заметку —", noFreeNotes: "Нет свободных заметок (у всех уже есть статус).",
     saveError: "Не удалось сохранить статус заметки.", saved: "Сохранено.", openNote: "Открыть заметку",
+    viewNote: "Заглянуть в заметку", editNote: "Редактировать заметку", loadingNote: "Загрузка заметки…",
     unassigned: "Без статуса", newColumnName: "Название колонки (ключ статуса)", newColumnPrompt: "Название статуса новой колонки",
   },
   et: {
@@ -55,6 +57,7 @@ const TEXT = {
     noNotes: "Märkmeid ei leitud.", note: "Märge", status: "Olek",
     pickNote: "— vali märge —", noFreeNotes: "Vabu märkmeid pole.",
     saveError: "Märkme oleku salvestamine ebaõnnestus.", saved: "Salvestatud.", openNote: "Ava märge",
+    viewNote: "Vaata märget", editNote: "Muuda märget", loadingNote: "Märkme laadimine…",
     unassigned: "Olekuta", newColumnName: "Veeru nimi (oleku võti)", newColumnPrompt: "Uue veeru oleku nimi",
   },
   de: {
@@ -71,6 +74,7 @@ const TEXT = {
     noNotes: "Keine Notizen gefunden.", note: "Notiz", status: "Status",
     pickNote: "— Notiz wählen —", noFreeNotes: "Keine freien Notizen.",
     saveError: "Status konnte nicht gespeichert werden.", saved: "Gespeichert.", openNote: "Notiz öffnen",
+    viewNote: "Notiz ansehen", editNote: "Notiz bearbeiten", loadingNote: "Notiz wird geladen…",
     unassigned: "Ohne Status", newColumnName: "Spaltenname (Status-Schlüssel)", newColumnPrompt: "Name des neuen Status",
   },
   myv: {
@@ -87,6 +91,7 @@ const TEXT = {
     noNotes: "Сёрмадовкст эзть муеве.", note: "Сёрмадовкс", status: "Статус",
     pickNote: "— кочкак сёрмадовкс —", noFreeNotes: "Свободной сёрмадовкст арасть.",
     saveError: "Статусось эзь ванстово.", saved: "Ванстозь.", openNote: "Панжомс сёрмадовкс",
+    viewNote: "Ваномс сёрмадовксонть", editNote: "Панжомс редактировамс", loadingNote: "Сёрмадовкс тонгови…",
     unassigned: "Статустэме", newColumnName: "Столбецэнь лем (статус ключ)", newColumnPrompt: "Од статусонь лем",
   },
 };
@@ -386,13 +391,27 @@ function renderCard(note, status) {
     el.appendChild(desc);
   }
 
+  const foot = document.createElement("div");
+  foot.className = "kanban-card-foot";
+
   const meta = document.createElement("div");
   meta.className = "kanban-card-meta";
   const bits = [];
   if (note.relative) bits.push(note.relative);
   if (note.modified) bits.push(note.modified);
   meta.textContent = bits.join(" · ");
-  el.appendChild(meta);
+  if (meta.textContent) meta.title = meta.textContent;
+  foot.appendChild(meta);
+
+  const actions = document.createElement("div");
+  actions.className = "kanban-card-actions";
+  const viewBtn = makeCardAction("👁", t("viewNote"), "view", () => void openNoteReader(note.slug, viewBtn));
+  actions.appendChild(viewBtn);
+  if (window.__ZQWY_DEV__) {
+    actions.appendChild(makeCardAction("✎", t("editNote"), "edit", () => startNoteEdit(note.slug)));
+  }
+  foot.appendChild(actions);
+  el.appendChild(foot);
 
   el.addEventListener("dblclick", () => openEditCard(note.slug));
   el.addEventListener("keydown", (e) => {
@@ -505,6 +524,81 @@ function escapeAttr(s){ return escapeHtml(s).replace(/'/g,"&#39;"); }
 
 function noteHref(note) {
   return note.path ? new URL(note.path.replace(/^\.\//, "../../../"), window.location.href).href : "";
+}
+
+function makeCardAction(icon, label, action, onClick) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "kanban-card-action";
+  btn.dataset.kanbanAction = action;
+  btn.title = label;
+  btn.setAttribute("aria-label", label);
+  btn.draggable = false;
+  btn.textContent = icon;
+  btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); onClick(); });
+  btn.addEventListener("dblclick", (e) => { e.preventDefault(); e.stopPropagation(); });
+  btn.addEventListener("dragstart", (e) => { e.preventDefault(); e.stopPropagation(); });
+  return btn;
+}
+
+/* Peek into the real note: load the rendered body embedded in its generated
+ * page and show it in the shared full-screen READ overlay. */
+const noteBodyCache = new Map();
+
+async function loadNoteSource(note) {
+  const l = lang();
+  const cacheKey = `${l}:${note.slug}`;
+  if (noteBodyCache.has(cacheKey)) return noteBodyCache.get(cacheKey);
+  let html = "";
+  const href = noteHref(note);
+  if (href) {
+    try {
+      const res = await fetch(href, { cache: "no-store" });
+      if (res.ok) {
+        const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+        let payload = null;
+        try { payload = JSON.parse(doc.getElementById("zqwy-note-i18n")?.textContent || "{}"); } catch {}
+        const key = `noteBody.${note.slug}`;
+        html = payload?.[l]?.[key] || payload?.en?.[key] || payload?.ru?.[key] || "";
+      }
+    } catch {}
+  }
+  const body = document.createElement("div");
+  if (html) body.innerHTML = html;
+  else {
+    const pre = document.createElement("pre");
+    pre.className = "kanban-note-plain";
+    pre.textContent = (note.textI18n && (note.textI18n[l] || note.textI18n.en)) || note.text || "";
+    body.appendChild(pre);
+  }
+  const section = note.sectionI18n && (note.sectionI18n[l] || note.sectionI18n.en) || note.section || "";
+  const source = {
+    title: localizedTitle(note),
+    path: note.relative || note.slug,
+    meta: [section, note.relative, note.modified].filter(Boolean).join(" · "),
+    body,
+  };
+  noteBodyCache.set(cacheKey, source);
+  return source;
+}
+
+async function openNoteReader(slug, origin) {
+  const note = bySlug.get(slug);
+  if (!note || typeof window.zqwyOpenFullscreenNote !== "function") return;
+  setStatus(t("loadingNote"));
+  try {
+    const source = await loadNoteSource(note);
+    window.zqwyOpenFullscreenNote(slug, origin, source);
+    setStatus("");
+  } catch (err) {
+    console.error("kanban note read error", err);
+    setStatus(t("saveError"), true);
+  }
+}
+
+function startNoteEdit(slug) {
+  if (!window.__ZQWY_DEV__) { setStatus(t("readonly"), true); return; }
+  document.dispatchEvent(new CustomEvent("zqwy:note-edit", { detail: { slug } }));
 }
 
 function renderNotePreview(note) {

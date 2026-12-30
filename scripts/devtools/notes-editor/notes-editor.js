@@ -3,8 +3,8 @@
  * Marker: data-zqwy-dev-editor
  *
  * Lives in scripts/devtools/notes-editor/; served by scripts/dev-server.mjs
- * from /__dev/notes-editor.js and injected only into /dev/modules/wiki/zqwy/ HTML
- * responses. It is never part of dist/.
+ * from /__dev/notes-editor.js and injected into /dev/modules/wiki/zqwy/ and
+ * /dev/modules/wiki/kanban/ HTML responses. It is never part of dist/.
  */
 const API = "/__dev/api";
 const LANG = (() => { const l = String(document.documentElement.lang || "ru").toLowerCase(); return ["en","et","de","myv","ru"].includes(l) ? l : l.slice(0,2); })();

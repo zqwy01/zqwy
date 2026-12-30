@@ -953,7 +953,7 @@ async function serveStatic(req, res, url, config) {
       ? config
       : { writeEnabled: false, writeToken: "" };
     let html = data.toString("utf8");
-    if (isNotesPage) html = injectEditor(html, editorConfig);
+    if (isNotesPage || isKanbanPage) html = injectEditor(html, editorConfig);
     if (isLinksPage) html = injectLinksEditor(html, editorConfig);
     if (isKanbanPage) html = injectKanbanConfig(html, editorConfig);
     data = Buffer.from(html, "utf8");

@@ -201,9 +201,9 @@ function closeFullscreenNote() {
   Promise.allSettled(pending).then(finish);
 }
 
-function openFullscreenNote(slug, origin = null) {
+function openFullscreenNote(slug, origin = null, source = null) {
   if (state.backdrop || !slug) return;
-  const note = noteSource(slug);
+  const note = source || noteSource(slug);
   if (!note) return;
   const devEditor = !!window.__ZQWY_DEV__;
 
@@ -303,6 +303,10 @@ window.addEventListener("zqwy:pagechange", () => {
   closeFullscreenNote();
   window.setTimeout(scanPage, 0);
 });
+
+// Other wiki pages (e.g. kanban) can open their own note content in the same
+// full-screen READ overlay by passing { title, path, meta, body } as `source`.
+window.zqwyOpenFullscreenNote = (slug, origin, source) => openFullscreenNote(slug, origin, source);
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scanPage);
 else scanPage();

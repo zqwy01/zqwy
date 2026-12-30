@@ -633,14 +633,36 @@ function startNoteEdit(slug) {
 }
 
 function hideCard(slug) {
-  hiddenCards.add(slug);
-  saveHiddenCards();
-  render();
-  updateHiddenButton();
-  setStatus(t("hiddenNote"));
-  window.setTimeout(() => {
-    if (statusEl()?.textContent === t("hiddenNote")) setStatus("");
-  }, 1500);
+  const card = document.querySelector(`.kanban-card[data-slug="${CSS.escape(slug)}"]`);
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    || document.documentElement.dataset.motion === "off";
+  const commit = () => {
+    hiddenCards.add(slug);
+    saveHiddenCards();
+    render();
+    updateHiddenButton();
+    setStatus(t("hiddenNote"));
+    window.setTimeout(() => {
+      if (statusEl()?.textContent === t("hiddenNote")) setStatus("");
+    }, 1500);
+  };
+  if (!card || reduce || card.classList.contains("is-hiding")) {
+    commit();
+    return;
+  }
+  card.classList.add("is-hiding");
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    card.removeEventListener("transitionend", onEnd);
+    commit();
+  };
+  const onEnd = (e) => {
+    if (e.target === card && (e.propertyName === "opacity" || e.propertyName === "transform")) finish();
+  };
+  card.addEventListener("transitionend", onEnd);
+  window.setTimeout(finish, 220);
 }
 
 function updateHiddenButton() {
@@ -831,12 +853,49 @@ function openHiddenModal() {
   renderHiddenList();
   el.hidden = false;
   document.body.style.overflow = "hidden";
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    || document.documentElement.dataset.motion === "off";
+  if (reduce) {
+    el.classList.add("is-open");
+    return;
+  }
+  el.classList.remove("is-closing");
+  el.classList.add("is-opening");
+  requestAnimationFrame(() => {
+    el.classList.add("is-open");
+    el.classList.remove("is-opening");
+  });
 }
 function closeHiddenModal() {
   const el = document.getElementById("kanbanHiddenModal");
-  if (!el) return;
-  el.hidden = true;
-  document.body.style.overflow = "";
+  if (!el || el.hidden) return;
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    || document.documentElement.dataset.motion === "off";
+  const finish = () => {
+    el.hidden = true;
+    el.classList.remove("is-open", "is-closing", "is-opening");
+    document.body.style.overflow = "";
+  };
+  if (reduce) { finish(); return; }
+  if (el.classList.contains("is-closing")) return;
+  el.classList.add("is-closing");
+  el.classList.remove("is-open", "is-opening");
+  let done = false;
+  const onEnd = (e) => {
+    if (e.target !== el && e.target !== el.querySelector(".kanban-modal-panel")) return;
+    if (e.propertyName !== "opacity" && e.propertyName !== "transform") return;
+    if (done) return;
+    done = true;
+    el.removeEventListener("transitionend", onEnd);
+    finish();
+  };
+  el.addEventListener("transitionend", onEnd);
+  window.setTimeout(() => {
+    if (done) return;
+    done = true;
+    el.removeEventListener("transitionend", onEnd);
+    finish();
+  }, 260);
 }
 function renderHiddenList() {
   const root = document.getElementById("kanbanHiddenList");

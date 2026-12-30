@@ -23,7 +23,8 @@ const TEXT = {
     noNotes: "No notes found. Create notes in src/notes/.", note: "Note", status: "Status",
     pickNote: "— pick a note —", noFreeNotes: "No free notes (all notes already have a status).",
     saveError: "Could not save note status.", saved: "Saved.", openNote: "Open note",
-    viewNote: "Look into note", editNote: "Edit note", loadingNote: "Loading note…",
+    viewNote: "Open note", editNote: "Edit note", loadingNote: "Loading note…",
+    hideNote: "Hide from board", hiddenNote: "Note hidden from board.", showHidden: "Show hidden",
     unassigned: "No status", newColumnName: "Column name (status key)", newColumnPrompt: "New column status name",
   },
   ru: {
@@ -40,7 +41,8 @@ const TEXT = {
     noNotes: "Заметки не найдены. Создайте заметки в src/notes/.", note: "Заметка", status: "Статус",
     pickNote: "— выберите заметку —", noFreeNotes: "Нет свободных заметок (у всех уже есть статус).",
     saveError: "Не удалось сохранить статус заметки.", saved: "Сохранено.", openNote: "Открыть заметку",
-    viewNote: "Заглянуть в заметку", editNote: "Редактировать заметку", loadingNote: "Загрузка заметки…",
+    viewNote: "Открыть заметку", editNote: "Редактировать заметку", loadingNote: "Загрузка заметки…",
+    hideNote: "Скрыть с доски", hiddenNote: "Заметка скрыта с доски.", showHidden: "Показать скрытые",
     unassigned: "Без статуса", newColumnName: "Название колонки (ключ статуса)", newColumnPrompt: "Название статуса новой колонки",
   },
   et: {
@@ -57,7 +59,8 @@ const TEXT = {
     noNotes: "Märkmeid ei leitud.", note: "Märge", status: "Olek",
     pickNote: "— vali märge —", noFreeNotes: "Vabu märkmeid pole.",
     saveError: "Märkme oleku salvestamine ebaõnnestus.", saved: "Salvestatud.", openNote: "Ava märge",
-    viewNote: "Vaata märget", editNote: "Muuda märget", loadingNote: "Märkme laadimine…",
+    viewNote: "Ava märge", editNote: "Muuda märget", loadingNote: "Märkme laadimine…",
+    hideNote: "Peida laualt", hiddenNote: "Märge on laualt peidetud.", showHidden: "Näita peidetud",
     unassigned: "Olekuta", newColumnName: "Veeru nimi (oleku võti)", newColumnPrompt: "Uue veeru oleku nimi",
   },
   de: {
@@ -74,7 +77,8 @@ const TEXT = {
     noNotes: "Keine Notizen gefunden.", note: "Notiz", status: "Status",
     pickNote: "— Notiz wählen —", noFreeNotes: "Keine freien Notizen.",
     saveError: "Status konnte nicht gespeichert werden.", saved: "Gespeichert.", openNote: "Notiz öffnen",
-    viewNote: "Notiz ansehen", editNote: "Notiz bearbeiten", loadingNote: "Notiz wird geladen…",
+    viewNote: "Notiz öffnen", editNote: "Notiz bearbeiten", loadingNote: "Notiz wird geladen…",
+    hideNote: "Vom Board ausblenden", hiddenNote: "Notiz vom Board ausgeblendet.", showHidden: "Verborgene anzeigen",
     unassigned: "Ohne Status", newColumnName: "Spaltenname (Status-Schlüssel)", newColumnPrompt: "Name des neuen Status",
   },
   myv: {
@@ -91,7 +95,8 @@ const TEXT = {
     noNotes: "Сёрмадовкст эзть муеве.", note: "Сёрмадовкс", status: "Статус",
     pickNote: "— кочкак сёрмадовкс —", noFreeNotes: "Свободной сёрмадовкст арасть.",
     saveError: "Статусось эзь ванстово.", saved: "Ванстозь.", openNote: "Панжомс сёрмадовкс",
-    viewNote: "Ваномс сёрмадовксонть", editNote: "Панжомс редактировамс", loadingNote: "Сёрмадовкс тонгови…",
+    viewNote: "Панжомс сёрмадовксонть", editNote: "Панжомс редактировамс", loadingNote: "Сёрмадовкс тонгови…",
+    hideNote: "Кекшемс доскасто", hiddenNote: "Сёрмадовксось кекшезь доскасто.", showHidden: "Невтемс кекшезть",
     unassigned: "Статустэме", newColumnName: "Столбецэнь лем (статус ключ)", newColumnPrompt: "Од статусонь лем",
   },
 };
@@ -125,6 +130,7 @@ let dragSlug = null;
 let editingSlug = null;
 let selectedColor = COLORS[0];
 let colorMap = loadColorMap();
+let hiddenCards = loadHiddenCards();
 
 function loadColorMap() {
   try { return JSON.parse(localStorage.getItem(STORAGE_UI_KEY) || "{}").colors || {}; } catch { return {}; }
@@ -136,6 +142,20 @@ function saveColorMap() {
     localStorage.setItem(STORAGE_UI_KEY, JSON.stringify(raw));
   } catch {}
 }
+function loadHiddenCards() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_UI_KEY) || "{}");
+    return Array.isArray(raw.hidden) ? new Set(raw.hidden) : new Set();
+  } catch { return new Set(); }
+}
+function saveHiddenCards() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_UI_KEY) || "{}");
+    raw.hidden = [...hiddenCards];
+    localStorage.setItem(STORAGE_UI_KEY, JSON.stringify(raw));
+  } catch {}
+}
+
 function loadColumnsConfig() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_UI_KEY) || "{}");
@@ -202,15 +222,19 @@ function ensureColumnsFromNotes() {
   if (!columns.length) columns = defaultColumns();
 }
 
+function visibleNotes() {
+  return notes.filter((n) => !hiddenCards.has(n.slug));
+}
+
 function notesForStatus(status) {
   const st = normalizeStatus(status);
-  return notes.filter((n) => normalizeStatus(n.status) === st)
+  return visibleNotes().filter((n) => normalizeStatus(n.status) === st)
     .sort((a, b) => String(b.modified || b.date || "").localeCompare(String(a.modified || a.date || "")) || localizedTitle(a).localeCompare(localizedTitle(b), lang()));
 }
 
 function unassignedNotes() {
   const known = new Set(columns.map((c) => normalizeStatus(c.status)));
-  return notes.filter((n) => {
+  return visibleNotes().filter((n) => {
     const st = normalizeStatus(n.status);
     return !st || !known.has(st);
   });
@@ -271,6 +295,7 @@ function render() {
   if (free.length || columns.length === 0) {
     root.appendChild(renderUnassignedColumn(free));
   }
+  updateHiddenButton();
 }
 
 function renderColumn(col) {
@@ -405,11 +430,12 @@ function renderCard(note, status) {
 
   const actions = document.createElement("div");
   actions.className = "kanban-card-actions";
-  const viewBtn = makeCardAction("👁", t("viewNote"), "view", () => void openNoteReader(note.slug, viewBtn));
+  const viewBtn = makeCardAction("⛶", t("viewNote"), "view", () => void openNoteReader(note.slug, viewBtn));
   actions.appendChild(viewBtn);
   if (window.__ZQWY_DEV__) {
     actions.appendChild(makeCardAction("✎", t("editNote"), "edit", () => startNoteEdit(note.slug)));
   }
+  actions.appendChild(makeCardAction("👁", t("hideNote"), "hide", () => hideCard(note.slug)));
   foot.appendChild(actions);
   el.appendChild(foot);
 
@@ -601,6 +627,24 @@ function startNoteEdit(slug) {
   document.dispatchEvent(new CustomEvent("zqwy:note-edit", { detail: { slug } }));
 }
 
+function hideCard(slug) {
+  hiddenCards.add(slug);
+  saveHiddenCards();
+  render();
+  updateHiddenButton();
+  setStatus(t("hiddenNote"));
+  window.setTimeout(() => {
+    if (statusEl()?.textContent === t("hiddenNote")) setStatus("");
+  }, 1500);
+}
+
+function updateHiddenButton() {
+  const btn = document.getElementById("kanbanShowHidden");
+  if (!btn) return;
+  btn.hidden = hiddenCards.size === 0;
+  btn.textContent = `${t("showHidden")} (${hiddenCards.size})`;
+}
+
 function renderNotePreview(note) {
   const preview = modal.notePreview();
   if (!preview) return;
@@ -776,9 +820,16 @@ function resetBoard() {
   render();
 }
 
+function showHiddenCards() {
+  hiddenCards.clear();
+  saveHiddenCards();
+  render();
+}
+
 function bind() {
   document.getElementById("kanbanAddColumn")?.addEventListener("click", addColumn);
   document.getElementById("kanbanReset")?.addEventListener("click", resetBoard);
+  document.getElementById("kanbanShowHidden")?.addEventListener("click", showHiddenCards);
   document.getElementById("kanbanModalBackdrop")?.addEventListener("click", closeModal);
   document.getElementById("kanbanModalClose")?.addEventListener("click", closeModal);
   document.getElementById("kanbanModalCancel")?.addEventListener("click", closeModal);

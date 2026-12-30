@@ -18,6 +18,7 @@
   cursor: pointer;
   transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
 }
+.kanban-btn[hidden] { display: none; }
 .kanban-btn:hover, .kanban-btn:focus-visible { border-color: var(--focus-border); background: var(--bg-elevated-2); }
 .kanban-btn:active { transform: translateY(1px); }
 .kanban-btn-primary { background: var(--accent, #4a8df0); border-color: var(--accent, #4a8df0); color: #fff; }

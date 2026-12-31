@@ -73,7 +73,7 @@
 .notes-layout { display: block; }
 .notes-layout[data-layout="vertical"] {
   display: grid;
-  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+  grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }
@@ -118,18 +118,22 @@
 }
 .notes-tree[data-layout="vertical"] .notes-folder {
   width: 100%;
-  max-width: none;
+  max-width: 100%;
 }
 .notes-tree[data-layout="vertical"] .notes-folder > summary {
   display: flex;
   width: 100%;
   box-sizing: border-box;
+  padding: 6px 9px;
+  gap: 5px;
+  font-size: var(--fs-xs);
 }
 .notes-tree[data-layout="vertical"] .notes-folder-body {
   min-width: 0;
-  padding: 8px 8px 8px 18px;
-  margin-left: 10px;
+  padding: 6px 6px 6px 12px;
+  margin-left: 8px;
   border-left: 1px solid var(--border);
+  gap: 4px;
 }
 .notes-tree[data-layout="vertical"] .note-tree-link {
   flex-direction: column;

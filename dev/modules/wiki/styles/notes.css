@@ -153,7 +153,7 @@
   box-sizing: border-box;
   padding: 6px 9px;
   gap: 5px;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
 }
 .notes-tree[data-layout="vertical"] .notes-folder-body {
   min-width: 0;
@@ -248,6 +248,7 @@
   border-radius: 12px;
   background: var(--bg-elevated);
   line-height: 1.6;
+  min-width: 0;
 }
 /* The card uses the full viewport; only the reading measure stays comfortable
    on ultra-wide screens. */
@@ -302,9 +303,11 @@
 .notes-article h5 { margin: 14px 0 6px; font-size: var(--fs-md); }
 .notes-article p { margin: 8px 0; }
 .notes-article ul { margin: 8px 0; padding-left: 22px; }
+.note-i18n-body { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .notes-article .live-table,
 .notes-article .md-table {
-  width: 100%;
+  width: max-content;
+  min-width: 100%;
   margin: 12px 0;
   border-collapse: collapse;
   font-size: var(--fs-sm);

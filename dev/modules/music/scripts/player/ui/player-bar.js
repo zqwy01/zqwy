@@ -212,6 +212,8 @@ export function install(P) {
       handle.setAttribute("aria-expanded", String(!collapsed));
       handle.dataset.playerI18nAriaLabel = collapsed ? "expand" : "collapse";
       handle.dataset.playerI18nTitle = collapsed ? "expand" : "collapse";
+      handle.hidden = !collapsed;
+      handle.tabIndex = collapsed ? 0 : -1;
     }
   }
 

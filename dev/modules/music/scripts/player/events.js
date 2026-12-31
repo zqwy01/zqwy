@@ -93,7 +93,7 @@ export function bindEvents(P) {
   // Drag / pull the actual player bar down to collapse, up to expand.
   if (handle && P.bar) {
     let drag = null;
-    const getCollapsedShift = () => Math.max(56, P.bar.offsetHeight - 46);
+    const getCollapsedShift = () => Math.max(56, P.bar.offsetHeight - 52);
     const setDragTransform = (dy) => {
       const collapsedShift = getCollapsedShift();
       const base = P.state.playerCollapsed ? collapsedShift : 0;
@@ -171,7 +171,7 @@ export function bindEvents(P) {
   // Touch/click inside expanded area keeps it open. Collapsed handle has its own click handler.
   P.bar?.addEventListener("pointerdown", (ev) => {
     const target = ev.target instanceof Element ? ev.target : null;
-    if (target?.closest("#playerCollapsedHandle")) return;
+    if (target?.closest("#playerDrawerHandle")) return;
     P.cancelAutoCollapse();
   });
   P.bar?.addEventListener("focusin", () => {

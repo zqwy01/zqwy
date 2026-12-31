@@ -1321,35 +1321,38 @@ body.cover-lightbox-open { overflow: hidden; }
 /* Pull handle sits above the bar so the panel can hide below the viewport. */
 .player-drawer-handle {
   position: relative;
-  display: flex;
+  display: none;
   align-items: center;
   gap: 10px;
-  width: min(560px, calc(100vw - 32px));
-  min-height: 34px;
-  margin: 0 auto 8px;
-  padding: 5px 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  width: calc(100% + (var(--page-padding) * 2));
+  min-height: 44px;
+  margin: -10px calc(var(--page-padding) * -1) 0;
+  padding: 10px var(--page-padding);
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
   background: transparent;
   color: var(--text);
   font: inherit;
   cursor: grab;
   touch-action: none;
   user-select: none;
+  box-sizing: border-box;
 }
 .player-drawer-handle:hover,
 .player-drawer-handle:focus-visible {
-  border-color: var(--focus-border);
-  background: var(--bg-elevated-2);
+  background: transparent;
+  outline: none;
 }
 .player-drawer-handle:active { cursor: grabbing; }
 .player-drawer-grip {
-  width: 34px;
+  width: 42px;
   height: 4px;
   border-radius: 999px;
   background: var(--muted);
-  opacity: .8;
+  opacity: .75;
   flex: 0 0 auto;
+  margin-right: 4px;
 }
 .player-drawer-meta {
   min-width: 0;
@@ -1393,10 +1396,12 @@ body.cover-lightbox-open { overflow: hidden; }
   transition: transform 0.25s ease;
 }
 .player-bar.is-collapsed .player-drawer-chevron { transform: rotate(180deg); }
+.player-bar:not(.is-collapsed) .player-drawer-handle { display: none; }
+.player-bar.is-collapsed .player-drawer-handle { display: flex; }
 
 /* Collapse = slide the actual bar down behind the viewport bottom, leaving handle visible. */
 .player-bar.is-visible.is-collapsed {
-  transform: translateY(calc(100% - 46px - env(safe-area-inset-bottom)));
+  transform: translateY(calc(100% - 52px - env(safe-area-inset-bottom)));
   opacity: 1;
 }
 .player-bar.is-visible.is-collapsed .player-inner {
@@ -1415,6 +1420,3 @@ body.has-player.has-player-collapsed .site-menu-content {
   padding-bottom: calc(68px + env(safe-area-inset-bottom));
 }
 
-@media (max-width: 700px) {
-  .player-drawer-handle { min-width: min(220px, calc(100vw - 24px)); }
-}

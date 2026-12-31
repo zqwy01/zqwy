@@ -306,8 +306,9 @@
 .note-i18n-body { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .notes-article .live-table,
 .notes-article .md-table {
-  width: max-content;
-  min-width: 100%;
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
   margin: 12px 0;
   border-collapse: collapse;
   font-size: var(--fs-sm);
@@ -320,6 +321,9 @@
   border: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .live-table th,
 .md-table th { background: var(--bg-elevated-2); }

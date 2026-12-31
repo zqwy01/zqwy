@@ -35,6 +35,7 @@ dev/modules/*
 !dev/modules/music/
 !dev/modules/radio/
 !dev/modules/game/
+!dev/modules/other/
 # wiki содержит сгенерированные заметки: публикуем только исходники страниц.
 !dev/modules/wiki/
 dev/modules/wiki/*

@@ -75,7 +75,7 @@ npm run verify:vendor    # локальные вендорные библиот�
 | Путь | Назначение |
 |---|---|
 | `dev/` | исходники сайта: HTML, стили, скрипты, данные, PWA-манифест |
-| `dev/modules/` | разделы: `music`, `wiki`, `links`, `game`, `radio` |
+| `dev/modules/` | разделы: `music`, `wiki`, `links`, `game`, `radio`, `other` |
 | `scripts/` | сборка `dist/`, генераторы данных, dev-сервер, упаковка, проверки |
 | `scripts/devtools/notes-editor/` | dev-only редактор заметок |
 | `src/notes/` | канонические markdown-заметки и переводы |

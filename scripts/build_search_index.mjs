@@ -398,6 +398,8 @@ const PAGES = [
   { title: "Quartz", path: "./modules/wiki/quartz/", text: "База знаний Quartz", tags: ["вики"], keywords: ["quartz", "кварц"] },
   { title: "zqwy — игры", path: "./modules/game/", text: "Игры и игровые проекты zqwy", tags: ["игры"], keywords: ["zqwy игры", "zqwy games", "game", "игры", "игра"] },
   { title: "Photo", path: "./photo/", text: "Фотографии", tags: ["фото"], keywords: ["photo", "фото", "фотографии"] },
+  { title: "zqwy — прочее", path: "./modules/other/", text: "Другие инструменты zqwy: часы, мировое время, секундомер и таймер", tags: ["прочее", "инструменты"], keywords: ["other", "прочее", "muu", "sonstiges", "лия", "инструменты", "tools"] },
+  { title: "zqwy — часы", path: "./modules/other/clock/", text: "Часы с часовыми поясами, мировое время, секундомер с кругами и таймер обратного отсчёта", tags: ["прочее", "часы", "таймер"], keywords: ["clock", "часы", "kell", "uhr", "часы", "world clock", "мировое время", "время", "time", "stopwatch", "секундомер", "стопер", "timer", "таймер", "countdown", "обратный отсчёт", "timezone", "часовой пояс"] },
 ];
 
 const SETTINGS_ITEMS = [

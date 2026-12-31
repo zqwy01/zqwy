@@ -371,6 +371,7 @@ const indexBody = `${layoutToolbarHtml}
           <aside class="notes-sidebar">
 ${treeHtml}
           </aside>
+          <div class="notes-splitter" data-notes-splitter role="separator" aria-orientation="vertical" aria-label="Resize notes tree" tabindex="0"></div>
           <div class="notes-main">
 ${blogHeadingHtml}
 ${blogFeedHtml}

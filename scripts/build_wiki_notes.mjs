@@ -137,6 +137,7 @@ ${body}
   <script src="${base}scripts/transition.js" type="module"></script>
   <script src="${base}scripts/menu.js" type="module"></script>
   <script src="${base}modules/wiki/scripts/note-fullscreen.js" type="module"></script>
+  <script src="${base}modules/wiki/scripts/notes-layout.js" type="module"></script>
   <script src="${base}modules/music/scripts/player.js" type="module"></script>
 </body>
 </html>
@@ -321,8 +322,24 @@ const noteI18nKeys = (note) => [
 ];
 const indentLines = (html, spaces) => html.split("\n").map((line) => `${" ".repeat(spaces)}${line}`).join("\n");
 
+const layoutToolbarHtml = notes.length
+  ? `        <div class="notes-layout-toolbar" aria-label="Notes layout">
+          <span class="notes-layout-label" data-i18n="notesLayoutLabel">Layout</span>
+          <div class="notes-layout-switch" role="group" aria-label="Notes layout" data-i18n-aria-label="notesLayoutLabel">
+            <button type="button" class="notes-layout-btn is-active" data-notes-layout="horizontal" aria-pressed="true" title="Horizontal" data-i18n-title="notesLayoutHorizontal">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="1" y="2" width="6" height="4" rx="1"/><rect x="9" y="2" width="6" height="4" rx="1"/><rect x="1" y="9" width="6" height="4" rx="1"/><rect x="9" y="9" width="6" height="4" rx="1"/></svg>
+              <span data-i18n="notesLayoutHorizontal">Horizontal</span>
+            </button>
+            <button type="button" class="notes-layout-btn" data-notes-layout="vertical" aria-pressed="false" title="Vertical" data-i18n-title="notesLayoutVertical">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="1" y="2" width="14" height="2.5" rx="1"/><rect x="3" y="6.75" width="12" height="2.5" rx="1"/><rect x="3" y="11.5" width="12" height="2.5" rx="1"/></svg>
+              <span data-i18n="notesLayoutVertical">Vertical</span>
+            </button>
+          </div>
+        </div>`
+  : "";
+
 const treeHtml = notes.length
-  ? `        <nav class="notes-tree" aria-label="Notes">\n${renderTree(tree, 5)}        </nav>`
+  ? `        <nav class="notes-tree" aria-label="Notes" data-layout-toggle data-layout="horizontal">\n${renderTree(tree, 5)}        </nav>`
   : `        <p class="notes-empty" data-i18n="notesEmpty">No notes yet. Put .md files into src/notes/ru/.</p>`;
 
 const previewsHtml = blogNotes.map((note) => {
@@ -349,7 +366,16 @@ const blogFeedHtml = previewsHtml
   ? `        <div class="blog-feed">\n${previewsHtml}\n        </div>`
   : "";
 
-const indexBody = `${treeHtml}\n${blogHeadingHtml}\n${blogFeedHtml}`.trim();
+const indexBody = `${layoutToolbarHtml}
+        <div class="notes-layout" data-notes-layout-root data-layout="horizontal">
+          <aside class="notes-sidebar">
+${treeHtml}
+          </aside>
+          <div class="notes-main">
+${blogHeadingHtml}
+${blogFeedHtml}
+          </div>
+        </div>`.trim();
 
 writeFileSafe(path.join(OUT_DIR, "index.html"), shell({
   title: "notes",

@@ -62,7 +62,22 @@
         <p class="home-heading" data-i18n="notesHeading">Markdown notes collected from src/notes/.</p>
       </header>
       <article class="notes-article">
-<nav class="notes-tree" aria-label="Notes">
+<div class="notes-layout-toolbar" aria-label="Notes layout">
+          <span class="notes-layout-label" data-i18n="notesLayoutLabel">Layout</span>
+          <div class="notes-layout-switch" role="group" aria-label="Notes layout" data-i18n-aria-label="notesLayoutLabel">
+            <button type="button" class="notes-layout-btn is-active" data-notes-layout="horizontal" aria-pressed="true" title="Horizontal" data-i18n-title="notesLayoutHorizontal">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="1" y="2" width="6" height="4" rx="1"/><rect x="9" y="2" width="6" height="4" rx="1"/><rect x="1" y="9" width="6" height="4" rx="1"/><rect x="9" y="9" width="6" height="4" rx="1"/></svg>
+              <span data-i18n="notesLayoutHorizontal">Horizontal</span>
+            </button>
+            <button type="button" class="notes-layout-btn" data-notes-layout="vertical" aria-pressed="false" title="Vertical" data-i18n-title="notesLayoutVertical">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="1" y="2" width="14" height="2.5" rx="1"/><rect x="3" y="6.75" width="12" height="2.5" rx="1"/><rect x="3" y="11.5" width="12" height="2.5" rx="1"/></svg>
+              <span data-i18n="notesLayoutVertical">Vertical</span>
+            </button>
+          </div>
+        </div>
+        <div class="notes-layout" data-notes-layout-root data-layout="horizontal">
+          <aside class="notes-sidebar">
+        <nav class="notes-tree" aria-label="Notes" data-layout-toggle data-layout="horizontal">
           <details class="notes-folder">
             <summary><span class="notes-folder-icon" aria-hidden="true">🎨</span><span class="notes-folder-name" data-i18n="noteSection.aesthics">Aesthetics</span></summary>
             <div class="notes-folder-body">
@@ -724,6 +739,8 @@
             </div>
           </details>
         </nav>
+          </aside>
+          <div class="notes-main">
         <header class="blog-head">
           <p class="home-heading blog-hint" data-i18n="blogHeading">Blog · timeline</p>
           <p class="home-heading blog-hint dim" data-i18n="blogHint">Entries are arranged by date, newest first.</p>
@@ -5947,12 +5964,15 @@
             </div>
           </article>
         </div>
+          </div>
+        </div>
       </article>
     </div>
   </main>
   <script src="../../../scripts/transition.js" type="module"></script>
   <script src="../../../scripts/menu.js" type="module"></script>
   <script src="../../../modules/wiki/scripts/note-fullscreen.js" type="module"></script>
+  <script src="../../../modules/wiki/scripts/notes-layout.js" type="module"></script>
   <script src="../../../modules/music/scripts/player.js" type="module"></script>
 </body>
 </html>

@@ -1306,3 +1306,115 @@ body.cover-lightbox-open { overflow: hidden; }
   .cover-lightbox.is-open .cover-lightbox-frame img:not([hidden]),
   .cover-lightbox.is-open .cover-lightbox-letter:not([hidden]) { animation: none; }
 }
+
+/* --- mini-player drawer collapse / pin --- */
+.player-bar { --player-collapse-shift: 0px; }
+.player-pin-toggle.is-active {
+  border-color: var(--text);
+  background: var(--bg-elevated-2);
+  color: var(--text);
+}
+.player-collapse-toggle .icon-expand { display: none; }
+.player-bar.is-collapsed .player-collapse-toggle .icon-collapse { display: none; }
+.player-bar.is-collapsed .player-collapse-toggle .icon-expand { display: block; }
+
+/* Pull handle sits above the bar so the panel can hide below the viewport. */
+.player-drawer-handle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(560px, calc(100vw - 32px));
+  min-height: 34px;
+  margin: 0 auto 8px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.player-drawer-handle:hover,
+.player-drawer-handle:focus-visible {
+  border-color: var(--focus-border);
+  background: var(--bg-elevated-2);
+}
+.player-drawer-handle:active { cursor: grabbing; }
+.player-drawer-grip {
+  width: 34px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--muted);
+  opacity: .8;
+  flex: 0 0 auto;
+}
+.player-drawer-meta {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+}
+.player-collapsed-cover {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  object-fit: cover;
+  display: block;
+  flex: 0 0 auto;
+}
+.player-collapsed-cover[hidden],
+.player-collapsed-letter[hidden] { display: none !important; }
+.player-collapsed-letter {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--muted);
+  width: 22px;
+  text-align: center;
+  flex: 0 0 auto;
+}
+.player-collapsed-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.player-drawer-chevron {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  fill: currentColor;
+  color: var(--muted);
+  transition: transform 0.25s ease;
+}
+.player-bar.is-collapsed .player-drawer-chevron { transform: rotate(180deg); }
+
+/* Collapse = slide the actual bar down behind the viewport bottom, leaving handle visible. */
+.player-bar.is-visible.is-collapsed {
+  transform: translateY(calc(100% - 46px - env(safe-area-inset-bottom)));
+  opacity: 1;
+}
+.player-bar.is-visible.is-collapsed .player-inner {
+  opacity: 0;
+  pointer-events: none;
+}
+.player-bar.is-dragging {
+  transition: none !important;
+}
+.player-bar.is-dragging .player-inner { transition: none !important; }
+
+body.has-player.has-player-collapsed .page-content {
+  padding-bottom: calc(58px + env(safe-area-inset-bottom));
+}
+body.has-player.has-player-collapsed .site-menu-content {
+  padding-bottom: calc(68px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 700px) {
+  .player-drawer-handle { min-width: min(220px, calc(100vw - 24px)); }
+}

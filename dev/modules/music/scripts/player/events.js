@@ -80,6 +80,126 @@ export function bindEvents(P) {
     P.setFxChainEnabled(!P.fxChainEnabled());
   });
 
+  P.$("playerCollapseToggle")?.addEventListener("click", () => {
+    P.togglePlayerCollapsed();
+  });
+  const handle = P.$("playerDrawerHandle");
+  handle?.addEventListener("click", (ev) => {
+    // Ignore click that follows a drag gesture.
+    if (P._drawerDragMoved) { P._drawerDragMoved = false; return; }
+    P.togglePlayerCollapsed();
+  });
+
+  // Drag / pull the actual player bar down to collapse, up to expand.
+  if (handle && P.bar) {
+    let drag = null;
+    const getCollapsedShift = () => Math.max(56, P.bar.offsetHeight - 46);
+    const setDragTransform = (dy) => {
+      const collapsedShift = getCollapsedShift();
+      const base = P.state.playerCollapsed ? collapsedShift : 0;
+      const next = Math.max(0, Math.min(collapsedShift, base + dy));
+      P.bar.style.transform = `translateY(${next}px)`;
+      return { next, collapsedShift };
+    };
+    const endDrag = (ev) => {
+      if (!drag || ev.pointerId !== drag.pointerId) return;
+      const { next, collapsedShift } = setDragTransform(ev.clientY - drag.startY);
+      P.bar.classList.remove("is-dragging");
+      P.bar.style.transform = "";
+      try { handle.releasePointerCapture(ev.pointerId); } catch {}
+      const moved = Math.abs(ev.clientY - drag.startY) > 6;
+      P._drawerDragMoved = moved;
+      const shouldCollapse = moved
+        ? next > collapsedShift * 0.45
+        : P.state.playerCollapsed;
+      // If it was a real drag, apply the resulting state.
+      if (moved) P.setPlayerCollapsed(shouldCollapse);
+      drag = null;
+    };
+
+    handle.addEventListener("pointerdown", (ev) => {
+      if (ev.button !== 0) return;
+      if (!P.state.current) return;
+      drag = { pointerId: ev.pointerId, startY: ev.clientY, startCollapsed: P.state.playerCollapsed };
+      P._drawerDragMoved = false;
+      P.cancelAutoCollapse();
+      P.bar.classList.add("is-dragging");
+      try { handle.setPointerCapture(ev.pointerId); } catch {}
+      ev.preventDefault();
+    });
+    handle.addEventListener("pointermove", (ev) => {
+      if (!drag || ev.pointerId !== drag.pointerId) return;
+      const dy = ev.clientY - drag.startY;
+      if (Math.abs(dy) > 6) P._drawerDragMoved = true;
+      setDragTransform(dy);
+    });
+    handle.addEventListener("pointerup", endDrag);
+    handle.addEventListener("pointercancel", (ev) => {
+      if (!drag || ev.pointerId !== drag.pointerId) return;
+      P.bar.classList.remove("is-dragging");
+      P.bar.style.transform = "";
+      drag = null;
+    });
+  }
+  P.$("playerPinToggle")?.addEventListener("click", () => {
+    P.setPlayerPinned(!P.state.playerPinned);
+  });
+
+  const markInside = (inside) => {
+    P.playerPointerInside = inside;
+    if (inside) {
+      P.cancelAutoCollapse();
+      if (P.state.playerCollapsed) P.revealPlayerFromAuto();
+    } else {
+      P.armAutoCollapse(900);
+    }
+  };
+
+  P.bar?.addEventListener("pointerenter", (ev) => {
+    if (ev.pointerType === "touch") return;
+    P.playerPointerInside = true;
+    P.cancelAutoCollapse();
+    // Don't auto-expand a manually/auto-collapsed bar just by hover; the handle click or focus does that.
+  });
+  P.bar?.addEventListener("pointerleave", (ev) => {
+    if (ev.pointerType === "touch") return;
+    const next = ev.relatedTarget;
+    if (next instanceof Node && P.bar.contains(next)) return;
+    P.playerPointerInside = false;
+    P.armAutoCollapse(900);
+  });
+  // Touch/click inside expanded area keeps it open. Collapsed handle has its own click handler.
+  P.bar?.addEventListener("pointerdown", (ev) => {
+    const target = ev.target instanceof Element ? ev.target : null;
+    if (target?.closest("#playerCollapsedHandle")) return;
+    P.cancelAutoCollapse();
+  });
+  P.bar?.addEventListener("focusin", () => {
+    P.cancelAutoCollapse();
+    if (P.state.playerCollapsed) P.revealPlayerFromAuto();
+  });
+  P.bar?.addEventListener("focusout", () => {
+    // Let focus settle before deciding.
+    window.setTimeout(() => P.armAutoCollapse(400), 0);
+  });
+
+  document.addEventListener("pointerdown", (ev) => {
+    const target = ev.target instanceof Node ? ev.target : null;
+    if (!target || !P.bar || P.bar.hidden) return;
+    if (P.bar.contains(target)) return;
+    if (P.settingsPanel && !P.settingsPanel.hidden && P.settingsPanel.contains(target)) return;
+    if (P.queuePanel && !P.queuePanel.hidden && P.queuePanel.contains(target)) return;
+    if (P.state.playerPinned || P.state.playerCollapsed || !P.state.current) return;
+    // User interacted elsewhere: collapse soon, but not during active text selection drags.
+    P.armAutoCollapse(350);
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (!P.state.playerPinned && P.state.current && !P.state.playerCollapsed) P.setPlayerCollapsed(true);
+    }
+  });
+
   // The same master bypass is mounted in the settings panel, next to the
   // effects heading. Delegation keeps it working after the form is rebuilt on
   // a language change.

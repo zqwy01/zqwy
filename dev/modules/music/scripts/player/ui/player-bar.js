@@ -162,10 +162,14 @@ export function install(P) {
     if (P.hideTimer) { window.clearTimeout(P.hideTimer); P.hideTimer = 0; }
     void P.bar.offsetHeight;
     P.bar.classList.add("is-visible");
+    P.syncCollapseUi();
+    if (!P.state.playerPinned) P.armAutoCollapse(1200);
   }
 
   function hideBar(immediate = false) {
-    P.bar.classList.remove("is-visible");
+    P.bar.classList.remove("is-visible", "is-collapsed");
+    document.body.classList.remove("has-player-collapsed");
+    P.cancelAutoCollapse();
     const finish = () => {
       P.bar.hidden = true;
       document.body.classList.remove("has-player");
@@ -173,6 +177,120 @@ export function install(P) {
     };
     if (immediate) finish();
     else P.hideTimer = window.setTimeout(finish, 300);
+  }
+
+  function syncCollapseUi() {
+    if (!P.bar) return;
+    const collapsed = !!P.state.playerCollapsed && !!P.state.current;
+    P.bar.classList.toggle("is-collapsed", collapsed);
+    document.body.classList.toggle("has-player-collapsed", collapsed);
+    const collapseBtn = P.$("playerCollapseToggle");
+    if (collapseBtn) {
+      const label = P.pt(collapsed ? "expand" : "collapse");
+      collapseBtn.setAttribute("aria-expanded", String(!collapsed));
+      collapseBtn.setAttribute("aria-label", label);
+      collapseBtn.setAttribute("title", label);
+      collapseBtn.dataset.playerI18nAriaLabel = collapsed ? "expand" : "collapse";
+      collapseBtn.dataset.playerI18nTitle = collapsed ? "expand" : "collapse";
+    }
+    const pinBtn = P.$("playerPinToggle");
+    if (pinBtn) {
+      const pinned = !!P.state.playerPinned;
+      const label = P.pt(pinned ? "unpin" : "pin");
+      pinBtn.setAttribute("aria-pressed", String(pinned));
+      pinBtn.setAttribute("aria-label", label);
+      pinBtn.setAttribute("title", label);
+      pinBtn.dataset.playerI18nAriaLabel = pinned ? "unpin" : "pin";
+      pinBtn.dataset.playerI18nTitle = pinned ? "unpin" : "pin";
+      pinBtn.classList.toggle("is-active", pinned);
+    }
+    const handle = P.$("playerDrawerHandle");
+    if (handle) {
+      const label = P.pt(collapsed ? "expand" : "collapse");
+      handle.setAttribute("aria-label", label);
+      handle.setAttribute("title", label);
+      handle.setAttribute("aria-expanded", String(!collapsed));
+      handle.dataset.playerI18nAriaLabel = collapsed ? "expand" : "collapse";
+      handle.dataset.playerI18nTitle = collapsed ? "expand" : "collapse";
+    }
+  }
+
+  function setPlayerCollapsed(collapsed, options = {}) {
+    if (!P.bar) return;
+    const next = !!collapsed && !!P.state.current;
+    if (P.state.playerCollapsed === next) {
+      if (options.sync !== false) P.syncCollapseUi();
+      return;
+    }
+    P.state.playerCollapsed = next;
+    P.syncCollapseUi();
+    if (next) {
+      P.closeSettings();
+      P.closeQueue();
+      P.cancelAutoCollapse();
+    } else {
+      P.cancelAutoCollapse();
+      if (!P.state.playerPinned && !P.playerPointerInside) P.armAutoCollapse(1200);
+    }
+    P.notify("collapse");
+  }
+
+  function togglePlayerCollapsed() {
+    P.setPlayerCollapsed(!P.state.playerCollapsed);
+  }
+
+  function setPlayerPinned(pinned, options = {}) {
+    const next = !!pinned;
+    if (P.state.playerPinned === next) {
+      if (options.sync !== false) P.syncCollapseUi();
+      return;
+    }
+    P.state.playerPinned = next;
+    P.syncCollapseUi();
+    P.saveState();
+    P.notify("settings");
+    if (next) {
+      P.cancelAutoCollapse();
+      if (P.state.playerCollapsed) P.setPlayerCollapsed(false);
+    } else {
+      P.armAutoCollapse(0);
+    }
+  }
+
+  function cancelAutoCollapse() {
+    if (P.autoCollapseTimer) {
+      window.clearTimeout(P.autoCollapseTimer);
+      P.autoCollapseTimer = 0;
+    }
+  }
+
+  function playerHasFocusWithin() {
+    const active = document.activeElement;
+    if (active && P.bar?.contains(active)) return true;
+    if (P.settingsPanel && !P.settingsPanel.hidden && P.settingsPanel.classList.contains("is-open")) return true;
+    if (P.queuePanel && !P.queuePanel.hidden && P.queuePanel.classList.contains("is-open")) return true;
+    return false;
+  }
+
+  function armAutoCollapse(delay = 900) {
+    P.cancelAutoCollapse();
+    if (P.state.playerPinned || !P.state.current || P.state.playerCollapsed) return;
+    if (P.playerPointerInside) return;
+    if (P.playerHasFocusWithin()) return;
+    P.autoCollapseTimer = window.setTimeout(() => {
+      P.autoCollapseTimer = 0;
+      if (P.state.playerPinned || !P.state.current || P.state.playerCollapsed) return;
+      if (P.playerPointerInside || P.playerHasFocusWithin()) return;
+      P.setPlayerCollapsed(true);
+    }, Math.max(0, delay));
+  }
+
+  function revealPlayerFromAuto() {
+    if (!P.state.playerCollapsed) {
+      P.cancelAutoCollapse();
+      return;
+    }
+    P.setPlayerCollapsed(false);
   }
 
   /* ---------- UI ---------- */
@@ -295,5 +413,5 @@ export function install(P) {
       off: P.pt("repeatOff"), all: P.pt("repeatAll"), one: P.pt("repeatOne"),
     }[P.state.repeat]);
   }
-  Object.assign(P, { setWaveMode, setLoadingProgress, setLoadingPhase, setLoading, finishLoading, usesNativeProgress, bufferedPercent, syncProgramLockUi, syncFxChainToggle, waveformColors, showWaveMode, hideWaveMode, handleWaveDoubleClick, showBar, hideBar, pulseElement, captureTrackSwap, playTrackSwap, updatePlayState, updateMuteState, updateTime, applyShuffle, applyRepeat });
+  Object.assign(P, { setWaveMode, setLoadingProgress, setLoadingPhase, setLoading, finishLoading, usesNativeProgress, bufferedPercent, syncProgramLockUi, syncFxChainToggle, waveformColors, showWaveMode, hideWaveMode, handleWaveDoubleClick, showBar, hideBar, pulseElement, captureTrackSwap, playTrackSwap, updatePlayState, updateMuteState, updateTime, applyShuffle, applyRepeat, syncCollapseUi, setPlayerCollapsed, togglePlayerCollapsed, setPlayerPinned, cancelAutoCollapse, armAutoCollapse, revealPlayerFromAuto, playerHasFocusWithin });
 }

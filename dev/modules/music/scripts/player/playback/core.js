@@ -329,12 +329,24 @@ export function install(P) {
     P.$("playerAlbum").textContent = albumTitle;
     updateMetadataLinks(current);
 
+    const coverUrl = current.cover ? P.assetUrl(current.cover) : "";
     setCoverImage(
       P.$("playerCover"),
       P.$("playerCoverLetter"),
-      current.cover ? P.assetUrl(current.cover) : "",
+      coverUrl,
       (P.state.context?.title || "♪").replace(/^!/, "").charAt(0),
     );
+    const miniCover = P.$("playerCollapsedCover");
+    const miniLetter = P.$("playerCollapsedLetter");
+    if (miniCover) {
+      setCoverImage(miniCover, miniLetter, coverUrl, (P.state.context?.title || "♪").replace(/^!/, "").charAt(0));
+    } else if (miniLetter) {
+      miniLetter.hidden = !!coverUrl;
+    }
+    const miniTitle = P.$("playerCollapsedTitle");
+    if (miniTitle) miniTitle.textContent = title;
+    const miniSub = P.$("playerCollapsedSub");
+    if (miniSub) miniSub.textContent = albumTitle || P.pt("expand");
 
     P.renderedTrack = { albumId: current.albumId, index: current.index, path: current.path };
 
@@ -384,6 +396,7 @@ export function install(P) {
       };
       P.state.time = 0;
       P.showBar();
+      if (P.state.playerCollapsed && !P.state.playerPinned) P.setPlayerCollapsed(false);
       P.renderMetadata({
         animate: true,
         direction: trackSwapDirection(previous, album.id, index),
@@ -510,6 +523,8 @@ export function install(P) {
     P.destroyWaveforms();
     P.setWaveMode(false);
     P.closeSettings();
+    P.state.playerCollapsed = false;
+    P.cancelAutoCollapse?.();
     P.state.current = null;
     P.renderedTrack = null;
     P.state.time = 0;
@@ -518,6 +533,14 @@ export function install(P) {
     P.$("playerTitle").removeAttribute("href");
     P.$("playerAlbum").textContent = "";
     P.$("playerAlbum").removeAttribute("href");
+    const miniTitle = P.$("playerCollapsedTitle");
+    if (miniTitle) miniTitle.textContent = P.pt("nothingPlaying");
+    const miniSub = P.$("playerCollapsedSub");
+    if (miniSub) miniSub.textContent = P.pt("expand");
+    const miniCover = P.$("playerCollapsedCover");
+    const miniLetter = P.$("playerCollapsedLetter");
+    if (miniCover) { miniCover.removeAttribute("src"); miniCover.hidden = true; }
+    if (miniLetter) miniLetter.hidden = false;
     P.updateTime();
     P.saveState();
     P.notify("stop");

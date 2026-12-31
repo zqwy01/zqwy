@@ -55,6 +55,8 @@ export function install(P) {
     const matchMode = P.PLAYBACK_RATE_MODES.find((m) => m.rate === P.state.playbackRate);
     if (matchMode && P.state.playbackMode === "custom") P.state.playbackMode = matchMode.id;
     P.state.preservePitch = P.state.pitchMode !== "vinyl";
+    P.state.playerPinned = saved.playerPinned === true;
+    P.state.playerCollapsed = false;
 
     P.state.fxChainEnabled = saved.fxChainEnabled !== false;
     P.state.eqEnabled = saved.eqEnabled === true;

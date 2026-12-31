@@ -43,7 +43,14 @@ export function install(P) {
     P.updateMuteState();
     P.renderQueue();
     if (P.state.current) P.renderMetadata();
-    else P.$("playerTitle").textContent = P.pt("nothingPlaying");
+    else {
+      P.$("playerTitle").textContent = P.pt("nothingPlaying");
+      const miniTitle = P.$("playerCollapsedTitle");
+      if (miniTitle) miniTitle.textContent = P.pt("nothingPlaying");
+      const miniSub = P.$("playerCollapsedSub");
+      if (miniSub) miniSub.textContent = P.pt("expand");
+    }
+    P.syncCollapseUi?.();
     const loadingText = document.querySelector(".player-loading-text");
     if (loadingText) loadingText.textContent = P.pt(P.loadingPhase === "processing" ? "processing" : "loading");
   }

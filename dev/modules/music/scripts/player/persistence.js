@@ -44,6 +44,7 @@ export function install(P) {
         eqEnabled: P.state.eqEnabled, eqFilters: P.state.eqFilters,
         limiterEnabled: P.state.limiterEnabled !== false, limiterMode: P.state.limiterMode,
         fxBakeDelayMs: P.state.fxBakeDelayMs, remixFormat: P.state.remixFormat,
+        playerPinned: P.state.playerPinned === true,
         ...Object.fromEntries(P.FX_KINDS.map((kind) => [`${kind}Enabled`, P.state[`${kind}Enabled`]])),
         ...Object.fromEntries(Object.keys(P.FX_RANGES).map((key) => [key, P.state[key]])),
       }));

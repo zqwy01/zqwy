@@ -79,6 +79,7 @@ export function initContext(P) {
       shareCopy: "Скопировать ссылку", shareCopied: "Ссылка скопирована",
       shareManual: "Ссылка готова — скопируйте её из поля",
       close: "Остановить и закрыть плеер", loading: "Загрузка трека",
+      collapse: "Свернуть плеер", expand: "Развернуть плеер", pin: "Закрепить плеер (не сворачивать автоматически)", unpin: "Открепить плеер (сворачивать автоматически)",
       processing: "Обработка трека",
       createRemix: "Создать ремикс", saveRemix: "Сохранить ремикс", loadRemix: "Загрузить ремикс",
       remixSection: "Ремикс",
@@ -206,6 +207,7 @@ export function initContext(P) {
       shareCopy: "Copy link", shareCopied: "Link copied",
       shareManual: "Link ready — copy it from the field",
       close: "Stop and close the player", loading: "Loading track",
+      collapse: "Collapse player", expand: "Expand player", pin: "Pin player (disable auto-collapse)", unpin: "Unpin player (enable auto-collapse)",
       processing: "Processing track",
       createRemix: "Create remix", saveRemix: "Save remix", loadRemix: "Load remix",
       remixSection: "Remix",
@@ -333,6 +335,7 @@ export function initContext(P) {
       shareCopy: "Kopeeri link", shareCopied: "Link kopeeritud",
       shareManual: "Link on valmis — kopeeri see väljalt",
       close: "Peata ja sulge pleier", loading: "Loo laadimine",
+      collapse: "Ahenda pleier", expand: "Laienda pleier", pin: "Kinnita pleier (ära ahenda automaatselt)", unpin: "Vabasta pleier (ahenda automaatselt)",
       processing: "Loo töötlemine",
       createRemix: "Loo remiks", saveRemix: "Salvesta remiks", loadRemix: "Laadi remiks",
       remixSection: "Remiks",
@@ -460,6 +463,7 @@ export function initContext(P) {
       shareCopy: "Link kopieren", shareCopied: "Link kopiert",
       shareManual: "Link bereit — kopiere ihn aus dem Feld",
       close: "Player anhalten und schließen", loading: "Titel wird geladen",
+      collapse: "Player einklappen", expand: "Player ausklappen", pin: "Player anheften (nicht automatisch einklappen)", unpin: "Player lösen (automatisch einklappen)",
       processing: "Titel wird verarbeitet",
       createRemix: "Remix erstellen", saveRemix: "Remix speichern", loadRemix: "Remix laden",
       remixSection: "Remix",
@@ -578,6 +582,15 @@ export function initContext(P) {
 
   P.BAR_HTML = `
 <div class="player-bar" id="playerBar" hidden>
+  <button class="player-drawer-handle" id="playerDrawerHandle" type="button" aria-label="${P.pt("expand")}" title="${P.pt("expand")}" data-player-i18n-aria-label="expand" data-player-i18n-title="expand">
+    <span class="player-drawer-grip" aria-hidden="true"></span>
+    <span class="player-drawer-meta">
+      <img id="playerCollapsedCover" class="player-collapsed-cover" alt="" hidden>
+      <span id="playerCollapsedLetter" class="player-collapsed-letter" aria-hidden="true">♪</span>
+      <span class="player-collapsed-title" id="playerCollapsedTitle">${P.pt("nothingPlaying")}</span>
+    </span>
+    <svg class="player-drawer-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 15 6 13.6 12 7.6l6 6L16.6 15 12 10.4z"/></svg>
+  </button>
   <div class="player-queue" id="playerQueuePanel" hidden role="dialog" aria-modal="true" aria-labelledby="playerQueueTitle">
     <div class="player-queue-head">
       <strong id="playerQueueTitle" data-player-i18n="queue">${P.pt("queue")}</strong>
@@ -653,11 +666,18 @@ export function initContext(P) {
         <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.6 1.1 1.4-1.4 4.4 4.4-1.4 1.4-4.4-4.4zm5.8 0-4.4 4.4-1.4-1.4 4.4-4.4 1.4 1.4z"/></svg>
       </button>
       <input class="player-range player-volume" id="playerVolume" type="range" min="0" max="1" step="0.01" value="1" aria-label="${P.pt("volume")}" data-player-i18n-aria-label="volume">
+      <button class="player-btn player-pin-toggle" id="playerPinToggle" type="button" aria-label="${P.pt("pin")}" aria-pressed="false" title="${P.pt("pin")}" data-player-i18n-aria-label="pin" data-player-i18n-title="pin">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4 10 8V13l-3 3v1h4.5L12 21h1l.5-4H18v-1l-3-3V8l-4-4z"/></svg>
+      </button>
       <button class="player-btn player-settings-toggle" id="playerSettingsToggle" type="button" aria-label="${P.pt("settings")}" aria-expanded="false" aria-controls="playerSettings" data-player-i18n-aria-label="settings">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94a7.6 7.6 0 0 0 .05-1.88l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.3 7.3 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54a7.3 7.3 0 0 0-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.7 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.6 7.6 0 0 0 0 1.88L2.82 14.5a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96a7.3 7.3 0 0 0 1.63.94l.36 2.54a.5.5 0 0 0 .5.42h3.84a.5.5 0 0 0 .5-.42l.36-2.54a7.3 7.3 0 0 0 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>
       </button>
     </div>
 
+    <button class="player-btn player-collapse-toggle" id="playerCollapseToggle" type="button" aria-label="${P.pt("collapse")}" aria-expanded="true" aria-controls="playerBar" title="${P.pt("collapse")}" data-player-i18n-aria-label="collapse" data-player-i18n-title="collapse">
+      <svg class="icon-collapse" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 9 6 10.4 12 16.4l6-6L16.6 9 12 13.6z"/></svg>
+      <svg class="icon-expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 15 6 13.6 12 7.6l6 6L16.6 15 12 10.4z"/></svg>
+    </button>
     <button class="player-btn player-close" id="playerClose" type="button" aria-label="${P.pt("close")}" data-player-i18n-aria-label="close">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4L13.4 12 19 6.4 17.6 5 12 10.6z"/></svg>
     </button>
@@ -777,6 +797,8 @@ export function initContext(P) {
   ];
 
   P.listeners = new Map();
+  P.playerPointerInside = false;
+  P.autoCollapseTimer = 0;
   P.state = {
     context: null,   // { albumId, title, cover, tracks: [{ title, path }] }
     current: null,   // { albumId, index, title, path, cover }
@@ -807,6 +829,7 @@ export function initContext(P) {
     eqFilters: P.DEFAULT_EQ_FILTERS.map((f) => ({ ...f })),
     limiterEnabled: true,
     limiterMode: "dbfs",
+    playerPinned: false,
     compressorEnabled: false,
     compressorThreshold: P.FX_RANGES.compressorThreshold.fallback,
     compressorRatio: P.FX_RANGES.compressorRatio.fallback,

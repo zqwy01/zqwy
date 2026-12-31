@@ -153,7 +153,6 @@
   box-sizing: border-box;
   padding: 6px 9px;
   gap: 5px;
-  font-size: var(--fs-xs);
 }
 .notes-tree[data-layout="vertical"] .notes-folder-body {
   min-width: 0;

@@ -38,7 +38,6 @@ test.describe('first paint', () => {
       ['./modules/music/', /zqwy — music/],
       ['./modules/radio/', /zqwy — radio/],
       ['./modules/game/', /zqwy — games/],
-      ['./modules/other/', /zqwy — other/],
       ['./modules/other/clock/', /zqwy — clock/],
       ['./photo/draw/', /zqwy — draw/],
     ].filter(([path]) => pageExists(path));

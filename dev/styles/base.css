@@ -92,10 +92,10 @@
 *::before,
 *::after { box-sizing: border-box; }
 
-/* Site-wide "no animations" preference. Almost every transition lives in CSS,
-   so one rule can switch them off without touching each component. The tiny
-   duration (rather than `animation: none`) still lets animations with
-   `fill-mode: both` settle on their final frame. */
+/* Site-wide animation amount preference. Almost every transition lives in CSS,
+   so one rule can switch them off without touching each component.
+   - off: remove motion (tiny duration keeps fill-mode animations at end state)
+   - minimal: keep short, subtle transitions but remove decorative motion */
 html[data-motion="off"] *,
 html[data-motion="off"] *::before,
 html[data-motion="off"] *::after {
@@ -106,6 +106,18 @@ html[data-motion="off"] *::after {
   transition-delay: 0s !important;
 }
 html[data-motion="off"] { scroll-behavior: auto !important; }
+
+html[data-motion="minimal"] *,
+html[data-motion="minimal"] *::before,
+html[data-motion="minimal"] *::after {
+  animation-duration: 120ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 120ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+html[data-motion="minimal"] { scroll-behavior: auto !important; }
 
 html, body {
   margin: 0;

@@ -1,5 +1,5 @@
 /* menu/events.js — модуль скрипта menu.js. */
-import { applyAnimationsDisabled, prefersReducedMotion } from "../motion.js";
+import { applyMotionLevel, prefersReducedMotion } from "../motion.js";
 
 export function bindEvents(P) {
 
@@ -260,6 +260,7 @@ export function bindEvents(P) {
       if (target.value === "custom") P.drawColorPicker?.();
     }
     if (target.matches('select[name="language"]')) P.previewLanguageChoice(target.value);
+    if (target.matches('input[name="motionLevel"], select[name="motionLevel"]')) P.previewMotionChoice(target.value);
     if (target.matches('input[name="disableAnimations"]')) P.previewAnimationsChoice(target.checked);
   });
 

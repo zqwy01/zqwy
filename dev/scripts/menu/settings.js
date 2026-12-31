@@ -1,5 +1,5 @@
 /* menu/settings.js — модуль скрипта menu.js. */
-import { applyAnimationsDisabled } from "../motion.js";
+import { applyMotionLevel, normalizeMotionLevel } from "../motion.js";
 
 export function install(P) {
   Object.assign(P, {
@@ -7,6 +7,7 @@ export function install(P) {
     readSettings,
     saveSettings,
     loadSettings,
+    previewMotionChoice,
     previewAnimationsChoice,
     syncPwaInstallUI,
     handlePwaInstall,
@@ -330,6 +331,13 @@ export function install(P) {
           P.DEFAULT_CUSTOM_COLOR
         )
       : (base.customColor || P.DEFAULT_CUSTOM_COLOR);
+    const motionRaw = form?.querySelector('input[name="motionLevel"]:checked')?.value
+      ?? form?.querySelector('select[name="motionLevel"]')?.value
+      ?? base.motionLevel;
+    const legacyDisabled = form
+      ? !!form.querySelector('input[name="disableAnimations"]')?.checked
+      : !!base.disableAnimations;
+    const motionLevel = normalizeMotionLevel(motionRaw, legacyDisabled);
     const settings = {
       ...base,
       theme: form?.querySelector('input[name="theme"]:checked')?.value || base.theme || "dark",
@@ -343,32 +351,36 @@ export function install(P) {
       rememberQuery: form
         ? !!form.querySelector('input[name="rememberQuery"]')?.checked
         : !!base.rememberQuery,
-      disableAnimations: form
-        ? !!form.querySelector('input[name="disableAnimations"]')?.checked
-        : !!base.disableAnimations,
+      motionLevel,
+      disableAnimations: motionLevel === "off",
       language: form?.querySelector('select[name="language"]')?.value || base.language || "en",
       graphEngines,
       ...extra,
     };
     try { localStorage.setItem(P.SETTINGS_KEY, JSON.stringify(settings)); } catch {}
     P.previewCustomColorValue = settings.customColor;
-    applyAnimationsDisabled(settings.disableAnimations);
-    P.previewAnimations = null;
+    applyMotionLevel(settings.motionLevel);
+    P.previewMotionLevel = null;
     P.applyTheme(settings.theme, false, settings.palette);
     P.applyLanguage(settings.language);
     P.loadBuildInfo();
     if (!silent) P.setSavedMessage(P.t("saved"));
   }
 
+  function previewMotionChoice(level) {
+    const next = normalizeMotionLevel(level, false);
+    P.previewMotionLevel = next;
+    applyMotionLevel(next);
+    P.setSavedMessage(next === "full" ? "" : P.t("animationsPreview"), 0);
+  }
+
   function previewAnimationsChoice(disabled) {
-    P.previewAnimations = !!disabled;
-    applyAnimationsDisabled(disabled);
-    P.setSavedMessage(disabled ? P.t("animationsPreview") : "", 0);
+    previewMotionChoice(disabled ? "off" : "full");
   }
 
   function loadSettings() {
     const settings = P.readSettings() || {
-      theme: "dark", palette: "default", rememberQuery: false, disableAnimations: false, language: "en",
+      theme: "dark", palette: "default", rememberQuery: false, motionLevel: "full", disableAnimations: false, language: "en",
     };
     const effectiveTheme = P.previewTheme || settings.theme || "dark";
     const effectivePalette = P.previewPalette || settings.palette || "default";
@@ -377,8 +389,8 @@ export function install(P) {
       ? P.normalizeColor(P.previewCustomColorValue ?? settings.customColor ?? P.DEFAULT_CUSTOM_COLOR, P.DEFAULT_CUSTOM_COLOR)
       : (P.previewCustomColorValue ?? settings.customColor ?? P.DEFAULT_CUSTOM_COLOR);
     P.previewCustomColorValue = effectiveColor;
-    const effectiveAnimations = P.previewAnimations ?? !!settings.disableAnimations;
-    applyAnimationsDisabled(effectiveAnimations);
+    const effectiveMotion = normalizeMotionLevel(P.previewMotionLevel ?? settings.motionLevel, settings.disableAnimations);
+    applyMotionLevel(effectiveMotion);
     P.applyTheme(effectiveTheme, false, effectivePalette);
     P.drawColorPicker?.(effectiveColor);
     P.applyLanguage(effectiveLanguage);
@@ -392,8 +404,12 @@ export function install(P) {
       });
       const remember = P.els.settingsForm.querySelector('input[name="rememberQuery"]');
       if (remember) remember.checked = !!settings.rememberQuery;
+      const motionInput = P.els.settingsForm.querySelector(`input[name="motionLevel"][value="${effectiveMotion}"]`);
+      if (motionInput) motionInput.checked = true;
+      const motionSelect = P.els.settingsForm.querySelector('select[name="motionLevel"]');
+      if (motionSelect) motionSelect.value = effectiveMotion;
       const disableAnimations = P.els.settingsForm.querySelector('input[name="disableAnimations"]');
-      if (disableAnimations) disableAnimations.checked = effectiveAnimations;
+      if (disableAnimations) disableAnimations.checked = effectiveMotion === "off";
       const langSelect = P.els.settingsForm.querySelector('select[name="language"]');
       if (langSelect) langSelect.value = effectiveLanguage;
       const graphEngines = settings.graphEngines || {};

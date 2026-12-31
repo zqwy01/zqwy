@@ -315,7 +315,7 @@ export function install(P) {
       "settings-language": 'select[name="language"]',
       "settings-theme": 'input[name="theme"]',
       "settings-palette": 'input[name="palette"]',
-      "settings-animations": 'input[name="disableAnimations"]',
+      "settings-animations": 'input[name="motionLevel"]',
       "settings-search": 'input[name="rememberQuery"]',
       "settings-graph-engines": '[data-graph-engine="d3"]',
       "settings-menu-view": '[data-menu-view="list"]',

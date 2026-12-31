@@ -235,8 +235,10 @@
                               </fieldset>
                               <fieldset class="settings-group">
                                 <legend data-i18n="animations">Animations</legend>
-                                <label><input type="checkbox" name="disableAnimations"> <span data-i18n="disableAnimations">Disable all animations</span></label>
-                                <p class="catalog-hint" data-i18n="disableAnimationsHint">Removes interface transitions and animations.</p>
+                                <label><input type="radio" name="motionLevel" value="full" checked> <span data-i18n="motionFull">Full</span></label>
+                                <label><input type="radio" name="motionLevel" value="minimal"> <span data-i18n="motionMinimal">Minimal</span></label>
+                                <label><input type="radio" name="motionLevel" value="off"> <span data-i18n="motionOff">Off</span></label>
+                                <p class="catalog-hint" data-i18n="animationsHint">Controls how much motion and transitions appear across the site.</p>
                               </fieldset>
                             </div>
                           </div>

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-31T02:37:18.243Z",
-  "count": 250,
+  "generatedAt": "2026-12-31T02:50:33.947Z",
+  "count": 253,
   "notes": [
     {
       "title": "Minimalizm",
@@ -466,6 +466,132 @@
         "notes",
         "markdown",
         "food-retsept-blyuda",
+        "food"
+      ]
+    },
+    {
+      "title": "десерт",
+      "titleI18n": {
+        "en": "десерт",
+        "et": "десерт",
+        "de": "десерт",
+        "myv": "десерт",
+        "ru": "десерт"
+      },
+      "slug": "food-десерт",
+      "path": "./modules/wiki/zqwy/food-десерт.html",
+      "section": "food",
+      "sectionI18n": {
+        "en": "food",
+        "et": "food",
+        "de": "food",
+        "myv": "food",
+        "ru": "food"
+      },
+      "relative": "food/десерт.md",
+      "status": "",
+      "date": "2026-12-31",
+      "modified": "2026-12-31",
+      "text": "",
+      "textI18n": {
+        "en": "",
+        "et": "",
+        "de": "",
+        "myv": "",
+        "ru": ""
+      },
+      "category": "Заметки / food",
+      "type": "note",
+      "keywords": [
+        "zqwy",
+        "заметки",
+        "notes",
+        "markdown",
+        "food-десерт",
+        "food"
+      ]
+    },
+    {
+      "title": "хлеб",
+      "titleI18n": {
+        "en": "хлеб",
+        "et": "хлеб",
+        "de": "хлеб",
+        "myv": "хлеб",
+        "ru": "хлеб"
+      },
+      "slug": "food-хлеб",
+      "path": "./modules/wiki/zqwy/food-хлеб.html",
+      "section": "food",
+      "sectionI18n": {
+        "en": "food",
+        "et": "food",
+        "de": "food",
+        "myv": "food",
+        "ru": "food"
+      },
+      "relative": "food/хлеб.md",
+      "status": "",
+      "date": "2026-12-31",
+      "modified": "2026-12-31",
+      "text": "",
+      "textI18n": {
+        "en": "",
+        "et": "",
+        "de": "",
+        "myv": "",
+        "ru": ""
+      },
+      "category": "Заметки / food",
+      "type": "note",
+      "keywords": [
+        "zqwy",
+        "заметки",
+        "notes",
+        "markdown",
+        "food-хлеб",
+        "food"
+      ]
+    },
+    {
+      "title": "яблоко",
+      "titleI18n": {
+        "en": "яблоко",
+        "et": "яблоко",
+        "de": "яблоко",
+        "myv": "яблоко",
+        "ru": "яблоко"
+      },
+      "slug": "food-яблоко",
+      "path": "./modules/wiki/zqwy/food-яблоко.html",
+      "section": "food",
+      "sectionI18n": {
+        "en": "food",
+        "et": "food",
+        "de": "food",
+        "myv": "food",
+        "ru": "food"
+      },
+      "relative": "food/яблоко.md",
+      "status": "",
+      "date": "2026-12-31",
+      "modified": "2026-12-31",
+      "text": "",
+      "textI18n": {
+        "en": "",
+        "et": "",
+        "de": "",
+        "myv": "",
+        "ru": ""
+      },
+      "category": "Заметки / food",
+      "type": "note",
+      "keywords": [
+        "zqwy",
+        "заметки",
+        "notes",
+        "markdown",
+        "food-яблоко",
         "food"
       ]
     },

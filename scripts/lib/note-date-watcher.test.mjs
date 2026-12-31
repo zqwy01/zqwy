@@ -9,6 +9,7 @@ import {
   withNoteDates,
 } from "./notes-source.mjs";
 import {
+  normalizeTxtNoteFile,
   syncNoteDates,
   syncNoteFileDates,
   watchNoteDates,
@@ -137,4 +138,86 @@ test("watchNoteDates.acknowledgeWrite keeps manual dates from editor writes", as
   await new Promise((resolve) => setTimeout(resolve, 200));
   assert.equal(fs.readFileSync(file, "utf8"), content);
   assert.equal(healedCalls, 0);
+});
+
+test("normalizeTxtNoteFile converts .txt to .md without overwriting or touching binaries", () => {
+  const { root, notes } = tempNotesDir();
+  try {
+    const txt = path.join(notes, "Текст.txt");
+    fs.writeFileSync(txt, "# Текст\n\nСодержимое\n");
+    const target = normalizeTxtNoteFile(txt);
+    assert.equal(target, path.join(notes, "Текст.md"));
+    assert.equal(fs.existsSync(txt), false);
+    assert.equal(fs.readFileSync(target, "utf8"), "# Текст\n\nСодержимое\n");
+
+    // An existing .md is never overwritten by a .txt with the same stem.
+    const colliding = path.join(notes, "Текст.txt");
+    fs.writeFileSync(colliding, "Другой текст\n");
+    assert.equal(normalizeTxtNoteFile(colliding), null);
+    assert.equal(fs.existsSync(colliding), true);
+
+    // Binary content and non-.txt files are left untouched.
+    const binary = path.join(notes, "образ.txt");
+    fs.writeFileSync(binary, Buffer.from([0x68, 0x69, 0x00, 0x21]));
+    assert.equal(normalizeTxtNoteFile(binary), null);
+    assert.equal(normalizeTxtNoteFile(target), null);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("watchNoteDates converts dropped .txt notes to .md and heals dates once", async (t) => {
+  const { root, notes } = tempNotesDir();
+  const txtFile = path.join(notes, "Подкинутая.txt");
+  const mdFile = path.join(notes, "Подкинутая.md");
+  let healedCalls = 0;
+  const watcher = watchNoteDates({
+    notesDir: notes,
+    debounceMs: 40,
+    polling: true,
+    pollMs: 30,
+    onHealed: () => { healedCalls += 1; },
+    onError: (error) => { throw error; },
+  });
+  t.after(() => watcher.close());
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+
+  fs.writeFileSync(txtFile, "# Подкинутая\n\nЗаметка из txt\n");
+  await waitFor(() => {
+    if (!fs.existsSync(mdFile) || fs.existsSync(txtFile)) return null;
+    const fields = parseFrontmatter(fs.readFileSync(mdFile, "utf8")).fields;
+    return fields.created && fields.modified ? fields : null;
+  });
+  const fields = parseFrontmatter(fs.readFileSync(mdFile, "utf8")).fields;
+  assert.equal(fields.created, isoDate(Date.now()));
+  assert.ok(fs.readFileSync(mdFile, "utf8").includes("Заметка из txt"));
+  assert.ok(healedCalls >= 1);
+
+  // The watcher settles without converting again or rewriting in a loop.
+  await new Promise((resolve) => setTimeout(resolve, 250));
+  const settledCalls = healedCalls;
+  await new Promise((resolve) => setTimeout(resolve, 250));
+  assert.equal(healedCalls, settledCalls);
+  assert.equal(fs.existsSync(txtFile), false);
+});
+
+test("watchNoteDates converts existing .txt files at startup", async (t) => {
+  const { root, notes } = tempNotesDir();
+  const txtFile = path.join(notes, "старая.txt");
+  const mdFile = path.join(notes, "старая.md");
+  fs.writeFileSync(txtFile, "# Старая txt\n\nТекст\n");
+  const watcher = watchNoteDates({
+    notesDir: notes,
+    debounceMs: 30,
+    polling: true,
+    pollMs: 30,
+    onError: (error) => { throw error; },
+  });
+  t.after(() => watcher.close());
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+
+  await waitFor(() => {
+    if (!fs.existsSync(mdFile) || fs.existsSync(txtFile)) return null;
+    return parseFrontmatter(fs.readFileSync(mdFile, "utf8")).fields.created;
+  });
 });

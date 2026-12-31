@@ -4,8 +4,11 @@
  *
  * The dev server writes both fields through its API, and this watcher covers
  * notes created or edited directly on disk (copying a file into src/notes/,
- * saving from an external editor, etc.). A debounced check only rewrites a file
- * when its front matter actually needs healing, so watching never loops.
+ * saving from an external editor, etc.). Plain-text `.txt` notes dropped into
+ * src/notes/ are first converted to `.md` (without overwriting an existing
+ * `.md`), then their front matter is healed like any other note. A debounced
+ * check only rewrites a file when its front matter actually needs healing, so
+ * watching never loops.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -23,6 +26,67 @@ import {
   withNoteDates,
 } from "./notes-source.mjs";
 import { writeFileSafe } from "./write-file-safe.mjs";
+
+const NOTE_TEXT_EXT = ".txt";
+
+function isMarkdownNoteFile(file) {
+  return path.extname(String(file || "")).toLowerCase() === ".md";
+}
+
+function isTextNoteFile(file) {
+  return path.extname(String(file || "")).toLowerCase() === NOTE_TEXT_EXT;
+}
+
+function isWatchableNoteFile(file) {
+  return isMarkdownNoteFile(file) || isTextNoteFile(file);
+}
+
+function walkTextNotes(dir = NOTES_DIR) {
+  if (!fs.existsSync(dir)) return [];
+  const files = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (isPrivateNote(full)) continue;
+    if (entry.isDirectory()) files.push(...walkTextNotes(full));
+    else if (entry.isFile() && isTextNoteFile(entry.name)) files.push(full);
+  }
+  return files.sort();
+}
+
+/**
+ * Convert a dropped .txt note to .md in place (same rules as normalizeNotes).
+ * Returns the target .md path when a conversion happened, otherwise null.
+ */
+export function normalizeTxtNoteFile(file) {
+  const full = path.resolve(String(file || ""));
+  if (!isTextNoteFile(full) || isPrivateNote(full)) return null;
+  let stat;
+  try {
+    stat = fs.statSync(full);
+  } catch (error) {
+    if (error?.code === "ENOENT") return null;
+    throw error;
+  }
+  if (!stat.isFile()) return null;
+  const target = `${full.slice(0, -NOTE_TEXT_EXT.length)}.md`;
+  if (fs.existsSync(target)) return null;
+  let content;
+  try {
+    content = fs.readFileSync(full, "utf8");
+  } catch (error) {
+    if (error?.code === "ENOENT") return null;
+    throw error;
+  }
+  if (content.includes("\0")) return null;
+  writeFileSafe(target, content);
+  try {
+    fs.rmSync(full, { force: true });
+  } catch (error) {
+    // If the source disappeared after conversion, the .md is already in place.
+    if (error?.code !== "ENOENT") throw error;
+  }
+  return target;
+}
 
 /** Existing translation counterparts of a canonical RU note file. */
 export function translationFilesFor(file, notesDir = NOTES_DIR) {
@@ -109,7 +173,10 @@ export function syncNoteDates({ notesDir = NOTES_DIR, write = true } = {}) {
   return healed;
 }
 
-/** Watch note markdown files and heal front matter when one appears or changes. */
+/**
+ * Watch note files (.md and dropped .txt, which is converted to .md) and heal
+ * front matter when one appears or changes.
+ */
 export function watchNoteDates({
   notesDir = NOTES_DIR,
   debounceMs = 250,
@@ -128,22 +195,51 @@ export function watchNoteDates({
     timer = null;
     const direct = [...pending];
     pending = new Set();
-    const toCheck = direct.map((file) => ({ file, refreshModified: true }));
-    // A canonical RU edit also refreshes dates in its translation counterparts.
+    const toCheck = [];
+    const convertedTxt = new Set();
+    const addCheck = (file, refreshModified) => {
+      const resolved = path.resolve(String(file));
+      if (!toCheck.some((item) => item.file === resolved && item.refreshModified === refreshModified)) {
+        toCheck.push({ file: resolved, refreshModified });
+      }
+    };
+
     for (const file of direct) {
-      for (const translation of translationFilesFor(file, root)) {
-        toCheck.push({ file: translation, refreshModified: false });
+      let target = file;
+      try {
+        if (isTextNoteFile(file)) {
+          const converted = normalizeTxtNoteFile(file);
+          if (!converted) continue;
+          target = converted;
+          convertedTxt.add(target);
+          ownWrites.set(target, fs.readFileSync(target, "utf8"));
+        }
+      } catch (error) {
+        onError(error);
+        continue;
+      }
+
+      if (!isMarkdownNoteFile(target) || isPrivateNote(target)) continue;
+      addCheck(target, true);
+      // A canonical RU edit also refreshes dates in its translation counterparts.
+      for (const translation of translationFilesFor(target, root)) {
+        addCheck(translation, false);
       }
     }
+
     const healed = [];
     for (const { file, refreshModified } of toCheck) {
       try {
-        if (isPrivateNote(file) || path.extname(file).toLowerCase() !== ".md") continue;
+        if (isPrivateNote(file) || !isMarkdownNoteFile(file)) continue;
         const result = syncNoteFileDates(file, { notesDir: root, refreshModified });
         if (result?.changed) {
           writeFileSafe(file, result.content);
           ownWrites.set(file, result.content);
           healed.push(result);
+        } else if (convertedTxt.has(file)) {
+          // The .txt -> .md rename is itself a source change; rebuild even when
+          // the converted markdown already had valid front matter dates.
+          healed.push({ file, content: null, changed: true, convertedFromTxt: true });
         }
       } catch (error) {
         onError(error);
@@ -158,7 +254,7 @@ export function watchNoteDates({
     if (!filename || closed) return;
     const full = path.resolve(root, String(filename));
     if (!full.startsWith(`${root}${path.sep}`) || isPrivateNote(full)) return;
-    if (path.extname(full).toLowerCase() !== ".md") return;
+    if (!isWatchableNoteFile(full)) return;
     if (ownWrites.has(full)) {
       let current = null;
       try { current = fs.readFileSync(full, "utf8"); } catch { /* gone */ }
@@ -174,11 +270,29 @@ export function watchNoteDates({
   // inotify can miss a truncating write on overlayfs, so an mtime poll acts as
   // a safety net (and as the primary mode when `polling` is requested).
   const seen = new Map();
-  for (const file of walkNotes(root)) {
+  const remember = (file) => {
     try { seen.set(file, Math.trunc(fs.statSync(file).mtimeMs)); } catch { /* gone */ }
+  };
+
+  // Convert any .txt notes that already exist before watching starts, so a file
+  // dropped while the watcher was not running is also normalized. Queuing the
+  // resulting .md lets the normal heal + rebuild path handle front matter.
+  for (const file of walkTextNotes(root)) {
+    try {
+      const converted = normalizeTxtNoteFile(file);
+      if (converted) {
+        remember(converted);
+        queue(converted);
+        continue;
+      }
+    } catch (error) {
+      onError(error);
+    }
+    remember(file);
   }
+  for (const file of walkNotes(root)) remember(file);
   const poll = setInterval(() => {
-    for (const file of walkNotes(root)) {
+    for (const file of [...walkNotes(root), ...walkTextNotes(root)]) {
       try {
         const mtime = Math.trunc(fs.statSync(file).mtimeMs);
         if (seen.get(file) !== mtime) {

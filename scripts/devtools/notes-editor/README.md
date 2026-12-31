@@ -53,7 +53,8 @@ keyboard shortcuts: `Ctrl+B/I/K`, `Ctrl+S` (save/create), `Ctrl+Z/Y`, `Esc`.
   fields, `keepModified: true`) are preserved; when creating a new note, both dates
   are filled in automatically;
   the `src/notes/` watcher (`scripts/lib/note-date-watcher.mjs`) does the same
-  for files created or edited outside the editor
+  for files created or edited outside the editor, and converts dropped `.txt`
+  notes to `.md` (without overwriting an existing `.md`) before filling dates
 - `POST /__dev/api/preview` → `{text}` → `{html}` (shared `markdownToHtml`, `# …` headings are not stripped)
 - `GET /__dev/api/sections` → `{sections: [...]}`
 - `POST /__dev/api/note/create` → `{section, title, created, text}` — a new `.md` with

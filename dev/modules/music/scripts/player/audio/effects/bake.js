@@ -159,24 +159,34 @@ export function install(P) {
     P.fxStatusTick = 0;
   }
 
+  // A baked WAV contains the effects that were enabled when it was rendered.
+  // As soon as any setting changes, that source is stale: switch to whatever
+  // playableUrl() now requires (the original file for live preview, or a cached
+  // render matching the new settings) before the audio graph is rewired.
+  // Otherwise a disabled effect would keep sounding from the old blob while the
+  // live chain would process it a second time — or the original file would play
+  // with live effects bypassed because a matching cached render exists.
+  function syncRenderedSource() {
+    const track = P.state.current;
+    if (!track || P.restoring || !P.currentAudioUrl) return false;
+    const wanted = P.playableUrl(track);
+    if (!wanted || wanted === P.currentAudioUrl) return false;
+    const wasPlaying = !P.audio.paused;
+    const position = P.audio.currentTime || 0;
+    P.loadCurrent({ autoplay: wasPlaying, startTime: position, fadeIn: false });
+    return true;
+  }
+
   // One render per settled settings change. The original file plays through
   // the live effect chain meanwhile; the WAV only replaces it when ready.
   function requestFxRender() {
     if (P.fxRenderTimer) window.clearTimeout(P.fxRenderTimer);
     P.fxRenderToken++;
     const token = P.fxRenderToken;
-    if (!P.bakeWorthyFxEnabled()) {
+    if (!P.bakeWorthyFxEnabled() || P.isTrackRendered(P.state.current)) {
       P.fxRenderDeadline = 0;
       P.stopFxCountdown();
       P.setFxRendering(false, false);
-      // If we are currently on a baked source but effects no longer warrant baking,
-      // switch back to original for faster/cleaner playback.
-      const track = P.state.current;
-      if (track && P.usesRenderedSource(track)) {
-        const wasPlaying = !P.audio.paused;
-        const position = P.audio.currentTime || 0;
-        P.loadCurrent({ autoplay: wasPlaying, startTime: position, fadeIn: false });
-      }
       return;
     }
     const delay = P.bakeDelayMs();
@@ -202,6 +212,7 @@ export function install(P) {
 
   function applyFxState() {
     P.syncFxVisual();
+    P.syncRenderedSource();
     P.syncLiveFx();
     if (!P.bakeWorthyFxEnabled()) {
       P.fxRenderDeadline = 0;
@@ -249,5 +260,5 @@ export function install(P) {
     P.saveState();
     P.notify("settings");
   }
-  Object.assign(P, { renderTrackToWav, rememberRenderedTrack, ensureRenderedTrack, fxStatusText, setFxRendering, startFxCountdown, stopFxCountdown, requestFxRender, applyFxState, applyBakeDelay, setFxEnabled, setFxChainEnabled, applyFxSetting });
+  Object.assign(P, { renderTrackToWav, rememberRenderedTrack, ensureRenderedTrack, fxStatusText, setFxRendering, startFxCountdown, stopFxCountdown, syncRenderedSource, requestFxRender, applyFxState, applyBakeDelay, setFxEnabled, setFxChainEnabled, applyFxSetting });
 }

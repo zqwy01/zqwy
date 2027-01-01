@@ -12,6 +12,7 @@ export function install(P) {
     });
     P.syncProgramLockUi();
     P.syncSettingsUI();
+    P.renderRemixPresets?.();
   }
 
   /* The explanation under the format picker follows the selected value. Only

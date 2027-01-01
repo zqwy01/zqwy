@@ -402,6 +402,14 @@ export function install(P) {
         ${P.REMIX_FORMATS.map((fmt) => `<option value="${fmt}">${fmt.toUpperCase()}</option>`).join("")}
       </select>
     </label>
+    <div class="remix-presets" data-remix-presets>
+      <p class="player-settings-hint" data-player-i18n="remixPresetsHint">${P.pt("remixPresetsHint")}</p>
+      <div class="remix-preset-save">
+        <input class="settings-select remix-preset-name" type="text" data-remix-preset-name maxlength="${P.REMIX_PRESET_NAME_MAX}" placeholder="${P.pt("remixPresetNamePlaceholder")}" aria-label="${P.pt("remixPresetName")}" data-player-i18n-placeholder="remixPresetNamePlaceholder" data-player-i18n-aria-label="remixPresetName">
+        <button type="button" class="player-queue-text-btn remix-preset-save-btn" data-remix-action="save-preset" data-player-i18n="saveRemixPreset">${P.pt("saveRemixPreset")}</button>
+      </div>
+      <div class="remix-preset-list" data-remix-preset-list></div>
+    </div>
     <p class="remix-message" data-remix-message role="status" aria-live="polite"></p>
     <input class="visually-hidden" type="file" data-remix-file accept=".wav,.flac,.mp3,.opus,.ogg,audio/*" aria-label="${P.pt("loadRemix")}">
   </div>

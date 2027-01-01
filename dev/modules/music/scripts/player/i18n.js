@@ -30,6 +30,9 @@ export function install(P) {
     document.querySelectorAll("[data-player-i18n-title]").forEach((el) => {
       el.setAttribute("title", P.pt(el.dataset.playerI18nTitle));
     });
+    document.querySelectorAll("[data-player-i18n-placeholder]").forEach((el) => {
+      el.setAttribute("placeholder", P.pt(el.dataset.playerI18nPlaceholder));
+    });
     // The settings form contains many static strings, so the simplest reliable
     // approach is to rebuild it from the current dictionary and re-sync values.
     document.querySelectorAll("[data-player-settings-mount]").forEach((mount) => {
@@ -37,6 +40,7 @@ export function install(P) {
     });
     P.syncProgramLockUi();
     P.syncSettingsUI();
+    P.renderRemixPresets?.();
     P.setFxRendering(false, P.fxRenderFailed);
     P.applyShuffle();
     P.applyRepeat();

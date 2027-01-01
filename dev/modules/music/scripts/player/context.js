@@ -16,6 +16,9 @@ export function initContext(P) {
   P.STORAGE_STATE = "zqwy.player.state.v1";
   P.STORAGE_SETTINGS = "zqwy.player.settings.v1";
   P.STORAGE_ALBUM = "zqwy.player.album.v1";
+  P.STORAGE_REMIX_PRESETS = "zqwy.player.remixPresets.v1";
+  P.REMIX_PRESET_LIMIT = 24;
+  P.REMIX_PRESET_NAME_MAX = 60;
   // A settings link carries compact JSON in ?player=<base64url>. Only the keys
   // listed below are accepted: playback position, queue and the current track
   // are intentionally personal and are never shared.
@@ -90,6 +93,20 @@ export function initContext(P) {
       remixNoTrack: "Сначала включите трек", remixNoFx: "Включите хотя бы один эффект",
       remixError: "Не удалось обработать ремикс",
       remixUnsupported: "Формат {format} недоступен в этом браузере — выберите WAV или FLAC",
+      saveRemixPreset: "Сохранить пресет ремикса",
+      remixPresetName: "Название пресета ремикса",
+      remixPresetNamePlaceholder: "Название пресета (необязательно)",
+      remixPresetsHint: "Пресет сохраняет только звуковую обработку: эффекты, эквалайзер и лимитер. Нажмите на пресет, чтобы применить его к текущему треку.",
+      remixPresetDefault: "Пресет {n}",
+      remixPresetSaved: "Пресет ремикса «{name}» сохранён",
+      remixPresetApplied: "Применён пресет ремикса «{name}»",
+      remixPresetDeleted: "Пресет ремикса «{name}» удалён",
+      remixPresetLimit: "Достигнут предел: можно сохранить не более {max} пресетов",
+      remixPresetNotFound: "Пресет не найден",
+      remixPresetApply: "Применить пресет «{name}»",
+      remixPresetDelete: "Удалить пресет «{name}»",
+      remixPresetsEmpty: "Сохранённых пресетов пока нет",
+      remixPresetSaveError: "Не удалось сохранить пресет",
       position: "Позиция трека", volume: "Громкость",
       settingsHint: "Плеер универсальный: движок и поведение выбираются здесь и сохраняются для всего сайта.",
       engine: "Движок воспроизведения",
@@ -218,6 +235,20 @@ export function initContext(P) {
       remixNoTrack: "Start a track first", remixNoFx: "Enable at least one effect",
       remixError: "Could not process the remix",
       remixUnsupported: "The {format} format is not available in this browser — choose WAV or FLAC",
+      saveRemixPreset: "Save remix preset",
+      remixPresetName: "Remix preset name",
+      remixPresetNamePlaceholder: "Preset name (optional)",
+      remixPresetsHint: "A preset stores only sound processing: effects, equalizer and limiter. Click a preset to apply it to the current track.",
+      remixPresetDefault: "Preset {n}",
+      remixPresetSaved: "Remix preset “{name}” saved",
+      remixPresetApplied: "Applied remix preset “{name}”",
+      remixPresetDeleted: "Remix preset “{name}” deleted",
+      remixPresetLimit: "Limit reached: you can save up to {max} presets",
+      remixPresetNotFound: "Preset not found",
+      remixPresetApply: "Apply preset “{name}”",
+      remixPresetDelete: "Delete preset “{name}”",
+      remixPresetsEmpty: "No saved presets yet",
+      remixPresetSaveError: "Could not save the preset",
       position: "Track position", volume: "Volume",
       settingsHint: "The player is universal: pick an engine and behaviour here; settings are saved site-wide.",
       engine: "Playback engine",
@@ -346,6 +377,20 @@ export function initContext(P) {
       remixNoTrack: "Käivita esmalt lugu", remixNoFx: "Lülita sisse vähemalt üks efekt",
       remixError: "Remiksi ei õnnestunud töödelda",
       remixUnsupported: "Vorming {format} pole selles brauseris saadaval — vali WAV või FLAC",
+      saveRemixPreset: "Salvesta remiksi eelseade",
+      remixPresetName: "Remiksi eelseadistuse nimi",
+      remixPresetNamePlaceholder: "Eelseadistuse nimi (valikuline)",
+      remixPresetsHint: "Eelseade salvestab ainult helitöötluse: efektid, ekvalisaator ja limiiter. Klõpsake eelseadet, et seda praegusele loole rakendada.",
+      remixPresetDefault: "Eelseade {n}",
+      remixPresetSaved: "Remiksi eelseade „{name}“ salvestatud",
+      remixPresetApplied: "Rakendatud remiksi eelseade „{name}“",
+      remixPresetDeleted: "Remiksi eelseade „{name}“ kustutatud",
+      remixPresetLimit: "Piirang saavutatud: maksimaalselt {max} eelseadet",
+      remixPresetNotFound: "Eelseadistust ei leitud",
+      remixPresetApply: "Rakenda eelseade „{name}“",
+      remixPresetDelete: "Kustuta eelseade „{name}“",
+      remixPresetsEmpty: "Salvestatud eelseadeid pole",
+      remixPresetSaveError: "Eelseadistust ei õnnestunud salvestada",
       position: "Loo positsioon", volume: "Helitugevus",
       settingsHint: "Pleier on universaalne: vali siin mootor ja käitumine; seaded salvestatakse kogu saidi jaoks.",
       engine: "Esitusmootor",
@@ -474,6 +519,20 @@ export function initContext(P) {
       remixNoTrack: "Starte zuerst einen Titel", remixNoFx: "Aktiviere mindestens einen Effekt",
       remixError: "Der Remix konnte nicht verarbeitet werden",
       remixUnsupported: "Das Format {format} ist in diesem Browser nicht verfügbar — wähle WAV oder FLAC",
+      saveRemixPreset: "Remix-Preset speichern",
+      remixPresetName: "Name des Remix-Presets",
+      remixPresetNamePlaceholder: "Presetname (optional)",
+      remixPresetsHint: "Ein Preset speichert nur die Klangverarbeitung: Effekte, Equalizer und Limiter. Klicke auf ein Preset, um es auf den aktuellen Titel anzuwenden.",
+      remixPresetDefault: "Preset {n}",
+      remixPresetSaved: "Remix-Preset „{name}“ gespeichert",
+      remixPresetApplied: "Remix-Preset „{name}“ angewendet",
+      remixPresetDeleted: "Remix-Preset „{name}“ gelöscht",
+      remixPresetLimit: "Limit erreicht: maximal {max} Presets speicherbar",
+      remixPresetNotFound: "Preset nicht gefunden",
+      remixPresetApply: "Preset „{name}“ anwenden",
+      remixPresetDelete: "Preset „{name}“ löschen",
+      remixPresetsEmpty: "Noch keine gespeicherten Presets",
+      remixPresetSaveError: "Preset konnte nicht gespeichert werden",
       position: "Titelposition", volume: "Lautstärke",
       settingsHint: "Der Player ist universell: Engine und Verhalten werden hier gewählt und siteweit gespeichert.",
       engine: "Wiedergabe-Engine",
@@ -795,6 +854,13 @@ export function initContext(P) {
     ...P.FX_KINDS.map((kind) => `${kind}Enabled`),
     ...Object.keys(P.FX_RANGES),
   ];
+  // Remix presets capture only the sound-processing chain, so they can be
+  // applied to any track without changing playback engine, speed or queue.
+  P.REMIX_PRESET_KEYS = [
+    "fxChainEnabled", "eqEnabled", "eqFilters", "limiterEnabled", "limiterMode",
+    ...P.FX_KINDS.map((kind) => `${kind}Enabled`),
+    ...Object.keys(P.FX_RANGES),
+  ];
 
   P.listeners = new Map();
   P.playerPointerInside = false;
@@ -918,6 +984,10 @@ export function initContext(P) {
   P.liveFxSignature = "";
   P.restoring = false;
   P.loadToken = 0;
+  // The URL passed to loadEngine for the current <audio> source. Engines such
+  // as WaveSurfer fetch the file and hand <audio> their own blob URL, so
+  // audio.src alone cannot tell a baked render from the original track.
+  P.currentAudioUrl = "";
   P.masterOutputNode = null;
   P.limiterNode = null;
   P.limiterInputNode = null;

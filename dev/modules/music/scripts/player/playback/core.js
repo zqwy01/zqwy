@@ -90,11 +90,13 @@ export function install(P) {
   // True while the shared <audio> element is actually playing a baked render,
   // even if the current settings signature no longer matches. Bypassing the FX
   // chain (or disabling the last baked effect) must switch back to the original
-  // file instead of leaving an old baked blob audible.
+  // file instead of leaving an old baked blob audible. Compare against the URL
+  // handed to loadEngine: WaveSurfer fetches it and gives <audio> its own blob
+  // URL, so audio.src never equals the cached render URL.
   function usesRenderedSource(track) {
     const source = P.sourceUrl(track);
     if (!source) return false;
-    const src = P.audio?.currentSrc || P.audio?.src || "";
+    const src = P.currentAudioUrl || P.audio?.currentSrc || P.audio?.src || "";
     if (!src) return false;
     for (const entry of P.renderedTrackCache.values()) {
       if (entry.source === source && entry.url === src) return true;
@@ -222,6 +224,7 @@ export function install(P) {
       }
 
       const url = P.playableUrl(track);
+      P.currentAudioUrl = url;
       // A baked blob already contains the effects; the live preview must be
       // bypassed, but the original file still needs it while a render is due.
       P.syncLiveFx();
@@ -518,6 +521,7 @@ export function install(P) {
     P.pauseAudio();
     P.audio.removeAttribute("src");
     P.audio.load();
+    P.currentAudioUrl = "";
     P.cancelPreload();
     P.setLoading(false);
     P.destroyWaveforms();

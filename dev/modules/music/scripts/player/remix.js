@@ -114,5 +114,175 @@ export function install(P) {
       P.showRemixMessage(P.pt("remixError"));
     }
   }
-  Object.assign(P, { showRemixMessage, rememberRemixUrl, remixBaseName, downloadBlob, bakeRemixNow, remixExtension, saveRemix, loadRemixFile });
+  /* ---------- remix presets (sound-processing settings only) ---------- */
+
+  function makeRemixPresetId() {
+    return `rp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  }
+
+  function normalizeRemixPreset(raw) {
+    if (!raw || typeof raw !== "object" || !raw.settings || typeof raw.settings !== "object") return null;
+    const source = raw.settings;
+    const settings = {};
+    P.REMIX_PRESET_KEYS.forEach((key) => {
+      if (key === "eqFilters") return;
+      if (key === "limiterMode") {
+        settings.limiterMode = P.LIMITER_MODES.includes(source.limiterMode) ? source.limiterMode : "dbfs";
+      } else if (key.endsWith("Enabled")) {
+        settings[key] = source[key] === true;
+      } else if (P.FX_RANGES[key]) {
+        const range = P.FX_RANGES[key];
+        const value = Number(source[key]);
+        settings[key] = Number.isFinite(value) ? P.clamp(value, range.min, range.max) : range.fallback;
+      }
+    });
+    const filters = Array.isArray(source.eqFilters) ? source.eqFilters : [];
+    settings.eqFilters = filters.slice(0, 8).map((filter, index) => P.normalizeEqFilter(filter, index));
+    const name = String(raw.name || "").trim().slice(0, P.REMIX_PRESET_NAME_MAX);
+    if (!name) return null;
+    return {
+      id: typeof raw.id === "string" && raw.id ? raw.id.slice(0, 80) : makeRemixPresetId(),
+      name,
+      settings,
+    };
+  }
+
+  function loadRemixPresets() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(P.STORAGE_REMIX_PRESETS) || "[]");
+      if (!Array.isArray(raw)) return [];
+      const seen = new Set();
+      const presets = [];
+      for (const item of raw) {
+        const preset = normalizeRemixPreset(item);
+        if (!preset || seen.has(preset.id)) continue;
+        seen.add(preset.id);
+        presets.push(preset);
+        if (presets.length >= P.REMIX_PRESET_LIMIT) break;
+      }
+      return presets;
+    } catch { return []; }
+  }
+
+  function saveRemixPresets(presets) {
+    try {
+      localStorage.setItem(P.STORAGE_REMIX_PRESETS, JSON.stringify(presets));
+      return true;
+    } catch { return false; }
+  }
+
+  function captureRemixPreset() {
+    const settings = {};
+    P.REMIX_PRESET_KEYS.forEach((key) => {
+      if (key === "eqFilters") {
+        settings.eqFilters = (Array.isArray(P.state.eqFilters) ? P.state.eqFilters : [])
+          .slice(0, 8)
+          .map((filter, index) => P.normalizeEqFilter(filter, index));
+      } else {
+        settings[key] = P.state[key];
+      }
+    });
+    return settings;
+  }
+
+  function renderRemixPresets() {
+    const presets = P.loadRemixPresets();
+    document.querySelectorAll("[data-remix-preset-list]").forEach((list) => {
+      list.replaceChildren();
+      if (!presets.length) {
+        const empty = document.createElement("p");
+        empty.className = "player-settings-hint remix-preset-empty";
+        empty.textContent = P.pt("remixPresetsEmpty");
+        list.appendChild(empty);
+        return;
+      }
+      presets.forEach((preset) => {
+        const row = document.createElement("div");
+        row.className = "remix-preset-item";
+        row.dataset.remixPresetId = preset.id;
+        const apply = document.createElement("button");
+        apply.type = "button";
+        apply.className = "remix-preset-apply";
+        apply.dataset.remixPresetApply = preset.id;
+        apply.textContent = preset.name;
+        apply.title = P.pt("remixPresetApply", { name: preset.name });
+        apply.disabled = !!P.programLocked;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "remix-preset-delete";
+        remove.dataset.remixPresetDelete = preset.id;
+        remove.textContent = "×";
+        remove.title = P.pt("remixPresetDelete", { name: preset.name });
+        remove.setAttribute("aria-label", remove.title);
+        remove.disabled = !!P.programLocked;
+        row.append(apply, remove);
+        list.appendChild(row);
+      });
+    });
+  }
+
+  function saveRemixPreset(rawName) {
+    const presets = P.loadRemixPresets();
+    const name = String(rawName || "").trim().slice(0, P.REMIX_PRESET_NAME_MAX)
+      || P.pt("remixPresetDefault", { n: presets.length + 1 });
+    const existing = presets.find((preset) => preset.name.toLowerCase() === name.toLowerCase());
+    const preset = {
+      id: existing ? existing.id : makeRemixPresetId(),
+      name,
+      settings: P.captureRemixPreset(),
+    };
+    if (existing) presets[presets.indexOf(existing)] = preset;
+    else {
+      if (presets.length >= P.REMIX_PRESET_LIMIT) {
+        P.showRemixMessage(P.pt("remixPresetLimit", { max: P.REMIX_PRESET_LIMIT }));
+        return;
+      }
+      presets.push(preset);
+    }
+    if (!P.saveRemixPresets(presets)) {
+      P.showRemixMessage(P.pt("remixPresetSaveError"));
+      return;
+    }
+    P.renderRemixPresets();
+    P.showRemixMessage(P.pt("remixPresetSaved", { name: preset.name }));
+    return preset;
+  }
+
+  function applyRemixPreset(id) {
+    const preset = P.loadRemixPresets().find((item) => item.id === id);
+    if (!preset) { P.showRemixMessage(P.pt("remixPresetNotFound")); return; }
+    P.REMIX_PRESET_KEYS.forEach((key) => { P.state[key] = preset.settings[key]; });
+    P.limiterEnabled = P.state.limiterEnabled;
+    P.ensureMasterOutput();
+    if (P.audioContext) P.rebuildLimiter();
+    P.ensureMainGain();
+    if (P.state.eqEnabled) P.ensureEqChain();
+    P.applyEqState();
+    P.applyFxState();
+    if (P.limiterEnabled && !P.bakeWorthyFxEnabled()) P.connectMainOutput();
+    P.syncSettingsUI();
+    P.saveState();
+    P.notify("settings");
+    P.showRemixMessage(P.pt("remixPresetApplied", { name: preset.name }));
+  }
+
+  function deleteRemixPreset(id) {
+    const presets = P.loadRemixPresets();
+    const preset = presets.find((item) => item.id === id);
+    if (!preset) return;
+    const next = presets.filter((item) => item.id !== id);
+    if (!P.saveRemixPresets(next)) {
+      P.showRemixMessage(P.pt("remixPresetSaveError"));
+      return;
+    }
+    P.renderRemixPresets();
+    P.showRemixMessage(P.pt("remixPresetDeleted", { name: preset.name }));
+  }
+
+  Object.assign(P, {
+    showRemixMessage, rememberRemixUrl, remixBaseName, downloadBlob, bakeRemixNow,
+    remixExtension, saveRemix, loadRemixFile,
+    makeRemixPresetId, normalizeRemixPreset, loadRemixPresets, saveRemixPresets,
+    captureRemixPreset, renderRemixPresets, saveRemixPreset, applyRemixPreset, deleteRemixPreset,
+  });
 }

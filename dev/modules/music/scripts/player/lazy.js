@@ -50,6 +50,17 @@ for (const name of ["encodeWav", "encodeFlac", "encodeWithMediaRecorder", "recor
 for (const name of ["createWaveSurfer", "createPeaks", "createHowler", "createWaviz"]) {
   P[name] = later(name, ensureEngines);
 }
-for (const name of ["showRemixMessage", "rememberRemixUrl", "remixBaseName", "downloadBlob", "bakeRemixNow", "remixExtension", "saveRemix", "loadRemixFile"]) {
+for (const name of [
+  "showRemixMessage", "rememberRemixUrl", "remixBaseName", "downloadBlob", "bakeRemixNow",
+  "remixExtension", "saveRemix", "loadRemixFile", "makeRemixPresetId", "normalizeRemixPreset",
+  "loadRemixPresets", "saveRemixPresets", "captureRemixPreset", "saveRemixPreset",
+  "applyRemixPreset", "deleteRemixPreset",
+]) {
   P[name] = later(name, ensureRemix);
 }
+// The preset list lives inside the settings form mounted on boot; keep remix.js
+// lazy until the settings panel is actually open.
+P.renderRemixPresets = (...args) => {
+  if (!P.settingsPanel || P.settingsPanel.hidden) return Promise.resolve();
+  return later("renderRemixPresets", ensureRemix)(...args);
+};

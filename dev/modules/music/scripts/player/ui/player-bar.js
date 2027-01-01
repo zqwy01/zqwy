@@ -119,7 +119,7 @@ export function install(P) {
         const el = P.$(id);
         if (el) el.disabled = P.programLocked;
       });
-    document.querySelectorAll("[data-remix-action], [data-remix-file]").forEach((el) => {
+    document.querySelectorAll("[data-remix-action], [data-remix-file], [data-remix-preset-name], [data-remix-preset-apply], [data-remix-preset-delete]").forEach((el) => {
       el.disabled = P.programLocked;
     });
   }

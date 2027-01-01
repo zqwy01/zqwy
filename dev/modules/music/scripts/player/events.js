@@ -267,7 +267,29 @@ export function bindEvents(P) {
     if (action === "load") {
       button.closest("[data-player-settings-mount]")
         ?.querySelector("[data-remix-file]")?.click();
+      return;
     }
+    if (action === "save-preset") {
+      const input = button.closest(".remix-presets")?.querySelector("[data-remix-preset-name]");
+      P.saveRemixPreset(input?.value);
+      if (input) input.value = "";
+    }
+  });
+  document.addEventListener("click", (ev) => {
+    const target = ev.target instanceof Element ? ev.target : null;
+    if (!target) return;
+    const apply = target.closest("[data-remix-preset-apply]");
+    if (apply) { P.applyRemixPreset(apply.dataset.remixPresetApply); return; }
+    const remove = target.closest("[data-remix-preset-delete]");
+    if (remove) P.deleteRemixPreset(remove.dataset.remixPresetDelete);
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Enter") return;
+    const input = ev.target instanceof Element ? ev.target : null;
+    if (!input?.matches("[data-remix-preset-name]")) return;
+    ev.preventDefault();
+    P.saveRemixPreset(input.value);
+    input.value = "";
   });
   document.addEventListener("change", (ev) => {
     const input = ev.target instanceof Element ? ev.target.closest("[data-remix-file]") : null;

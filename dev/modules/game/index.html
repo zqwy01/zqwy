@@ -28,6 +28,8 @@
         var palettes = ["default", "sepia", "nord", "forest", "ocean", "rose", "custom"];
         var palette = s && palettes.indexOf(s.palette) >= 0 ? s.palette : "default";
         document.documentElement.dataset.palette = palette;
+        var fonts = ["system", "sans", "serif", "mono", "wide"];
+        document.documentElement.dataset.font = s && fonts.indexOf(s.font) >= 0 ? s.font : "system";
         if (palette === "custom") {
           var cv = s && s.customColorVars && s.customColorVars[theme];
           if (cv) {

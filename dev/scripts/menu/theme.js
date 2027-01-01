@@ -3,9 +3,11 @@ export function install(P) {
   Object.assign(P, {
     PALETTES: Array.isArray(P.PALETTES) ? P.PALETTES : ["default", "sepia", "nord", "forest", "ocean", "rose", "custom"],
     applyTheme,
+    applyFont,
     previewThemeChoice,
     previewPaletteChoice,
     previewLanguageChoice,
+    previewFontChoice,
     syncThemeColorMeta,
   });
 
@@ -129,5 +131,23 @@ export function install(P) {
     P.previewLanguage = next;
     P.applyLanguage(next, true);
     P.setSavedMessage(P.t("languagePreview"), 0);
+  }
+
+  function normalizeFont(font) {
+    return P.FONTS.includes(font) ? font : "system";
+  }
+
+  function applyFont(font) {
+    const next = normalizeFont(font);
+    document.documentElement.dataset.font = next;
+    P.updateSearchLayout?.();
+    return next;
+  }
+
+  function previewFontChoice(font) {
+    if (!P.FONTS.includes(font)) return;
+    P.previewFont = font;
+    applyFont(font);
+    P.setSavedMessage(P.t("fontPreview"), 0);
   }
 }

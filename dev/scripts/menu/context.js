@@ -39,6 +39,7 @@ export function initContext(P) {
   P.searchModeForScope = (scope) => (P.SEARCH_MODES.includes(scope) ? scope : "site");
   P.systemQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
   P.PALETTES = ["default", "sepia", "nord", "forest", "ocean", "rose", "custom"];
+  P.FONTS = ["system", "sans", "serif", "mono", "wide"];
 
   /* Site chrome and note content are translated into EN/ET/DE/MYV/RU. The search
      index always covers all four languages, regardless of the UI setting. */
@@ -184,6 +185,9 @@ export function initContext(P) {
       motionOff: "Väljas",
       animationsHint: "Määrab, kui palju liikumist ja üleminekuid saidil kuvatakse.",
       animationsPreview: "Animatsioonide tase on eelvaates muudetud. Salvesta, et see valik alles jääks.",
+      font: "Font", fontHint: "Vali kogu saidil kasutatav font.",
+      fontSystem: "Süsteemi oma", fontSans: "Pätseta", fontSerif: "Pätsiga", fontMono: "Monospace", fontWide: "Lai",
+      fontPreview: "Fondi eelvaade — salvestamiseks klõpsa „Salvesta“.",
       palette: "Palett",
       paletteDefault: "Klassikaline",
       paletteSepia: "Seepia",
@@ -483,6 +487,9 @@ export function initContext(P) {
       motionOff: "Отключены",
       animationsHint: "Регулирует количество движения и переходов на сайте.",
       animationsPreview: "Уровень анимаций изменён в предпросмотре. Сохраните настройки, чтобы оставить этот режим.",
+      font: "Шрифт", fontHint: "Выберите шрифт, который будет использоваться на всём сайте.",
+      fontSystem: "Системный", fontSans: "Без засечек", fontSerif: "С засечками", fontMono: "Моноширинный", fontWide: "Широкий",
+      fontPreview: "Предпросмотр шрифта — нажмите «Сохранить», чтобы оставить выбор.",
       palette: "Палитра",
       paletteDefault: "Классическая",
       paletteSepia: "Сепия",
@@ -782,6 +789,9 @@ export function initContext(P) {
       motionOff: "Off",
       animationsHint: "Controls how much motion and transitions appear across the site.",
       animationsPreview: "Animation level changed in preview. Save to keep this setting.",
+      font: "Font", fontHint: "Choose the font used across the site.",
+      fontSystem: "System", fontSans: "Sans-serif", fontSerif: "Serif", fontMono: "Monospace", fontWide: "Wide",
+      fontPreview: "Font preview — click “Save” to keep it.",
       palette: "Palette",
       paletteDefault: "Classic",
       paletteSepia: "Sepia",
@@ -1067,6 +1077,9 @@ export function initContext(P) {
       motionOff: "Aus",
       animationsHint: "Steuert, wie viel Bewegung und Übergänge auf der Website angezeigt werden.",
       animationsPreview: "Animationsstufe in der Vorschau geändert. Speichern, um diese Einstellung zu behalten.",
+      font: "Schriftart", fontHint: "Wählen Sie die Schriftart für die gesamte Website.",
+      fontSystem: "System", fontSans: "Serifenlos", fontSerif: "Serif", fontMono: "Monospace", fontWide: "Breit",
+      fontPreview: "Schriftvorschau — zum Übernehmen auf „Speichern“ klicken.",
       palette: "Palette",
       paletteDefault: "Klassisch",
       paletteSepia: "Sepia",
@@ -1361,6 +1374,9 @@ export function initContext(P) {
       motionOff: "Лоткавтозь",
       animationsHint: "Ветиця, зяро оймамот ды полавтомат невтевить сайтсэ.",
       animationsPreview: "Анимациянь уровеньсь полавтозь ванстомсто. Ванстык ладямотнень, штоба те режимесь кадоволь.",
+      font: "Шрифт", fontHint: "Кочкак шрифт, кона аволовить весе сайтсэ.",
+      fontSystem: "Системань", fontSans: "Пялькстэме", fontSerif: "Пялькссэ", fontMono: "Моноширинень", fontWide: "Келес",
+      fontPreview: "Шрифтэнь икелепелев ваннома — лепштяк «Ванстомс».",
       palette: "Палитра",
       paletteDefault: "Классикань",
       paletteSepia: "Сепия",

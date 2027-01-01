@@ -28,6 +28,8 @@
         var palettes = ["default", "sepia", "nord", "forest", "ocean", "rose", "custom"];
         var palette = s && palettes.indexOf(s.palette) >= 0 ? s.palette : "default";
         document.documentElement.dataset.palette = palette;
+        var fonts = ["system", "sans", "serif", "mono", "wide"];
+        document.documentElement.dataset.font = s && fonts.indexOf(s.font) >= 0 ? s.font : "system";
         if (palette === "custom") {
           var cv = s && s.customColorVars && s.customColorVars[theme];
           if (cv) {
@@ -244,6 +246,15 @@
                                     <p class="catalog-hint color-eyedropper-hint" data-eyedropper-hint data-i18n="eyedropperUnsupported" hidden>The eyedropper is unavailable here — try Chrome or Edge.</p>
                                   </div>
                                 </div>
+                              </fieldset>
+                              <fieldset class="settings-group">
+                                <legend data-i18n="font">Font</legend>
+                                <p class="catalog-hint" data-i18n="fontHint">Choose the font used across the site.</p>
+                                <label><input type="radio" name="font" value="system" checked> <span data-i18n="fontSystem">System</span> <span class="font-sample font-sample-system" aria-hidden="true">Aa Аа</span></label>
+                                <label><input type="radio" name="font" value="sans"> <span data-i18n="fontSans">Sans-serif</span> <span class="font-sample font-sample-sans" aria-hidden="true">Aa Аа</span></label>
+                                <label><input type="radio" name="font" value="serif"> <span data-i18n="fontSerif">Serif</span> <span class="font-sample font-sample-serif" aria-hidden="true">Aa Аа</span></label>
+                                <label><input type="radio" name="font" value="mono"> <span data-i18n="fontMono">Monospace</span> <span class="font-sample font-sample-mono" aria-hidden="true">Aa Аа</span></label>
+                                <label><input type="radio" name="font" value="wide"> <span data-i18n="fontWide">Wide</span> <span class="font-sample font-sample-wide" aria-hidden="true">Aa Аа</span></label>
                               </fieldset>
                               <fieldset class="settings-group">
                                 <legend data-i18n="animations">Animations</legend>

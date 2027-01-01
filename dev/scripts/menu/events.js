@@ -1,5 +1,5 @@
 /* menu/events.js — модуль скрипта menu.js. */
-import { applyMotionLevel, prefersReducedMotion } from "../motion.js";
+import { applyMotionLevel, applyAnimationsDisabled, prefersReducedMotion } from "../motion.js";
 
 export function bindEvents(P) {
 
@@ -165,7 +165,9 @@ export function bindEvents(P) {
       P.previewPalette = null;
       P.previewCustomColorValue = null;
       P.previewLanguage = null;
+      P.previewFont = null;
       P.previewAnimations = null;
+      P.applyFont("system");
       P.els.settingsForm?.reset();
       if (P.els.input) P.els.input.value = "";
       applyAnimationsDisabled(false);
@@ -260,6 +262,7 @@ export function bindEvents(P) {
       if (target.value === "custom") P.drawColorPicker?.();
     }
     if (target.matches('select[name="language"]')) P.previewLanguageChoice(target.value);
+    if (target.matches('input[name="font"]')) P.previewFontChoice(target.value);
     if (target.matches('input[name="motionLevel"], select[name="motionLevel"]')) P.previewMotionChoice(target.value);
     if (target.matches('input[name="disableAnimations"]')) P.previewAnimationsChoice(target.checked);
   });
@@ -304,6 +307,7 @@ export function bindEvents(P) {
       P.saveSettings();
       P.previewTheme = null;
       P.previewLanguage = null;
+      P.previewFont = null;
       return;
     }
     if (ev.target !== P.els.form) return;

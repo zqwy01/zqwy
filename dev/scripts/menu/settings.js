@@ -324,6 +324,7 @@ export function install(P) {
       graphEngines[input.dataset.graphEngine || input.value] = input.checked;
     });
     const paletteValue = form?.querySelector('input[name="palette"]:checked')?.value || base.palette || "default";
+    const fontValue = form?.querySelector('input[name="font"]:checked')?.value || base.font || "system";
     const customColor = P.normalizeColor
       ? P.normalizeColor(
           form?.querySelector('input[name="colorHex"]')?.value ??
@@ -342,6 +343,7 @@ export function install(P) {
       ...base,
       theme: form?.querySelector('input[name="theme"]:checked')?.value || base.theme || "dark",
       palette: P.PALETTES.includes(paletteValue) ? paletteValue : "default",
+      font: P.FONTS.includes(fontValue) ? fontValue : "system",
       customColor,
       // Bootstrap runs before the modules, so keep ready-to-apply variables in
       // storage for both themes: no flash of the default palette on reload.
@@ -361,6 +363,8 @@ export function install(P) {
     P.previewCustomColorValue = settings.customColor;
     applyMotionLevel(settings.motionLevel);
     P.previewMotionLevel = null;
+    P.previewFont = null;
+    P.applyFont(settings.font);
     P.applyTheme(settings.theme, false, settings.palette);
     P.applyLanguage(settings.language);
     P.loadBuildInfo();
@@ -380,7 +384,7 @@ export function install(P) {
 
   function loadSettings() {
     const settings = P.readSettings() || {
-      theme: "dark", palette: "default", rememberQuery: false, motionLevel: "full", disableAnimations: false, language: "en",
+      theme: "dark", palette: "default", font: "system", rememberQuery: false, motionLevel: "full", disableAnimations: false, language: "en",
     };
     const effectiveTheme = P.previewTheme || settings.theme || "dark";
     const effectivePalette = P.previewPalette || settings.palette || "default";
@@ -390,7 +394,9 @@ export function install(P) {
       : (P.previewCustomColorValue ?? settings.customColor ?? P.DEFAULT_CUSTOM_COLOR);
     P.previewCustomColorValue = effectiveColor;
     const effectiveMotion = normalizeMotionLevel(P.previewMotionLevel ?? settings.motionLevel, settings.disableAnimations);
+    const effectiveFont = P.FONTS.includes(P.previewFont ?? settings.font) ? (P.previewFont ?? settings.font) : "system";
     applyMotionLevel(effectiveMotion);
+    P.applyFont(effectiveFont);
     P.applyTheme(effectiveTheme, false, effectivePalette);
     P.drawColorPicker?.(effectiveColor);
     P.applyLanguage(effectiveLanguage);
@@ -399,6 +405,8 @@ export function install(P) {
       if (radio) radio.checked = true;
       const paletteRadio = P.els.settingsForm.querySelector(`input[name="palette"][value="${effectivePalette}"]`);
       if (paletteRadio) paletteRadio.checked = true;
+      const fontRadio = P.els.settingsForm.querySelector(`input[name="font"][value="${effectiveFont}"]`);
+      if (fontRadio) fontRadio.checked = true;
       P.els.settingsForm.querySelectorAll("[data-custom-palette-controls]").forEach((el) => {
         el.hidden = effectivePalette !== "custom";
       });

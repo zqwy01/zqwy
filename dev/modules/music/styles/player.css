@@ -1090,7 +1090,15 @@ body.has-player.has-waveform #playerSettings .player-settings-mount {
   margin: 8px 0;
 }
 .remix-format-label { display: flex; flex-direction: column; gap: 5px; max-width: 18rem; }
-.remix-presets { display: flex; flex-direction: column; gap: 8px; }
+.remix-presets { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.remix-file-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
 .remix-preset-save { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .remix-preset-name {
   flex: 1 1 12rem;

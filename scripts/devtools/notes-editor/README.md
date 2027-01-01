@@ -4,8 +4,9 @@ These files intentionally live **outside** `dev/` (in `scripts/devtools/notes-ed
 (`cp -a dev/. dist/`) and the Docker build never include the editor in `dist/`,
 `.deb`, or the packed Electron app.
 
-- `notes-editor.js` — markdown toolbar, textarea, live preview, saving via the dev API,
-  plus buttons for creating/copying/downloading/deleting notes.
+- `notes-editor.js` — markdown toolbar, split (textarea + preview) and combined
+  single-field live-preview modes, saving via the dev API, plus buttons for
+  creating/copying/downloading/deleting notes.
 - `notes-editor.css` — styles for the buttons and modal window.
 
 The server `scripts/dev-server.mjs` injects tags with the `data-zqwy-dev-editor`
@@ -53,6 +54,50 @@ and sorts cards by creation date, newest first; `note-preview-date` shows
 
 The modal also contains «Копировать MD», «Скачать .md», and «Удалить»;
 keyboard shortcuts: `Ctrl+B/I/K`, `Ctrl+S` (save/create), `Ctrl+Z/Y`, `Esc`.
+
+## Editor view modes (split / live)
+
+The toolbar on the right has a view mode switcher (`role="group"`, buttons
+`[data-ze-mode="split"]` and `[data-ze-mode="live"]` with `aria-pressed`):
+
+- **Split** (`split`, default) — the classic two-pane layout: Markdown
+  `<textarea class="ze-textarea">` on the left and the server-rendered
+  `.ze-preview` (`POST /__dev/api/preview`) on the right (stacked on narrow screens).
+- **Live** (`live`, «единое поле») — a single `contenteditable` surface
+  (`.ze-live`, `role="textbox"`) where Markdown is typed directly and rendered
+  in place without a server round-trip. The `<textarea>` and preview panes are
+  hidden; `<textarea>` remains the canonical value/history model.
+
+Behavior in live mode:
+
+- **Source reveal on cursor / selection**: only lines under the caret or inside
+  the selection show raw Markdown (`#`, `**`, `*`, `` ` ``, `- `, link brackets);
+  every other line renders formatted inline. Selecting several lines (drag or
+  `Shift` + arrows) reveals raw markup on all intersected lines.
+- **Front matter** (`---` block) always stays raw in a muted monospace block at
+  the top; it never renders as Markdown. The date fields (`created`, `modified`)
+  and section input sync with it in both directions as in split mode.
+- **Code blocks and tables**: clicking or selecting inside a fenced code block
+  or a pipe table reveals the raw source lines of that whole block (including
+  fences / separator row); moving the caret outside renders the block again
+  (`<pre>`-like lines, table grid with alignment). Setext `---` underlines and
+  5+ `#` hashes follow `markdownToHtml` (plain paragraph text).
+- **Toolbar & shortcuts**: Bold/Italic/Link/Code/Heading/List/Table/Code block
+  buttons, `Ctrl/⌘+B/I/K`, `Ctrl/⌘+Z` / `Ctrl/⌘+Y` (or `Ctrl+Shift+Z`), and
+  `Ctrl/⌘+S` work on the live selection. `Tab` indents the current line (or all
+  selected lines) by two spaces; `Shift+Tab` outdents. `Enter` continues `-`,
+  `*`, `+` and `- [ ]` lists (and removes an empty item's marker), `Shift+Enter`
+  inserts a plain line break. Copy/cut/paste transfer raw Markdown, and clicking
+  links in live mode places the caret instead of navigating.
+- **Switching & persistence**: switching back to `split` preserves the exact
+  text and selection and refreshes `.ze-preview`. Save, Copy MD, Download .md,
+  dirty-check on `Esc`/close, and Undo/Redo all flush the live surface first.
+  The last chosen mode is stored in `localStorage` under
+  `zqwy.notesEditor.viewMode.v1` and restored when the editor opens again.
+
+In live mode, DOM nodes are `.ze-live-line` blocks (one per source line,
+`data-line` = 0-based line index): `.is-raw` for source-revealed lines and
+`.is-rendered` with `data-rendered="html"` for formatted lines.
 
 ## API (dev server only)
 

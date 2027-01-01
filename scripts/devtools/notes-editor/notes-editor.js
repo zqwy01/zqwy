@@ -54,6 +54,9 @@ const I18N = {
     hrTitle: "Разделитель", undoTitle: "Отмена (Ctrl+Z)", redoTitle: "Повтор (Ctrl+Y)",
     boldText: "жирный", italicText: "курсив", strikeText: "зачёркнутый", codeText: "код",
     linkText: "текст ссылки", imageText: "описание", column: "Колонка", codeHere: "код здесь",
+    modeGroup: "Режим предпросмотра", modeSplit: "Раздельно", modeLive: "Живой предпросмотр",
+    modeSplitTitle: "Два поля: исходный Markdown и предпросмотр",
+    modeLiveTitle: "Одно поле: markdown сразу отображается; курсор или выделение на строке показывает исходную разметку",
   },
   en: {
     editor: "Note editor", edit: "Edit", editTitle: "Edit the source markdown",
@@ -86,6 +89,9 @@ const I18N = {
     hrTitle: "Divider", undoTitle: "Undo (Ctrl+Z)", redoTitle: "Redo (Ctrl+Y)",
     boldText: "bold", italicText: "italic", strikeText: "strikethrough", codeText: "code",
     linkText: "link text", imageText: "description", column: "Column", codeHere: "code here",
+    modeGroup: "Preview mode", modeSplit: "Split", modeLive: "Live preview",
+    modeSplitTitle: "Two panes: Markdown source and preview",
+    modeLiveTitle: "Single field: markdown renders in place; placing the cursor or selecting a line shows its raw markup",
   },
   et: {
     editor: "Märkme redaktor", edit: "Muuda", editTitle: "Muuda lähtemarkdowni",
@@ -118,6 +124,9 @@ const I18N = {
     hrTitle: "Eraldaja", undoTitle: "Võta tagasi (Ctrl+Z)", redoTitle: "Korda uuesti (Ctrl+Y)",
     boldText: "paks", italicText: "kursiiv", strikeText: "ülekriipsutatud", codeText: "kood",
     linkText: "lingi tekst", imageText: "kirjeldus", column: "Veerg", codeHere: "kood siia",
+    modeGroup: "Eelvaate režiim", modeSplit: "Jagatud", modeLive: "Otse-eelvaade",
+    modeSplitTitle: "Kaks välja: Markdown-i lähtekood ja eelvaade",
+    modeLiveTitle: "Üks väli: markdown kuvatakse kohe; kursor või valik reale näitab lähtemärget",
   },
   de: {
     editor: "Notiz-Editor", edit: "Bearbeiten", editTitle: "Markdown-Quelle bearbeiten",
@@ -150,6 +159,9 @@ const I18N = {
     hrTitle: "Trennlinie", undoTitle: "Rückgängig (Strg+Z)", redoTitle: "Wiederholen (Strg+Y)",
     boldText: "fett", italicText: "kursiv", strikeText: "durchgestrichen", codeText: "Code",
     linkText: "Linktext", imageText: "Beschreibung", column: "Spalte", codeHere: "Code hier",
+    modeGroup: "Vorschau-Modus", modeSplit: "Geteilt", modeLive: "Live-Vorschau",
+    modeSplitTitle: "Zwei Felder: Markdown-Quelle und Vorschau",
+    modeLiveTitle: "Ein Feld: Markdown wird direkt formatiert; Cursor oder Auswahl in einer Zeile zeigt den Quelltext",
   },
   myv: {
     editor: "Сёрмадовксонь витнема", edit: "Витнемс", editTitle: "Витнемс лисьмапря markdown",
@@ -182,6 +194,9 @@ const I18N = {
     hrTitle: "Явома", undoTitle: "Велявтомс (Ctrl+Z)", redoTitle: "Теемс таго (Ctrl+Y)",
     boldText: "эчке", italicText: "наклонной", strikeText: "чачк-петкадозь", codeText: "код",
     linkText: "сюлмавксонь текст", imageText: "чарькодема", column: "Столбец", codeHere: "тесэ код",
+    modeGroup: "Ванномань режим", modeSplit: "Кавто поле", modeLive: "Од поле",
+    modeSplitTitle: "Кавто поле: markdown лисьмапрясь ды икелепелев ванномась",
+    modeLiveTitle: "Од поле: markdown шуды ванови; курсор эли линиясь лувневи сонзэ исходный разметкась нееви",
   },
 };
 
@@ -245,6 +260,12 @@ const state = {
   dialog: null, textarea: null, preview: null, status: null, saveButton: null,
   undoButton: null, redoButton: null, titleInput: null, sectionInput: null,
   createdInput: null, modifiedInput: null,
+  panes: null, paneSource: null, panePreview: null, paneLive: null,
+  live: null, livePlaceholder: null,
+  viewMode: "split",
+  liveLines: [], liveStarts: [],
+  liveSel: { start: 0, end: 0, dir: "forward" },
+  livePointerDown: false, liveComposing: false, liveSelTimer: 0,
   defaultCreated: "", defaultModified: "", createInitial: "",
   fullscreen: false, toggleAnim: null,
   mode: "edit",
@@ -314,6 +335,7 @@ function updateFrontmatterFields(updates) {
   const end = el.selectionEnd;
   el.value = next;
   try { el.setSelectionRange(start, end); } catch { /* selection is optional */ }
+  if (isLiveMode()) renderLive({ start, end, focus: false });
   pushHistory();
   schedulePreview();
 }
@@ -533,6 +555,7 @@ function openFullEditorFromInline() {
       state.history = [{ value: front, start: front.length, end: front.length }];
       state.hIndex = 0;
       updateHistoryButtons();
+      if (isLiveMode()) renderLive({ start: front.length, end: front.length, focus: false });
       renderPreview();
     }
     closeInlineComposer();
@@ -850,15 +873,28 @@ function dialogHeader(title, path) {
 
 function dialogPanes() {
   return `
-       <div class="ze-toolbar" role="toolbar" aria-label="Markdown">${toolbarHtml()}</div>
-       <div class="ze-panes">
-         <div class="ze-pane">
+       <div class="ze-toolbar" role="toolbar" aria-label="Markdown">${toolbarHtml()}
+         <span class="ze-spacer"></span>
+         <div class="ze-modes" role="group" aria-label="${esc(tr("modeGroup"))}">
+           <button type="button" class="ze-tool ze-mode-button" data-ze-mode="split" aria-pressed="true" title="${esc(tr("modeSplitTitle"))}">${esc(tr("modeSplit"))}</button>
+           <button type="button" class="ze-tool ze-mode-button" data-ze-mode="live" aria-pressed="false" title="${esc(tr("modeLiveTitle"))}">${esc(tr("modeLive"))}</button>
+         </div>
+       </div>
+       <div class="ze-panes" data-view-mode="split">
+         <div class="ze-pane ze-pane-source">
            <div class="ze-pane-label">Markdown</div>
            <textarea class="ze-textarea" spellcheck="false" aria-label="Markdown" placeholder="${esc(tr("textPlaceholder"))}"></textarea>
          </div>
-         <div class="ze-pane">
+         <div class="ze-pane ze-pane-preview">
            <div class="ze-pane-label">${esc(tr("preview"))}</div>
            <div class="ze-preview note-i18n-body"></div>
+         </div>
+         <div class="ze-pane ze-pane-live" hidden>
+           <div class="ze-pane-label">${esc(tr("modeLive"))}</div>
+           <div class="ze-live-wrap">
+             <div class="ze-live note-i18n-body" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${esc(tr("modeLive"))}"></div>
+             <div class="ze-live-placeholder" hidden>${esc(tr("textPlaceholder"))}</div>
+           </div>
          </div>
        </div>`;
 }
@@ -891,6 +927,12 @@ function attachDialog(backdrop) {
   syncOverlayLock();
   state.textarea = backdrop.querySelector(".ze-textarea");
   state.preview = backdrop.querySelector(".ze-preview");
+  state.panes = backdrop.querySelector(".ze-panes");
+  state.paneSource = backdrop.querySelector(".ze-pane-source");
+  state.panePreview = backdrop.querySelector(".ze-pane-preview");
+  state.paneLive = backdrop.querySelector(".ze-pane-live");
+  state.live = backdrop.querySelector(".ze-live");
+  state.livePlaceholder = backdrop.querySelector(".ze-live-placeholder");
   state.status = backdrop.querySelector(".ze-status");
   state.saveButton = backdrop.querySelector(".ze-submit");
   state.undoButton = backdrop.querySelector('[data-ze-action="undo"]');
@@ -907,7 +949,18 @@ function attachDialog(backdrop) {
   state.history = [{ value: state.textarea.value, start: 0, end: 0 }];
   state.hIndex = 0;
   state.previewSeq += 1;
+  state.livePointerDown = false;
+  state.liveComposing = false;
+  state.liveSel = { start: 0, end: 0, dir: "forward" };
+  backdrop.querySelector(".ze-toolbar")?.addEventListener("mousedown", (event) => {
+    if (event.target instanceof Element && event.target.closest(".ze-tool")) event.preventDefault();
+  });
+  bindLiveSurface(state.live);
+  applyViewMode(loadViewMode());
   state.textarea.addEventListener("input", () => {
+    if (isLiveMode()) {
+      renderLive({ start: state.textarea.selectionStart, end: state.textarea.selectionEnd, focus: false });
+    }
     pushHistory();
     syncMetaInputsFromFrontmatter();
     schedulePreview();
@@ -963,8 +1016,13 @@ function buildDialog(data) {
   state.hIndex = 0;
   updateHistoryButtons();
   setStatus(data.fallback ? `${tr("fallbackHint")} ${tr("devHint")}` : tr("devHint"));
+  if (isLiveMode()) {
+    state.textarea.setSelectionRange(0, 0);
+    renderLive({ start: 0, end: 0, focus: true });
+  } else {
+    state.textarea.focus();
+  }
   void renderPreview();
-  state.textarea.focus();
 }
 
 async function openCreateDialog() {
@@ -1019,6 +1077,10 @@ async function openCreateDialog() {
   state.createdInput.value = today;
   state.modifiedInput.value = today;
   updateHistoryButtons();
+  if (isLiveMode()) {
+    state.textarea.setSelectionRange(0, 0);
+    renderLive({ start: 0, end: 0, focus: false });
+  }
   void renderPreview();
   setStatus(tr("createHint"));
   state.titleInput.focus();
@@ -1037,14 +1099,27 @@ function isDirty() {
 
 function closeEditor(force = false) {
   if (!state.dialog) return;
+  if (isLiveMode()) flushLiveToTextarea();
   if (!force && isDirty() && !window.confirm(tr("discard"))) return;
   window.clearTimeout(state.previewTimer);
+  window.clearTimeout(state.liveSelTimer);
+  state.liveSelTimer = 0;
   state.toggleAnim?.cancel();
   state.toggleAnim = null;
   state.dialog.remove();
   state.dialog = null;
   state.textarea = null;
   state.preview = null;
+  state.panes = null;
+  state.paneSource = null;
+  state.panePreview = null;
+  state.paneLive = null;
+  state.live = null;
+  state.livePlaceholder = null;
+  state.liveLines = [];
+  state.liveStarts = [];
+  state.livePointerDown = false;
+  state.liveComposing = false;
   state.status = null;
   state.saveButton = null;
   state.undoButton = null;
@@ -1107,8 +1182,9 @@ function restoreHistory(index) {
   const entry = state.history[index];
   state.hIndex = index;
   state.textarea.value = entry.value;
-  state.textarea.focus();
   state.textarea.setSelectionRange(entry.start, entry.end);
+  if (isLiveMode()) renderLive({ start: entry.start, end: entry.end, focus: true });
+  else { state.textarea.focus(); state.textarea.setSelectionRange(entry.start, entry.end); }
   syncMetaInputsFromFrontmatter();
   updateHistoryButtons();
   schedulePreview();
@@ -1125,9 +1201,11 @@ function redo() { restoreHistory(state.hIndex + 1); }
 function replaceRange(text, selStart, selEnd) {
   const el = state.textarea;
   if (!el) return;
+  syncTextareaSelectionFromLive();
   el.setRangeText(text, el.selectionStart, el.selectionEnd, "end");
-  el.focus();
   el.setSelectionRange(selStart, selEnd);
+  if (isLiveMode()) renderLive({ start: selStart, end: selEnd, focus: true });
+  else { el.focus(); el.setSelectionRange(selStart, selEnd); }
   pushHistory();
   schedulePreview();
 }
@@ -1135,6 +1213,7 @@ function replaceRange(text, selStart, selEnd) {
 function wrap(before, after, placeholder) {
   const el = state.textarea;
   if (!el) return;
+  syncTextareaSelectionFromLive();
   const start = el.selectionStart;
   const end = el.selectionEnd;
   const body = el.value.slice(start, end) || placeholder;
@@ -1144,12 +1223,22 @@ function wrap(before, after, placeholder) {
 function prefixLines(makePrefix) {
   const el = state.textarea;
   if (!el) return;
+  syncTextareaSelectionFromLive();
   const value = el.value;
-  const startLine = value.lastIndexOf("\n", Math.max(0, el.selectionStart - 1)) + 1;
-  let endLine = value.indexOf("\n", el.selectionEnd);
+  const selStart = el.selectionStart;
+  const selEnd = el.selectionEnd;
+  const startLine = value.lastIndexOf("\n", Math.max(0, selStart - 1)) + 1;
+  const effectiveEnd = selEnd > selStart && value[selEnd - 1] === "\n" ? selEnd - 1 : selEnd;
+  let endLine = value.indexOf("\n", effectiveEnd);
   if (endLine === -1) endLine = value.length;
   const lines = value.slice(startLine, endLine).split("\n").map(makePrefix).join("\n");
-  replaceRange(lines, startLine, startLine + lines.length);
+  el.setRangeText(lines, startLine, endLine, "end");
+  const nextEnd = startLine + lines.length;
+  el.setSelectionRange(startLine, nextEnd);
+  if (isLiveMode()) renderLive({ start: startLine, end: nextEnd, focus: true });
+  else { el.focus(); el.setSelectionRange(startLine, nextEnd); }
+  pushHistory();
+  schedulePreview();
 }
 
 const stripMarker = (line) => line.replace(/^(?:#{1,6}\s+|>\s*|[-*+]\s+|\d+\.\s+|- \[[ xX]\]\s+)/, "");
@@ -1157,6 +1246,7 @@ const stripMarker = (line) => line.replace(/^(?:#{1,6}\s+|>\s*|[-*+]\s+|\d+\.\s+
 function insertBlock(snippet) {
   const el = state.textarea;
   if (!el) return;
+  syncTextareaSelectionFromLive();
   const value = el.value;
   const start = el.selectionStart;
   const end = el.selectionEnd;
@@ -1188,16 +1278,819 @@ const ACTIONS = {
 };
 
 async function renderPreview() {
-  if (!state.textarea || !state.preview) return;
+  if (!state.textarea || !state.preview || isLiveMode()) return;
   const seq = ++state.previewSeq;
   const html = await renderMarkdown(state.textarea.value);
-  if (seq !== state.previewSeq || !state.preview) return;
+  if (seq !== state.previewSeq || !state.preview || isLiveMode()) return;
   state.preview.innerHTML = html;
 }
 
 function schedulePreview() {
   window.clearTimeout(state.previewTimer);
+  if (isLiveMode()) return;
   state.previewTimer = window.setTimeout(renderPreview, 180);
+}
+
+/* ----------Live preview (single-field rendered markdown) ---------- */
+
+const VIEW_MODE_KEY = "zqwy.notesEditor.viewMode.v1";
+
+function isLiveMode() {
+  return Boolean(state.dialog && state.viewMode === "live" && state.live);
+}
+
+function isLiveFocused() {
+  return Boolean(isLiveMode() && document.activeElement &&
+    (document.activeElement === state.live || state.live.contains(document.activeElement)));
+}
+
+function loadViewMode() {
+  try {
+    const saved = localStorage.getItem(VIEW_MODE_KEY);
+    if (saved === "live" || saved === "split") return saved;
+  } catch { /* private mode */ }
+  return state.viewMode === "live" ? "live" : "split";
+}
+
+function applyViewMode(mode, persist = false) {
+  state.viewMode = mode === "live" ? "live" : "split";
+  const live = state.viewMode === "live";
+  if (persist) {
+    try { localStorage.setItem(VIEW_MODE_KEY, state.viewMode); } catch { /* private mode */ }
+  }
+  if (state.panes) state.panes.dataset.viewMode = state.viewMode;
+  state.dialog?.querySelector(".ze-dialog")?.setAttribute("data-view-mode", state.viewMode);
+  if (state.paneSource) state.paneSource.hidden = live;
+  if (state.panePreview) state.panePreview.hidden = live;
+  if (state.paneLive) state.paneLive.hidden = !live;
+  state.dialog?.querySelectorAll("[data-ze-mode]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.zeMode === state.viewMode));
+  });
+  if (state.livePlaceholder) state.livePlaceholder.hidden = true;
+}
+
+function setViewMode(mode) {
+  if (!state.dialog || !state.textarea) return;
+  const next = mode === "live" ? "live" : "split";
+  if (next === state.viewMode) {
+    if (next === "live") renderLive({ ...state.liveSel, focus: true });
+    else state.textarea.focus();
+    return;
+  }
+  if (state.viewMode === "live") flushLiveToTextarea();
+  const start = state.textarea.selectionStart;
+  const end = state.textarea.selectionEnd;
+  applyViewMode(next, true);
+  if (next === "live") {
+    state.previewSeq += 1;
+    renderLive({ start, end, dir: "forward", focus: true });
+  } else {
+    state.textarea.focus();
+    try { state.textarea.setSelectionRange(start, end); } catch { /* ignore */ }
+    void renderPreview();
+  }
+}
+
+function splitSourceLines(value) {
+  const text = String(value || "").replace(/\r\n?/g, "\n");
+  const lines = text.split("\n");
+  const starts = new Array(lines.length);
+  let pos = 0;
+  for (let i = 0; i < lines.length; i += 1) { starts[i] = pos; pos += lines[i].length + 1; }
+  return { text, lines, starts };
+}
+
+function lineIndexAtOffset(starts, offset) {
+  if (!starts.length) return 0;
+  let lo = 0, hi = starts.length - 1, ans = 0;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (starts[mid] <= offset) { ans = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  return ans;
+}
+
+function safeUrlClient(url) {
+  const value = String(url || "").trim();
+  return /^(https?:\/\/|mailto:|\/|\.{1,2}\/|#)/i.test(value) ? esc(value) : "#";
+}
+
+const INLINE_TOKEN_RES = [
+  ["code", /`([^`]+)`/y],
+  ["bold", /\*\*([^*]+)\*\*/y],
+  ["italic", /\*([^*]+)\*/y],
+  ["link", /\[([^\]]+)\]\(([^)]+)\)/y],
+];
+
+/** Inline markdown -> HTML (same tags as inlineMarkdown) plus a plain-char -> raw-column map. */
+function parseInline(text, baseOffset = 0, depth = 0) {
+  let html = "";
+  const rawPositions = [];
+  let i = 0;
+  while (i < text.length) {
+    let match = null;
+    let kind = "";
+    if (depth < 4) {
+      for (const [k, re] of INLINE_TOKEN_RES) {
+        re.lastIndex = i;
+        const m = re.exec(text);
+        if (m) { match = m; kind = k; break; }
+      }
+    }
+    if (!match) {
+      html += esc(text[i]);
+      rawPositions.push(baseOffset + i);
+      i += 1;
+      continue;
+    }
+    if (kind === "code") {
+      const inner = match[1];
+      html += `<code>${esc(inner)}</code>`;
+      for (let k = 0; k < inner.length; k += 1) rawPositions.push(baseOffset + i + 1 + k);
+    } else if (kind === "link") {
+      const inner = parseInline(match[1], baseOffset + i + 1, depth + 1);
+      html += `<a href="${safeUrlClient(match[2])}" target="_blank" rel="noopener noreferrer">${inner.html}</a>`;
+      rawPositions.push(...inner.rawPositions);
+    } else {
+      const openLen = kind === "bold" ? 2 : 1;
+      const inner = parseInline(match[1], baseOffset + i + openLen, depth + 1);
+      const tag = kind === "bold" ? "strong" : "em";
+      html += `<${tag}>${inner.html}</${tag}>`;
+      rawPositions.push(...inner.rawPositions);
+    }
+    i += match[0].length;
+  }
+  return { html, rawPositions };
+}
+
+function lineInlineData(line, type) {
+  if (type === "heading") {
+    const m = /^(#{1,4})\s+(.*)$/.exec(line);
+    const off = m ? m[0].length - m[2].length : 0;
+    const inner = parseInline(m ? m[2] : line, off);
+    return { html: inner.html, map: [...inner.rawPositions, line.length] };
+  }
+  if (type === "list") {
+    const m = /^\s*[-*+]\s+/.exec(line);
+    const off = m ? m[0].length : 0;
+    const inner = parseInline(line.slice(off), off);
+    return { html: inner.html, map: [...inner.rawPositions, line.length] };
+  }
+  const off = (/\S/.exec(line) || { index: 0 }).index;
+  const inner = parseInline(line.trim(), off);
+  return { html: inner.html, map: [...inner.rawPositions, line.length] };
+}
+
+const splitTableRow = (line) => String(line || "").trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+const isTableSeparator = (line) => /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(String(line || ""));
+const isTableRow = (line) => { const t = String(line || "").trim(); return t.startsWith("|") && t.includes("|", 1); };
+
+function frontmatterEndLine(text) {
+  const m = FRONTMATTER_RE.exec(text);
+  if (!m) return -1;
+  const nl = (m[0].match(/\n/g) || []).length;
+  return m[0].endsWith("\n") ? Math.max(0, nl - 1) : nl;
+}
+
+/** Classifies every source line (strictly 1 DOM line block per source line). */
+function classifyLines(text, lines) {
+  const count = lines.length;
+  const types = new Array(count).fill("para");
+  const groupStart = new Array(count);
+  const groupEnd = new Array(count);
+  const fmEnd = frontmatterEndLine(text);
+  let i = 0;
+  while (i < count && i <= fmEnd) {
+    types[i] = "fm"; groupStart[i] = i; groupEnd[i] = i; i += 1;
+  }
+  while (i < count) {
+    const line = lines[i];
+    if (/^\s*```/.test(line)) {
+      let j = i + 1;
+      while (j < count && !/^\s*```/.test(lines[j])) j += 1;
+      const end = j < count ? j : count - 1;
+      for (let k = i; k <= end; k += 1) {
+        types[k] = k === i || k === end ? "fence" : "code";
+        groupStart[k] = i; groupEnd[k] = end;
+      }
+      i = j + 1;
+      continue;
+    }
+    if (isTableRow(line) && isTableSeparator(lines[i + 1] || "")) {
+      let j = i + 2;
+      while (j < count && isTableRow(lines[j])) j += 1;
+      for (let k = i; k < j; k += 1) {
+        types[k] = "table";
+        groupStart[k] = i; groupEnd[k] = j - 1;
+      }
+      i = j;
+      continue;
+    }
+    groupStart[i] = groupEnd[i] = i;
+    if (/^(#{1,4})\s+/.test(line)) types[i] = "heading";
+    else if (/^\s*[-*+]\s+/.test(line)) types[i] = "list";
+    else if (!line.trim()) types[i] = "blank";
+    else types[i] = "para";
+    i += 1;
+  }
+  return { types, groupStart, groupEnd };
+}
+
+function tableAligns(lines, groupFirst) {
+  return splitTableRow(lines[groupFirst + 1] || "").map((cell) => {
+    const left = cell.startsWith(":");
+    const right = cell.endsWith(":");
+    if (left && right) return "center";
+    if (right) return "right";
+    if (left) return "left";
+    return "";
+  });
+}
+
+/** Renders one non-raw source line. Returns { html, cls, collapsed }. */
+function renderLineInner(lines, info, L) {
+  const line = lines[L] || "";
+  const type = info.types[L];
+  const s = info.groupStart[L];
+  const e = info.groupEnd[L];
+  if (type === "heading") {
+    const m = /^(#{1,4})\s+/.exec(line);
+    const hashes = m ? m[1].length : 4;
+    return { html: lineInlineData(line, "heading").html, cls: `is-heading is-h${hashes}`, collapsed: false };
+  }
+  if (type === "list") {
+    return { html: lineInlineData(line, "list").html, cls: "is-list", collapsed: false };
+  }
+  if (type === "fence") {
+    return { html: "<br>", cls: "is-fence", collapsed: true };
+  }
+  if (type === "code") {
+    const firstCode = L === s + 1 ? " is-code-first" : "";
+    const lastCode = (e === s + 1 || L === e - 1) ? " is-code-last" : "";
+    return { html: line ? esc(line) : "<br>", cls: `is-code${firstCode}${lastCode}`, collapsed: false };
+  }
+  if (type === "table") {
+    const role = L === s ? "head" : (L === s + 1 ? "sep" : "body");
+    if (role === "sep") return { html: "<br>", cls: "is-table-sep", collapsed: true, cols: 0 };
+    const aligns = tableAligns(lines, s);
+    const cells = splitTableRow(line);
+    const count = Math.max(cells.length, aligns.length, 1);
+    let html = "";
+    for (let c = 0; c < count; c += 1) {
+      const align = aligns[c] || "";
+      html += `<span class="ze-live-cell"${align ? ` style="text-align:${align}"` : ""}>${lineInlineData(cells[c] || "", "para").html}</span>`;
+    }
+    return { html, cls: `is-table-row is-table-${role}`, collapsed: false, cols: count };
+  }
+  if (type === "blank") return { html: "<br>", cls: "is-blank", collapsed: false };
+  return { html: lineInlineData(line, "para").html || "<br>", cls: "is-para", collapsed: false };
+}
+
+function renderRawLine(line) {
+  return line ? esc(line) : "<br>";
+}
+
+function computeRawFlags(info, lines, starts, start, end) {
+  const selStartLine = lineIndexAtOffset(starts, start);
+  let selEndLine = lineIndexAtOffset(starts, end);
+  if (end > start && selEndLine > selStartLine && starts[selEndLine] === end) selEndLine -= 1;
+  const flags = new Array(lines.length).fill(false);
+  for (let L = 0; L < lines.length; L += 1) {
+    const type = info.types[L];
+    if (type === "fm") { flags[L] = true; continue; }
+    if (type === "fence" || type === "code" || type === "table") {
+      flags[L] = info.groupEnd[L] >= selStartLine && info.groupStart[L] <= selEndLine;
+    } else {
+      flags[L] = L >= selStartLine && L <= selEndLine;
+    }
+  }
+  return flags;
+}
+
+function renderLive(options = {}) {
+  if (!state.live || !state.textarea) return;
+  const value = state.textarea.value;
+  const { lines, starts } = splitSourceLines(value);
+  state.liveLines = lines;
+  state.liveStarts = starts;
+
+  const maxPos = value.length;
+  const start = Math.max(0, Math.min(maxPos, options.start ?? state.liveSel?.start ?? 0));
+  const end = Math.max(start, Math.min(maxPos, options.end ?? start));
+  const dir = options.dir === "backward" ? "backward" : "forward";
+  state.liveSel = { start, end, dir };
+
+  const info = classifyLines(value, lines);
+  if (state.livePlaceholder) {
+    const fmEnd = frontmatterEndLine(value);
+    const bodyText = fmEnd >= 0 ? lines.slice(fmEnd + 1).join("\n") : value;
+    state.livePlaceholder.hidden = bodyText.trim().length > 0;
+    if (!state.livePlaceholder.hidden) {
+      const lastFm = fmEnd >= 0 ? state.live.children[fmEnd] : null;
+      if (lastFm) {
+        const r = lastFm.getBoundingClientRect();
+        const pr = state.livePlaceholder.parentElement.getBoundingClientRect();
+        state.livePlaceholder.style.top = `${r.bottom - pr.top + 4}px`;
+      } else {
+        state.livePlaceholder.style.top = "12px";
+      }
+    }
+  }
+  const rawFlags = computeRawFlags(info, lines, starts, start, end);
+
+  const caretLine = lineIndexAtOffset(starts, start);
+  for (let L = 0; L < lines.length; L += 1) {
+    let el = state.live.children[L];
+    if (!el || !el.classList?.contains("ze-live-line")) {
+      el = document.createElement("div");
+      el._zeInner = null;
+      state.live.insertBefore(el, state.live.children[L] || null);
+    }
+    el.dataset.line = String(L);
+    if (rawFlags[L]) {
+      const inner = renderRawLine(lines[L]);
+      const cls = `ze-live-line is-raw${info.types[L] === "fm" ? " is-fm" : ""}${L === caretLine ? " is-caret-line" : ""}`;
+      if (el.className !== cls) el.className = cls;
+      if (el.style.gridTemplateColumns) el.style.gridTemplateColumns = "";
+      if (el.dataset.rendered !== "raw" || (el.textContent || "") !== lines[L]) el.innerHTML = inner;
+      el._zeInner = inner;
+      el.dataset.rendered = "raw";
+      el.dataset.zeType = info.types[L];
+    } else {
+      const r = renderLineInner(lines, info, L);
+      const cls = `ze-live-line is-rendered ${r.cls}${r.collapsed ? " is-collapsed" : ""}`;
+      if (el.className !== cls) el.className = cls;
+      if (r.cols) el.style.gridTemplateColumns = `repeat(${r.cols}, minmax(0, 1fr))`;
+      else if (el.style.gridTemplateColumns) el.style.gridTemplateColumns = "";
+      if (el._zeInner !== r.html || el.dataset.rendered !== "html") {
+        el.innerHTML = r.html;
+        el._zeInner = r.html;
+      }
+      el.dataset.rendered = "html";
+      el.dataset.zeType = info.types[L];
+    }
+  }
+  while (state.live.children.length > lines.length) state.live.lastElementChild.remove();
+
+  if (options.focus) state.live.focus({ preventScroll: true });
+  if (options.restoreSelection !== false && (options.focus || isLiveFocused())) {
+    setLiveDomSelection(start, end, dir, lines, starts);
+  }
+}
+
+/* --- DOM selection <-> markdown source offsets --- */
+
+function textLengthOf(n) {
+  if (!n || n.nodeName === "BR") return 0;
+  if (n.nodeType === Node.TEXT_NODE) return n.nodeValue.length;
+  let sum = 0;
+  for (const ch of n.childNodes) sum += textLengthOf(ch);
+  return sum;
+}
+
+function textOffsetInRoot(root, targetNode, targetOffset) {
+  if (!root || !targetNode || (root !== targetNode && !root.contains(targetNode))) return 0;
+  let found = false;
+  let total = 0;
+  const visit = (n) => {
+    if (found) return;
+    if (n === targetNode) {
+      if (n.nodeType === Node.TEXT_NODE) total += Math.max(0, Math.min(targetOffset, n.nodeValue.length));
+      else for (let i = 0; i < targetOffset && i < n.childNodes.length; i += 1) total += textLengthOf(n.childNodes[i]);
+      found = true;
+      return;
+    }
+    if (n.nodeType === Node.TEXT_NODE) { total += n.nodeValue.length; return; }
+    if (n.nodeName === "BR") return;
+    for (const ch of n.childNodes) visit(ch);
+  };
+  visit(root);
+  return found ? total : 0;
+}
+
+function lineElAt(node) {
+  if (!state.live || !node) return null;
+  const el = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+  const lineEl = el?.closest?.(".ze-live-line");
+  if (lineEl && lineEl.parentElement === state.live) return lineEl;
+  return null;
+}
+
+function rawColumnToRenderedDom(lineEl, map, col) {
+  let plain = 0;
+  while (plain < map.length - 1 && map[plain] < col) plain += 1;
+  const walker = document.createTreeWalker(lineEl, NodeFilter.SHOW_TEXT);
+  let node;
+  let acc = 0;
+  while ((node = walker.nextNode())) {
+    const len = node.nodeValue.length;
+    if (plain <= acc + len) return { node, offset: plain - acc };
+    acc += len;
+  }
+  return { node: lineEl, offset: 0 };
+}
+
+function sourcePointToDom(pos, lines, starts) {
+  const L = Math.max(0, Math.min(lines.length - 1, lineIndexAtOffset(starts, pos)));
+  const lineEl = state.live?.children[L];
+  if (!lineEl) return { node: state.live, offset: 0 };
+  const col = Math.max(0, Math.min(pos - starts[L], lines[L].length));
+  if (lineEl.classList.contains("is-raw")) {
+    const walker = document.createTreeWalker(lineEl, NodeFilter.SHOW_TEXT);
+    let node;
+    let acc = 0;
+    while ((node = walker.nextNode())) {
+      const len = node.nodeValue.length;
+      if (col <= acc + len) return { node, offset: col - acc };
+      acc += len;
+    }
+    return { node: lineEl, offset: 0 };
+  }
+  const type = lineEl.dataset.zeType || "para";
+  const map = lineInlineData(lines[L], type === "heading" ? "heading" : type === "list" ? "list" : "para").map;
+  return rawColumnToRenderedDom(lineEl, map, col);
+}
+
+function domPointToSource(node, offset, lines, starts) {
+  if (!state.live || !node) return 0;
+  if (node === state.live) {
+    const kids = state.live.children;
+    if (!kids.length || offset <= 0) return 0;
+    if (offset >= kids.length) {
+      const last = lines.length - 1;
+      return starts[last] + (lines[last]?.length || 0);
+    }
+    return starts[Math.min(lines.length - 1, offset)] || 0;
+  }
+  const lineEl = lineElAt(node);
+  if (!lineEl) return state.liveSel?.start || 0;
+  const L = Math.max(0, Math.min(lines.length - 1, Number(lineEl.dataset.line) || 0));
+  if (lineEl.classList.contains("is-raw")) {
+    const col = Math.min(lines[L].length, textOffsetInRoot(lineEl, node, offset));
+    return starts[L] + col;
+  }
+  const type = lineEl.dataset.zeType || "para";
+  if (type === "code") {
+    const plain = textOffsetInRoot(lineEl, node, offset);
+    return starts[L] + Math.min(lines[L].length, plain);
+  }
+  const plain = textOffsetInRoot(lineEl, node, offset);
+  const map = lineInlineData(lines[L], type === "heading" ? "heading" : type === "list" ? "list" : "para").map;
+  const col = map[Math.min(plain, map.length - 1)] ?? 0;
+  return starts[L] + Math.min(col, lines[L].length);
+}
+
+function domSelectionToSource(lines, starts) {
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount || !state.live || !sel.anchorNode || !sel.focusNode ||
+      (!state.live.contains(sel.anchorNode) && sel.anchorNode !== state.live)) {
+    return { ...state.liveSel };
+  }
+  const a = domPointToSource(sel.anchorNode, sel.anchorOffset, lines, starts);
+  const b = (state.live.contains(sel.focusNode) || sel.focusNode === state.live)
+    ? domPointToSource(sel.focusNode, sel.focusOffset, lines, starts)
+    : a;
+  return { start: Math.min(a, b), end: Math.max(a, b), dir: a <= b ? "forward" : "backward" };
+}
+
+function setLiveDomSelection(start, end, dir, lines, starts) {
+  const sel = window.getSelection();
+  if (!sel) return;
+  const aPos = dir === "backward" ? end : start;
+  const bPos = dir === "backward" ? start : end;
+  const a = sourcePointToDom(aPos, lines, starts);
+  const b = sourcePointToDom(bPos, lines, starts);
+  if (sel.rangeCount && sel.anchorNode === a.node && sel.anchorOffset === a.offset &&
+      sel.focusNode === b.node && sel.focusOffset === b.offset) return;
+  try { sel.setBaseAndExtent(a.node, a.offset, b.node, b.offset); } catch { /* ignore */ }
+}
+
+/* --- Live DOM -> canonical markdown text --- */
+
+function cleanRawText(value) {
+  return String(value || "").replace(/\u00a0/g, " ").replace(/[\u200b\uFEFF]/g, "");
+}
+
+function rawTextOfNode(el) {
+  if (el.nodeType !== Node.ELEMENT_NODE) return cleanRawText(el.nodeValue || "");
+  if (!el.querySelector("br, div, p, li, pre")) return cleanRawText(el.textContent || "");
+  return cleanRawText(el.innerText ?? el.textContent ?? "").replace(/\r\n?/g, "\n").replace(/\n$/, "");
+}
+
+/** Reads current DOM into canonical markdown + matching selection offsets. */
+function readLiveSnapshot() {
+  if (!state.live || !state.textarea) return { text: state.textarea ? state.textarea.value : "", sel: { ...state.liveSel } };
+  const children = Array.from(state.live.childNodes).filter((n) =>
+    n.nodeType === Node.ELEMENT_NODE || (n.nodeType === Node.TEXT_NODE && n.nodeValue));
+  if (!children.length) {
+    const raw = cleanRawText(state.live.textContent || "");
+    return { text: raw, sel: { start: 0, end: 0, dir: "forward" } };
+  }
+  const sel = window.getSelection();
+  const hasDomSel = Boolean(sel && sel.rangeCount && sel.anchorNode && sel.focusNode &&
+    (sel.anchorNode === state.live || state.live.contains(sel.anchorNode)));
+  const pieces = children.map((el) => {
+    if (el.nodeType === Node.ELEMENT_NODE && el.classList.contains("is-rendered") &&
+        el.dataset.rendered === "html" && el.innerHTML === el._zeInner &&
+        el.dataset.line !== undefined && state.liveLines[Number(el.dataset.line)] !== undefined) {
+      return state.liveLines[Number(el.dataset.line)];
+    }
+    return rawTextOfNode(el);
+  });
+  const offsetsIn = (node, offset) => {
+    if (node === state.live) {
+      let acc = 0;
+      for (let i = 0; i < Math.min(offset, pieces.length - 1); i += 1) acc += pieces[i].length + 1;
+      return offset >= pieces.length ? acc + pieces[pieces.length - 1].length : acc;
+    }
+    for (let i = 0; i < children.length; i += 1) {
+      const c = children[i];
+      if (c === node || c.contains?.(node)) {
+        let before = 0;
+        for (let j = 0; j < i; j += 1) before += pieces[j].length + 1;
+        return before + Math.min(pieces[i].length, textOffsetInRoot(c, node, offset));
+      }
+    }
+    return null;
+  };
+  const fallbackPos = domSelectionToSource(state.liveLines, state.liveStarts).start;
+  const a = hasDomSel ? (offsetsIn(sel.anchorNode, sel.anchorOffset) ?? fallbackPos) : state.liveSel.start;
+  const b = hasDomSel ? (offsetsIn(sel.focusNode, sel.focusOffset) ?? a) : state.liveSel.end;
+  return {
+    text: pieces.join("\n"),
+    sel: { start: Math.min(a, b), end: Math.max(a, b), dir: a <= b ? "forward" : "backward" },
+  };
+}
+
+function currentLiveSelection() {
+  if (!state.live || !state.textarea) return { ...state.liveSel };
+  const sel = window.getSelection();
+  if (sel?.rangeCount && sel.anchorNode && (sel.anchorNode === state.live || state.live.contains(sel.anchorNode))) {
+    return domSelectionToSource(state.liveLines, state.liveStarts);
+  }
+  return { ...state.liveSel };
+}
+
+function syncTextareaSelectionFromLive() {
+  if (!isLiveMode() || state.liveComposing) return;
+  const sel = currentLiveSelection();
+  state.liveSel = sel;
+  try { state.textarea.setSelectionRange(sel.start, sel.end); } catch { /* ignore */ }
+}
+
+function flushLiveToTextarea() {
+  if (!state.live || !state.textarea) return;
+  const snap = readLiveSnapshot();
+  const { lines, starts } = splitSourceLines(snap.text);
+  state.liveLines = lines;
+  state.liveStarts = starts;
+  state.textarea.value = snap.text;
+  state.liveSel = snap.sel;
+  try { state.textarea.setSelectionRange(snap.sel.start, snap.sel.end); } catch { /* ignore */ }
+}
+
+function commitLiveChange(next, start, end, dir = "forward", focus = true) {
+  if (!state.textarea || !state.live) return;
+  state.textarea.value = next;
+  try { state.textarea.setSelectionRange(start, end); } catch { /* ignore */ }
+  renderLive({ start, end, dir, focus });
+  syncMetaInputsFromFrontmatter();
+  pushHistory();
+}
+
+function liveInsertText(text) {
+  if (!isLiveMode() || !text) return;
+  const sel = currentLiveSelection();
+  const start = Math.min(sel.start, sel.end);
+  const end = Math.max(sel.start, sel.end);
+  const value = state.textarea.value;
+  commitLiveChange(value.slice(0, start) + text + value.slice(end), start + text.length, start + text.length, "forward", true);
+}
+
+function liveDelete(forward, byWord = false, toLineEdge = false) {
+  if (!isLiveMode()) return;
+  const sel = currentLiveSelection();
+  const value = state.textarea.value;
+  let s = Math.min(sel.start, sel.end);
+  let e = Math.max(sel.start, sel.end);
+  if (s === e) {
+    if (forward) {
+      if (toLineEdge) {
+        const nl = value.indexOf("\n", s);
+        e = nl === -1 ? value.length : nl;
+      } else {
+        e = Math.min(value.length, s + 1);
+        if (byWord) {
+          while (e < value.length && /[ \t]/.test(value[e])) e += 1;
+          while (e < value.length && !/\s/.test(value[e])) e += 1;
+        }
+      }
+    } else {
+      if (toLineEdge) {
+        const nl = value.lastIndexOf("\n", Math.max(0, s - 1));
+        s = nl + 1;
+      } else {
+        s = Math.max(0, s - 1);
+        if (byWord) {
+          let p = s;
+          while (p > 0 && /[ \t]/.test(value[p])) p -= 1;
+          while (p > 0 && !/\s/.test(value[p - 1])) p -= 1;
+          s = Math.max(0, p);
+        }
+      }
+    }
+  }
+  commitLiveChange(value.slice(0, s) + value.slice(e), s, s, "forward", true);
+}
+
+function isInsideCode(lines, targetLine) {
+  let inCode = false;
+  for (let i = 0; i < targetLine && i < lines.length; i += 1) {
+    if (/^\s*```/.test(lines[i])) inCode = !inCode;
+  }
+  return inCode;
+}
+
+function liveEnter(shiftKey = false) {
+  if (!isLiveMode()) return;
+  const sel = currentLiveSelection();
+  const start = Math.min(sel.start, sel.end);
+  const end = Math.max(sel.start, sel.end);
+  const value = state.textarea.value;
+  const { lines, starts } = splitSourceLines(value);
+  const L = lineIndexAtOffset(starts, start);
+  const fmEnd = frontmatterEndLine(value);
+  if (!shiftKey && start === end && L > fmEnd && !isInsideCode(lines, L)) {
+    const m = /^(\s*)([-*+])(?:\s+\[([ xX])\])?(\s+)(.*)$/.exec(lines[L]);
+    const lineStart = starts[L];
+    const col = start - lineStart;
+    if (m) {
+      const prefixLen = m[0].length - m[5].length;
+      if (m[5] === "" && col >= prefixLen - 1) {
+        const next = value.slice(0, lineStart) + value.slice(lineStart + prefixLen);
+        const caret = lineStart;
+        commitLiveChange(next, caret, caret, "forward", true);
+        return;
+      }
+      if (col >= prefixLen) {
+        const prefix = `${m[1]}${m[2]}${m[3] !== undefined ? " [ ]" : ""} `;
+        const next = value.slice(0, start) + "\n" + prefix + value.slice(end);
+        const caret = start + 1 + prefix.length;
+        commitLiveChange(next, caret, caret, "forward", true);
+        return;
+      }
+    }
+  }
+  const next = value.slice(0, start) + "\n" + value.slice(end);
+  commitLiveChange(next, start + 1, start + 1, "forward", true);
+}
+
+function liveIndent(outdent) {
+  if (!isLiveMode()) return;
+  const sel = currentLiveSelection();
+  const start = Math.min(sel.start, sel.end);
+  const end = Math.max(sel.start, sel.end);
+  const value = state.textarea.value;
+  const { lines, starts } = splitSourceLines(value);
+  const ls = lineIndexAtOffset(starts, start);
+  let le = lineIndexAtOffset(starts, end);
+  if (end > start && end === starts[le] && le > ls) le -= 1;
+
+  const deltas = {};
+  const newLines = lines.slice();
+  for (let k = ls; k <= le; k += 1) {
+    if (outdent) {
+      const removed = (/^ {1,2}/.exec(lines[k]) || [""])[0].length;
+      newLines[k] = lines[k].slice(removed);
+      deltas[k] = -removed;
+    } else {
+      newLines[k] = "  " + lines[k];
+      deltas[k] = 2;
+    }
+  }
+  const next = newLines.join("\n");
+  const newStarts = splitSourceLines(next).starts;
+  const adjust = (pos) => {
+    const k = lineIndexAtOffset(starts, pos);
+    const col = pos - starts[k];
+    const nextCol = k >= ls && k <= le ? Math.max(0, Math.min(newLines[k].length, col + deltas[k])) : col;
+    return newStarts[k] + nextCol;
+  };
+  commitLiveChange(next, adjust(start), adjust(end), sel.dir || "forward", true);
+}
+
+function syncLiveSelectionFromDom() {
+  if (!isLiveMode() || state.livePointerDown || state.liveComposing) return;
+  const sel = window.getSelection();
+  if (!sel?.rangeCount || !sel.anchorNode) return;
+  if (sel.anchorNode !== state.live && !state.live.contains(sel.anchorNode)) return;
+  const next = domSelectionToSource(state.liveLines, state.liveStarts);
+  try { state.textarea.setSelectionRange(next.start, next.end); } catch { /* ignore */ }
+  if (next.start === state.liveSel.start && next.end === state.liveSel.end) {
+    state.liveSel = next;
+    return;
+  }
+  renderLive({ start: next.start, end: next.end, dir: next.dir, focus: false });
+}
+
+function scheduleLiveSelectionSync() {
+  if (!isLiveMode() || state.liveComposing || state.liveSelTimer) return;
+  state.liveSelTimer = window.setTimeout(() => {
+    state.liveSelTimer = 0;
+    syncLiveSelectionFromDom();
+  }, 0);
+}
+
+function onLiveInput(event) {
+  if (!isLiveMode() || !state.textarea) return;
+  const snap = readLiveSnapshot();
+  const { lines } = splitSourceLines(snap.text);
+  const prevCount = state.liveLines.length;
+  const prevValue = state.textarea.value;
+  state.textarea.value = snap.text;
+  state.liveSel = snap.sel;
+  try { state.textarea.setSelectionRange(snap.sel.start, snap.sel.end); } catch { /* ignore */ }
+  if (state.liveComposing || event?.isComposing) return;
+  renderLive({ start: snap.sel.start, end: snap.sel.end, dir: snap.sel.dir, focus: false });
+  syncMetaInputsFromFrontmatter();
+  if (snap.text !== prevValue || lines.length !== prevCount) pushHistory();
+}
+
+function bindLiveSurface(el) {
+  if (!el) return;
+  el.addEventListener("pointerdown", () => { state.livePointerDown = true; });
+  el.addEventListener("beforeinput", (event) => {
+    if (!isLiveMode() || state.liveComposing || event.isComposing) return;
+    const type = event.inputType || "";
+    if (type === "insertCompositionText" || type === "deleteCompositionText" || type === "compositionStart") return;
+    if (type === "insertText" && typeof event.data === "string") {
+      event.preventDefault();
+      liveInsertText(event.data);
+    } else if (type === "insertParagraph" || type === "insertLineBreak") {
+      event.preventDefault();
+      liveEnter(type === "insertLineBreak");
+    } else if (type === "deleteContentBackward" || type === "deleteContentForward" ||
+               type === "deleteWordBackward" || type === "deleteWordForward" ||
+               type === "deleteSoftLineBackward" || type === "deleteHardLineBackward" ||
+               type === "deleteSoftLineForward" || type === "deleteHardLineForward") {
+      event.preventDefault();
+      const forward = type.endsWith("Forward");
+      const byWord = type.includes("Word");
+      const toEdge = type.includes("Line");
+      liveDelete(forward, byWord, toEdge);
+    } else if (type === "formatBold" || type === "formatItalic") {
+      event.preventDefault();
+      if (type === "formatBold") ACTIONS.bold(); else ACTIONS.italic();
+    } else if (type === "insertFromDrop" || type === "insertFromYank" || type === "insertTranspose") {
+      // Keep native DOM from drifting from canonical markdown on exotic edits.
+      window.setTimeout(() => {
+        if (!isLiveMode()) return;
+        const snap = readLiveSnapshot();
+        renderLive({ ...snap.sel, focus: true });
+      }, 0);
+    }
+  });
+  el.addEventListener("input", onLiveInput);
+  el.addEventListener("compositionstart", () => { state.liveComposing = true; });
+  el.addEventListener("compositionend", () => {
+    state.liveComposing = false;
+    onLiveInput({ isComposing: false });
+  });
+  el.addEventListener("copy", (event) => {
+    if (!isLiveMode() || !event.clipboardData) return;
+    const sel = currentLiveSelection();
+    if (sel.start === sel.end) return;
+    event.preventDefault();
+    event.clipboardData.setData("text/plain", state.textarea.value.slice(sel.start, sel.end));
+  });
+  el.addEventListener("cut", (event) => {
+    if (!isLiveMode() || !event.clipboardData) return;
+    const sel = currentLiveSelection();
+    if (sel.start === sel.end) return;
+    event.preventDefault();
+    event.clipboardData.setData("text/plain", state.textarea.value.slice(sel.start, sel.end));
+    commitLiveChange(state.textarea.value.slice(0, sel.start) + state.textarea.value.slice(sel.end), sel.start, sel.start);
+  });
+  el.addEventListener("paste", (event) => {
+    if (!isLiveMode()) return;
+    event.preventDefault();
+    const raw = event.clipboardData?.getData("text/plain") || event.clipboardData?.getData("text") || "";
+    liveInsertText(raw.replace(/\r\n?/g, "\n"));
+  });
+  el.addEventListener("drop", (event) => {
+    if (!isLiveMode()) return;
+    const text = event.dataTransfer?.getData("text/plain");
+    if (text == null) return;
+    event.preventDefault();
+    const range = document.caretRangeFromPoint?.(event.clientX, event.clientY);
+    const value = state.textarea.value;
+    const pos = range ? domPointToSource(range.startContainer, range.startOffset, state.liveLines, state.liveStarts) : value.length;
+    commitLiveChange(value.slice(0, pos) + text + value.slice(pos), pos + text.length, pos + text.length);
+  });
+  el.addEventListener("click", (event) => {
+    const link = event.target instanceof Element ? event.target.closest("a") : null;
+    if (link) event.preventDefault();
+  });
 }
 
 /* ----------Copy / download / create / delete ---------- */
@@ -1280,6 +2173,7 @@ async function deleteNote(slug) {
 
 async function save() {
   if (!state.dialog || state.saving) return;
+  if (isLiveMode()) flushLiveToTextarea();
   state.saving = true;
   if (state.saveButton) state.saveButton.disabled = true;
   setStatus(tr("saving"));
@@ -1313,6 +2207,7 @@ async function save() {
 
 async function createNote() {
   if (!state.dialog || state.saving) return;
+  if (isLiveMode()) flushLiveToTextarea();
   const title = state.titleInput.value.trim();
   if (!title) { setStatus(tr("titleRequired"), true); state.titleInput.focus(); return; }
   state.saving = true;
@@ -1378,15 +2273,25 @@ function bindOnce() {
       else if (action === "save") void save();
       else if (action === "create") void createNote();
       else if (action === "copy") {
+        if (isLiveMode()) flushLiveToTextarea();
         void copyText(state.textarea.value)
           .then(() => flash(tr("copied")))
           .catch((error) => flash(`${tr("copyError")}: ${error?.message || error}`, true));
-      } else if (action === "download") downloadText(state.textarea.value, fileName(state.relative, state.slug));
-      else if (action === "delete") {
+      } else if (action === "download") {
+        if (isLiveMode()) flushLiveToTextarea();
+        downloadText(state.textarea.value, fileName(state.relative, state.slug));
+      } else if (action === "delete") {
         const slug = state.slug;
         closeEditor(true);
         void deleteNote(slug);
       } else ACTIONS[action]?.();
+      return;
+    }
+    const modeButton = target.closest("[data-ze-mode]");
+    if (modeButton && state.dialog) {
+      event.preventDefault();
+      event.stopPropagation();
+      setViewMode(modeButton.dataset.zeMode);
     }
   }, true);
 
@@ -1413,8 +2318,35 @@ function bindOnce() {
     if (event.key === "Tab" && document.activeElement === state.textarea) {
       event.preventDefault();
       replaceRange("  ", state.textarea.selectionStart + 2, state.textarea.selectionStart + 2);
+      return;
+    }
+    if (event.key === "Tab" && isLiveFocused()) {
+      event.preventDefault();
+      const sel = currentLiveSelection();
+      const { starts } = splitSourceLines(state.textarea.value);
+      const multiLine = lineIndexAtOffset(starts, sel.start) !== lineIndexAtOffset(starts, sel.end);
+      if (event.shiftKey || multiLine) liveIndent(Boolean(event.shiftKey));
+      else liveInsertText("  ");
     }
   }, true);
+
+  document.addEventListener("selectionchange", () => {
+    if (!isLiveMode()) return;
+    if (state.livePointerDown) return;
+    scheduleLiveSelectionSync();
+  });
+  const endLivePointer = () => {
+    if (!state.livePointerDown) return;
+    state.livePointerDown = false;
+    window.setTimeout(() => {
+      if (isLiveMode()) syncLiveSelectionFromDom();
+    }, 0);
+  };
+  window.addEventListener("pointerup", endLivePointer);
+  window.addEventListener("pointercancel", endLivePointer);
+  window.addEventListener("blur", () => {
+    state.livePointerDown = false;
+  });
 
   // The "✎" button in full-screen reading mode comes from note-fullscreen.js.
   document.addEventListener("zqwy:note-edit", (event) => {

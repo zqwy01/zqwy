@@ -117,6 +117,227 @@ test('live preview renders markdown headings including the first # line', async 
   await expect(page.locator('.ze-dialog')).toHaveCount(0);
 });
 
+test('editor switches between split and combined live-preview modes with per-line source reveal', async ({ page }) => {
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.goto('./modules/wiki/zqwy/');
+  const preview = page.locator('.note-preview[id="note-animals-spider"]');
+  await expect(preview).toBeVisible({ timeout: 15000 });
+  await preview.locator('button[data-zqwy-action="edit"]').first().click();
+
+  const editor = page.locator('.ze-dialog:not(.ze-view-dialog)');
+  await expect(editor).toBeVisible();
+  const splitBtn = editor.locator('[data-ze-mode="split"]');
+  const liveBtn = editor.locator('[data-ze-mode="live"]');
+  const panes = editor.locator('.ze-panes');
+
+  await expect(panes).toHaveAttribute('data-view-mode', 'split');
+  await expect(splitBtn).toHaveAttribute('aria-pressed', 'true');
+  await expect(liveBtn).toHaveAttribute('aria-pressed', 'false');
+  await expect(editor.locator('.ze-pane-source')).toBeVisible();
+  await expect(editor.locator('.ze-pane-live')).toBeHidden();
+
+  const sample = [
+    '---',
+    'created: 2020-05-06',
+    'modified: 2020-05-06',
+    '---',
+    '',
+    '# Alpha **bold** heading',
+    '',
+    'Plain *italic* line',
+    '',
+    '- first item',
+    '- second item',
+    '',
+    '```js',
+    'const x = 1;',
+    '```',
+    '',
+  ].join('\n');
+
+  await editor.locator('.ze-textarea').fill(sample);
+  await liveBtn.click();
+
+  await expect(panes).toHaveAttribute('data-view-mode', 'live');
+  await expect(liveBtn).toHaveAttribute('aria-pressed', 'true');
+  await expect(splitBtn).toHaveAttribute('aria-pressed', 'false');
+  await expect(editor.locator('.ze-pane-source')).toBeHidden();
+  await expect(editor.locator('.ze-pane-preview')).toBeHidden();
+  await expect(editor.locator('.ze-pane-live')).toBeVisible();
+
+  // Single-column layout fills the panes area on desktop and mobile alike.
+  const livePaneBox = await editor.locator('.ze-pane-live').boundingBox();
+  const panesBox = await panes.boundingBox();
+  expect(livePaneBox.width).toBeGreaterThanOrEqual(panesBox.width - 1);
+  expect(livePaneBox.height).toBeGreaterThanOrEqual(panesBox.height - 1);
+
+  const lineAt = (n) => editor.locator(`.ze-live-line[data-line="${n}"]`);
+  // Front matter always stays raw.
+  await expect(lineAt(1)).toHaveClass(/is-raw/);
+  await expect(lineAt(1)).toHaveText('created: 2020-05-06');
+
+  // Click line 7: only that line reveals its Markdown source.
+  await lineAt(7).click({ position: { x: 24, y: 8 } });
+  await expect(lineAt(7)).toHaveClass(/is-raw/);
+  await expect(lineAt(7)).toHaveText('Plain *italic* line');
+
+  // Non-active lines render formatted Markdown without syntax markers.
+  await expect(lineAt(5)).toHaveClass(/is-rendered/);
+  await expect(lineAt(5)).toHaveClass(/is-heading/);
+  await expect(lineAt(5).locator('strong')).toHaveText('bold');
+  await expect(lineAt(5)).toHaveText('Alpha bold heading');
+  await expect(lineAt(9)).toHaveClass(/is-list/);
+  await expect(lineAt(9)).toHaveText('first item');
+  // Code fence lines are hidden and code body styled while caret is outside.
+  await expect(lineAt(12)).toHaveClass(/is-collapsed/);
+  await expect(lineAt(13)).toHaveClass(/is-code/);
+  await expect(lineAt(13)).toHaveText('const x = 1;');
+
+  // Move caret into the heading -> heading shows raw markup, paragraph re-renders.
+  await lineAt(5).locator('strong').click();
+  await expect(lineAt(5)).toHaveClass(/is-raw/);
+  await expect(lineAt(5)).toHaveText('# Alpha **bold** heading');
+  await expect(lineAt(7)).toHaveClass(/is-rendered/);
+  await expect(lineAt(7).locator('em')).toHaveText('italic');
+  await expect(lineAt(7)).toHaveText('Plain italic line');
+
+  // Keyboard caret movement (ArrowDown) moves the reveal to the next line.
+  await page.keyboard.press('ArrowDown');
+  await expect(lineAt(5)).toHaveClass(/is-rendered/);
+  await expect(lineAt(6)).toHaveClass(/is-raw/);
+
+  // Clicking inside a code block reveals the whole fenced block including fences.
+  await lineAt(13).click({ position: { x: 16, y: 8 } });
+  await expect(lineAt(12)).toHaveClass(/is-raw/);
+  await expect(lineAt(12)).toHaveText('```js');
+  await expect(lineAt(13)).toHaveClass(/is-raw/);
+  await expect(lineAt(14)).toHaveClass(/is-raw/);
+
+  // Switching back to split preserves exact Markdown and refreshes preview.
+  await splitBtn.click();
+  await expect(panes).toHaveAttribute('data-view-mode', 'split');
+  await expect(editor.locator('.ze-pane-source')).toBeVisible();
+  await expect(editor.locator('.ze-textarea')).toHaveValue(sample);
+  await expect(editor.locator('.ze-preview h2')).toHaveText('Alpha bold heading');
+  await expect(editor.locator('.ze-preview em')).toHaveText('italic');
+
+  // Mode choice persists across closing and reopening the editor.
+  await liveBtn.click();
+  await expect(panes).toHaveAttribute('data-view-mode', 'live');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ze-dialog')).toHaveCount(0);
+  await preview.locator('button[data-zqwy-action="edit"]').first().click();
+  const reopened = page.locator('.ze-dialog:not(.ze-view-dialog)');
+  await expect(reopened).toBeVisible();
+  await expect(reopened.locator('.ze-panes')).toHaveAttribute('data-view-mode', 'live');
+  await expect(reopened.locator('.ze-pane-live')).toBeVisible();
+  await reopened.locator('[data-ze-mode="split"]').click();
+  await expect(reopened.locator('.ze-panes')).toHaveAttribute('data-view-mode', 'split');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ze-dialog')).toHaveCount(0);
+});
+
+test('combined live-preview mode edits text and syncs toolbar, undo/redo, and date fields', async ({ page }) => {
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.goto('./modules/wiki/zqwy/');
+  const preview = page.locator('.note-preview[id="note-animals-spider"]');
+  await expect(preview).toBeVisible({ timeout: 15000 });
+  await preview.locator('button[data-zqwy-action="edit"]').first().click();
+
+  const editor = page.locator('.ze-dialog:not(.ze-view-dialog)');
+  await expect(editor).toBeVisible();
+  await editor.locator('.ze-textarea').fill([
+    '---',
+    'created: 2020-05-06',
+    '---',
+    '',
+    'Alpha beta',
+    '',
+    'Gamma delta',
+    '',
+    '- item one',
+    '',
+  ].join('\n'));
+  await editor.locator('[data-ze-mode="live"]').click();
+  await expect(editor.locator('.ze-panes')).toHaveAttribute('data-view-mode', 'live');
+
+  const lineAt = (n) => editor.locator(`.ze-live-line[data-line="${n}"]`);
+  const textarea = editor.locator('.ze-textarea');
+  const taValue = () => textarea.inputValue();
+
+  // Select "Gamma" (5 chars) with the keyboard on line 6.
+  await lineAt(6).click({ position: { x: 16, y: 8 } });
+  await expect(lineAt(6)).toHaveClass(/is-raw/);
+  await page.keyboard.press('Home');
+  await page.keyboard.down('Shift');
+  for (let i = 0; i < 5; i += 1) await page.keyboard.press('ArrowRight');
+  await page.keyboard.up('Shift');
+  await expect.poll(() => page.evaluate(() => window.getSelection().toString())).toBe('Gamma');
+
+  // Toolbar Bold wraps exactly the selected range without losing live selection.
+  await editor.locator('[data-ze-action="bold"]').click();
+  await expect(lineAt(6)).toHaveText('**Gamma** delta');
+  expect((await taValue()).split('\n')[6]).toBe('**Gamma** delta');
+
+  // Undo / redo keyboard shortcuts work from the live surface.
+  await page.keyboard.press('Control+z');
+  await expect(lineAt(6)).toHaveText('Gamma delta');
+  await page.keyboard.press('Control+y');
+  await expect(lineAt(6)).toHaveText('**Gamma** delta');
+
+  // Moving to another line renders the bold span inline and reveals that line.
+  await lineAt(4).click({ position: { x: 16, y: 8 } });
+  await expect(lineAt(4)).toHaveClass(/is-raw/);
+  await expect(lineAt(6)).toHaveClass(/is-rendered/);
+  await expect(lineAt(6).locator('strong')).toHaveText('Gamma');
+  await expect(lineAt(6)).toHaveText('Gamma delta');
+
+  // Typing Markdown directly in live mode updates textarea and renders on leave.
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('## New **heading**');
+  await expect(lineAt(5)).toHaveClass(/is-raw/);
+  await expect(lineAt(5)).toHaveText('## New **heading**');
+  await page.keyboard.press('ArrowDown');
+  await expect(lineAt(5)).toHaveClass(/is-heading/);
+  await expect(lineAt(5).locator('strong')).toHaveText('heading');
+  await expect(lineAt(5)).toHaveText('New heading');
+  expect((await taValue()).split('\n')[5]).toBe('## New **heading**');
+
+  // Line-prefix toolbar buttons replace the line span instead of duplicating text.
+  await lineAt(4).click({ position: { x: 16, y: 8 } });
+  await editor.locator('[data-ze-action="h1"]').click();
+  await expect(lineAt(4)).toHaveText('# Alpha beta');
+
+  // Typing a newline then Enter continues list markers; Tab indents the line.
+  const itemLine = editor.locator('.ze-live-line.is-list', { hasText: 'item one' });
+  await itemLine.click({ position: { x: 20, y: 8 } });
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('item two');
+  expect((await taValue())).toMatch(/- item one\n- item two/);
+  // Select characters across both list lines to test multi-line Tab indent.
+  await page.keyboard.press('Home');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.down('Shift');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.up('Shift');
+  await page.keyboard.press('Tab');
+  expect((await taValue())).toMatch(/ {2}- item one\n {2}- item two/);
+
+  // Date input changes reflect in the raw front matter of the live surface.
+  await editor.locator('.ze-created-input').fill('2019-03-04');
+  await expect(lineAt(1)).toHaveText('created: 2019-03-04');
+  await expect(textarea).toHaveValue(/created: 2019-03-04/);
+
+  // Split view shows the same edited document rendered by the server preview.
+  await editor.locator('[data-ze-mode="split"]').click();
+  await expect(editor.locator('.ze-preview')).toContainText('New heading');
+  await expect(editor.locator('.ze-preview')).toContainText('item two');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ze-dialog')).toHaveCount(0);
+});
+
 test('blog feed is chronological and shows created and modified dates', async ({ page }) => {
   await page.goto('./modules/wiki/zqwy/');
   const cards = page.locator('.blog-feed .note-preview-date');

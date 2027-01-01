@@ -186,4 +186,19 @@ test('Blog Timeline has a New note button with an inline mini composer and full 
 
   await page.keyboard.press('Escape');
   await expect(page.locator('.ze-dialog')).toHaveCount(0);
+
+  // Closing the inline composer animates before hiding it.
+  await toggle.click();
+  await expect(composer).toBeVisible();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(composer).toBeHidden();
+});
+
+test('a newly created note card animates into view after reload', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('zqwy.newNoteSlug.v1', 'animals-spider'));
+  await page.goto('./modules/wiki/zqwy/');
+  const card = page.locator('.note-preview[id="note-animals-spider"]');
+  await expect(card).toBeVisible({ timeout: 15000 });
+  await expect(card).toHaveClass(/note-preview-new/);
 });

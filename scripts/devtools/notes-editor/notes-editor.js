@@ -376,9 +376,64 @@ function makeCreateButton(extraClass = "") {
   return button;
 }
 
+const NEW_NOTE_STORAGE_KEY = "zqwy.newNoteSlug.v1";
+const INLINE_OPEN_MS = 260;
+const INLINE_CLOSE_MS = 200;
+
 const inlineComposer = {
-  root: null, title: null, section: null, date: null, text: null, status: null, saving: false, sections: null,
+  root: null, title: null, section: null, date: null, text: null, status: null,
+  saving: false, sections: null, open: false, anim: null,
 };
+
+function setInlineToggle(expanded) {
+  const toggle = document.querySelector("[data-zqwy-inline-toggle]");
+  if (toggle) toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+}
+
+function stopInlineAnimation() {
+  if (inlineComposer.anim) {
+    inlineComposer.anim.cancel();
+    inlineComposer.anim = null;
+  }
+  inlineComposer.root?.classList.remove("is-animating");
+}
+
+/** Animates the inline composer height/opacity; calls `done` when collapsed. */
+function animateInlineBox(opening, done) {
+  const box = inlineComposer.root;
+  if (!box) { done?.(); return; }
+  stopInlineAnimation();
+  if (reducedMotion() || typeof box.animate !== "function") { done?.(); return; }
+  const height = Math.max(box.offsetHeight, box.scrollHeight);
+  const openFrame = {
+    height: `${height}px`, opacity: 1, transform: "translateY(0)",
+    marginTop: "10px", marginBottom: "16px",
+    paddingTop: "12px", paddingBottom: "12px",
+    borderTopWidth: "1px", borderBottomWidth: "1px",
+  };
+  const closedFrame = {
+    height: "0px", opacity: 0, transform: "translateY(-8px)",
+    marginTop: "0px", marginBottom: "0px",
+    paddingTop: "0px", paddingBottom: "0px",
+    borderTopWidth: "0px", borderBottomWidth: "0px",
+  };
+  box.classList.add("is-animating");
+  const anim = box.animate(opening ? [closedFrame, openFrame] : [openFrame, closedFrame], {
+    duration: opening ? INLINE_OPEN_MS : INLINE_CLOSE_MS,
+    easing: opening ? "cubic-bezier(0.22, 1, 0.36, 1)" : "ease-in",
+    fill: "forwards",
+  });
+  inlineComposer.anim = anim;
+  const finish = () => {
+    if (inlineComposer.anim !== anim) return;
+    inlineComposer.anim = null;
+    anim.cancel();
+    box.classList.remove("is-animating");
+    done?.();
+  };
+  anim.addEventListener("finish", finish, { once: true });
+  anim.addEventListener("cancel", finish, { once: true });
+}
 
 function setInlineStatus(message, isError = false) {
   if (!inlineComposer.status) return;
@@ -407,18 +462,24 @@ async function loadSections() {
 }
 
 function closeInlineComposer() {
-  if (!inlineComposer.root) return;
-  inlineComposer.root.hidden = true;
-  const toggle = document.querySelector("[data-zqwy-inline-toggle]");
-  if (toggle) toggle.setAttribute("aria-expanded", "false");
+  if (!inlineComposer.root || !inlineComposer.open) return;
+  inlineComposer.open = false;
+  setInlineToggle(false);
   setInlineStatus("");
+  animateInlineBox(false, () => {
+    if (!inlineComposer.open && inlineComposer.root) inlineComposer.root.hidden = true;
+  });
 }
 
 function openInlineComposer() {
   if (!inlineComposer.root) return;
-  inlineComposer.root.hidden = false;
-  const toggle = document.querySelector("[data-zqwy-inline-toggle]");
-  if (toggle) toggle.setAttribute("aria-expanded", "true");
+  const firstOpen = inlineComposer.root.hidden;
+  inlineComposer.open = true;
+  setInlineToggle(true);
+  if (firstOpen) {
+    inlineComposer.root.hidden = false;
+    animateInlineBox(true);
+  }
   if (inlineComposer.date && !inlineComposer.date.value) inlineComposer.date.value = localDate();
   void loadSections().then((sections) => {
     const list = inlineComposer.root?.querySelector("#ze-inline-section-list");
@@ -428,8 +489,27 @@ function openInlineComposer() {
 }
 
 function toggleInlineComposer() {
-  if (!inlineComposer.root) return;
-  if (inlineComposer.root.hidden) openInlineComposer(); else closeInlineComposer();
+  if (inlineComposer.open) closeInlineComposer(); else openInlineComposer();
+}
+
+/** Marks a freshly created note so the rebuilt blog card animates into view. */
+function rememberNewNote(slug) {
+  if (!slug) return;
+  try { sessionStorage.setItem(NEW_NOTE_STORAGE_KEY, String(slug)); } catch { /* private mode */ }
+}
+
+function revealNewNote() {
+  let slug = "";
+  try {
+    slug = sessionStorage.getItem(NEW_NOTE_STORAGE_KEY) || "";
+    sessionStorage.removeItem(NEW_NOTE_STORAGE_KEY);
+  } catch { return; }
+  if (!slug) return;
+  const card = document.getElementById(`note-${slug}`);
+  if (!card) return;
+  card.classList.add("note-preview-new");
+  card.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
+  window.setTimeout(() => card.classList.remove("note-preview-new"), 1300);
 }
 
 function openFullEditorFromInline() {
@@ -482,6 +562,7 @@ async function createInlineNote() {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
     setInlineStatus(`${tr("created")}: ${data.path || data.relative || title}`);
+    rememberNewNote(data.slug);
     window.setTimeout(() => { window.location.reload(); }, 350);
   } catch (error) {
     inlineComposer.saving = false;
@@ -490,8 +571,35 @@ async function createInlineNote() {
   }
 }
 
+function bindInlineComposer(box) {
+  box.id = "note-inline-composer";
+  inlineComposer.root = box;
+  inlineComposer.title = box.querySelector("[data-zqwy-inline-title]");
+  inlineComposer.section = box.querySelector("[data-zqwy-inline-section]");
+  inlineComposer.date = box.querySelector("[data-zqwy-inline-date]");
+  inlineComposer.text = box.querySelector("[data-zqwy-inline-text]");
+  inlineComposer.status = box.querySelector(".note-inline-composer-status");
+  if (inlineComposer.date && !inlineComposer.date.value) inlineComposer.date.value = localDate();
+
+  box.querySelector("[data-zqwy-inline-close]")?.addEventListener("click", closeInlineComposer);
+  box.querySelector("[data-zqwy-inline-create]")?.addEventListener("click", () => { void createInlineNote(); });
+  box.querySelector("[data-zqwy-inline-expand]")?.addEventListener("click", openFullEditorFromInline);
+  box.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && String(event.key).toLowerCase() === "enter") {
+      event.preventDefault();
+      void createInlineNote();
+    }
+    if (event.key === "Escape") { event.preventDefault(); closeInlineComposer(); }
+  });
+}
+
 function ensureInlineComposer(blogHead) {
-  if (!WRITE_ENABLED || !blogHead || blogHead.querySelector(".note-inline-composer")) return;
+  if (!WRITE_ENABLED || !blogHead || document.querySelector(".kanban-page")) return;
+  const existing = document.querySelector(".note-inline-composer");
+  if (existing) {
+    if (inlineComposer.root !== existing) bindInlineComposer(existing);
+    return;
+  }
   const box = document.createElement("section");
   box.className = "note-inline-composer";
   box.hidden = true;
@@ -522,24 +630,7 @@ function ensureInlineComposer(blogHead) {
     </div>
     <div class="note-inline-composer-status" aria-live="polite"></div>`;
   blogHead.insertAdjacentElement("afterend", box);
-  inlineComposer.root = box;
-  inlineComposer.title = box.querySelector("[data-zqwy-inline-title]");
-  inlineComposer.section = box.querySelector("[data-zqwy-inline-section]");
-  inlineComposer.date = box.querySelector("[data-zqwy-inline-date]");
-  inlineComposer.text = box.querySelector("[data-zqwy-inline-text]");
-  inlineComposer.status = box.querySelector(".note-inline-composer-status");
-  if (inlineComposer.date) inlineComposer.date.value = localDate();
-
-  box.querySelector("[data-zqwy-inline-close]")?.addEventListener("click", closeInlineComposer);
-  box.querySelector("[data-zqwy-inline-create]")?.addEventListener("click", () => { void createInlineNote(); });
-  box.querySelector("[data-zqwy-inline-expand]")?.addEventListener("click", openFullEditorFromInline);
-  box.addEventListener("keydown", (event) => {
-    if ((event.ctrlKey || event.metaKey) && String(event.key).toLowerCase() === "enter") {
-      event.preventDefault();
-      void createInlineNote();
-    }
-    if (event.key === "Escape") { event.preventDefault(); closeInlineComposer(); }
-  });
+  bindInlineComposer(box);
 }
 
 function scanPage() {
@@ -1242,6 +1333,7 @@ async function createNote() {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
     setStatus(`${tr("created")}: ${data.path || data.relative}`);
+    rememberNewNote(data.slug);
     window.setTimeout(() => {
       closeEditor(true);
       window.location.reload();
@@ -1334,8 +1426,9 @@ function bindOnce() {
     if (!state.dialog) window.setTimeout(scanPage, 0);
   });
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scanPage);
-  else scanPage();
+  const onReady = () => { scanPage(); revealNewNote(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", onReady);
+  else onReady();
 }
 
 bindOnce();

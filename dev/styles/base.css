@@ -1,3 +1,13 @@
+/* Bundled reading font offered in Appearance → Font. Loaded only when the
+   visitor selects it (font-display: swap), so it never blocks first paint. */
+@font-face {
+  font-family: "Andika";
+  src: url("../modules/game/zqwy/assets/fonts/Andika-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* pure black & white palette (dark = default) */
   --bg: #000000;
@@ -20,6 +30,13 @@
   --font-serif: Georgia, "Times New Roman", "Noto Serif", serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --font-wide: Verdana, "DejaVu Sans", Tahoma, Geneva, sans-serif;
+  --font-andika: "Andika", "DejaVu Sans", "Noto Sans", sans-serif;
+  --font-humanist: Optima, Candara, "Segoe UI", "DejaVu Sans", "Noto Sans", sans-serif;
+  --font-rounded: "Trebuchet MS", "DejaVu Sans", "Noto Sans", sans-serif;
+  --font-geometric: "Century Gothic", Futura, "Avant Garde", "DejaVu Sans", sans-serif;
+  --font-condensed: "Arial Narrow", "Roboto Condensed", "Liberation Sans Narrow", "DejaVu Sans Condensed", Arial, sans-serif;
+  --font-slab: Rockwell, "Roboto Slab", "DejaVu Serif", "Noto Serif", Georgia, serif;
+  --font-classic: "Times New Roman", Times, "Liberation Serif", "Noto Serif", serif;
   --font: var(--font-system);
 
   /* Fluid type scale. Every text object below uses one of these clamps, so
@@ -81,6 +98,13 @@ html[data-font="sans"] { --font: var(--font-sans); }
 html[data-font="serif"] { --font: var(--font-serif); }
 html[data-font="mono"] { --font: var(--font-mono); }
 html[data-font="wide"] { --font: var(--font-wide); }
+html[data-font="andika"] { --font: var(--font-andika); }
+html[data-font="humanist"] { --font: var(--font-humanist); }
+html[data-font="rounded"] { --font: var(--font-rounded); }
+html[data-font="geometric"] { --font: var(--font-geometric); }
+html[data-font="condensed"] { --font: var(--font-condensed); }
+html[data-font="slab"] { --font: var(--font-slab); }
+html[data-font="classic"] { --font: var(--font-classic); }
 
 /* Mask radius for the catalog's circular open/close reveal. It must be a
    registered property: an unregistered custom property is not interpolable,
@@ -1232,22 +1256,21 @@ body.menu-returning .page-content > :not(#menuButtonContainer):not(.site-menu-ov
   border-color: var(--focus-border);
   box-shadow: 0 0 0 2px rgba(128, 128, 128, 0.28);
 }
-/* Font picker: preview each option in its own typeface. */
+/* Font picker: dropdown plus a live Aa/Аа sample in the selected typeface. */
+.font-picker { align-items: center; }
+.font-picker select { flex: 1; min-width: 0; font-family: var(--font); }
+.font-picker select option { font-family: inherit; color: var(--text); background: var(--bg-elevated-2); }
 .font-sample {
-  margin-left: auto;
-  padding: 2px 8px;
+  padding: 5px 9px;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  color: var(--muted);
-  font-size: var(--fs-sm);
+  border-radius: 8px;
+  background: var(--bg-elevated-2);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--fs-md);
   line-height: 1.25;
   white-space: nowrap;
 }
-.font-sample-system { font-family: var(--font-system); }
-.font-sample-sans { font-family: var(--font-sans); }
-.font-sample-serif { font-family: var(--font-serif); }
-.font-sample-mono { font-family: var(--font-mono); }
-.font-sample-wide { font-family: var(--font-wide); }
 /* Full colour picker for the custom palette: saturation/value field, hue
    slider, HEX field and the browser's own eyedropper where available. */
 .color-palette-controls[hidden] { display: none; }

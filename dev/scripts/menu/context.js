@@ -39,7 +39,7 @@ export function initContext(P) {
   P.searchModeForScope = (scope) => (P.SEARCH_MODES.includes(scope) ? scope : "site");
   P.systemQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
   P.PALETTES = ["default", "sepia", "nord", "forest", "ocean", "rose", "custom"];
-  P.FONTS = ["system", "sans", "serif", "mono", "wide"];
+  P.FONTS = ["system", "sans", "serif", "mono", "wide", "andika", "humanist", "rounded", "geometric", "condensed", "slab", "classic"];
 
   /* Site chrome and note content are translated into EN/ET/DE/MYV/RU. The search
      index always covers all four languages, regardless of the UI setting. */
@@ -187,6 +187,8 @@ export function initContext(P) {
       animationsPreview: "Animatsioonide tase on eelvaates muudetud. Salvesta, et see valik alles jääks.",
       font: "Font", fontHint: "Vali kogu saidil kasutatav font.",
       fontSystem: "Süsteemi oma", fontSans: "Pätseta", fontSerif: "Pätsiga", fontMono: "Monospace", fontWide: "Lai",
+      fontAndika: "Andika", fontHumanist: "Humanistlik", fontRounded: "Ümardatud",
+      fontGeometric: "Geomeetriline", fontCondensed: "Kitsas", fontSlab: "Pätsplaat", fontClassic: "Klassikaline",
       fontPreview: "Fondi eelvaade — salvestamiseks klõpsa „Salvesta“.",
       palette: "Palett",
       paletteDefault: "Klassikaline",
@@ -489,6 +491,8 @@ export function initContext(P) {
       animationsPreview: "Уровень анимаций изменён в предпросмотре. Сохраните настройки, чтобы оставить этот режим.",
       font: "Шрифт", fontHint: "Выберите шрифт, который будет использоваться на всём сайте.",
       fontSystem: "Системный", fontSans: "Без засечек", fontSerif: "С засечками", fontMono: "Моноширинный", fontWide: "Широкий",
+      fontAndika: "Andika", fontHumanist: "Гуманистический", fontRounded: "Округлый",
+      fontGeometric: "Геометрический", fontCondensed: "Узкий", fontSlab: "Брусковый", fontClassic: "Классический",
       fontPreview: "Предпросмотр шрифта — нажмите «Сохранить», чтобы оставить выбор.",
       palette: "Палитра",
       paletteDefault: "Классическая",
@@ -791,6 +795,8 @@ export function initContext(P) {
       animationsPreview: "Animation level changed in preview. Save to keep this setting.",
       font: "Font", fontHint: "Choose the font used across the site.",
       fontSystem: "System", fontSans: "Sans-serif", fontSerif: "Serif", fontMono: "Monospace", fontWide: "Wide",
+      fontAndika: "Andika", fontHumanist: "Humanist", fontRounded: "Rounded",
+      fontGeometric: "Geometric", fontCondensed: "Condensed", fontSlab: "Slab serif", fontClassic: "Classic serif",
       fontPreview: "Font preview — click “Save” to keep it.",
       palette: "Palette",
       paletteDefault: "Classic",
@@ -1079,6 +1085,8 @@ export function initContext(P) {
       animationsPreview: "Animationsstufe in der Vorschau geändert. Speichern, um diese Einstellung zu behalten.",
       font: "Schriftart", fontHint: "Wählen Sie die Schriftart für die gesamte Website.",
       fontSystem: "System", fontSans: "Serifenlos", fontSerif: "Serif", fontMono: "Monospace", fontWide: "Breit",
+      fontAndika: "Andika", fontHumanist: "Humanistisch", fontRounded: "Abgerundet",
+      fontGeometric: "Geometrisch", fontCondensed: "Schmal", fontSlab: "Slab-Serif", fontClassic: "Klassisch",
       fontPreview: "Schriftvorschau — zum Übernehmen auf „Speichern“ klicken.",
       palette: "Palette",
       paletteDefault: "Klassisch",
@@ -1376,6 +1384,8 @@ export function initContext(P) {
       animationsPreview: "Анимациянь уровеньсь полавтозь ванстомсто. Ванстык ладямотнень, штоба те режимесь кадоволь.",
       font: "Шрифт", fontHint: "Кочкак шрифт, кона аволовить весе сайтсэ.",
       fontSystem: "Системань", fontSans: "Пялькстэме", fontSerif: "Пялькссэ", fontMono: "Моноширинень", fontWide: "Келес",
+      fontAndika: "Andika", fontHumanist: "Мановицянь", fontRounded: "Круглов",
+      fontGeometric: "Геометриень", fontCondensed: "Курькш", fontSlab: "Пялькспоть", fontClassic: "Классикань",
       fontPreview: "Шрифтэнь икелепелев ваннома — лепштяк «Ванстомс».",
       palette: "Палитра",
       paletteDefault: "Классикань",

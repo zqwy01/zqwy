@@ -28,7 +28,7 @@
         var palettes = ["default", "sepia", "nord", "forest", "ocean", "rose", "custom"];
         var palette = s && palettes.indexOf(s.palette) >= 0 ? s.palette : "default";
         document.documentElement.dataset.palette = palette;
-        var fonts = ["system", "sans", "serif", "mono", "wide"];
+        var fonts = ["system", "sans", "serif", "mono", "wide", "andika", "humanist", "rounded", "geometric", "condensed", "slab", "classic"];
         document.documentElement.dataset.font = s && fonts.indexOf(s.font) >= 0 ? s.font : "system";
         if (palette === "custom") {
           var cv = s && s.customColorVars && s.customColorVars[theme];
@@ -250,11 +250,23 @@
                               <fieldset class="settings-group">
                                 <legend data-i18n="font">Font</legend>
                                 <p class="catalog-hint" data-i18n="fontHint">Choose the font used across the site.</p>
-                                <label><input type="radio" name="font" value="system" checked> <span data-i18n="fontSystem">System</span> <span class="font-sample font-sample-system" aria-hidden="true">Aa Аа</span></label>
-                                <label><input type="radio" name="font" value="sans"> <span data-i18n="fontSans">Sans-serif</span> <span class="font-sample font-sample-sans" aria-hidden="true">Aa Аа</span></label>
-                                <label><input type="radio" name="font" value="serif"> <span data-i18n="fontSerif">Serif</span> <span class="font-sample font-sample-serif" aria-hidden="true">Aa Аа</span></label>
-                                <label><input type="radio" name="font" value="mono"> <span data-i18n="fontMono">Monospace</span> <span class="font-sample font-sample-mono" aria-hidden="true">Aa Аа</span></label>
-                                <label><input type="radio" name="font" value="wide"> <span data-i18n="fontWide">Wide</span> <span class="font-sample font-sample-wide" aria-hidden="true">Aa Аа</span></label>
+                                <label class="font-picker">
+                                  <select name="font">
+                                    <option value="system" data-i18n="fontSystem" style="font-family: var(--font-system)">System</option>
+                                    <option value="sans" data-i18n="fontSans" style="font-family: var(--font-sans)">Sans-serif</option>
+                                    <option value="serif" data-i18n="fontSerif" style="font-family: var(--font-serif)">Serif</option>
+                                    <option value="mono" data-i18n="fontMono" style="font-family: var(--font-mono)">Monospace</option>
+                                    <option value="wide" data-i18n="fontWide" style="font-family: var(--font-wide)">Wide</option>
+                                    <option value="andika" data-i18n="fontAndika" style="font-family: var(--font-andika)">Andika</option>
+                                    <option value="humanist" data-i18n="fontHumanist" style="font-family: var(--font-humanist)">Humanist</option>
+                                    <option value="rounded" data-i18n="fontRounded" style="font-family: var(--font-rounded)">Rounded</option>
+                                    <option value="geometric" data-i18n="fontGeometric" style="font-family: var(--font-geometric)">Geometric</option>
+                                    <option value="condensed" data-i18n="fontCondensed" style="font-family: var(--font-condensed)">Condensed</option>
+                                    <option value="slab" data-i18n="fontSlab" style="font-family: var(--font-slab)">Slab serif</option>
+                                    <option value="classic" data-i18n="fontClassic" style="font-family: var(--font-classic)">Classic serif</option>
+                                  </select>
+                                  <span class="font-sample" aria-hidden="true">Aa Аа</span>
+                                </label>
                               </fieldset>
                               <fieldset class="settings-group">
                                 <legend data-i18n="animations">Animations</legend>

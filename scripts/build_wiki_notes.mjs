@@ -94,7 +94,7 @@ function shell({ title, description, body, depth, isIndex = false, titleKey = ""
         var palettes = ["default", "sepia", "nord", "forest", "ocean", "rose", "custom"];
         var palette = s && palettes.indexOf(s.palette) >= 0 ? s.palette : "default";
         document.documentElement.dataset.palette = palette;
-        var fonts = ["system", "sans", "serif", "mono", "wide"];
+        var fonts = ["system", "sans", "serif", "mono", "wide", "andika", "humanist", "rounded", "geometric", "condensed", "slab", "classic"];
         document.documentElement.dataset.font = s && fonts.indexOf(s.font) >= 0 ? s.font : "system";
         if (palette === "custom") {
           var cv = s && s.customColorVars && s.customColorVars[theme];

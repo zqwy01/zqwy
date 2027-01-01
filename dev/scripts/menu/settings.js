@@ -324,7 +324,7 @@ export function install(P) {
       graphEngines[input.dataset.graphEngine || input.value] = input.checked;
     });
     const paletteValue = form?.querySelector('input[name="palette"]:checked')?.value || base.palette || "default";
-    const fontValue = form?.querySelector('input[name="font"]:checked')?.value || base.font || "system";
+    const fontValue = form?.querySelector('select[name="font"]')?.value || base.font || "system";
     const customColor = P.normalizeColor
       ? P.normalizeColor(
           form?.querySelector('input[name="colorHex"]')?.value ??
@@ -405,8 +405,8 @@ export function install(P) {
       if (radio) radio.checked = true;
       const paletteRadio = P.els.settingsForm.querySelector(`input[name="palette"][value="${effectivePalette}"]`);
       if (paletteRadio) paletteRadio.checked = true;
-      const fontRadio = P.els.settingsForm.querySelector(`input[name="font"][value="${effectiveFont}"]`);
-      if (fontRadio) fontRadio.checked = true;
+      const fontSelect = P.els.settingsForm.querySelector('select[name="font"]');
+      if (fontSelect) fontSelect.value = effectiveFont;
       P.els.settingsForm.querySelectorAll("[data-custom-palette-controls]").forEach((el) => {
         el.hidden = effectivePalette !== "custom";
       });

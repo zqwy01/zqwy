@@ -179,6 +179,8 @@ export function bindEvents(P) {
         if (langSelect) langSelect.value = "en";
         const paletteRadio = P.els.settingsForm.querySelector('input[name="palette"][value="default"]');
         if (paletteRadio) paletteRadio.checked = true;
+        const fontSelect = P.els.settingsForm.querySelector('select[name="font"]');
+        if (fontSelect) fontSelect.value = "system";
         P.els.settingsForm.querySelectorAll("[data-custom-palette-controls]").forEach((el) => { el.hidden = true; });
         P.drawColorPicker?.(P.DEFAULT_CUSTOM_COLOR);
       }
@@ -262,7 +264,7 @@ export function bindEvents(P) {
       if (target.value === "custom") P.drawColorPicker?.();
     }
     if (target.matches('select[name="language"]')) P.previewLanguageChoice(target.value);
-    if (target.matches('input[name="font"]')) P.previewFontChoice(target.value);
+    if (target.matches('select[name="font"]')) P.previewFontChoice(target.value);
     if (target.matches('input[name="motionLevel"], select[name="motionLevel"]')) P.previewMotionChoice(target.value);
     if (target.matches('input[name="disableAnimations"]')) P.previewAnimationsChoice(target.checked);
   });

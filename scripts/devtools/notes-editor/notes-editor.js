@@ -57,6 +57,8 @@ const I18N = {
     modeGroup: "Режим предпросмотра", modeSplit: "Раздельно", modeLive: "Живой предпросмотр",
     modeSplitTitle: "Два поля: исходный Markdown и предпросмотр",
     modeLiveTitle: "Одно поле: markdown сразу отображается; курсор или выделение на строке показывает исходную разметку",
+    splitResizeLabel: "Разделитель панелей Markdown и предпросмотра",
+    splitResizeTitle: "Потяните, чтобы изменить размер панелей; двойной клик — поровну",
   },
   en: {
     editor: "Note editor", edit: "Edit", editTitle: "Edit the source markdown",
@@ -92,6 +94,8 @@ const I18N = {
     modeGroup: "Preview mode", modeSplit: "Split", modeLive: "Live preview",
     modeSplitTitle: "Two panes: Markdown source and preview",
     modeLiveTitle: "Single field: markdown renders in place; placing the cursor or selecting a line shows its raw markup",
+    splitResizeLabel: "Markdown and preview split divider",
+    splitResizeTitle: "Drag to resize the panes; double-click to reset to 50/50",
   },
   et: {
     editor: "Märkme redaktor", edit: "Muuda", editTitle: "Muuda lähtemarkdowni",
@@ -127,6 +131,8 @@ const I18N = {
     modeGroup: "Eelvaate režiim", modeSplit: "Jagatud", modeLive: "Otse-eelvaade",
     modeSplitTitle: "Kaks välja: Markdown-i lähtekood ja eelvaade",
     modeLiveTitle: "Üks väli: markdown kuvatakse kohe; kursor või valik reale näitab lähtemärget",
+    splitResizeLabel: "Markdowni ja eelvaate eraldaja",
+    splitResizeTitle: "Lohista paneelide suuruse muutmiseks; topeltklõps — võrdselt",
   },
   de: {
     editor: "Notiz-Editor", edit: "Bearbeiten", editTitle: "Markdown-Quelle bearbeiten",
@@ -162,6 +168,8 @@ const I18N = {
     modeGroup: "Vorschau-Modus", modeSplit: "Geteilt", modeLive: "Live-Vorschau",
     modeSplitTitle: "Zwei Felder: Markdown-Quelle und Vorschau",
     modeLiveTitle: "Ein Feld: Markdown wird direkt formatiert; Cursor oder Auswahl in einer Zeile zeigt den Quelltext",
+    splitResizeLabel: "Trennlinie zwischen Markdown und Vorschau",
+    splitResizeTitle: "Ziehen, um die Bereiche anzupassen; Doppelklick für 50/50",
   },
   myv: {
     editor: "Сёрмадовксонь витнема", edit: "Витнемс", editTitle: "Витнемс лисьмапря markdown",
@@ -197,6 +205,8 @@ const I18N = {
     modeGroup: "Ванномань режим", modeSplit: "Кавто поле", modeLive: "Од поле",
     modeSplitTitle: "Кавто поле: markdown лисьмапрясь ды икелепелев ванномась",
     modeLiveTitle: "Од поле: markdown шуды ванови; курсор эли линиясь лувневи сонзэ исходный разметкась нееви",
+    splitResizeLabel: "Markdown ды ваномась ютксо чутькс",
+    splitResizeTitle: "Чудемс, мезе пелькстнень покшчисэ; кавто кликс — тапсо пелькссэ",
   },
 };
 
@@ -261,13 +271,15 @@ const state = {
   undoButton: null, redoButton: null, titleInput: null, sectionInput: null,
   createdInput: null, modifiedInput: null,
   panes: null, paneSource: null, panePreview: null, paneLive: null,
+  splitter: null, splitX: 50, splitY: 50,
   live: null, livePlaceholder: null,
-  viewMode: "split",
+  viewMode: "split", viewModeAnims: [], viewModeGhosts: [], viewModeTimer: 0,
   liveLines: [], liveStarts: [],
   liveSel: { start: 0, end: 0, dir: "forward" },
   livePointerDown: false, liveComposing: false, liveSelTimer: 0,
   defaultCreated: "", defaultModified: "", createInitial: "",
   fullscreen: false, toggleAnim: null,
+  openOrigin: null, openOriginRect: null, openAnims: [], openAnimTimer: 0,
   mode: "edit",
   slug: "", relative: "", lang: "ru", original: "",
   originalCreated: "", originalModified: "", dateFieldsTouched: false, saving: false,
@@ -536,7 +548,8 @@ function revealNewNote() {
 
 function openFullEditorFromInline() {
   // Open the full create dialog prefilled with inline values.
-  void openCreateDialog().then(() => {
+  const expandButton = inlineComposer.root?.querySelector("[data-zqwy-inline-expand]") || null;
+  void openCreateDialog(expandButton).then(() => {
     if (!state.dialog || state.mode !== "create") return;
     if (state.titleInput && inlineComposer.title) state.titleInput.value = inlineComposer.title.value;
     if (state.sectionInput && inlineComposer.section) state.sectionInput.value = inlineComposer.section.value;
@@ -739,12 +752,12 @@ function fetchNote(slug) {
     });
 }
 
-async function openEditor(slug) {
+async function openEditor(slug, origin = null) {
   if (state.dialog || !slug) return;
   let data;
   try { data = await fetchNote(slug); }
   catch (error) { window.alert(`${tr("loadError")}: ${error?.message || error}`); return; }
-  buildDialog(data);
+  buildDialog(data, origin);
 }
 
 async function renderMarkdown(text) {
@@ -783,6 +796,98 @@ function insetFromRect(rect) {
   return `inset(${top}px ${right}px ${bottom}px ${left}px round 12px)`;
 }
 
+const EDITOR_OPEN_MS = 320;
+const EDITOR_CLOSE_MS = 210;
+const EDITOR_OPEN_EASE = "cubic-bezier(.22, .85, .2, 1)";
+const EDITOR_CLOSE_EASE = "cubic-bezier(.4, 0, .8, 1)";
+
+function visibleOriginRect(origin) {
+  if (!origin?.isConnected || typeof origin.getBoundingClientRect !== "function") return null;
+  const r = origin.getBoundingClientRect();
+  if (r.width <= 0 || r.height <= 0) return null;
+  if (r.bottom <= 0 || r.top >= window.innerHeight || r.right <= 0 || r.left >= window.innerWidth) return null;
+  return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+}
+
+/** inset(...) of targetRect (viewport coords) relative to elRect, always valid and interpolable. */
+function dialogClipBetween(elRect, targetRect, radiusPx = 12) {
+  const clampX = (v) => Math.max(elRect.left, Math.min(elRect.right, v));
+  const clampY = (v) => Math.max(elRect.top, Math.min(elRect.bottom, v));
+  const l = clampX(targetRect.left);
+  const r = Math.max(l, clampX(targetRect.right));
+  const t = clampY(targetRect.top);
+  const b = Math.max(t, clampY(targetRect.bottom));
+  const top = Math.max(0, t - elRect.top);
+  const right = Math.max(0, elRect.right - r);
+  const bottom = Math.max(0, elRect.bottom - b);
+  const left = Math.max(0, l - elRect.left);
+  return `inset(${top.toFixed(2)}px ${right.toFixed(2)}px ${bottom.toFixed(2)}px ${left.toFixed(2)}px round ${radiusPx}px)`;
+}
+
+function rectsOverlap(a, b) {
+  return a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
+}
+
+function cancelEditorOpenAnims(backdrop) {
+  const anims = state.openAnims;
+  state.openAnims = [];
+  window.clearTimeout(state.openAnimTimer);
+  state.openAnimTimer = 0;
+  for (const anim of anims) {
+    try { anim.cancel(); } catch { /* ignore */ }
+  }
+  const host = backdrop || state.dialog;
+  if (host && host.dataset.zeMotion === "open") delete host.dataset.zeMotion;
+}
+
+function runEditorOpenAnimation(backdrop, origin) {
+  const openOrigin = origin instanceof Element ? origin : null;
+  state.openOrigin = openOrigin;
+  state.openOriginRect = visibleOriginRect(openOrigin);
+  if (reducedMotion() || typeof backdrop.animate !== "function") return;
+  const dialog = backdrop.querySelector(".ze-dialog");
+  if (!dialog) return;
+  const dialogRect = dialog.getBoundingClientRect();
+  if (dialogRect.width < 2 || dialogRect.height < 2) return;
+  const originRect = state.openOriginRect;
+  const startClip = originRect
+    ? dialogClipBetween(dialogRect, originRect, 14)
+    : "inset(18% 20% 18% 20% round 18px)";
+  const endClip = dialogClipBetween(dialogRect, dialogRect, 12);
+
+  const anims = [];
+  const push = (el, frames, options) => {
+    const anim = animateClip(el, frames, options);
+    if (anim) anims.push(anim);
+  };
+  push(dialog, [{ clipPath: startClip }, { clipPath: endClip }], {
+    duration: EDITOR_OPEN_MS, easing: EDITOR_OPEN_EASE, fill: "backwards",
+  });
+  push(backdrop, [{ opacity: 0 }, { opacity: 1 }], {
+    duration: Math.round(EDITOR_OPEN_MS * 0.65), easing: "ease-out", fill: "backwards",
+  });
+  if (state.panes) {
+    push(state.panes, [{ opacity: 0 }, { opacity: 1 }], {
+      duration: Math.round(EDITOR_OPEN_MS * 0.55), delay: 70, easing: "ease-out", fill: "backwards",
+    });
+  }
+  if (!anims.length) return;
+  state.openAnims = anims;
+  backdrop.dataset.zeMotion = "open";
+  const clearOpen = () => {
+    if (state.openAnims !== anims) return;
+    for (const anim of anims) {
+      try { anim.cancel(); } catch { /* ignore */ }
+    }
+    state.openAnims = [];
+    window.clearTimeout(state.openAnimTimer);
+    state.openAnimTimer = 0;
+    if (backdrop.dataset.zeMotion === "open") delete backdrop.dataset.zeMotion;
+  };
+  state.openAnimTimer = window.setTimeout(clearOpen, EDITOR_OPEN_MS + 300);
+  Promise.allSettled(anims.map((anim) => anim.finished)).then(clearOpen);
+}
+
 function updateFullscreenButton(fullscreen) {
   const button = state.dialog?.querySelector('[data-ze-action="fullscreen"]');
   if (!button) return;
@@ -801,6 +906,7 @@ async function toggleFullscreen() {
   const backdrop = state.dialog;
   if (!backdrop) return;
   const dialog = backdrop.querySelector(".ze-dialog");
+  cancelEditorOpenAnims(backdrop);
   state.toggleAnim?.cancel();
   state.toggleAnim = null;
   const expanding = !state.fullscreen;
@@ -885,6 +991,7 @@ function dialogPanes() {
            <div class="ze-pane-label">Markdown</div>
            <textarea class="ze-textarea" spellcheck="false" aria-label="Markdown" placeholder="${esc(tr("textPlaceholder"))}"></textarea>
          </div>
+         <div class="ze-splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-valuemin="20" aria-valuemax="80" aria-valuenow="50" aria-label="${esc(tr("splitResizeLabel"))}" title="${esc(tr("splitResizeTitle"))}" hidden></div>
          <div class="ze-pane ze-pane-preview">
            <div class="ze-pane-label">${esc(tr("preview"))}</div>
            <div class="ze-preview note-i18n-body"></div>
@@ -931,6 +1038,7 @@ function attachDialog(backdrop) {
   state.paneSource = backdrop.querySelector(".ze-pane-source");
   state.panePreview = backdrop.querySelector(".ze-pane-preview");
   state.paneLive = backdrop.querySelector(".ze-pane-live");
+  state.splitter = backdrop.querySelector(".ze-splitter");
   state.live = backdrop.querySelector(".ze-live");
   state.livePlaceholder = backdrop.querySelector(".ze-live-placeholder");
   state.status = backdrop.querySelector(".ze-status");
@@ -956,6 +1064,8 @@ function attachDialog(backdrop) {
     if (event.target instanceof Element && event.target.closest(".ze-tool")) event.preventDefault();
   });
   bindLiveSurface(state.live);
+  bindSplitter(state.splitter);
+  loadSplitRatio();
   applyViewMode(loadViewMode());
   state.textarea.addEventListener("input", () => {
     if (isLiveMode()) {
@@ -979,7 +1089,7 @@ function attachDialog(backdrop) {
   renderPreview();
 }
 
-function buildDialog(data) {
+function buildDialog(data, origin = null) {
   const footerButtons = `
         <button type="button" class="ze-button" data-ze-action="copy">${esc(tr("copy"))}</button>
         <button type="button" class="ze-button" data-ze-action="download">${esc(tr("download"))}</button>
@@ -1023,9 +1133,10 @@ function buildDialog(data) {
     state.textarea.focus();
   }
   void renderPreview();
+  runEditorOpenAnimation(backdrop, origin);
 }
 
-async function openCreateDialog() {
+async function openCreateDialog(origin = null) {
   if (state.dialog) return;
   let sections = [];
   try {
@@ -1084,6 +1195,7 @@ async function openCreateDialog() {
   void renderPreview();
   setStatus(tr("createHint"));
   state.titleInput.focus();
+  runEditorOpenAnimation(backdrop, origin);
 }
 
 function isDirty() {
@@ -1098,15 +1210,29 @@ function isDirty() {
 }
 
 function closeEditor(force = false) {
-  if (!state.dialog) return;
+  if (!state.dialog) return Promise.resolve();
   if (isLiveMode()) flushLiveToTextarea();
-  if (!force && isDirty() && !window.confirm(tr("discard"))) return;
+  if (!force && isDirty() && !window.confirm(tr("discard"))) return Promise.resolve();
+
+  const backdrop = state.dialog;
+  const dialog = backdrop.querySelector(".ze-dialog");
+  const origin = state.openOrigin;
+  const originRectSnapshot = state.openOriginRect;
+  // Sample the live clip before cancelling open/toggle animations so an
+  // interrupted entrance/resize reverses smoothly without a visual jump.
+  const runningClip = dialog ? getComputedStyle(dialog).clipPath : "none";
+
+  cancelEditorOpenAnims(backdrop);
+  stopSplitDrag();
+  cleanupViewModeTransition();
   window.clearTimeout(state.previewTimer);
   window.clearTimeout(state.liveSelTimer);
   state.liveSelTimer = 0;
   state.toggleAnim?.cancel();
   state.toggleAnim = null;
-  state.dialog.remove();
+
+  // Detach logically right away so typing/Escape/open clicks go to the page;
+  // the backdrop stays in the DOM (inert, non-interactive) only for the exit tween.
   state.dialog = null;
   state.textarea = null;
   state.preview = null;
@@ -1114,6 +1240,7 @@ function closeEditor(force = false) {
   state.paneSource = null;
   state.panePreview = null;
   state.paneLive = null;
+  state.splitter = null;
   state.live = null;
   state.livePlaceholder = null;
   state.liveLines = [];
@@ -1141,8 +1268,63 @@ function closeEditor(force = false) {
   state.mode = "edit";
   state.saving = false;
   state.fullscreen = false;
+  state.openOrigin = null;
+  state.openOriginRect = null;
+
+  if (backdrop.contains(document.activeElement)) {
+    try { document.activeElement.blur(); } catch { /* ignore */ }
+  }
+  backdrop.classList.add("is-closing");
+  backdrop.dataset.zeMotion = "close";
+  backdrop.style.pointerEvents = "none";
+  backdrop.setAttribute("aria-hidden", "true");
+  backdrop.inert = true;
+  // Keep the page scroll lock while the exit animation is still on screen.
   syncOverlayLock();
   scanPage();
+
+  const anims = [];
+  let resolveDone;
+  const closed = new Promise((resolve) => { resolveDone = resolve; });
+  let done = false;
+  let safetyTimer = 0;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    window.clearTimeout(safetyTimer);
+    for (const anim of anims) {
+      try { anim.cancel(); } catch { /* ignore */ }
+    }
+    backdrop.remove();
+    syncOverlayLock();
+    if (!state.dialog && origin?.isConnected) {
+      try { origin.focus({ preventScroll: true }); } catch { /* ignore */ }
+    }
+    resolveDone();
+  };
+
+  if (!reducedMotion() && dialog && typeof backdrop.animate === "function") {
+    const dialogRect = dialog.getBoundingClientRect();
+    const fromClip = runningClip.startsWith("inset(")
+      ? runningClip
+      : `inset(0px 0px 0px 0px round ${backdrop.classList.contains("is-fullscreen") ? "0px" : "12px"})`;
+    const targetRect = visibleOriginRect(origin) || originRectSnapshot;
+    const toClip = targetRect && dialogRect.width > 2 && rectsOverlap(targetRect, dialogRect)
+      ? dialogClipBetween(dialogRect, targetRect, 12)
+      : "inset(38% 40% 38% 40% round 14px)";
+    const clipAnim = animateClip(dialog, [{ clipPath: fromClip }, { clipPath: toClip }], {
+      duration: EDITOR_CLOSE_MS, easing: EDITOR_CLOSE_EASE, fill: "forwards",
+    });
+    const fadeAnim = animateClip(backdrop, [{ opacity: 1 }, { opacity: 0 }], {
+      duration: EDITOR_CLOSE_MS, easing: "ease-in", fill: "forwards",
+    });
+    if (clipAnim) anims.push(clipAnim);
+    if (fadeAnim) anims.push(fadeAnim);
+  }
+  if (!anims.length) { finish(); return closed; }
+  safetyTimer = window.setTimeout(finish, EDITOR_CLOSE_MS + 350);
+  Promise.allSettled(anims.map((anim) => anim.finished)).then(finish);
+  return closed;
 }
 
 function setStatus(message, error = false) {
@@ -1291,6 +1473,154 @@ function schedulePreview() {
   state.previewTimer = window.setTimeout(renderPreview, 180);
 }
 
+/* ----------Split pane resize divider (split view only) ---------- */
+
+const SPLIT_RATIO_KEY = "zqwy.notesEditor.splitRatio.v1";
+const SPLIT_MIN_PCT = 20;
+const SPLIT_MAX_PCT = 80;
+const SPLIT_STACKED_QUERY = "(max-width: 820px)";
+
+function isStackedSplitLayout() {
+  return Boolean(state.panes && state.panes.getBoundingClientRect().width > 0 &&
+    window.matchMedia(SPLIT_STACKED_QUERY).matches);
+}
+
+function clampSplitPct(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 50;
+  return Math.max(SPLIT_MIN_PCT, Math.min(SPLIT_MAX_PCT, n));
+}
+
+function loadSplitRatio() {
+  state.splitX = 50;
+  state.splitY = 50;
+  try {
+    const raw = JSON.parse(localStorage.getItem(SPLIT_RATIO_KEY) || "null");
+    if (raw && typeof raw === "object") {
+      if (Number.isFinite(raw.x)) state.splitX = clampSplitPct(raw.x);
+      if (Number.isFinite(raw.y)) state.splitY = clampSplitPct(raw.y);
+    }
+  } catch { /* private mode or invalid JSON */ }
+}
+
+function persistSplitRatio() {
+  try {
+    const x = Math.round(state.splitX * 10) / 10;
+    const y = Math.round(state.splitY * 10) / 10;
+    localStorage.setItem(SPLIT_RATIO_KEY, JSON.stringify({ x, y }));
+  } catch { /* private mode */ }
+}
+
+function applySplitRatio(persist = false) {
+  state.splitX = clampSplitPct(state.splitX);
+  state.splitY = clampSplitPct(state.splitY);
+  if (state.panes && !isLiveMode()) {
+    const stacked = isStackedSplitLayout();
+    if (stacked) {
+      state.panes.style.gridTemplateColumns = "";
+      state.panes.style.gridTemplateRows = `minmax(0, ${state.splitY}fr) 10px minmax(0, ${100 - state.splitY}fr)`;
+    } else {
+      state.panes.style.gridTemplateRows = "";
+      state.panes.style.gridTemplateColumns = `minmax(0, ${state.splitX}fr) 10px minmax(0, ${100 - state.splitX}fr)`;
+    }
+    if (state.splitter) {
+      state.splitter.setAttribute("aria-orientation", stacked ? "horizontal" : "vertical");
+      state.splitter.setAttribute("aria-valuenow", String(Math.round(stacked ? state.splitY : state.splitX)));
+    }
+  }
+  if (persist) persistSplitRatio();
+}
+
+function stopSplitDrag() {
+  const stop = state.splitter && state.splitter._zeStopSplitDrag;
+  if (typeof stop === "function") stop();
+  state.panes?.classList.remove("is-split-dragging");
+  document.body.classList.remove("ze-split-dragging", "ze-split-drag-y");
+}
+
+function handleSplitterKey(event) {
+  if (!state.splitter || event.target !== state.splitter || state.viewMode !== "split") return false;
+  const stacked = isStackedSplitLayout();
+  const step = event.shiftKey ? 10 : 3;
+  if (!stacked) {
+    if (event.key === "ArrowLeft") state.splitX -= step;
+    else if (event.key === "ArrowRight") state.splitX += step;
+    else if (event.key === "Home") state.splitX = SPLIT_MIN_PCT;
+    else if (event.key === "End") state.splitX = SPLIT_MAX_PCT;
+    else return false;
+  } else {
+    if (event.key === "ArrowUp") state.splitY -= step;
+    else if (event.key === "ArrowDown") state.splitY += step;
+    else if (event.key === "Home") state.splitY = SPLIT_MIN_PCT;
+    else if (event.key === "End") state.splitY = SPLIT_MAX_PCT;
+    else return false;
+  }
+  event.preventDefault();
+  applySplitRatio(true);
+  return true;
+}
+
+function bindSplitter(el) {
+  if (!el) return;
+  let activePointer = null;
+  let startClientX = 0;
+  let startClientY = 0;
+  let startX = 50;
+  let startY = 50;
+  const stopDrag = () => {
+    if (activePointer === null) return;
+    const id = activePointer;
+    activePointer = null;
+    try { if (el.hasPointerCapture(id)) el.releasePointerCapture(id); } catch { /* ignore */ }
+    state.panes?.classList.remove("is-split-dragging");
+    document.body.classList.remove("ze-split-dragging", "ze-split-drag-y");
+    applySplitRatio(true);
+  };
+  el._zeStopSplitDrag = stopDrag;
+
+  el.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || isLiveMode() || !state.panes) return;
+    event.preventDefault();
+    event.stopPropagation();
+    stopDrag();
+    activePointer = event.pointerId;
+    startClientX = event.clientX;
+    startClientY = event.clientY;
+    startX = state.splitX;
+    startY = state.splitY;
+    try { el.setPointerCapture(event.pointerId); } catch { /* ignore */ }
+    const axisY = isStackedSplitLayout();
+    state.panes.classList.add("is-split-dragging");
+    document.body.classList.add("ze-split-dragging");
+    document.body.classList.toggle("ze-split-drag-y", axisY);
+    try { el.focus({ preventScroll: true }); } catch { /* ignore */ }
+  });
+  el.addEventListener("pointermove", (event) => {
+    if (activePointer === null || event.pointerId !== activePointer || !state.panes) return;
+    const rect = state.panes.getBoundingClientRect();
+    const bar = el.getBoundingClientRect();
+    if (isStackedSplitLayout()) {
+      const trackSpan = rect.height - bar.height;
+      if (trackSpan > 0) state.splitY = clampSplitPct(startY + ((event.clientY - startClientY) / trackSpan) * 100);
+    } else {
+      const trackSpan = rect.width - bar.width;
+      if (trackSpan > 0) state.splitX = clampSplitPct(startX + ((event.clientX - startClientX) / trackSpan) * 100);
+    }
+    applySplitRatio(false);
+  });
+  el.addEventListener("pointerup", (event) => {
+    if (activePointer !== null && event.pointerId === activePointer) stopDrag();
+  });
+  el.addEventListener("pointercancel", stopDrag);
+  el.addEventListener("lostpointercapture", stopDrag);
+  el.addEventListener("dblclick", (event) => {
+    event.preventDefault();
+    if (isStackedSplitLayout()) state.splitY = 50;
+    else state.splitX = 50;
+    applySplitRatio(true);
+  });
+}
+
 /* ----------Live preview (single-field rendered markdown) ---------- */
 
 const VIEW_MODE_KEY = "zqwy.notesEditor.viewMode.v1";
@@ -1323,6 +1653,16 @@ function applyViewMode(mode, persist = false) {
   if (state.paneSource) state.paneSource.hidden = live;
   if (state.panePreview) state.panePreview.hidden = live;
   if (state.paneLive) state.paneLive.hidden = !live;
+  if (state.splitter) state.splitter.hidden = live;
+  if (live) {
+    stopSplitDrag();
+    if (state.panes) {
+      state.panes.style.gridTemplateColumns = "";
+      state.panes.style.gridTemplateRows = "";
+    }
+  } else {
+    applySplitRatio();
+  }
   state.dialog?.querySelectorAll("[data-ze-mode]").forEach((btn) => {
     btn.setAttribute("aria-pressed", String(btn.dataset.zeMode === state.viewMode));
   });
@@ -1331,6 +1671,7 @@ function applyViewMode(mode, persist = false) {
 
 function setViewMode(mode) {
   if (!state.dialog || !state.textarea) return;
+  cleanupViewModeTransition();
   const next = mode === "live" ? "live" : "split";
   if (next === state.viewMode) {
     if (next === "live") renderLive({ ...state.liveSel, focus: true });
@@ -1338,6 +1679,7 @@ function setViewMode(mode) {
     return;
   }
   if (state.viewMode === "live") flushLiveToTextarea();
+  const before = snapshotViewModeTransition(next);
   const start = state.textarea.selectionStart;
   const end = state.textarea.selectionEnd;
   applyViewMode(next, true);
@@ -1349,6 +1691,240 @@ function setViewMode(mode) {
     try { state.textarea.setSelectionRange(start, end); } catch { /* ignore */ }
     void renderPreview();
   }
+  runViewModeTransition(next, before);
+}
+
+const VIEW_MODE_MS = 280;
+const VIEW_MODE_EASE = "cubic-bezier(.22, 1, .36, 1)";
+const VIEW_MODE_FADE_EASE = "cubic-bezier(.4, 0, .2, 1)";
+
+function cleanupViewModeTransition() {
+  window.clearTimeout(state.viewModeTimer);
+  state.viewModeTimer = 0;
+  for (const anim of state.viewModeAnims) {
+    try { anim.cancel(); } catch { /* ignore */ }
+  }
+  for (const ghost of state.viewModeGhosts) ghost.remove();
+  state.viewModeAnims = [];
+  state.viewModeGhosts = [];
+  if (state.panes) delete state.panes.dataset.viewTransition;
+}
+
+function syncCloneScroll(src, dst) {
+  if (!src || !dst) return;
+  if (src.scrollTop) dst.scrollTop = src.scrollTop;
+  if (src.scrollLeft) dst.scrollLeft = src.scrollLeft;
+  const sKids = src.children;
+  const dKids = dst.children;
+  for (let i = 0; i < sKids.length && i < dKids.length; i += 1) {
+    syncCloneScroll(sKids[i], dKids[i]);
+  }
+}
+
+let ghostCssTextCache = null;
+function ghostCssText() {
+  if (ghostCssTextCache !== null) return ghostCssTextCache;
+  const chunks = [];
+  const readRules = (rules) => {
+    for (const rule of Array.from(rules || [])) {
+      if (rule.type === 3 && rule.styleSheet) readRules(rule.styleSheet.cssRules); // @import
+      else chunks.push(rule.cssText);
+    }
+  };
+  for (const sheet of Array.from(document.styleSheets || [])) {
+    try {
+      if (sheet.cssRules && sheet.cssRules.length) readRules(sheet.cssRules);
+    } catch { /* cross-origin sheet without CSSOM access */ }
+  }
+  ghostCssTextCache = chunks.join("\n");
+  return ghostCssTextCache;
+}
+
+function preparePaneGhost(sourceEl) {
+  if (!sourceEl) return null;
+  const isSplitter = sourceEl.classList.contains("ze-splitter");
+  // Distinct class names keep .ze-pane-source / .ze-pane-preview / .ze-pane-live /
+  // .ze-splitter selectors pointing only at the real panes.
+  if (isSplitter) {
+    const splitterGhost = sourceEl.cloneNode(true);
+    splitterGhost.className = "ze-splitter-ghost";
+    splitterGhost.removeAttribute("hidden");
+    splitterGhost.removeAttribute("tabindex");
+    splitterGhost.setAttribute("aria-hidden", "true");
+    splitterGhost.inert = true;
+    return splitterGhost;
+  }
+  // Render pane snapshots inside a closed shadow root with an inline <style> copy
+  // of the page rules: appearance matches exactly (including ::before bullets and
+  // media queries), while inner .ze-textarea / .ze-preview / .ze-live / .ze-live-line
+  // / [data-line] never collide with real editor or page selectors.
+  const ghost = document.createElement("div");
+  ghost.className = "ze-pane-ghost";
+  ghost.setAttribute("aria-hidden", "true");
+  ghost.setAttribute("inert", "");
+  ghost.inert = true;
+
+  const inner = sourceEl.cloneNode(true);
+  inner.removeAttribute("hidden");
+  inner.removeAttribute("tabindex");
+  inner.removeAttribute("id");
+  inner.style.width = "100%";
+  inner.style.height = "100%";
+  inner.style.flex = "1 1 auto";
+  inner.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
+  inner.querySelectorAll("[contenteditable]").forEach((node) => node.setAttribute("contenteditable", "false"));
+  const sourceTextarea = sourceEl.querySelector?.(".ze-textarea");
+  if (sourceTextarea) {
+    const ghostTextarea = inner.querySelector(".ze-textarea");
+    if (ghostTextarea) ghostTextarea.value = sourceTextarea.value;
+  }
+
+  const shadow = ghost.attachShadow({ mode: "closed" });
+  const styleEl = document.createElement("style");
+  styleEl.textContent = ghostCssText();
+  shadow.appendChild(styleEl);
+  shadow.appendChild(inner);
+  syncCloneScroll(sourceEl, inner);
+  return ghost;
+}
+
+function snapshotViewModeTransition(nextMode) {
+  if (reducedMotion() || !state.panes || typeof state.panes.animate !== "function") return null;
+  const rect = (el) => (el ? el.getBoundingClientRect() : null);
+  if (nextMode === "live") {
+    return {
+      panes: rect(state.panes),
+      source: rect(state.paneSource),
+      preview: rect(state.panePreview),
+      splitter: rect(state.splitter),
+      sourceGhost: preparePaneGhost(state.paneSource),
+      previewGhost: preparePaneGhost(state.panePreview),
+      splitterGhost: preparePaneGhost(state.splitter),
+    };
+  }
+  return {
+    panes: rect(state.panes),
+    live: rect(state.paneLive),
+    liveGhostA: preparePaneGhost(state.paneLive),
+    liveGhostB: preparePaneGhost(state.paneLive),
+  };
+}
+
+function clipInsetFor(elRect, r) {
+  const cx = (v) => Math.max(0, Math.min(elRect.width, v));
+  const cy = (v) => Math.max(0, Math.min(elRect.height, v));
+  const top = cy(r.top - elRect.top);
+  const right = cx(elRect.right - r.right);
+  const bottom = cy(elRect.bottom - r.bottom);
+  const left = cx(r.left - elRect.left);
+  return `inset(${top.toFixed(2)}px ${right.toFixed(2)}px ${bottom.toFixed(2)}px ${left.toFixed(2)}px)`;
+}
+
+function runViewModeTransition(nextMode, before) {
+  if (!before || !before.panes || !state.panes) return;
+  const panes = state.panes;
+  const panesRect = panes.getBoundingClientRect();
+  if (panesRect.width < 2 || panesRect.height < 2) return;
+
+  const anims = [];
+  const ghosts = [];
+  const run = (el, keyframes, options) => {
+    const anim = animateClip(el, keyframes, options);
+    if (anim) anims.push(anim);
+  };
+  const mountGhost = (ghost, rect, zIndex) => {
+    if (!ghost || !rect) return null;
+    ghost.style.left = `${(rect.left - before.panes.left).toFixed(2)}px`;
+    ghost.style.top = `${(rect.top - before.panes.top).toFixed(2)}px`;
+    ghost.style.width = `${rect.width.toFixed(2)}px`;
+    ghost.style.height = `${rect.height.toFixed(2)}px`;
+    ghost.style.zIndex = String(zIndex);
+    panes.appendChild(ghost);
+    ghosts.push(ghost);
+    return ghost;
+  };
+
+  if (nextMode === "live" && state.paneLive && before.source && before.preview) {
+    const sourceG = mountGhost(before.sourceGhost, before.source, 2);
+    const previewG = mountGhost(before.previewGhost, before.preview, 3);
+    const splitterG = mountGhost(before.splitterGhost, before.splitter, 4);
+    if (splitterG) {
+      run(splitterG, [{ opacity: 1 }, { opacity: 0 }], { duration: Math.round(VIEW_MODE_MS * 0.45), easing: "ease-out", fill: "forwards" });
+    }
+    const liveRect = state.paneLive.getBoundingClientRect();
+    run(state.paneLive, [
+      { clipPath: clipInsetFor(liveRect, before.source) },
+      { clipPath: clipInsetFor(liveRect, liveRect) },
+    ], { duration: VIEW_MODE_MS, easing: VIEW_MODE_FADE_EASE });
+    if (sourceG) {
+      run(sourceG, [
+        { opacity: 1, offset: 0 },
+        { opacity: 0.85, offset: 0.35 },
+        { opacity: 0, offset: 1 },
+      ], { duration: VIEW_MODE_MS, easing: VIEW_MODE_FADE_EASE, fill: "forwards" });
+    }
+    if (previewG) {
+      const dx = (before.source.left - before.preview.left).toFixed(2);
+      const dy = (before.source.top - before.preview.top).toFixed(2);
+      const moved = `translate(${dx}px, ${dy}px)`;
+      run(previewG, [
+        { transform: "translate(0px, 0px)", opacity: 1, offset: 0 },
+        { transform: moved, opacity: 0.85, offset: 0.45 },
+        { transform: moved, opacity: 0, offset: 1 },
+      ], { duration: VIEW_MODE_MS, easing: VIEW_MODE_EASE, fill: "forwards" });
+    }
+  } else if (nextMode === "split" && state.paneSource && state.panePreview && before.live) {
+    const srcRect = state.paneSource.getBoundingClientRect();
+    const prevRect = state.panePreview.getBoundingClientRect();
+    const stacked = isStackedSplitLayout();
+    const gA = mountGhost(before.liveGhostA, before.live, 3);
+    const gB = mountGhost(before.liveGhostB, before.live, 3);
+    if (gA && gB) {
+      const gARect = gA.getBoundingClientRect();
+      const gBRect = gB.getBoundingClientRect();
+      if (stacked) {
+        run(gA, [
+          { clipPath: clipInsetFor(gARect, { left: before.live.left, right: before.live.right, top: before.live.top, bottom: srcRect.bottom }) },
+          { clipPath: clipInsetFor(gARect, { left: before.live.left, right: before.live.right, top: before.live.top, bottom: before.live.top }) },
+        ], { duration: VIEW_MODE_MS, easing: VIEW_MODE_FADE_EASE, fill: "forwards" });
+        run(gB, [
+          { clipPath: clipInsetFor(gBRect, { left: before.live.left, right: before.live.right, top: prevRect.top, bottom: before.live.bottom }) },
+          { clipPath: clipInsetFor(gBRect, { left: before.live.left, right: before.live.right, top: before.live.bottom, bottom: before.live.bottom }) },
+        ], { duration: VIEW_MODE_MS, easing: VIEW_MODE_FADE_EASE, fill: "forwards" });
+      } else {
+        run(gA, [
+          { clipPath: clipInsetFor(gARect, { left: before.live.left, right: srcRect.right, top: before.live.top, bottom: before.live.bottom }) },
+          { clipPath: clipInsetFor(gARect, { left: before.live.left, right: before.live.left, top: before.live.top, bottom: before.live.bottom }) },
+        ], { duration: VIEW_MODE_MS, easing: VIEW_MODE_FADE_EASE, fill: "forwards" });
+        run(gB, [
+          { clipPath: clipInsetFor(gBRect, { left: srcRect.right, right: before.live.right, top: before.live.top, bottom: before.live.bottom }) },
+          { clipPath: clipInsetFor(gBRect, { left: before.live.right, right: before.live.right, top: before.live.top, bottom: before.live.bottom }) },
+        ], { duration: VIEW_MODE_MS, easing: VIEW_MODE_FADE_EASE, fill: "forwards" });
+      }
+    }
+    if (state.splitter) {
+      run(state.splitter, [
+        { opacity: 0, offset: 0 },
+        { opacity: 0, offset: 0.3 },
+        { opacity: 1, offset: 1 },
+      ], { duration: VIEW_MODE_MS, easing: "ease-out" });
+    }
+  }
+
+  if (!anims.length) {
+    for (const ghost of ghosts) ghost.remove();
+    return;
+  }
+  state.viewModeAnims = anims;
+  state.viewModeGhosts = ghosts;
+  panes.dataset.viewTransition = nextMode === "live" ? "split-to-live" : "live-to-split";
+  window.clearTimeout(state.viewModeTimer);
+  state.viewModeTimer = window.setTimeout(() => {
+    if (state.viewModeAnims === anims) cleanupViewModeTransition();
+  }, VIEW_MODE_MS + 300);
+  Promise.all(anims.map((anim) => anim.finished.catch(() => {}))).then(() => {
+    if (state.viewModeAnims === anims) cleanupViewModeTransition();
+  });
 }
 
 function splitSourceLines(value) {
@@ -2195,8 +2771,7 @@ async function save() {
     setStatus(tr("saved"));
     state.original = state.textarea.value;
     window.setTimeout(() => {
-      closeEditor(true);
-      window.location.reload();
+      void closeEditor(true).then(() => window.location.reload());
     }, 350);
   } catch (error) {
     state.saving = false;
@@ -2230,8 +2805,7 @@ async function createNote() {
     setStatus(`${tr("created")}: ${data.path || data.relative}`);
     rememberNewNote(data.slug);
     window.setTimeout(() => {
-      closeEditor(true);
-      window.location.reload();
+      void closeEditor(true).then(() => window.location.reload());
     }, 350);
   } catch (error) {
     state.saving = false;
@@ -2256,8 +2830,8 @@ function bindOnce() {
       event.stopPropagation();
       const action = noteButton.dataset.zqwyAction;
       const slug = noteButton.dataset.zqwySlug;
-      if (action === "create") void openCreateDialog();
-      else if (action === "edit") void openEditor(slug);
+      if (action === "create") void openCreateDialog(noteButton);
+      else if (action === "edit") void openEditor(slug, noteButton);
       else if (action === "copy") void copyNote(slug);
       else if (action === "download") void downloadNote(slug);
       else if (action === "delete") void deleteNote(slug);
@@ -2302,6 +2876,7 @@ function bindOnce() {
     const target = event.target;
     if (!(target instanceof Node) || !state.dialog.contains(target)) return;
     event.stopPropagation();
+    if (handleSplitterKey(event)) return;
     const mod = event.ctrlKey || event.metaKey;
     const key = String(event.key || "").toLowerCase();
     if (event.key === "Escape") { event.preventDefault(); closeEditor(); return; }
@@ -2346,11 +2921,16 @@ function bindOnce() {
   window.addEventListener("pointercancel", endLivePointer);
   window.addEventListener("blur", () => {
     state.livePointerDown = false;
+    stopSplitDrag();
+  });
+  window.matchMedia(SPLIT_STACKED_QUERY).addEventListener("change", () => {
+    if (!state.panes || isLiveMode()) return;
+    applySplitRatio();
   });
 
   // The "✎" button in full-screen reading mode comes from note-fullscreen.js.
   document.addEventListener("zqwy:note-edit", (event) => {
-    void openEditor(event.detail?.slug || "");
+    void openEditor(event.detail?.slug || "", event.detail?.origin || null);
   });
 
   // SPA navigation changes .page-content without reloading the module.

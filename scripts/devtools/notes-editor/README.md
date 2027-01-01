@@ -55,6 +55,34 @@ and sorts cards by creation date, newest first; `note-preview-date` shows
 The modal also contains «Копировать MD», «Скачать .md», and «Удалить»;
 keyboard shortcuts: `Ctrl+B/I/K`, `Ctrl+S` (save/create), `Ctrl+Z/Y`, `Esc`.
 
+## Dialog open / close animation
+
+Opening and closing the full editor dialog (`buildDialog` / `openCreateDialog` /
+`closeEditor`) is animated via the Web Animations API on `clip-path` and
+`opacity` (no layout reflow, `boundingBox` stays exact):
+
+- **Open** (~320 ms, `cubic-bezier(.22, .85, .2, 1)`, `data-ze-motion="open"` on
+  `.ze-backdrop`): the dialog `clip-path` reveals from the clicked trigger button
+  (edit / create / inline-composer expand) to the dialog's own box; the backdrop
+  fades in and `.ze-panes` gently fades in with a short delay. When the editor is
+  opened from the READ overlay (`zqwy:note-edit`, no trigger element), it reveals
+  from a slightly smaller centered frame. All open animations use
+  `fill: "backwards"`, so once finished no `clip-path` or inline style remains on
+  the dialog (`dialog.dataset.zeReveal` from `toggleFullscreen` is left alone).
+- **Close** (~210 ms, `cubic-bezier(.4, 0, .8, 1)` collapse + `ease-in` fade,
+  `data-ze-motion="close"` and `.is-closing` on `.ze-backdrop`): `closeEditor`
+  detaches logically right after the dirty-check `confirm` (so typing, `Esc` and
+  clicks pass straight to the page), marks the backdrop `inert`, `aria-hidden`
+  and `pointer-events: none`, and shrinks the dialog clip back toward the trigger
+  button (or its position at open time, or a centered inset fallback) while the
+  backdrop fades out. Scroll lock (`ze-overlay-open`) is released only when the
+  backdrop is actually removed from the DOM, and focus returns to the trigger
+  button if no new dialog opened meanwhile.
+- Rapid close → reopen, mid-open `Esc`, and toggling fullscreen mid-open cancel
+  any competing open animations cleanly without leftover layers or stuck
+  styles. After Save / Create the page reload waits for the close animation to
+  finish. With `prefers-reduced-motion: reduce` opening and closing are instant.
+
 ## Editor view modes (split / live)
 
 The toolbar on the right has a view mode switcher (`role="group"`, buttons
@@ -62,7 +90,15 @@ The toolbar on the right has a view mode switcher (`role="group"`, buttons
 
 - **Split** (`split`, default) — the classic two-pane layout: Markdown
   `<textarea class="ze-textarea">` on the left and the server-rendered
-  `.ze-preview` (`POST /__dev/api/preview`) on the right (stacked on narrow screens).
+  `.ze-preview` (`POST /__dev/api/preview`) on the right (stacked on narrow screens,
+  `max-width: 820px`). A draggable divider (`.ze-splitter`, `role="separator"`)
+  sits between the panes: drag it horizontally on wide screens (or vertically on
+  narrow stacked screens) to resize both panes. The split fraction is clamped to
+  20–80%, persists in `localStorage` (`zqwy.notesEditor.splitRatio.v1`, `{x, y}`)
+  separately for horizontal and vertical layouts, and resets to 50/50 on
+  double-click. Keyboard: focus the separator and use `ArrowLeft`/`ArrowRight`
+  (or `ArrowUp`/`ArrowDown` when stacked) by 3% (`Shift` = 10%), `Home`/`End` for
+  20%/80%. The divider is hidden and its inline grid tracks cleared in `live` mode.
 - **Live** (`live`, «единое поле») — a single `contenteditable` surface
   (`.ze-live`, `role="textbox"`) where Markdown is typed directly and rendered
   in place without a server round-trip. The `<textarea>` and preview panes are
@@ -94,6 +130,28 @@ Behavior in live mode:
   dirty-check on `Esc`/close, and Undo/Redo all flush the live surface first.
   The last chosen mode is stored in `localStorage` under
   `zqwy.notesEditor.viewMode.v1` and restored when the editor opens again.
+
+Switching between modes is animated (~280 ms, matching the fullscreen toggle
+duration) via the Web Animations API on `clip-path`, `transform`, and `opacity`
+(no text scaling/reflow):
+
+- **Split → Live** (`data-view-transition="split-to-live"` on `.ze-panes`): the
+  preview pane slides over the Markdown pane and dissolves while the live
+  surface clip-reveals from the Markdown rect to the full panes area; the
+  divider fades out.
+- **Live → Split** (`data-view-transition="live-to-split"`): two non-interactive
+  snapshots of the live surface open like curtains from the divider seam to the
+  outer edges, uncovering the Markdown and Preview panes while the divider fades
+  in. On stacked narrow screens (`max-width: 820px`) the curtains open vertically.
+- Temporary snapshot clones (`.ze-pane-ghost`, `.ze-splitter-ghost`) are
+  `inert`, `aria-hidden`, `pointer-events: none`, have their own classes (so real
+  pane selectors never match them), and are removed as soon as the animations
+  finish, on rapid re-switch, or when the dialog closes. Pane snapshot contents
+  live inside a closed shadow root (`mode: "closed"`) with an inline copy of the
+  document stylesheet rules, so inner `.ze-textarea` / `.ze-preview` / `.ze-live`
+  / `.ze-live-line` / `[data-line]` elements keep exact styling without ever
+  matching editor or test locators while a transition is running. With
+  `prefers-reduced-motion: reduce` switching stays instant (no ghosts/animations).
 
 In live mode, DOM nodes are `.ze-live-line` blocks (one per source line,
 `data-line` = 0-based line index): `.is-raw` for source-revealed lines and

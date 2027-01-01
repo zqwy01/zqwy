@@ -338,6 +338,379 @@ test('combined live-preview mode edits text and syncs toolbar, undo/redo, and da
   await expect(page.locator('.ze-dialog')).toHaveCount(0);
 });
 
+test('note editor dialog animates opening from its trigger and closing back to it', async ({ page }) => {
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./modules/wiki/zqwy/');
+
+  const preview = page.locator('.note-preview[id="note-animals-spider"]');
+  await expect(preview).toBeVisible({ timeout: 15000 });
+  const editButton = preview.locator('button[data-zqwy-action="edit"]').first();
+  const editor = page.locator('.ze-dialog:not(.ze-view-dialog)');
+  const backdrop = page.locator('.ze-backdrop:not(.ze-view-backdrop)');
+
+  await editButton.click();
+
+  // 1. Open transition runs via clip-path on the dialog and opacity on the backdrop.
+  await expect(backdrop).toHaveAttribute('data-ze-motion', 'open');
+  const openProbe = await editor.evaluate((dialogEl) => {
+    const bd = dialogEl.parentElement;
+    const clipAnim = dialogEl.getAnimations().find((a) => a.effect?.getKeyframes().some((f) => 'clipPath' in f));
+    return {
+      hasClipAnim: Boolean(clipAnim),
+      backdropAnims: bd.getAnimations().length,
+      clipNow: getComputedStyle(dialogEl).clipPath,
+      width: dialogEl.getBoundingClientRect().width,
+    };
+  });
+  expect(openProbe.hasClipAnim).toBe(true);
+  expect(openProbe.backdropAnims).toBeGreaterThan(0);
+  expect(openProbe.clipNow).not.toBe('none');
+  await expect(editor.locator('.ze-textarea')).toHaveValue(/ползают ли паучки/);
+
+  // Once open finishes, no clip-path or transition styles linger on the dialog.
+  await expect(backdrop).not.toHaveAttribute('data-ze-motion', 'open');
+  const settled = await editor.evaluate((el) => ({
+    anims: el.getAnimations().length,
+    clip: getComputedStyle(el).clipPath,
+  }));
+  expect(settled).toEqual({ anims: 0, clip: 'none' });
+
+  // 2. Close via ✕ animates collapse before removing DOM and keeps scroll lock until then.
+  await editor.locator('[data-ze-action="close"]').click();
+  const closingProbe = await page.evaluate(() => {
+    const bd = document.querySelector('.ze-backdrop:not(.ze-view-backdrop)');
+    if (!bd) return { present: false };
+    const dlg = bd.querySelector('.ze-dialog');
+    const clipAnim = dlg.getAnimations().find((a) => a.effect?.getKeyframes().some((f) => 'clipPath' in f));
+    const frames = clipAnim ? clipAnim.effect.getKeyframes().map((f) => f.clipPath) : [];
+    const fade = bd.getAnimations().map((a) => a.effect.getKeyframes().map((f) => f.opacity)).flat();
+    return {
+      present: true,
+      closingClass: bd.classList.contains('is-closing'),
+      motion: bd.getAttribute('data-ze-motion'),
+      pointerEvents: getComputedStyle(bd).pointerEvents,
+      inert: bd.inert,
+      dialogCount: document.querySelectorAll('.ze-dialog').length,
+      rect: dlg.getBoundingClientRect().toJSON(),
+      clipFrames: frames,
+      fades: fade,
+      locked: document.documentElement.classList.contains('ze-overlay-open'),
+    };
+  });
+  expect(closingProbe.present).toBe(true);
+  expect(closingProbe.closingClass).toBe(true);
+  expect(closingProbe.motion).toBe('close');
+  expect(closingProbe.pointerEvents).toBe('none');
+  expect(closingProbe.inert).toBe(true);
+  expect(closingProbe.locked).toBe(true);
+  expect(closingProbe.clipFrames.length).toBeGreaterThanOrEqual(2);
+  expect(closingProbe.fades.some((v) => Number(v) === 0)).toBe(true);
+
+  const parseInsets = (s) => {
+    const m = String(s).match(/inset\(([^)]*)\)/);
+    if (!m) return null;
+    const boxPart = m[1].split(/\s+round\s+/)[0].trim();
+    const vals = boxPart.match(/-?[\d.]+px/g)?.map((v) => parseFloat(v)) || [];
+    if (!vals.length || vals.length > 4) return null;
+    const [t, r = t, b = t, l = r] = vals;
+    return [t, r, b, l];
+  };
+  const firstIn = parseInsets(closingProbe.clipFrames[0]);
+  const lastIn = parseInsets(closingProbe.clipFrames[closingProbe.clipFrames.length - 1]);
+  expect(firstIn).not.toBeNull();
+  expect(lastIn).not.toBeNull();
+  const r = closingProbe.rect;
+  const visibleWidth = (insets) => r.width - insets[1] - insets[3];
+  expect(visibleWidth(lastIn)).toBeLessThan(visibleWidth(firstIn));
+
+  await expect(editor).toHaveCount(0);
+  await expect(page.locator('body')).not.toHaveClass(/ze-overlay-open/);
+  await expect(page.locator('html')).not.toHaveClass(/ze-overlay-open/);
+
+  // 3. Escape mid-open reverses the transition cleanly and restores focus to the trigger.
+  await editButton.click();
+  await expect(backdrop).toHaveAttribute('data-ze-motion', 'open');
+  await page.waitForTimeout(40);
+  await page.keyboard.press('Escape');
+  await expect(editor).toHaveCount(0);
+  await expect(page.locator('.ze-backdrop')).toHaveCount(0);
+  await expect(page.locator('body')).not.toHaveClass(/ze-overlay-open/);
+  await expect(page.locator('html')).not.toHaveClass(/ze-overlay-open/);
+  expect(await editButton.evaluate((el) => document.activeElement === el)).toBe(true);
+
+  // 4. Reopening during close passes straight through the non-interactive closing layer.
+  await editButton.click();
+  await expect(editor).toBeVisible();
+  await editor.locator('[data-ze-action="close"]').click();
+  await editButton.click();
+  await expect(editor).toHaveCount(1);
+  await expect(editor.locator('.ze-textarea')).toHaveValue(/ползают ли паучки/);
+  await expect.poll(() => page.locator('.ze-backdrop').count()).toBe(1);
+  await expect(page.locator('body')).toHaveClass(/ze-overlay-open/);
+
+  // Fullscreen toggle mid-open cancels the entrance clip without competing animations.
+  await page.keyboard.press('Escape');
+  await expect(editor).toHaveCount(0);
+  await editButton.click();
+  await expect(backdrop).toHaveAttribute('data-ze-motion', 'open');
+  await editor.locator('[data-ze-action="fullscreen"]').click();
+  await expect(editor).toHaveClass(/is-fullscreen/);
+  await expect(editor).toHaveAttribute('data-ze-reveal', 'expand');
+  await expectFullViewport(editor);
+
+  await page.keyboard.press('Escape');
+  await expect(editor).toHaveCount(0);
+  await expect(page.locator('.ze-backdrop')).toHaveCount(0);
+
+  // 5. Reduced motion opens and closes immediately with no transition layers.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await editButton.click();
+  await expect(editor).toBeVisible();
+  const reducedOpen = await backdrop.evaluate((bd) => ({
+    motion: bd.getAttribute('data-ze-motion'),
+    anims: bd.getAnimations({ subtree: true }).length,
+  }));
+  expect(reducedOpen).toEqual({ motion: null, anims: 0 });
+
+  await page.keyboard.press('Escape');
+  const reducedClosedImmediately = await page.evaluate(() => ({
+    dialogs: document.querySelectorAll('.ze-dialog').length,
+    backdrops: document.querySelectorAll('.ze-backdrop').length,
+    locked: document.body.classList.contains('ze-overlay-open') || document.documentElement.classList.contains('ze-overlay-open'),
+  }));
+  expect(reducedClosedImmediately).toEqual({ dialogs: 0, backdrops: 0, locked: false });
+});
+
+test('split and live preview mode switching animates and cleans up transition layers', async ({ page }) => {
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./modules/wiki/zqwy/');
+  await page.evaluate(() => {
+    localStorage.removeItem('zqwy.notesEditor.viewMode.v1');
+  });
+  await page.reload();
+
+  const preview = page.locator('.note-preview[id="note-animals-spider"]');
+  await expect(preview).toBeVisible({ timeout: 15000 });
+  await preview.locator('button[data-zqwy-action="edit"]').first().click();
+
+  const editor = page.locator('.ze-dialog:not(.ze-view-dialog)');
+  await expect(editor).toBeVisible();
+  const panes = editor.locator('.ze-panes');
+  const splitBtn = editor.locator('[data-ze-mode="split"]');
+  const liveBtn = editor.locator('[data-ze-mode="live"]');
+  const sample = ['# Animated heading', '', 'Some **bold** text', '- item one', '- item two'].join('\n');
+  await editor.locator('.ze-textarea').fill(sample);
+  await splitBtn.click();
+
+  // 1. Split -> Live starts an animated transition and applies target DOM state immediately.
+  await liveBtn.click();
+  const toLive = await panes.evaluate((el) => ({
+    transition: el.getAttribute('data-view-transition'),
+    paneGhosts: el.querySelectorAll('.ze-pane-ghost').length,
+    splitterGhosts: el.querySelectorAll('.ze-splitter-ghost').length,
+    liveAnims: el.querySelector('.ze-pane-live')?.getAnimations().length || 0,
+    liveHidden: el.querySelector('.ze-pane-live')?.hidden,
+    sourceHidden: el.querySelector('.ze-pane-source')?.hidden,
+  }));
+  expect(toLive.transition).toBe('split-to-live');
+  expect(toLive.paneGhosts).toBe(2);
+  expect(toLive.splitterGhosts).toBe(1);
+  expect(toLive.liveAnims).toBeGreaterThan(0);
+  expect(toLive.liveHidden).toBe(false);
+  expect(toLive.sourceHidden).toBe(true);
+  // Ghost clones must not collide with real pane selectors.
+  await expect(editor.locator('.ze-pane-source')).toHaveCount(1);
+  await expect(editor.locator('.ze-pane-preview')).toHaveCount(1);
+  await expect(editor.locator('.ze-pane-live')).toHaveCount(1);
+  await expect(editor.locator('.ze-splitter')).toHaveCount(1);
+
+  await expect.poll(() => panes.evaluate((el) => el.getAttribute('data-view-transition'))).toBeNull();
+  await expect(editor.locator('.ze-pane-ghost, .ze-splitter-ghost')).toHaveCount(0);
+  const liveSettled = await editor.locator('.ze-pane-live').evaluate((el) => ({
+    clipPath: getComputedStyle(el).clipPath,
+    anims: el.getAnimations().length,
+  }));
+  expect(liveSettled.clipPath).toBe('none');
+  expect(liveSettled.anims).toBe(0);
+
+  // 2. Live -> Split runs the curtain reveal and restores clean styles afterwards.
+  await splitBtn.click();
+  const toSplit = await panes.evaluate((el) => ({
+    transition: el.getAttribute('data-view-transition'),
+    paneGhosts: el.querySelectorAll('.ze-pane-ghost').length,
+    sourceHidden: el.querySelector('.ze-pane-source')?.hidden,
+    previewHidden: el.querySelector('.ze-pane-preview')?.hidden,
+    splitterOpacityAnimating: (el.querySelector('.ze-splitter')?.getAnimations().length || 0) > 0,
+  }));
+  expect(toSplit.transition).toBe('live-to-split');
+  expect(toSplit.paneGhosts).toBe(2);
+  expect(toSplit.sourceHidden).toBe(false);
+  expect(toSplit.previewHidden).toBe(false);
+  expect(toSplit.splitterOpacityAnimating).toBe(true);
+
+  await expect.poll(() => panes.evaluate((el) => el.getAttribute('data-view-transition'))).toBeNull();
+  await expect(editor.locator('.ze-pane-ghost, .ze-splitter-ghost')).toHaveCount(0);
+  await expect(editor.locator('.ze-splitter')).toHaveCSS('opacity', '1');
+  await expect(editor.locator('.ze-textarea')).toHaveValue(sample);
+
+  // 3. Rapid mode toggling interrupts the previous transition without leaving ghosts.
+  await liveBtn.click();
+  await page.waitForTimeout(50);
+  await splitBtn.click();
+  await liveBtn.click();
+  await page.waitForTimeout(30);
+  await splitBtn.click();
+  await expect.poll(() => panes.evaluate((el) => el.getAttribute('data-view-transition'))).toBeNull();
+  await expect(editor.locator('.ze-pane-ghost, .ze-splitter-ghost')).toHaveCount(0);
+  await expect(panes).toHaveAttribute('data-view-mode', 'split');
+  await expect(editor.locator('.ze-textarea')).toHaveValue(sample);
+
+  // 4. Reduced motion disables transition layers and clip animations entirely.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await liveBtn.click();
+  const reducedInfo = await panes.evaluate((el) => ({
+    transition: el.getAttribute('data-view-transition'),
+    ghosts: el.querySelectorAll('.ze-pane-ghost, .ze-splitter-ghost').length,
+    liveAnims: el.querySelector('.ze-pane-live')?.getAnimations().length || 0,
+  }));
+  expect(reducedInfo).toEqual({ transition: null, ghosts: 0, liveAnims: 0 });
+  await expect(editor.locator('.ze-pane-live')).toBeVisible();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+  // 5. Closing mid-animation removes all transition ghosts with the dialog.
+  await splitBtn.click();
+  await page.waitForTimeout(40);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ze-dialog')).toHaveCount(0);
+  await expect(page.locator('.ze-pane-ghost, .ze-splitter-ghost')).toHaveCount(0);
+});
+
+test('split mode has a draggable divider that resizes Markdown and preview panes', async ({ page }) => {
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.goto('./modules/wiki/zqwy/');
+  await page.evaluate(() => {
+    localStorage.removeItem('zqwy.notesEditor.viewMode.v1');
+    localStorage.removeItem('zqwy.notesEditor.splitRatio.v1');
+  });
+  await page.reload();
+
+  const openEditor = async () => {
+    const preview = page.locator('.note-preview[id="note-animals-spider"]');
+    await expect(preview).toBeVisible({ timeout: 15000 });
+    await preview.locator('button[data-zqwy-action="edit"]').first().click();
+    const editor = page.locator('.ze-dialog:not(.ze-view-dialog)');
+    await expect(editor).toBeVisible();
+    return editor;
+  };
+
+  let editor = await openEditor();
+  const stacked = (page.viewportSize()?.width || 1366) <= 820;
+  const splitter = editor.locator('.ze-splitter');
+  const panes = editor.locator('.ze-panes');
+  const paneSource = editor.locator('.ze-pane-source');
+  const panePreview = editor.locator('.ze-pane-preview');
+
+  await expect(panes).toHaveAttribute('data-view-mode', 'split');
+  await expect(splitter).toBeVisible();
+  await expect(splitter).toHaveAttribute('role', 'separator');
+  await expect(splitter).toHaveAttribute('aria-orientation', stacked ? 'horizontal' : 'vertical');
+  await expect(splitter).toHaveAttribute('aria-valuenow', '50');
+
+  const sizeOf = async (locator) => {
+    const box = await locator.boundingBox();
+    expect(box).not.toBeNull();
+    return box;
+  };
+  const measure = async () => {
+    const s = await sizeOf(paneSource);
+    const p = await sizeOf(panePreview);
+    return stacked ? { a: s.height, b: p.height, box: s } : { a: s.width, b: p.width, box: s };
+  };
+
+  const initial = await measure();
+  expect(Math.abs(initial.a - initial.b)).toBeLessThanOrEqual(4);
+
+  const dragBy = async (dx, dy) => {
+    const sp = await sizeOf(splitter);
+    const sx = sp.x + sp.width / 2;
+    const sy = sp.y + sp.height / 2;
+    await page.mouse.move(sx, sy);
+    await page.mouse.down();
+    await page.mouse.move(sx + dx, sy + dy, { steps: 8 });
+    await page.mouse.up();
+  };
+
+  // Drag divider to enlarge the first pane (Markdown) and shrink preview.
+  const delta = stacked ? 60 : 120;
+  await dragBy(stacked ? 0 : delta, stacked ? delta : 0);
+
+  const enlarged = await measure();
+  expect(enlarged.a).toBeGreaterThan(initial.a + delta - 4);
+  expect(enlarged.a).toBeLessThan(initial.a + delta + 4);
+  expect(enlarged.b).toBeLessThan(initial.b - delta + 4);
+  expect(enlarged.b).toBeGreaterThan(initial.b - delta - 4);
+
+  const savedRaw = await page.evaluate(() => localStorage.getItem('zqwy.notesEditor.splitRatio.v1'));
+  const saved = JSON.parse(savedRaw);
+  const panesBox = await sizeOf(panes);
+  const expectedPct = stacked
+    ? ((enlarged.a + 5) / (panesBox.height - 10)) * 100
+    : ((enlarged.a + 5) / (panesBox.width - 10)) * 100;
+  expect(saved[stacked ? 'y' : 'x']).toBeGreaterThan(expectedPct - 2);
+  expect(saved[stacked ? 'y' : 'x']).toBeLessThan(expectedPct + 2);
+
+  // Clamping prevents either pane from collapsing below 20%.
+  await dragBy(stacked ? 0 : panesBox.width, stacked ? panesBox.height : 0);
+  await expect(splitter).toHaveAttribute('aria-valuenow', '80');
+  const clamped = await measure();
+  expect(clamped.b / (clamped.a + clamped.b)).toBeGreaterThan(0.18);
+
+  // Keyboard arrows adjust the focused separator and persist the ratio.
+  await splitter.focus();
+  const beforeKey = await measure();
+  await page.keyboard.press(stacked ? 'ArrowUp' : 'ArrowLeft');
+  const afterKey = await measure();
+  expect(afterKey.a).toBeLessThan(beforeKey.a - 2);
+
+  // Live mode hides the divider and gives the live surface the full panes area.
+  await editor.locator('[data-ze-mode="live"]').click();
+  await expect(splitter).toBeHidden();
+  const liveBox = await sizeOf(editor.locator('.ze-pane-live'));
+  const fullPanesBox = await sizeOf(panes);
+  expect(liveBox.width).toBeGreaterThanOrEqual(fullPanesBox.width - 1);
+  expect(liveBox.height).toBeGreaterThanOrEqual(fullPanesBox.height - 1);
+
+  // Switching back to split restores the saved ratio (not 50/50).
+  await editor.locator('[data-ze-mode="split"]').click();
+  await expect(splitter).toBeVisible();
+  const restoredAfterLive = await measure();
+  expect(Math.abs(restoredAfterLive.a - afterKey.a)).toBeLessThanOrEqual(3);
+
+  // Double-click resets the active axis to 50/50.
+  await splitter.dblclick();
+  await expect(splitter).toHaveAttribute('aria-valuenow', '50');
+  const reset = await measure();
+  expect(Math.abs(reset.a - reset.b)).toBeLessThanOrEqual(4);
+
+  // Split ratio persists across closing and reopening the editor.
+  await dragBy(stacked ? 0 : -80, stacked ? -45 : 0);
+  const beforeClose = await measure();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ze-dialog')).toHaveCount(0);
+
+  editor = await openEditor();
+  await expect(editor.locator('.ze-panes')).toHaveAttribute('data-view-mode', 'split');
+  const afterReopen = await (async () => {
+    const s = await editor.locator('.ze-pane-source').boundingBox();
+    return stacked ? s.height : s.width;
+  })();
+  expect(Math.abs(afterReopen - beforeClose.a)).toBeLessThanOrEqual(3);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ze-dialog')).toHaveCount(0);
+});
+
 test('blog feed is chronological and shows created and modified dates', async ({ page }) => {
   await page.goto('./modules/wiki/zqwy/');
   const cards = page.locator('.blog-feed .note-preview-date');

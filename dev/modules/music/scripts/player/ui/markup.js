@@ -163,8 +163,9 @@ export function install(P) {
     <div class="fx-head">
       <span class="settings-label" data-player-i18n="playbackRate">${P.pt("playbackRate")}</span>
       <span class="fade-setting-value fx-value" id="playerPlaybackRateValue">1x</span>
+      ${fxCollapseButton("playbackRate")}
     </div>
-    <div class="fx-body">
+    <div class="fx-body" ${fxBodyAttrs("playbackRate")}>
       <input class="fade-range" id="playerPlaybackRate" type="range" min="${P.PLAYBACK_RATE_MIN}" max="${P.PLAYBACK_RATE_MAX}" step="${P.PLAYBACK_RATE_STEP}" value="1" data-player-setting="playbackRate">
       <label class="settings-label" for="playerPlaybackMode" data-player-i18n="playbackMode">${P.pt("playbackMode")}</label>
       <select class="settings-select" id="playerPlaybackMode" data-player-setting="playbackMode">

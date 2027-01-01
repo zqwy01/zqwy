@@ -118,20 +118,9 @@ export function bindEvents(P) {
     }
   });
 
-  // Keep the dock's cursor-reactive highlight in sync with the pointer over the
-  // whole panel, including the empty space around the bookmark buttons. Pixel
-  // coordinates avoid the highlight jumping while the dock's height animates.
-  // The last coordinates are deliberately kept when the pointer leaves so the
-  // glow remembers its position instead of snapping back to the centre.
-  document.addEventListener("pointermove", (event) => {
-    const target = event.target instanceof Element ? event.target : null;
-    const dock = target?.closest(".music-track-bookmarks-dock");
-    if (!dock || !P.ui.trackList?.contains(dock)) return;
-    const rect = dock.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    dock.style.setProperty("--dock-mx", `${(event.clientX - rect.left).toFixed(1)}px`);
-    dock.style.setProperty("--dock-my", `${(event.clientY - rect.top).toFixed(1)}px`);
-  }, { passive: true });
+  // Dock highlight uses the track's hover-glow (--mx/--my on .music-track),
+  // which is updated by scripts/hover-glow.js and kept on pointer leave so the
+  // glow fades out in place instead of jumping to the centre.
 
   // Seamless circular scrolling for the compact release list.
   document.addEventListener("scroll", (event) => P.wrapAlbumScroll?.(event), { passive: true, capture: true });

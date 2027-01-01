@@ -13,12 +13,9 @@ export function bindEvents(P) {
     card.style.setProperty("--my", `${y.toFixed(1)}%`);
   }, { passive: true });
 
-  document.addEventListener("pointerout", (event) => {
-    const card = P.cardFrom(event.target);
-    if (!card || (event.relatedTarget instanceof Node && card.contains(event.relatedTarget))) return;
-    card.style.setProperty("--mx", "50%");
-    card.style.setProperty("--my", "50%");
-  }, { passive: true });
+  // Keep the last cursor position on pointer leave so the glow fades out in
+  // place instead of jumping back to the centre. The next pointermove over the
+  // card updates --mx/--my immediately.
 
   P.applyAccents();
   window.addEventListener("zqwy:pagechange", () => P.applyAccents());

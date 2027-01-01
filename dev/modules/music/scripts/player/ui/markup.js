@@ -88,32 +88,7 @@ export function install(P) {
     <label><input type="checkbox" data-player-setting="crossfade"><span data-player-i18n="crossfade">${P.pt("crossfade")}</span></label>
     <label><input type="checkbox" data-player-setting="skipIntro"><span data-player-i18n="skipIntroAuto">${P.pt("skipIntroAuto")}</span></label>
   </fieldset>
-  <div class="settings-field speed-setting" data-speed-setting>
-    <div class="fade-setting-head">
-      <label class="settings-label" for="playerPlaybackRate" data-player-i18n="playbackRate">${P.pt("playbackRate")}</label>
-      <span class="fade-setting-value" id="playerPlaybackRateValue">1x</span>
-    </div>
-    <input class="fade-range" id="playerPlaybackRate" type="range" min="${P.PLAYBACK_RATE_MIN}" max="${P.PLAYBACK_RATE_MAX}" step="${P.PLAYBACK_RATE_STEP}" value="1" data-player-setting="playbackRate">
-    <label class="settings-label" for="playerPlaybackMode" data-player-i18n="playbackMode">${P.pt("playbackMode")}</label>
-    <select class="settings-select" id="playerPlaybackMode" data-player-setting="playbackMode">
-      <option value="normal">${P.pt("modeNormal")}</option>
-      <option value="slow025">${P.pt("modeSlow025")}</option>
-      <option value="slow05">${P.pt("modeSlow05")}</option>
-      <option value="slow075">${P.pt("modeSlow075")}</option>
-      <option value="fast125">${P.pt("modeFast125")}</option>
-      <option value="fast15">${P.pt("modeFast15")}</option>
-      <option value="fast2">${P.pt("modeFast2")}</option>
-      <option value="fast3">${P.pt("modeFast3")}</option>
-      <option value="custom">${P.pt("modeCustom")}</option>
-    </select>
-    <label class="settings-label" for="playerPitchMode" data-player-i18n="pitchMode">${P.pt("pitchMode")}</label>
-    <select class="settings-select" id="playerPitchMode" data-player-setting="pitchMode">
-      <option value="preserve">${P.pt("pitchPreserve")}</option>
-      <option value="vinyl">${P.pt("pitchVinyl")}</option>
-      <option value="tape">${P.pt("pitchTape")}</option>
-    </select>
-    <p class="player-settings-hint" data-player-i18n="playbackRateHint">${P.pt("playbackRateHint")}</p>
-  </div>
+
   <div class="settings-field intro-setting" data-intro-setting>
     <label class="intro-control" for="playerSilenceDb">
       <span class="intro-control-row">
@@ -183,6 +158,34 @@ export function install(P) {
     <span class="settings-label" data-player-i18n="fxBakeDelay">${P.pt("fxBakeDelay")}</span>
     <input class="fx-range" id="playerFxBakeDelay" type="range" min="${P.FX_BAKE_DELAY_MIN_MS}" max="${P.FX_BAKE_DELAY_MAX_MS}" step="1000" data-player-setting="fxBakeDelayMs">
     <p class="player-settings-hint" data-player-i18n="fxBakeDelayHint">${P.pt("fxBakeDelayHint")}</p>
+  </div>
+  <div class="settings-field speed-setting fx-setting" data-speed-setting data-fx-setting="playbackRate">
+    <div class="fx-head">
+      <span class="settings-label" data-player-i18n="playbackRate">${P.pt("playbackRate")}</span>
+      <span class="fade-setting-value fx-value" id="playerPlaybackRateValue">1x</span>
+    </div>
+    <div class="fx-body">
+      <input class="fade-range" id="playerPlaybackRate" type="range" min="${P.PLAYBACK_RATE_MIN}" max="${P.PLAYBACK_RATE_MAX}" step="${P.PLAYBACK_RATE_STEP}" value="1" data-player-setting="playbackRate">
+      <label class="settings-label" for="playerPlaybackMode" data-player-i18n="playbackMode">${P.pt("playbackMode")}</label>
+      <select class="settings-select" id="playerPlaybackMode" data-player-setting="playbackMode">
+        <option value="normal">${P.pt("modeNormal")}</option>
+        <option value="slow025">${P.pt("modeSlow025")}</option>
+        <option value="slow05">${P.pt("modeSlow05")}</option>
+        <option value="slow075">${P.pt("modeSlow075")}</option>
+        <option value="fast125">${P.pt("modeFast125")}</option>
+        <option value="fast15">${P.pt("modeFast15")}</option>
+        <option value="fast2">${P.pt("modeFast2")}</option>
+        <option value="fast3">${P.pt("modeFast3")}</option>
+        <option value="custom">${P.pt("modeCustom")}</option>
+      </select>
+      <label class="settings-label" for="playerPitchMode" data-player-i18n="pitchMode">${P.pt("pitchMode")}</label>
+      <select class="settings-select" id="playerPitchMode" data-player-setting="pitchMode">
+        <option value="preserve">${P.pt("pitchPreserve")}</option>
+        <option value="vinyl">${P.pt("pitchVinyl")}</option>
+        <option value="tape">${P.pt("pitchTape")}</option>
+      </select>
+      <p class="player-settings-hint" data-player-i18n="playbackRateHint">${P.pt("playbackRateHint")}</p>
+    </div>
   </div>
   <div class="fx-setting" data-fx-setting="compressor">
     <div class="fx-head">

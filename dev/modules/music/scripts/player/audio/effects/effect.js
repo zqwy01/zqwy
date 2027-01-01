@@ -26,12 +26,12 @@ export function install(P) {
       || P.FX_KINDS.some((kind) => !!P.state[`${kind}Enabled`]));
   }
 
-  // Auto-bake is expensive (full decode + offline render + WAV encode). For
-  // playback, live WebAudio processing is enough for limiter/EQ; bake only when
-  // user-enabled DSP effects are present or when explicitly requested (remix).
+  // Auto-bake is expensive (full decode + offline render + WAV encode), but the
+  // limiter is part of the sound-processing chain and should be baked like other
+  // effects when enabled.
   function bakeWorthyFxEnabled() {
     return P.fxChainEnabled()
-      && (P.state.eqEnabled || P.FX_KINDS.some((kind) => !!P.state[`${kind}Enabled`]));
+      && (P.state.eqEnabled || P.state.limiterEnabled || P.FX_KINDS.some((kind) => !!P.state[`${kind}Enabled`]));
   }
 
   function fxSnapshot() {
@@ -82,9 +82,12 @@ export function install(P) {
   /* Live preview: the same chain runs in the realtime context while knobs
    * move. Once the idle timer fires, renderTrackToWav() bakes an identical
    * static copy and playback switches to it, so there is no permanent LFO or
-   * convolution load during steady playback. */
+   * convolution load during steady playback. The limiter is previewed by the
+   * master output node, so it does not need the live FX graph by itself. */
   function liveFxActive() {
-    return !!P.state.current && P.anyFxEnabled() && !P.isTrackRendered(P.state.current);
+    return !!P.state.current && P.fxChainEnabled()
+      && (P.state.eqEnabled || P.FX_KINDS.some((kind) => !!P.state[`${kind}Enabled`]))
+      && !P.isTrackRendered(P.state.current);
   }
 
   function stopLiveFxOscillators() {

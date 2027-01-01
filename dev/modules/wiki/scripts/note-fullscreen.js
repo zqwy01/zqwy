@@ -167,11 +167,19 @@ function originInset(origin, fallback) {
   return fallback || FALLBACK_CLIP;
 }
 
-const state = { backdrop: null, slug: "", origin: null, originInset: "" };
+const state = { backdrop: null, slug: "", origin: null, originInset: "", openAnims: [], openTimer: 0 };
 
 function setScrollLock(locked) {
   document.documentElement.classList.toggle("ze-overlay-open", locked);
   document.body.classList.toggle("ze-overlay-open", locked);
+}
+
+function clearOpenAnims(cancel) {
+  window.clearTimeout(state.openTimer);
+  state.openTimer = 0;
+  const anims = state.openAnims;
+  state.openAnims = [];
+  if (cancel) for (const anim of anims) { try { anim.cancel(); } catch { /* ignore */ } }
 }
 
 function closeFullscreenNote() {
@@ -180,24 +188,48 @@ function closeFullscreenNote() {
   state.backdrop = null;
   state.slug = "";
   const dialog = backdrop.querySelector(".ze-view-dialog");
+  // Sample current visual clip/fade before cancelling entrance animations so
+  // closing mid-open shrinks back smoothly instead of jumping to full screen.
+  const currentClip = dialog ? getComputedStyle(dialog).clipPath : "none";
+  const currentOpacity = backdrop ? Number.parseFloat(getComputedStyle(backdrop).opacity) : 1;
+  clearOpenAnims(true);
+
   const targetClip = originInset(state.origin, state.originInset);
   state.origin = null;
   state.originInset = "";
   backdrop.style.pointerEvents = "none";
+  backdrop.classList.add("is-closing");
+  backdrop.setAttribute("aria-hidden", "true");
+  backdrop.inert = true;
+  if (backdrop.contains(document.activeElement)) {
+    try { document.activeElement.blur(); } catch { /* ignore */ }
+  }
 
+  const anims = [];
+  let done = false;
+  let safetyTimer = 0;
   const finish = () => {
+    if (done) return;
+    done = true;
+    window.clearTimeout(safetyTimer);
     backdrop.remove();
+    for (const anim of anims) { try { anim.cancel(); } catch { /* ignore */ } }
     // A dev editor may have opened from the READ overlay; keep the lock if another dialog remains.
     if (!document.querySelector(".ze-backdrop, .ze-dialog")) setScrollLock(false);
   };
-  const fade = animate(backdrop, [{ opacity: 1 }, { opacity: 0 }],
+  const fromOpacity = Number.isFinite(currentOpacity) ? currentOpacity : 1;
+  const fade = animate(backdrop, [{ opacity: fromOpacity }, { opacity: 0 }],
     { duration: COLLAPSE_MS, easing: "ease-in", fill: "forwards" });
-  const clip = animate(dialog, [{ clipPath: FULL_CLIP }, { clipPath: targetClip }],
-    { duration: COLLAPSE_MS, easing: "cubic-bezier(.4, 0, .8, 1)", fill: "forwards" });
+  const fromClip = currentClip.startsWith("inset(") ? currentClip : FULL_CLIP;
+  const clip = dialog ? animate(dialog, [{ clipPath: fromClip }, { clipPath: targetClip }],
+    { duration: COLLAPSE_MS, easing: "cubic-bezier(.4, 0, .8, 1)", fill: "forwards" }) : null;
   if (fade || clip) backdrop.dataset.zqwyReveal = "collapse";
-  const pending = [fade, clip].filter(Boolean).map((anim) => anim.finished);
+  if (fade) anims.push(fade);
+  if (clip) anims.push(clip);
+  const pending = anims.map((anim) => anim.finished);
 
   if (!pending.length) { finish(); return; }
+  safetyTimer = window.setTimeout(finish, COLLAPSE_MS + 350);
   Promise.allSettled(pending).then(finish);
 }
 
@@ -253,14 +285,22 @@ function openFullscreenNote(slug, origin = null, source = null) {
 
   // Reveal from the clicked button to the full viewport. clip-path keeps the
   // dialog's layout box already full-screen, so scrolling and hit-testing stay exact.
+  clearOpenAnims(true);
   const clip = animate(dialog,
     [{ clipPath: state.originInset }, { clipPath: FULL_CLIP }],
     { duration: EXPAND_MS, easing: "cubic-bezier(.22, .85, .2, 1)", fill: "backwards" });
   if (clip) backdrop.dataset.zqwyReveal = "expand";
-  animate(backdrop, [{ opacity: 0 }, { opacity: 1 }],
+  const fadeBg = animate(backdrop, [{ opacity: 0 }, { opacity: 1 }],
     { duration: Math.round(EXPAND_MS * 0.7), easing: "ease-out", fill: "backwards" });
-  animate(body, [{ opacity: 0 }, { opacity: 1 }],
+  const fadeBody = animate(body, [{ opacity: 0 }, { opacity: 1 }],
     { duration: Math.round(EXPAND_MS * 0.6), delay: 80, easing: "ease-out", fill: "backwards" });
+  state.openAnims = [clip, fadeBg, fadeBody].filter(Boolean);
+  if (state.openAnims.length) {
+    const tracked = state.openAnims;
+    const settle = () => { if (state.openAnims === tracked) clearOpenAnims(true); };
+    state.openTimer = window.setTimeout(settle, EXPAND_MS + 350);
+    Promise.allSettled(tracked.map((anim) => anim.finished)).then(settle);
+  }
 
   backdrop.addEventListener("mousedown", (event) => {
     if (event.target === backdrop) closeFullscreenNote();

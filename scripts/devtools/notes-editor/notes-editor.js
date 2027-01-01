@@ -786,16 +786,6 @@ function animateClip(el, keyframes, options) {
   try { return el.animate(keyframes, options); } catch { return null; }
 }
 
-function insetFromRect(rect) {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  const left = Math.max(0, Math.min(vw, Math.floor(rect.left) - 6));
-  const top = Math.max(0, Math.min(vh, Math.floor(rect.top) - 6));
-  const right = Math.max(0, Math.min(vw - left, Math.ceil(vw - rect.right) - 6));
-  const bottom = Math.max(0, Math.min(vh - top, Math.ceil(vh - rect.bottom) - 6));
-  return `inset(${top}px ${right}px ${bottom}px ${left}px round 12px)`;
-}
-
 const EDITOR_OPEN_MS = 320;
 const EDITOR_CLOSE_MS = 210;
 const EDITOR_OPEN_EASE = "cubic-bezier(.22, .85, .2, 1)";
@@ -902,58 +892,82 @@ function syncOverlayLock() {
   document.body.classList.toggle("ze-overlay-open", locked);
 }
 
-async function toggleFullscreen() {
+function toggleFullscreen() {
   const backdrop = state.dialog;
   if (!backdrop) return;
   const dialog = backdrop.querySelector(".ze-dialog");
-  cancelEditorOpenAnims(backdrop);
+  if (!dialog) return;
+
+  // Sample live clip before cancelling running animations so reversals start
+  // from what is actually on screen rather than jumping to a keyframe.
+  const liveClip = getComputedStyle(dialog).clipPath;
   state.toggleAnim?.cancel();
   state.toggleAnim = null;
+  cancelEditorOpenAnims(backdrop);
+
   const expanding = !state.fullscreen;
-  const before = dialog?.getBoundingClientRect();
+  const before = dialog.getBoundingClientRect();
 
   if (expanding) {
     backdrop.classList.add("is-fullscreen");
-    dialog?.classList.add("is-fullscreen");
+    dialog.classList.add("is-fullscreen");
     state.fullscreen = true;
     updateFullscreenButton(true);
-    // Reveal from the previous dialog rect; boundingBox is already full viewport.
-    if (dialog && before) {
-      state.toggleAnim = animateClip(dialog,
-        [{ clipPath: insetFromRect(before) }, { clipPath: FULL_CLIP }],
-        { duration: TOGGLE_MS, easing: "cubic-bezier(.22, .85, .2, 1)", fill: "backwards" });
-      if (state.toggleAnim) dialog.dataset.zeReveal = "expand";
-    }
+    // Reveal from the previous windowed rect (expressed as insets relative to
+    // the fullscreen dialog's own border box); layout box is already full size.
+    const fullRect = dialog.getBoundingClientRect();
+    const fromClip = liveClip.startsWith("inset(")
+      ? liveClip
+      : dialogClipBetween(fullRect, before, 12);
+    const anim = animateClip(dialog,
+      [{ clipPath: fromClip }, { clipPath: FULL_CLIP }],
+      { duration: TOGGLE_MS, easing: "cubic-bezier(.22, .85, .2, 1)", fill: "backwards" });
+    state.toggleAnim = anim;
+    if (!anim) { delete dialog.dataset.zeReveal; return; }
+    dialog.dataset.zeReveal = "expand";
+    anim.finished.then(() => {
+      if (state.toggleAnim !== anim) return;
+      try { anim.cancel(); } catch { /* ignore */ }
+      state.toggleAnim = null;
+      if (dialog.dataset.zeReveal === "expand") delete dialog.dataset.zeReveal;
+    }, () => { /* superseded by a newer toggle */ });
     return;
   }
 
-  // Collapse: measure the compact target rect without painting it, then clip down to it.
-  let targetClip = "";
-  if (dialog) {
-    backdrop.classList.remove("is-fullscreen");
-    dialog.classList.remove("is-fullscreen");
-    const after = dialog.getBoundingClientRect();
-    backdrop.classList.add("is-fullscreen");
-    dialog.classList.add("is-fullscreen");
-    targetClip = insetFromRect(after);
-  }
+  // Collapse: measure the compact target rect without painting the intermediate
+  // layout, keep the fullscreen box underneath during the tween, and compute the
+  // target clip relative to the fullscreen dialog (not the viewport).
+  backdrop.classList.remove("is-fullscreen");
+  dialog.classList.remove("is-fullscreen");
+  const after = dialog.getBoundingClientRect();
+  backdrop.classList.add("is-fullscreen");
+  dialog.classList.add("is-fullscreen");
+  const fullRect = dialog.getBoundingClientRect();
+  const targetClip = dialogClipBetween(fullRect, after, 12);
   state.fullscreen = false;
   updateFullscreenButton(false);
-  const applyCollapsed = () => {
+
+  const applyCollapsed = (anim) => {
+    if (anim && state.toggleAnim !== anim) return;
+    // Swap layout classes and cancel the forwards-filled animation in the same
+    // synchronous turn so no painted frame shows stale or double clipping.
     backdrop.classList.remove("is-fullscreen");
-    dialog?.classList.remove("is-fullscreen");
-    delete dialog?.dataset.zeReveal;
-    state.toggleAnim = null;
+    dialog.classList.remove("is-fullscreen");
+    if (anim) { try { anim.cancel(); } catch { /* ignore */ } }
+    delete dialog.dataset.zeReveal;
+    if (!anim || state.toggleAnim === anim) state.toggleAnim = null;
+    state.fullscreen = false;
   };
-  if (!dialog || !targetClip || reducedMotion()) { applyCollapsed(); return; }
+
+  if (reducedMotion()) { applyCollapsed(null); return; }
+  const fromClip = liveClip.startsWith("inset(") ? liveClip : FULL_CLIP;
   const anim = animateClip(dialog,
-    [{ clipPath: FULL_CLIP }, { clipPath: targetClip }],
+    [{ clipPath: fromClip }, { clipPath: targetClip }],
     { duration: Math.round(TOGGLE_MS * 0.85), easing: "cubic-bezier(.4, 0, .8, 1)", fill: "forwards" });
-  if (!anim) { applyCollapsed(); return; }
+  if (!anim) { applyCollapsed(null); return; }
   dialog.dataset.zeReveal = "collapse";
   state.toggleAnim = anim;
-  try { await anim.finished; } catch { /* superseded by a newer toggle */ }
-  if (state.toggleAnim === anim) applyCollapsed();
+  anim.finished.then(() => applyCollapsed(anim), () => { /* superseded by a newer toggle */ });
 }
 
 function toolbarHtml() {
@@ -2879,7 +2893,16 @@ function bindOnce() {
     if (handleSplitterKey(event)) return;
     const mod = event.ctrlKey || event.metaKey;
     const key = String(event.key || "").toLowerCase();
-    if (event.key === "Escape") { event.preventDefault(); closeEditor(); return; }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      const innerDialog = state.dialog.querySelector(".ze-dialog");
+      if (state.fullscreen || state.dialog.classList.contains("is-fullscreen") || innerDialog?.classList.contains("is-fullscreen")) {
+        toggleFullscreen();
+      } else {
+        closeEditor();
+      }
+      return;
+    }
     if (mod && key === "s") {
       event.preventDefault();
       if (state.mode === "create") void createNote(); else void save();

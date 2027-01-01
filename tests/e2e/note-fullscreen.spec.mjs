@@ -106,3 +106,73 @@ test('full-screen reading expands from the button and honours reduced motion', a
   await page.keyboard.press('Escape');
   await expect(view).toHaveCount(0);
 });
+
+test('full-screen reading shrinks back symmetrically and never leaves a stuck backdrop', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./modules/wiki/zqwy/');
+  const preview = page.locator('.note-preview[id="note-it-osi-application-software-note-editor-zqwy-structure"]');
+  await expect(preview).toBeVisible({ timeout: 15000 });
+  const button = preview.locator('button[data-zqwy-action="fullscreen"]');
+
+  // 1. Open, let entrance settle, close with Escape -> symmetric collapse, auto-removed.
+  await button.click();
+  const backdrop = page.locator('.ze-view-backdrop');
+  await expect(backdrop).toHaveAttribute('data-zqwy-reveal', 'expand');
+  await expect.poll(() => page.locator('.ze-view-dialog').evaluate((el) => getComputedStyle(el).clipPath))
+    .toMatch(/^none$|^inset\(0px/);
+  await page.keyboard.press('Escape');
+  await expect(backdrop).toHaveAttribute('data-zqwy-reveal', 'collapse');
+  await expect(backdrop).toHaveAttribute('aria-hidden', 'true');
+  await expect(backdrop).toHaveCSS('pointer-events', 'none');
+  const collapseClips = await page.locator('.ze-view-dialog').evaluate((el) =>
+    el.getAnimations()
+      .flatMap((anim) => anim.effect.getKeyframes().map((frame) => frame.clipPath).filter(Boolean)));
+  expect(collapseClips.length).toBeGreaterThanOrEqual(2);
+  expect(collapseClips.at(-1)).toMatch(/^inset\(/);
+  // Disappears on its own — no extra click on the backdrop needed.
+  await expect(page.locator('.ze-view-backdrop')).toHaveCount(0);
+  await expect(page.locator('body')).not.toHaveClass(/ze-overlay-open/);
+
+  // 2. Close mid-expand (before entrance finishes): no jump to FULL_CLIP on the first collapse frame.
+  const midClips = await page.evaluate(async () => {
+    const btn = document.querySelector('.note-preview[id="note-it-osi-application-software-note-editor-zqwy-structure"] button[data-zqwy-action="fullscreen"]');
+    btn.click();
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    const dlg = document.querySelector('.ze-view-dialog');
+    if (!dlg) return [];
+    return dlg.getAnimations()
+      .map((anim) => anim.effect.getKeyframes().map((frame) => frame.clipPath).filter(Boolean))
+      .find((list) => list.length >= 2) || [];
+  });
+  expect(midClips.length).toBeGreaterThanOrEqual(2);
+  const parseInsets = (clip) => (clip.match(/-?[\d.]+px/g) || []).map((v) => Number.parseFloat(v));
+  const firstVals = parseInsets(midClips[0]);
+  expect(firstVals.length).toBeGreaterThanOrEqual(1);
+  // Mid-open clip must already be smaller than the full viewport (non-zero inset on some side).
+  expect(Math.max(...firstVals)).toBeGreaterThan(1);
+  await expect(page.locator('.ze-view-backdrop')).toHaveCount(0);
+  await expect(page.locator('html')).not.toHaveClass(/ze-overlay-open/);
+
+  // 3. Rapid open -> close -> reopen -> close button: only one view remains, then closes cleanly.
+  await page.evaluate(async () => {
+    const btn = document.querySelector('.note-preview[id="note-it-osi-application-software-note-editor-zqwy-structure"] button[data-zqwy-action="fullscreen"]');
+    btn.click();
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    btn.click();
+  });
+  await expect(page.locator('.ze-view-dialog')).toHaveCount(1);
+  await expect.poll(() => page.locator('.ze-view-backdrop').count()).toBe(1);
+  await page.locator('.ze-view-dialog [data-zv-action="close"]').click();
+  await expect(page.locator('.ze-view-backdrop')).toHaveCount(0);
+  await expect(page.locator('body')).not.toHaveClass(/ze-overlay-open/);
+
+  // 4. Reduced motion: open/close are instant, no leftover dark backdrop.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await button.click();
+  await expect(backdrop).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ze-view-backdrop')).toHaveCount(0);
+  await expect(page.locator('body')).not.toHaveClass(/ze-overlay-open/);
+});

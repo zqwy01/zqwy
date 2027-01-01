@@ -20,15 +20,27 @@ the following actions appear:
 
 | Button | Action |
 |---|---|
-| ⛶ На весь экран | shared full-screen reading mode for `dev/` and `dist/` from `dev/modules/wiki/scripts/note-fullscreen.js`; in dev it also offers the `✎` button to enter the editor, and `Esc` or the backdrop closes the view |
+| ⛶ На весь экран | shared full-screen reading mode for `dev/` and `dist/` from `dev/modules/wiki/scripts/note-fullscreen.js`; in dev it also offers the `✎` button to enter the editor, and `Esc` or `✕` closes the view |
 | ✎ Редактировать | opens the markdown with a toolbar and live preview, saves to the source `.md`; also available from full-screen reading mode in dev |
 | ⧉ Копировать MD | copies the source markdown to the clipboard |
 | ↓ Скачать .md | downloads the source `.md` as a file |
 | 🗑 Удалить | after confirmation, deletes the RU source and all existing translations, then rebuilds the pages/graph/index |
 
-The editor window header has a ⛶ «Развернуть на весь экран» toggle:
-it expands the editor together with the toolbar and live preview to the full
-viewport (clicking again collapses it).
+The editor window header has a ⛶ / ⤡ «Развернуть / Свернуть на весь экран» toggle
+(`toggleFullscreen`): it expands the editor via `clip-path` from its windowed rect
+to the full viewport and shrinks it back symmetrically on exit (either `⤡` or
+`Esc`). All clip insets are computed relative to the fullscreen dialog's own
+border box (not the viewport), and on collapse the `.is-fullscreen` classes and
+the `fill: "forwards"` tween are removed/cancelled atomically on finish — no
+residual `clip-path` is left behind to crop edges or block header/footer buttons.
+Pressing `Esc` in fullscreen exits fullscreen back to the windowed editor (even
+mid-toggle it reverses cleanly); pressing `Esc` again closes the dialog. The
+shared READ overlay (`note-fullscreen.js`) also collapses from its live
+`clip-path` back to its trigger button (`data-zqwy-reveal="collapse"`), removes
+its backdrop automatically (with a fallback timer so it can never hang), and
+releases `ze-overlay-open` only when no other overlay remains. On narrow screens
+`.ze-dialog` has `min-width: 0` and `.ze-footer` wraps so every action stays on
+screen.
 
 Inside the «Blog · timeline» block there is a ＋ «New note» button that opens a
 compact inline composer right in the timeline: title, section (with a datalist of
@@ -53,7 +65,8 @@ and sorts cards by creation date, newest first; `note-preview-date` shows
 `created: YYYY-MM-DD / modified: YYYY-MM-DD`.
 
 The modal also contains «Копировать MD», «Скачать .md», and «Удалить»;
-keyboard shortcuts: `Ctrl+B/I/K`, `Ctrl+S` (save/create), `Ctrl+Z/Y`, `Esc`.
+keyboard shortcuts: `Ctrl+B/I/K`, `Ctrl+S` (save/create), `Ctrl+Z/Y`, `Esc`
+(exits fullscreen first if fullscreen, otherwise closes).
 
 ## Dialog open / close animation
 
@@ -68,7 +81,8 @@ Opening and closing the full editor dialog (`buildDialog` / `openCreateDialog` /
   opened from the READ overlay (`zqwy:note-edit`, no trigger element), it reveals
   from a slightly smaller centered frame. All open animations use
   `fill: "backwards"`, so once finished no `clip-path` or inline style remains on
-  the dialog (`dialog.dataset.zeReveal` from `toggleFullscreen` is left alone).
+  the dialog (`toggleFullscreen` likewise cleans up its own `data-ze-reveal` and
+  animation state once the expand/collapse transition settles).
 - **Close** (~210 ms, `cubic-bezier(.4, 0, .8, 1)` collapse + `ease-in` fade,
   `data-ze-motion="close"` and `.is-closing` on `.ze-backdrop`): `closeEditor`
   detaches logically right after the dirty-check `confirm` (so typing, `Esc` and

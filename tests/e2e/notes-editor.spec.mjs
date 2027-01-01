@@ -338,6 +338,111 @@ test('combined live-preview mode edits text and syncs toolbar, undo/redo, and da
   await expect(page.locator('.ze-dialog')).toHaveCount(0);
 });
 
+test('editor fullscreen exit shrinks back cleanly and keeps controls clickable', async ({ page }) => {
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./modules/wiki/zqwy/');
+
+  const preview = page.locator('.note-preview[id="note-animals-spider"]');
+  await expect(preview).toBeVisible({ timeout: 15000 });
+  await preview.locator('button[data-zqwy-action="edit"]').first().click();
+  const editor = page.locator('.ze-dialog:not(.ze-view-dialog)');
+  const toggle = editor.locator('[data-ze-action="fullscreen"]');
+  await expect(editor).toBeVisible();
+  await expect.poll(() => editor.evaluate((el) => getComputedStyle(el).clipPath)).toBe('none');
+  const windowedBox = await editor.boundingBox();
+
+  const expectCleanWindowedAndClickable = async () => {
+    await expect(editor).toBeVisible();
+    await expect(editor).not.toHaveClass(/is-fullscreen/);
+    await expect(editor).not.toHaveAttribute('data-ze-reveal', /./);
+    await expect.poll(() => editor.evaluate((el) => getComputedStyle(el).clipPath)).toBe('none');
+    await expect.poll(() => editor.evaluate((el) => el.getAnimations().length)).toBe(0);
+    const probe = await editor.evaluate((dlg) => {
+      const bd = dlg.parentElement;
+      const out = { backdropFullscreen: bd.classList.contains('is-fullscreen'), hits: {} };
+      for (const sel of ['[data-ze-action="fullscreen"]', '[data-ze-action="close"]', '[data-ze-action="save"]']) {
+        const btn = dlg.querySelector(sel);
+        const r = btn.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        out.hits[sel] = Boolean(hit && (hit === btn || btn.contains(hit)));
+      }
+      const r = dlg.getBoundingClientRect();
+      out.rect = { x: r.x, y: r.y, width: r.width, height: r.height };
+      return out;
+    });
+    expect(probe.backdropFullscreen).toBe(false);
+    expect(Object.values(probe.hits).every(Boolean)).toBe(true);
+    for (const key of ['x', 'y', 'width', 'height']) {
+      expect(Math.abs(probe.rect[key] - windowedBox[key])).toBeLessThanOrEqual(2);
+    }
+  };
+
+  // 1. Enter fullscreen: reveals via clip-path to the full viewport.
+  await toggle.click();
+  await expect(editor).toHaveClass(/is-fullscreen/);
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expectFullViewport(editor);
+  await expect.poll(() => editor.evaluate((el) => getComputedStyle(el).clipPath)).toBe('none');
+  await expect.poll(() => editor.evaluate((el) => el.getAnimations().length)).toBe(0);
+
+  // 2. Exit fullscreen via ⤡: shrinks symmetrically back and leaves no forwards clip.
+  await toggle.click();
+  const collapseProbe = await editor.evaluate((dlg) => {
+    const anim = dlg.getAnimations().find((a) => a.effect.getKeyframes().some((f) => 'clipPath' in f));
+    return {
+      reveal: dlg.dataset.zeReveal || null,
+      hasAnim: Boolean(anim),
+      lastClip: anim ? anim.effect.getKeyframes().filter((f) => f.clipPath).pop().clipPath : null,
+    };
+  });
+  expect(collapseProbe.reveal).toBe('collapse');
+  expect(collapseProbe.hasAnim).toBe(true);
+  expect(collapseProbe.lastClip).toMatch(/^inset\(/);
+  await expectCleanWindowedAndClickable();
+
+  // Clicking ⛶ again right after collapse works (button is not covered by backdrop).
+  await toggle.click();
+  await expect(editor).toHaveClass(/is-fullscreen/);
+  await expect.poll(() => editor.evaluate((el) => el.getAnimations().length)).toBe(0);
+
+  // 3. Escape in fullscreen exits fullscreen (preserves edited text) rather than closing.
+  await editor.locator('.ze-textarea').fill('---\ncreated: 2020-05-06\n---\n\nEscaped text stays');
+  await page.keyboard.press('Escape');
+  await expectCleanWindowedAndClickable();
+  await expect(editor.locator('.ze-textarea')).toHaveValue(/Escaped text stays/);
+
+  // 4. Rapid toggling mid-expand and mid-collapse never strands clip-path or overlays.
+  await editor.evaluate(async (dlg) => {
+    const btn = dlg.querySelector('[data-ze-action="fullscreen"]');
+    for (let i = 0; i < 4; i += 1) {
+      btn.click();
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    }
+  });
+  await expectCleanWindowedAndClickable();
+
+  // 5. Escape when windowed closes the editor (accept dirty confirm), releases scroll lock.
+  await page.keyboard.press('Escape');
+  await expect(editor).toHaveCount(0);
+  await expect(page.locator('.ze-backdrop')).toHaveCount(0);
+  await expect(page.locator('body')).not.toHaveClass(/ze-overlay-open/);
+
+  // 6. Reduced motion: expand/collapse and Escape exit fullscreen are instant and unclipped.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await preview.locator('button[data-zqwy-action="edit"]').first().click();
+  await expect(editor).toBeVisible();
+  await toggle.click();
+  await expect(editor).toHaveClass(/is-fullscreen/);
+  expect(await editor.evaluate((el) => getComputedStyle(el).clipPath)).toBe('none');
+  await page.keyboard.press('Escape');
+  await expect(editor).not.toHaveClass(/is-fullscreen/);
+  await expect(editor).toHaveCount(1);
+  expect(await editor.evaluate((el) => getComputedStyle(el).clipPath)).toBe('none');
+  await editor.locator('[data-ze-action="close"]').click();
+  await expect(editor).toHaveCount(0);
+});
+
 test('note editor dialog animates opening from its trigger and closing back to it', async ({ page }) => {
   page.on('dialog', (dialog) => dialog.accept());
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -459,6 +564,9 @@ test('note editor dialog animates opening from its trigger and closing back to i
   await expect(editor).toHaveAttribute('data-ze-reveal', 'expand');
   await expectFullViewport(editor);
 
+  await page.keyboard.press('Escape');
+  await expect(editor).not.toHaveClass(/is-fullscreen/);
+  await expect(editor).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(editor).toHaveCount(0);
   await expect(page.locator('.ze-backdrop')).toHaveCount(0);

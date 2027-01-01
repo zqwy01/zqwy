@@ -156,3 +156,34 @@ test('edit dialog has the same date fields as create and syncs front matter', as
   await page.keyboard.press('Escape');
   await expect(page.locator('.ze-dialog')).toHaveCount(0);
 });
+
+test('Blog Timeline has a New note button with an inline mini composer and full editor expansion', async ({ page }) => {
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.goto('./modules/wiki/zqwy/');
+  const blogHead = page.locator('.blog-head');
+  await expect(blogHead).toBeVisible({ timeout: 15000 });
+
+  const toggle = blogHead.locator('[data-zqwy-inline-toggle]');
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toContainText('New note');
+
+  const composer = page.locator('.note-inline-composer');
+  await expect(composer).toBeHidden();
+  await toggle.click();
+  await expect(composer).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+  await composer.locator('[data-zqwy-inline-title]').fill('Черновик из таймлайна');
+  await composer.locator('[data-zqwy-inline-text]').fill('Короткая заметка');
+
+  // Expanding from the mini form carries the entered values into the full editor.
+  await composer.locator('[data-zqwy-inline-expand]').click();
+  const editor = page.locator('.ze-dialog:not(.ze-view-dialog)');
+  await expect(editor).toBeVisible();
+  await expect(editor.locator('.ze-title-input')).toHaveValue('Черновик из таймлайна');
+  await expect(editor.locator('.ze-textarea')).toHaveValue(/Короткая заметка/);
+  await expect(composer).toBeHidden();
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ze-dialog')).toHaveCount(0);
+});

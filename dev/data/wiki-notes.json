@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T10:54:24.771Z",
+  "generatedAt": "2027-01-01T11:04:17.582Z",
   "count": 254,
   "notes": [
     {
@@ -108,7 +108,7 @@
       "relative": "aesthics/брутализм.md",
       "status": "todo",
       "date": "2026-12-06",
-      "modified": "2026-12-24",
+      "modified": "2027-01-01",
       "text": "",
       "textI18n": {
         "en": "",
@@ -150,7 +150,7 @@
       "relative": "animals/birds/Индийский бегунок.md",
       "status": "",
       "date": "2026-11-27",
-      "modified": "2026-12-24",
+      "modified": "2027-01-01",
       "text": "Птица такая, весёлая озарная, крайнее пугливая",
       "textI18n": {
         "en": "Птица такая, весёлая озарная, крайнее пугливая",
@@ -193,7 +193,7 @@
       "relative": "animals/dino/Синокаллиоптерикс.md",
       "status": "",
       "date": "2026-12-07",
-      "modified": "2026-12-24",
+      "modified": "2027-01-01",
       "text": "",
       "textI18n": {
         "en": "",
@@ -7021,7 +7021,7 @@
       "relative": "music/instruments/electronic/open_source_music_instruments.md",
       "status": "",
       "date": "2026-12-07",
-      "modified": "2026-12-24",
+      "modified": "2027-01-01",
       "text": "Phasex: Встречает пользователя минималистичный дизайн с небольшим количеством возможностей. С первого взгялда не супер-удобный, но в целом наполнение из четырёх осциляторов, лфо, и последовательно нескольких эффектов. Этого достаточно для создание сложных звуков. Помимо этого есть переключатели для разных режимов. Однозначный минусом является отсутсвие хоть какой-то визуализации происходящего. Yoshimi Интересное устройство, по борту имеется синтезатор, channel rack, send посылы и fx и несколько пресетов. Синтезатор работает в трёх режимах - synth/bass/pad/ Поддерживает посыла для создание эффетов Использует достататочно, можно сказать - прилично памяти: ~300 мб. К примеру популярные DAW - Fl Studio 24 которая использует примерно 150-200 мб, но это объём памяти использует только DAW, а всё же Yoshimi уже может играть музыку Hydrogen - драм-секвенсор с микшером и автоматизациями Минималистично Bespoke Synth sunvox Aeolus https://archie3d.github.io/aeolus_plugin/ fx distrotions bit_flipper https://github.com/eye-wave/bit-flipper-vst?tab=readme-ov-file byod https://github.com/Chowdhury-DSP/BYOD reverbs Эффект реверберации создаёт прострнаство. reev-r https://github.com/tiagolr/reevr delay time-12 https://github.com/tiagolr/time12 filters filt-r https://github.com/tiagolr/filtr other gate-12 https://github.com/tiagolr/gate12",
       "textI18n": {
         "en": "Phasex: Встречает пользователя минималистичный дизайн с небольшим количеством возможностей. С первого взгялда не супер-удобный, но в целом наполнение из четырёх осциляторов, лфо, и последовательно нескольких эффектов. Этого достаточно для создание сложных звуков. Помимо этого есть переключатели для разных режимов. Однозначный минусом является отсутсвие хоть какой-то визуализации происходящего. Yoshimi Интересное устройство, по борту имеется синтезатор, channel rack, send посылы и fx и несколько пресетов. Синтезатор работает в трёх режимах - synth/bass/pad/ Поддерживает посыла для создание эффетов Использует достататочно, можно сказать - прилично памяти: ~300 мб. К примеру популярные DAW - Fl Studio 24 которая использует примерно 150-200 мб, но это объём памяти использует только DAW, а всё же Yoshimi уже может играть музыку Hydrogen - драм-секвенсор с микшером и автоматизациями Минималистично Bespoke Synth sunvox Aeolus https://archie3d.github.io/aeolus_plugin/ fx distrotions bit_flipper https://github.com/eye-wave/bit-flipper-vst?tab=readme-ov-file byod https://github.com/Chowdhury-DSP/BYOD reverbs Эффект реверберации создаёт прострнаство. reev-r https://github.com/tiagolr/reevr delay time-12 https://github.com/tiagolr/time12 filters filt-r https://github.com/tiagolr/filtr other gate-12 https://github.com/tiagolr/gate12",

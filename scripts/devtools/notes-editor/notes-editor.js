@@ -366,24 +366,222 @@ function actionGroup(slug, labeled) {
   return group;
 }
 
-function makeCreateButton() {
+function makeCreateButton(extraClass = "") {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "note-action-button note-create-button";
+  button.className = `note-action-button note-create-button${extraClass ? ` ${extraClass}` : ""}`;
   button.dataset.zqwyAction = "create";
   button.title = tr("createTitle");
   button.innerHTML = `<span aria-hidden="true">＋</span> <span>${esc(tr("create"))}</span>`;
   return button;
 }
 
+const inlineComposer = {
+  root: null, title: null, section: null, date: null, text: null, status: null, saving: false, sections: null,
+};
+
+function setInlineStatus(message, isError = false) {
+  if (!inlineComposer.status) return;
+  inlineComposer.status.textContent = message || "";
+  inlineComposer.status.classList.toggle("error", !!isError);
+}
+
+function localDate() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+async function loadSections() {
+  if (Array.isArray(inlineComposer.sections)) return inlineComposer.sections;
+  try {
+    const response = await fetch(`${API}/sections`, { cache: "no-store" });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok && Array.isArray(data.sections)) {
+      inlineComposer.sections = data.sections;
+      return inlineComposer.sections;
+    }
+  } catch { /* ignore */ }
+  inlineComposer.sections = [];
+  return inlineComposer.sections;
+}
+
+function closeInlineComposer() {
+  if (!inlineComposer.root) return;
+  inlineComposer.root.hidden = true;
+  const toggle = document.querySelector("[data-zqwy-inline-toggle]");
+  if (toggle) toggle.setAttribute("aria-expanded", "false");
+  setInlineStatus("");
+}
+
+function openInlineComposer() {
+  if (!inlineComposer.root) return;
+  inlineComposer.root.hidden = false;
+  const toggle = document.querySelector("[data-zqwy-inline-toggle]");
+  if (toggle) toggle.setAttribute("aria-expanded", "true");
+  if (inlineComposer.date && !inlineComposer.date.value) inlineComposer.date.value = localDate();
+  void loadSections().then((sections) => {
+    const list = inlineComposer.root?.querySelector("#ze-inline-section-list");
+    if (list) list.innerHTML = sections.map((s) => `<option value="${esc(s)}"></option>`).join("");
+  });
+  inlineComposer.title?.focus();
+}
+
+function toggleInlineComposer() {
+  if (!inlineComposer.root) return;
+  if (inlineComposer.root.hidden) openInlineComposer(); else closeInlineComposer();
+}
+
+function openFullEditorFromInline() {
+  // Open the full create dialog prefilled with inline values.
+  void openCreateDialog().then(() => {
+    if (!state.dialog || state.mode !== "create") return;
+    if (state.titleInput && inlineComposer.title) state.titleInput.value = inlineComposer.title.value;
+    if (state.sectionInput && inlineComposer.section) state.sectionInput.value = inlineComposer.section.value;
+    if (state.createdInput && inlineComposer.date?.value) state.createdInput.value = inlineComposer.date.value;
+    if (state.modifiedInput && inlineComposer.date?.value) state.modifiedInput.value = inlineComposer.date.value;
+    if (state.textarea && inlineComposer.text) {
+      const body = inlineComposer.text.value.trim();
+      const front = buildFrontmatter(body ? body + "\n" : "", {
+        section: normalizeClientSection(state.sectionInput?.value || ""),
+        created: state.createdInput?.value || "",
+        modified: state.modifiedInput?.value || state.createdInput?.value || "",
+      });
+      state.textarea.value = front;
+      state.createInitial = front;
+      state.original = front;
+      state.history = [{ value: front, start: front.length, end: front.length }];
+      state.hIndex = 0;
+      updateHistoryButtons();
+      renderPreview();
+    }
+    closeInlineComposer();
+  });
+}
+
+async function createInlineNote() {
+  if (!inlineComposer.root || inlineComposer.saving) return;
+  const title = (inlineComposer.title?.value || "").trim();
+  if (!title) { setInlineStatus(tr("titleRequired"), true); inlineComposer.title?.focus(); return; }
+  inlineComposer.saving = true;
+  const submit = inlineComposer.root.querySelector("[data-zqwy-inline-create]");
+  if (submit) submit.disabled = true;
+  setInlineStatus(tr("saving"));
+  try {
+    assertWriteEnabled();
+    const response = await fetch(`${API}/note/create`, {
+      method: "POST",
+      headers: writeHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({
+        title,
+        section: inlineComposer.section?.value || "",
+        created: inlineComposer.date?.value || "",
+        text: (inlineComposer.text?.value || "").trim(),
+      }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+    setInlineStatus(`${tr("created")}: ${data.path || data.relative || title}`);
+    window.setTimeout(() => { window.location.reload(); }, 350);
+  } catch (error) {
+    inlineComposer.saving = false;
+    if (submit) submit.disabled = false;
+    setInlineStatus(`${tr("createError")}: ${error?.message || error}`, true);
+  }
+}
+
+function ensureInlineComposer(blogHead) {
+  if (!WRITE_ENABLED || !blogHead || blogHead.querySelector(".note-inline-composer")) return;
+  const box = document.createElement("section");
+  box.className = "note-inline-composer";
+  box.hidden = true;
+  box.setAttribute("aria-label", tr("newNote"));
+  box.innerHTML = `
+    <div class="note-inline-composer-head">
+      <p class="note-inline-composer-title">${esc(tr("newNote"))}</p>
+      <button type="button" class="note-action-button mini" data-zqwy-inline-close title="${esc(tr("close"))}" aria-label="${esc(tr("close"))}"><span aria-hidden="true">×</span></button>
+    </div>
+    <div class="note-inline-composer-grid">
+      <label class="ze-field"><span>${esc(tr("titleField"))}</span>
+        <input class="ze-input" data-zqwy-inline-title type="text" placeholder="${esc(tr("titlePlaceholder"))}" autocomplete="off">
+      </label>
+      <label class="ze-field"><span>${esc(tr("sectionField"))}</span>
+        <input class="ze-input" data-zqwy-inline-section type="text" list="ze-inline-section-list" placeholder="${esc(tr("sectionPlaceholder"))}" autocomplete="off">
+        <datalist id="ze-inline-section-list"></datalist>
+      </label>
+      <label class="ze-field ze-date-field"><span>${esc(tr("createdField"))}</span>
+        <input class="ze-input" data-zqwy-inline-date type="date">
+      </label>
+    </div>
+    <label class="ze-field"><span>${esc(tr("editor"))}</span>
+      <textarea class="ze-inline-textarea" data-zqwy-inline-text rows="4" placeholder="${esc(tr("textPlaceholder"))}"></textarea>
+    </label>
+    <div class="note-inline-composer-actions">
+      <button type="button" class="note-action-button note-create-button" data-zqwy-inline-create><span aria-hidden="true">＋</span> <span>${esc(tr("create"))}</span></button>
+      <button type="button" class="note-action-button note-inline-expand" data-zqwy-inline-expand><span aria-hidden="true">⤢</span> <span>${esc(tr("editor"))}</span></button>
+    </div>
+    <div class="note-inline-composer-status" aria-live="polite"></div>`;
+  blogHead.insertAdjacentElement("afterend", box);
+  inlineComposer.root = box;
+  inlineComposer.title = box.querySelector("[data-zqwy-inline-title]");
+  inlineComposer.section = box.querySelector("[data-zqwy-inline-section]");
+  inlineComposer.date = box.querySelector("[data-zqwy-inline-date]");
+  inlineComposer.text = box.querySelector("[data-zqwy-inline-text]");
+  inlineComposer.status = box.querySelector(".note-inline-composer-status");
+  if (inlineComposer.date) inlineComposer.date.value = localDate();
+
+  box.querySelector("[data-zqwy-inline-close]")?.addEventListener("click", closeInlineComposer);
+  box.querySelector("[data-zqwy-inline-create]")?.addEventListener("click", () => { void createInlineNote(); });
+  box.querySelector("[data-zqwy-inline-expand]")?.addEventListener("click", openFullEditorFromInline);
+  box.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && String(event.key).toLowerCase() === "enter") {
+      event.preventDefault();
+      void createInlineNote();
+    }
+    if (event.key === "Escape") { event.preventDefault(); closeInlineComposer(); }
+  });
+}
+
 function scanPage() {
   if (state.dialog) return;
   const content = document.querySelector(".page-content") || document;
 
-  // Shared create button, both on the home page and on the note page.
-  // Kanban has its own "add note" flow (status/frontmatter), so skip it there.
+  // Blog Timeline: place "New note" button inside the blog-head block.
+  const blogHead = content.querySelector(".blog-head");
+  if (WRITE_ENABLED && blogHead && !document.querySelector(".kanban-page")) {
+    let actions = blogHead.querySelector(".blog-head-actions");
+    const first = blogHead.firstElementChild;
+    if (!blogHead.querySelector(".blog-head-copy")) {
+      const copy = document.createElement("div");
+      copy.className = "blog-head-copy";
+      for (const node of [...blogHead.childNodes]) copy.appendChild(node);
+      blogHead.appendChild(copy);
+    }
+    if (!actions) {
+      actions = document.createElement("div");
+      actions.className = "blog-head-actions";
+      blogHead.appendChild(actions);
+    }
+    if (!actions.querySelector("[data-zqwy-inline-toggle]")) {
+      const btn = makeCreateButton();
+      delete btn.dataset.zqwyAction;
+      btn.dataset.zqwyInlineToggle = "true";
+      btn.setAttribute("aria-expanded", "false");
+      btn.setAttribute("aria-controls", "note-inline-composer");
+      btn.addEventListener("click", (event) => {
+        event.preventDefault();
+        toggleInlineComposer();
+      });
+      actions.appendChild(btn);
+    }
+    ensureInlineComposer(blogHead);
+    const composer = content.querySelector(".note-inline-composer");
+    if (composer) composer.id = "note-inline-composer";
+  }
+
+  // Fallback: keep create button on pages without blog-head (e.g. other wiki pages) but not kanban.
   const head = content.querySelector(".home-head");
-  if (WRITE_ENABLED && head && !head.querySelector(".note-create-button") && !document.querySelector(".kanban-page")) {
+  if (WRITE_ENABLED && head && !blogHead && !head.querySelector(".note-create-button") && !document.querySelector(".kanban-page")) {
     head.appendChild(makeCreateButton());
   }
 

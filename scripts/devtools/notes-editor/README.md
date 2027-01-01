@@ -29,11 +29,17 @@ The editor window header has a ⛶ «Развернуть на весь экра
 it expands the editor together with the toolbar and live preview to the full
 viewport (clicking again collapses it).
 
-The `modules/wiki/zqwy` header has a ＋ «Новая заметка» button: it asks for a title,
-a section (with a datalist of existing sections), a creation date, and a modification
-date (both default to today and can be edited manually). The section and dates are
-written immediately into the front matter in the textarea, and the fields stay in
-sync in both directions when changed. It then creates `src/notes/ru/<section>/<slug>.md`.
+Inside the «Blog · timeline» block there is a ＋ «New note» button that opens a
+compact inline composer right in the timeline: title, section (with a datalist of
+existing sections), creation date, and a small markdown textarea. It can create the
+note directly (Ctrl/⌘+Enter, Esc closes) or expand into the full editor dialog via
+the ⤢ button — the entered values and text are carried over.
+
+The full editor dialog also asks for a title, a section, a creation date, and a
+modification date (both default to today and can be edited manually). The section
+and dates are written immediately into the front matter in the textarea, and the
+fields stay in sync in both directions when changed. It then creates
+`src/notes/ru/<section>/<slug>.md`.
 
 When editing an existing note, the same `created` and `modified` fields are available
 and synced with the front matter: dates can be changed the same way as when creating

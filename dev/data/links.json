@@ -398,6 +398,14 @@
           "icon": "cloudflare",
           "highlight": "",
           "note": ""
+        },
+        {
+          "id": "netlify",
+          "name": "Netlify",
+          "href": "https://zqwy.netlify.app/",
+          "icon": "netlify",
+          "highlight": "",
+          "note": ""
         }
       ]
     }

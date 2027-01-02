@@ -15,9 +15,9 @@ const webServer = target === 'dist'
       timeout: 120_000,
     }
   : {
-      command: `PORT=${port} HOST=127.0.0.1 node scripts/dev-server.mjs`,
+      command: `DEV_ALLOW_WRITE=1 PORT=${port} HOST=127.0.0.1 node scripts/dev-server.mjs`,
       url: `http://127.0.0.1:${port}/dev/`,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       timeout: 120_000,
     };
 

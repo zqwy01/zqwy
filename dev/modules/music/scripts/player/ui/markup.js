@@ -139,26 +139,6 @@ export function install(P) {
     </div>
     <p class="player-settings-hint" data-player-i18n="fadeHint">${P.pt("fadeHint")}</p>
   </div>
-  <div class="fx-section-head fx-intro">
-    <div class="fx-section-title-row">
-      <button class="fx-collapse-toggle fx-section-toggle" type="button" data-fx-section-toggle aria-expanded="${P.fxSectionExpanded !== false}" aria-controls="playerFxSection-${fxUid}" aria-label="${P.pt(P.fxSectionExpanded !== false ? "fxSectionCollapse" : "fxSectionExpand")}" title="${P.pt(P.fxSectionExpanded !== false ? "fxSectionCollapse" : "fxSectionExpand")}"><span class="fx-chevron" aria-hidden="true"></span></button>
-      <h3 class="settings-section-title" data-player-i18n="effects">${P.pt("effects")}</h3>
-    </div>
-    <span class="fx-master-control">
-      <span class="fx-master-label" data-player-i18n="fxChainLabel">${P.pt("fxChainLabel")}</span>
-      <button class="player-btn player-fx-toggle" type="button" data-fx-chain-toggle aria-label="${P.pt("fxChainDisable")}" aria-pressed="true" title="${P.pt("fxChainDisable")}">
-        <span class="player-fx-label" aria-hidden="true">fx</span>
-      </button>
-    </span>
-  </div>
-  <div class="fx-section-body" id="playerFxSection-${fxUid}"${P.fxSectionExpanded !== false ? "" : " hidden"}>
-  <p class="player-settings-hint fx-intro" data-player-i18n="effectsHint">${P.pt("effectsHint")}</p>
-  <p class="fx-docs-line fx-intro"><a class="player-queue-text-btn fx-docs-link" href="${P.FX_NOTES_URL}" target="_blank" rel="noopener noreferrer" data-player-i18n="fxDocs">${P.pt("fxDocs")}</a></p>
-  <div class="settings-field fx-bake-setting fx-intro" data-fx-bake-setting>
-    <span class="settings-label" data-player-i18n="fxBakeDelay">${P.pt("fxBakeDelay")}</span>
-    <input class="fx-range" id="playerFxBakeDelay" type="range" min="${P.FX_BAKE_DELAY_MIN_MS}" max="${P.FX_BAKE_DELAY_MAX_MS}" step="1000" data-player-setting="fxBakeDelayMs">
-    <p class="player-settings-hint" data-player-i18n="fxBakeDelayHint">${P.pt("fxBakeDelayHint")}</p>
-  </div>
   <div class="settings-field speed-setting fx-setting" data-speed-setting data-fx-setting="playbackRate">
     <div class="fx-head">
       <span class="settings-label" data-player-i18n="playbackRate">${P.pt("playbackRate")}</span>
@@ -187,6 +167,26 @@ export function install(P) {
       </select>
       <p class="player-settings-hint" data-player-i18n="playbackRateHint">${P.pt("playbackRateHint")}</p>
     </div>
+  </div>
+  <div class="fx-section-head fx-intro">
+    <div class="fx-section-title-row">
+      <button class="fx-collapse-toggle fx-section-toggle" type="button" data-fx-section-toggle aria-expanded="${P.fxSectionExpanded !== false}" aria-controls="playerFxSection-${fxUid}" aria-label="${P.pt(P.fxSectionExpanded !== false ? "fxSectionCollapse" : "fxSectionExpand")}" title="${P.pt(P.fxSectionExpanded !== false ? "fxSectionCollapse" : "fxSectionExpand")}"><span class="fx-chevron" aria-hidden="true"></span></button>
+      <h3 class="settings-section-title" data-player-i18n="effects">${P.pt("effects")}</h3>
+    </div>
+    <span class="fx-master-control">
+      <span class="fx-master-label" data-player-i18n="fxChainLabel">${P.pt("fxChainLabel")}</span>
+      <button class="player-btn player-fx-toggle" type="button" data-fx-chain-toggle aria-label="${P.pt("fxChainDisable")}" aria-pressed="true" title="${P.pt("fxChainDisable")}">
+        <span class="player-fx-label" aria-hidden="true">fx</span>
+      </button>
+    </span>
+  </div>
+  <div class="fx-section-body" id="playerFxSection-${fxUid}"${P.fxSectionExpanded !== false ? "" : " hidden"}>
+  <p class="player-settings-hint fx-intro" data-player-i18n="effectsHint">${P.pt("effectsHint")}</p>
+  <p class="fx-docs-line fx-intro"><a class="player-queue-text-btn fx-docs-link" href="${P.FX_NOTES_URL}" target="_blank" rel="noopener noreferrer" data-player-i18n="fxDocs">${P.pt("fxDocs")}</a></p>
+  <div class="settings-field fx-bake-setting fx-intro" data-fx-bake-setting>
+    <span class="settings-label" data-player-i18n="fxBakeDelay">${P.pt("fxBakeDelay")}</span>
+    <input class="fx-range" id="playerFxBakeDelay" type="range" min="${P.FX_BAKE_DELAY_MIN_MS}" max="${P.FX_BAKE_DELAY_MAX_MS}" step="1000" data-player-setting="fxBakeDelayMs">
+    <p class="player-settings-hint" data-player-i18n="fxBakeDelayHint">${P.pt("fxBakeDelayHint")}</p>
   </div>
   <div class="fx-setting" data-fx-setting="compressor">
     <div class="fx-head">
